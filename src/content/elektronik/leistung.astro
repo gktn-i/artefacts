@@ -1,136 +1,84 @@
-<div class="kurz"><b>Kern:</b> PWM schaltet schnell an/aus statt zu drosseln — der MOSFET ist der Schalter, Gate-Treiber und Totzeit entscheiden über die Verluste. VRM = viele Buck-Phasen parallel.</div>
-<h2>PWM: an und aus statt halb</h2>
-<p>Um eine LED zu dimmen oder einen Motor langsamer laufen zu lassen, schaltet <b>Pulsweiten-Modulation</b> den Strom, statt ihn zu drosseln: der Schalter ist entweder <b>ganz an</b> oder <b>ganz aus</b> und wechselt so schnell, dass die Last nur den Mittelwert merkt.</p>
-<svg class="sy sy-mid" style="max-width:420px" viewBox="-34 8 410 160" role="img" aria-label="Drei PWM-Signale mit 25, 50 und 75 Prozent Tastgrad und dem jeweiligen Mittelwert"><path class="w" style="stroke-width:1.5" d="M20,40 V22 H35 V40 H80 V22 H95 V40 H140 V22 H155 V40 H200 V22 H215 V40 H260 V22 H275 V40 H320"/><path class="acc" style="stroke-dasharray:5 4" d="M20,35.5 H320"/><text class="lbl" x="14" y="35" text-anchor="end">25 %</text><text class="lbl" x="326" y="39">Ø 3 V</text><path class="w" style="stroke-width:1.5" d="M20,90 V72 H50 V90 H80 V72 H110 V90 H140 V72 H170 V90 H200 V72 H230 V90 H260 V72 H290 V90 H320"/><path class="acc" style="stroke-dasharray:5 4" d="M20,81 H320"/><text class="lbl" x="14" y="85" text-anchor="end">50 %</text><text class="lbl" x="326" y="89">Ø 6 V</text><path class="w" style="stroke-width:1.5" d="M20,140 V122 H65 V140 H80 V122 H125 V140 H140 V122 H185 V140 H200 V122 H245 V140 H260 V122 H305 V140 H320"/><path class="acc" style="stroke-dasharray:5 4" d="M20,126.5 H320"/><text class="lbl" x="14" y="135" text-anchor="end">75 %</text><text class="lbl" x="326" y="139">Ø 9 V</text><text class="lbl" x="20" y="160">Versorgung 12 V · gestrichelt = Mittelwert</text></svg>
-<div class="card">
-<p><b>Tastgrad (Duty Cycle)</b> ist der Anteil der Zeit, in der eingeschaltet ist: <span class="formula">D = t<sub>an</sub> / (t<sub>an</sub> + t<sub>aus</sub>)</span></p>
-<p>Daraus folgt der Mittelwert: <span class="formula">U<sub>mittel</sub> = D × U<sub>Versorgung</sub></span> — 12 V bei 25 % Tastgrad ergeben im Mittel 3 V.</p>
-<p style="margin-bottom:0"><b>Aber Vorsicht:</b> Die Last sieht weiterhin die vollen 12 V in Impulsen. Bei einem <b>Widerstand</b> gilt für die Leistung <span class="formula">P = D × U²/R</span>, nicht (D×U)²/R. Bei einer <b>LED</b> zählt der mittlere Strom fürs Auge. Bei einer <b>Spule</b> (Motor, Schaltregler) glättet die Induktivität den Strom zu einem echten Mittelwert.</p>
-</div>
-<div class="kurz"><div><b>Warum PWM effizient ist:</b> Ein Schalter ist entweder <b>offen</b> (kein Strom → keine Verlustleistung) oder <b>zu</b> (fast keine Spannung darüber → kaum Verlustleistung). Verluste entstehen nur in den Millionstel-Sekunden des Umschaltens. Ein Vorwiderstand dagegen verheizt permanent die Differenz.</div></div>
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+import Regler from "../../components/Regler.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, widerstand, schalter, kreis, nmos, pmos, masse, plus, kasten } from "../../lib/schaltzeichen.mjs";
+/* H-Brücke: Schalter als offene oder geschlossene Verbindung, der Stromweg in Akzentfarbe */
+const zu = (x, y) => `<path class="acc" d="M${x} ${y}v50"/><circle class="accf" cx="${x}" cy="${y + 12}" r="3"/><circle class="accf" cx="${x}" cy="${y + 38}" r="3"/>`;
+const bruecke = (links) => {
+  const [a, b] = links ? [70, 210] : [210, 70];
+  return [
+    leitung("M70 34v6M210 34v6M70 34h140M70 90v20M210 90v20M70 160v6M210 160v6M70 166h140M70 100h20M190 100h20"), plus(140, 34, "12 V"), masse(140, 166),
+    zu(a, 40), zu(b, 110), schalter(b, 40, "u"), schalter(a, 110, "u"), kreis(115, 100, "r", "M"), leitung("M90 100h25M165 100h25"),
+    `<path class="acc fluss" d="M${a} 34V100H${b}V166"/>`, `<circle class="roh" cx="140" cy="100" r="16"/>`, text(140, 105, "M", "m"),
+  ];
+};
+---
+<div class="kurz"><b>PWM schaltet ganz an und ganz aus, sehr schnell.</b> Die Last merkt nur den Mittelwert: 12 V bei 25 % sind im Mittel 3 V. LEDs ab 200 Hz, Motoren bei 20 bis 25 kHz, sonst pfeifen sie.</div>
 
-<h3>Welche Frequenz wofür?</h3>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th>Anwendung</th><th>Übliche Frequenz</th><th>Warum genau dort</th></tr></thead>
-<tbody>
-<tr><td>LED dimmen</td><td>200 Hz – 20 kHz</td><td>Unter ~100 Hz sieht das Auge Flimmern, in Kameras noch bei einigen hundert Hz. Höher ist unkritisch.</td></tr>
-<tr><td>DC-Motor / Lüfter</td><td>~20–25 kHz</td><td>Zwischen 1 und 15 kHz pfeift der Motor hörbar. Über 20 kHz liegt es außerhalb des Hörbereichs.</td></tr>
-<tr><td>Heizung, Peltier, Pumpe</td><td>1–100 Hz</td><td>Die Last ist träge, schnelles Schalten bringt nichts und erzeugt nur Schaltverluste.</td></tr>
-<tr><td>Schaltregler (Buck/Boost, VRM)</td><td>300 kHz – 2 MHz</td><td>Je höher, desto kleiner dürfen Spule und Kondensator sein — dafür steigen die Schaltverluste.</td></tr>
-<tr><td>Class-D-Audioverstärker</td><td>250–500 kHz</td><td>Muss weit über der höchsten Tonfrequenz liegen, damit der Ausgangsfilter sauber trennt.</td></tr>
-<tr><td><b>Servo-Signal</b></td><td>50 Hz</td><td><b>Kein Leistungs-PWM.</b> Hier codiert die Pulsbreite eine <i>Position</i>: 1,0 ms = links, 1,5 ms = Mitte, 2,0 ms = rechts. Der Tastgrad ist bedeutungslos.</td></tr>
-</tbody>
-</table></div>
-<p class="note">Faustregel für die Frequenzwahl: so niedrig wie möglich (weniger Schaltverluste, weniger Störstrahlung), aber hoch genug, dass die Last die einzelnen Pulse nicht mehr auflöst — und außerhalb des Hörbereichs, wenn eine Spule im Spiel ist.</p>
-
-<h2>Der Schalter: MOSFET</h2>
-<p>PWM braucht etwas, das schnell und verlustarm schaltet — das ist praktisch immer ein <b>MOSFET</b>, gesteuert durch eine Spannung am Gate. Was er ist und wie er beschaltet wird (Gate-Widerstand, Pull-down, Logic-Level-Typ, bipolar vs. MOSFET), steht im Abschnitt <a class="goto" href="#signale">Signale &amp; Schaltungstechnik</a> — hier zählt nur die Leistungsseite:</p>
-<div class="card">
-<div class="rule"><span class="ico">⚡</span><div><b>Gate-Ladung Q<sub>g</sub>:</b> Das Gate ist isoliert und wirkt wie ein kleiner Kondensator, der bei jedem Umschalten geladen und entladen werden muss. Q<sub>g</sub> bestimmt, wie viel Strom der Treiber liefern muss und wie hoch die Schaltverluste sind.</div></div>
-<div class="rule"><span class="ico">🔥</span><div><b>Wärme kommt aus zwei Quellen:</b> Durchlassverluste <span class="formula">P = I² × R<sub>DS(on)</sub></span> und Schaltverluste, die mit der Frequenz steigen. Wird ein MOSFET bei niedriger Frequenz heiß, ist es fast immer der Durchlasswiderstand — also zu wenig Gate-Spannung.</div></div>
-<div class="rule"><span class="ico">↩️</span><div><b>Body-Diode:</b> Eingebaut ist immer eine Diode von Source nach Drain. Sie leitet in der Gegenrichtung — mal Schutz, mal Störung; ihre Rolle bei Totzeit und Synchrongleichrichtung siehst du weiter unten.</div></div>
-</div>
-
-<h2>High-Side oder Low-Side?</h2>
-<p>Der Schalter kann in der Plus- oder in der Masseleitung der Last sitzen — und das macht einen erheblichen Unterschied.</p>
-<svg class="sy sy-mid" style="max-width:420px" viewBox="0 0 420 200" role="img" aria-label="Vergleich: Low-Side-Schalter in der Masseleitung, High-Side-Schalter in der Plusleitung"><path class="w" d="M40,30 H160"/><text class="pin" x="40" y="24">+12 V</text><path class="w" d="M100,30 V46 M100,80 V96"/><rect class="w" x="82" y="46" width="36" height="34" rx="3"/><text class="lbl" x="100" y="68" text-anchor="middle">Last</text><rect class="w" x="82" y="96" width="36" height="30" rx="3"/><text class="lbl" x="100" y="116" text-anchor="middle">Q</text><path class="w" d="M100,126 V150 M86,150 H114 M91,156 H109 M96,161 H104"/><path class="w" d="M60,111 H82"/><text class="pin" x="56" y="114" text-anchor="end">MCU</text><text class="pin" x="122" y="94">D</text><text class="pin" x="122" y="132">S</text><text class="lbl" x="100" y="182" text-anchor="middle">Low-Side</text><text class="pin" x="100" y="194" text-anchor="middle">schaltet die Masse</text><path class="w" d="M260,30 H380"/><text class="pin" x="260" y="24">+12 V</text><path class="w" d="M320,30 V46 M320,80 V96"/><rect class="w" x="302" y="46" width="36" height="34" rx="3"/><text class="lbl" x="320" y="68" text-anchor="middle">Q</text><rect class="w" x="302" y="96" width="36" height="30" rx="3"/><text class="lbl" x="320" y="116" text-anchor="middle">Last</text><path class="w" d="M320,126 V150 M306,150 H334 M311,156 H329 M316,161 H324"/><path class="w" d="M280,61 H302"/><text class="pin" x="276" y="64" text-anchor="end">Treiber</text><text class="pin" x="342" y="50">D</text><text class="pin" x="342" y="88">S</text><text class="lbl" x="320" y="182" text-anchor="middle">High-Side</text><text class="pin" x="320" y="194" text-anchor="middle">schaltet das Plus</text></svg>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th></th><th>Low-Side (schaltet GND)</th><th>High-Side (schaltet +)</th></tr></thead>
-<tbody>
-<tr><td><b>Ansteuerung</b></td><td><b>Einfach.</b> Source liegt auf GND, das Gate wird direkt gegen GND angesteuert — ein MCU-Pin genügt (Logic-Level-Typ).</td><td><b>Aufwendig.</b> Bei einem N-Kanal muss das Gate <i>über</i> der Versorgung liegen → Bootstrap-Kondensator, Ladungspumpe oder fertiger High-Side-Treiber.</td></tr>
-<tr><td><b>Die Last im Aus-Zustand</b></td><td>Hängt weiter am Plus. Ihr „Masse"-Anschluss schwebt auf Versorgungspotenzial.</td><td>Ist komplett spannungsfrei — <b>sicherer</b>.</td></tr>
-<tr><td><b>Gemeinsame Masse</b></td><td><b>Problem.</b> Hat die Last einen eigenen Massebezug (USB-Gerät, Sensor mit Datenleitung, Gehäusemasse), fließt der Strom über diesen Umweg und der Schalter wirkt nicht.</td><td><b>Kein Problem.</b> Die Masse bleibt durchgehend verbunden.</td></tr>
-<tr><td><b>Berührsicherheit</b></td><td>Am ausgeschalteten Gerät liegt weiterhin Spannung an.</td><td>Ausgeschaltet ist wirklich aus.</td></tr>
-<tr><td><b>P-Kanal als Alternative</b></td><td>—</td><td>P-Kanal-MOSFET braucht keinen Bootstrap (Gate wird nach unten gezogen), hat aber bei gleicher Größe den 2–3-fachen R<sub>DS(on)</sub>. Für Lastschalter bis wenige Ampere die pragmatische Lösung.</td></tr>
-</tbody>
-</table></div>
-<div class="card">
-<div class="rule"><span class="ico">✅</span><div><b>Nimm Low-Side,</b> wenn die Last isoliert ist und nur an diesem einen Kreis hängt: LED-Streifen, Lüfter, Relaisspule, Heizelement. Einfachste und billigste Lösung.</div></div>
-<div class="rule"><span class="ico">✅</span><div><b>Nimm High-Side,</b> wenn die Last eine gemeinsame Masse hat, wenn sie im Aus-Zustand wirklich spannungsfrei sein muss, oder wenn ein Mensch drankommt.</div></div>
-<div class="rule"><span class="ico">💡</span><div><b>Was ist ein Bootstrap?</b> Ein kleiner Kondensator, der in der Phase, in der der Schaltknoten auf GND liegt, über eine Diode aus der Versorgung geladen wird. Springt der Knoten dann nach oben, „reitet" die geladene Kondensatorspannung mit und liegt so <i>über</i> der Versorgung — genau das braucht das Gate. Daraus folgt: eine Halbbrücke mit Bootstrap kann <b>nicht dauerhaft 100 % einschalten</b>, weil der Kondensator sonst nie nachgeladen wird.</div></div>
-</div>
-
-<h2>Halbbrücke, H-Brücke und Totzeit</h2>
-<div class="grid2">
-<div class="card"><h3>Halbbrücke</h3><p>Ein High-Side- und ein Low-Side-MOSFET übereinander. Ihr Verbindungspunkt heißt <b>Schaltknoten</b> und wird abwechselnd auf Plus und auf Masse gelegt. Das ist der Grundbaustein <b>jedes</b> Abwärtswandlers und jeder Motorbrücke.</p></div>
-<div class="card"><h3>H-Brücke (Vollbrücke)</h3><p>Zwei Halbbrücken nebeneinander, die Last hängt dazwischen. Damit lässt sich die Stromrichtung <b>umkehren</b> → Motor vorwärts und rückwärts. Details und fertige Treiber im Abschnitt <a href="bauteile-module.html#module">Module</a>.</p></div>
-</div>
-<div class="danger-box"><p style="margin:0"><b>Shoot-Through — der Klassiker, der Brücken killt:</b> Wären beide MOSFETs gleichzeitig leitend, läge die Versorgung direkt auf Masse. Der Kurzschlussstrom zerstört beide innerhalb von Mikrosekunden. Deshalb schaltet der Treiber den einen erst <b>aus</b> und wartet eine <b>Totzeit (Dead Time)</b> von typisch 10–100 ns, bevor der andere <b>ein</b>schaltet. Diese Totzeit ist keine Feinheit, sondern überlebenswichtig — beim Selbstbau nie zwei Gates aus einem Signal ableiten, ohne sie zu verriegeln.</p></div>
-<div class="card">
-<div class="rule"><span class="ico">🔁</span><div><b>Was während der Totzeit passiert:</b> Der Spulenstrom will weiterfließen und nimmt den einzigen verbleibenden Weg — die <b>Body-Diode</b> des unteren MOSFETs. Die leitet, hat aber einen deutlich höheren Spannungsabfall (~0,7 V) als der durchgesteuerte Kanal (wenige Millivolt).</div></div>
-<div class="rule"><span class="ico">⚡</span><div><b>Synchrongleichrichtung:</b> Deshalb schaltet man den unteren MOSFET direkt danach aktiv ein. Statt 0,7 V an einer Diode fallen dann nur noch I × R<sub>DS(on)</sub> ab. Bei 20 A sind das der Unterschied zwischen 14 W und unter 1 W Verlust — genau der Grund, warum moderne Wandler statt einer Diode einen zweiten MOSFET haben.</div></div>
-</div>
-
-<h2>VRM: die Stromversorgung moderner Chips</h2>
-<p><b>VRM</b> steht für <i>Voltage Regulator Module</i> — die Baugruppe, die aus den 12 V des Netzteils die Kernspannung eines Prozessors macht. Das sind je nach Chip 0,8 bis 1,4 V, dafür bei <b>sehr</b> hohem Strom: eine CPU zieht im Boost 150–250 A, eine Grafikkarte noch mehr. Ein Linearregler würde dabei über 2 kW verheizen — es geht nur schaltend.</p>
-<svg class="sy sy-mid" style="max-width:460px" viewBox="0 0 470 192" role="img" aria-label="Blockbild einer VRM-Phase: PWM-Controller, Treiber, High-Side- und Low-Side-MOSFET, Spule, Kondensator, Last"><rect class="w" x="8" y="72" width="58" height="28" rx="3"/><text class="pin" x="37" y="90" text-anchor="middle">PWM-Ctrl</text><path class="w" d="M66,86 H82"/><path class="f" d="M82,86 L74,82 L74,90 Z"/><rect class="w" x="84" y="72" width="50" height="28" rx="3"/><text class="pin" x="109" y="90" text-anchor="middle">Treiber</text><path class="w" d="M134,80 H160 M134,92 H160 M160,80 V56 M160,92 V116"/><path class="f" d="M186,56 L176,52 L176,60 Z"/><path class="f" d="M186,116 L176,112 L176,120 Z"/><path class="w" d="M160,56 H176 M160,116 H176"/><path class="w" d="M212,20 H240"/><text class="pin" x="208" y="24" text-anchor="end">+12 V</text><path class="w" d="M226,20 V44"/><rect class="w" x="188" y="44" width="76" height="26" rx="3"/><text class="pin" x="226" y="61" text-anchor="middle">High-Side FET</text><path class="w" d="M226,70 V104"/><rect class="w" x="188" y="104" width="76" height="26" rx="3"/><text class="pin" x="226" y="121" text-anchor="middle">Low-Side FET</text><path class="w" d="M226,130 V152 M212,152 H240 M217,158 H235 M222,163 H228"/><circle class="f" cx="226" cy="87" r="3"/><text class="pin" x="182" y="90" text-anchor="end">SW</text><path class="w" d="M226,87 H288"/><path class="w" d="M288,87 a9,11 0 0 1 18,0 a9,11 0 0 1 18,0 a9,11 0 0 1 18,0"/><text class="lbl" x="315" y="72" text-anchor="middle">L</text><path class="w" d="M342,87 H388"/><circle class="f" cx="366" cy="87" r="3"/><path class="w" d="M366,87 V104 M354,104 H378 M354,112 H378 M366,112 V132 M354,132 H378 M359,138 H373 M364,143 H368"/><text class="lbl" x="386" y="100">C</text><rect class="w" x="388" y="73" width="72" height="28" rx="3"/><text class="pin" x="424" y="91" text-anchor="middle">CPU-Kern</text><text class="lbl" x="424" y="128" text-anchor="middle">1,2 V / 150 A</text><text class="lbl" x="8" y="184">SW = Schaltknoten · Treiber steuert beide Gates mit Totzeit dazwischen</text></svg>
-<h3>Was in einer Phase passiert</h3>
-<div class="card"><ol>
-<li>Der <b>PWM-Controller</b> misst die Ausgangsspannung und entscheidet, wie lange eingeschaltet werden muss.</li>
-<li>Der <b>Treiber</b> macht daraus zwei kräftige Gate-Signale — mit Totzeit dazwischen.</li>
-<li>Der <b>High-Side-FET</b> legt die 12 V an den Schaltknoten. Der Strom in der Spule <b>steigt</b>, sie speichert Energie.</li>
-<li>Der <b>Low-Side-FET</b> zieht den Schaltknoten auf Masse. Die Spule gibt ihre Energie ab, der Strom <b>fällt</b> — aber er fließt weiter, das ist der Trick.</li>
-<li><b>Spule und Kondensator</b> glätten die Rechteckpulse zu einer nahezu glatten Gleichspannung.</li>
-</ol>
-<p style="margin-bottom:0">Daraus ergibt sich die Kernformel jedes Abwärtswandlers: <span class="formula">U<sub>aus</sub> = D × U<sub>ein</sub></span>. Für 1,2 V aus 12 V heißt das <b>10 % Tastgrad</b> — der High-Side-FET ist nur ein Zehntel der Zeit an, der Low-Side-FET neun Zehntel. Deshalb ist der untere FET meist der größere oder doppelt bestückt.</p></div>
-
-<h3>Warum mehrere Phasen?</h3>
-<div class="card">
-<p>Ein Mainboard mit „12+2 Phasen" hat zwölf solcher Baugruppen für den CPU-Kern, die <b>zeitversetzt</b> schalten. Das bringt drei Dinge:</p>
+<h2>So wirkt PWM</h2>
+<Regler rechner="pwm" titel="Einschaltzeit verändern" felder={[
+  { k: "d", label: "Eingeschaltet (Tastgrad)", min: 0, max: 100, step: 5, wert: 25, einheit: "%" },
+  { k: "u", label: "Versorgung", min: 3, max: 24, step: 1, wert: 12, einheit: "V" },
+]}>
+<svg class="dg k" viewBox="0 0 350 124" role="img" aria-label="Rechtecksignal, das schnell ein- und ausschaltet, mit gestricheltem Mittelwert">
+<path class="gd" d="M40 20h300" /><path class="w" d="M40 10v90h305" />
+<path class="acc" data-r="welle" d="M40 100V20h15V100h45V20h15V100h45V20h15V100h45V20h15V100h45V20h15V100h45" />
+<path class="hel" data-r="mittel" style="stroke-dasharray:6 5" d="M40 80h300" />
+<text class="en" x="34" y="25" style="font-size:14px">an</text><text class="en" x="34" y="104" style="font-size:14px">aus</text><text class="l en" x="345" y="119" style="font-size:14px">gestrichelt: Mittelwert</text>
+</svg>
+</Regler>
 <ul>
-<li><b>Strom aufteilen:</b> 150 A auf zwölf Phasen sind ~12 A pro MOSFET und Spule statt einer unbaubaren Einzelstufe.</li>
-<li><b>Wärme verteilen:</b> zwölf warme Bauteile statt eines glühenden.</li>
-<li><b>Weniger Restwelligkeit:</b> weil die Phasen versetzt arbeiten, überlappen sich ihre Stromwellen und heben sich teilweise auf — die Ausgangsspannung wird glatter bei kleineren Kondensatoren.</li>
+<li><b>Warum kaum Wärme entsteht:</b> Ein offener Schalter führt keinen Strom, an einem geschlossenen fällt fast keine Spannung ab. Verluste gibt es nur beim Umschalten.</li>
+<li><b>Vorsicht bei Widerständen:</b> Die Last bekommt volle Spannung in Stößen. Die Leistung ist Tastgrad × U² / R, nicht mit dem Mittelwert gerechnet.</li>
+<li><b>Motor und Spule</b> glätten den Strom selbst. Bei einer LED mittelt das Auge.</li>
 </ul>
-<p style="margin-bottom:0">Das „+2" steht für die Nebenspannungen (SoC, Speichercontroller). Achtung beim Marketing: manche Boards verdoppeln nur die MOSFETs pro Phase und zählen das als eigene Phase.</p>
-</div>
 
-<p class="note">Jeder VRM-Fehlermodus hat ein eigenes Messbild — die Messbilder der VRM-Fehler stehen im Abschnitt <a href="messen-fehlersuche.html#fehlersuche">Fehlersuche</a>.</p>
+<h2>Welche Frequenz</h2>
+<Wahl zeilen={[
+  { wenn: "LED dimmen", dann: "200 Hz bis 20 kHz", warum: "Unter 100 Hz flimmert es, in Videos auch noch bei einigen hundert Hertz" },
+  { wenn: "Motor, Lüfter", dann: "20 bis 25 kHz", warum: "Zwischen 1 und 15 kHz pfeift die Wicklung" },
+  { wenn: "Heizung, Peltier, Pumpe", dann: "1 bis 100 Hz", warum: "Träge. Schneller bringt nur Verluste" },
+  { wenn: "Schaltregler", dann: "300 kHz bis 2 MHz", warum: "Je schneller, desto kleiner die Spule, aber mehr Schaltverluste" },
+  { wenn: "Digitaler Audioverstärker (Class D)", dann: "250 bis 500 kHz", warum: "Weit über dem Hörbaren" },
+]} />
+<figure>
+<svg class="dg k" viewBox="0 0 360 168" role="img" aria-label="Servo-Signal: Ein Puls alle 20 Millisekunden, 1 Millisekunde heißt links, 1,5 Mitte, 2 rechts">
+{[[1, "links"], [1.5, "Mitte"], [2, "rechts"]].map(([ms, n], i) => (
+  <g><path class="acc" d={`M70 ${36 + i * 44}V${12 + i * 44}h${ms * 40}v24H330V${12 + i * 44}h14`} /><text x="0" y={32 + i * 44} style="font-size:14px">{n}</text><text class="l" x={80 + ms * 40} y={28 + i * 44} style="font-size:14px">{String(ms).replace(".", ",")} ms</text></g>
+))}
+<path class="wt" d="M70 142h260M70 138v8M330 138v8" /><text class="mi" x="200" y="160" style="font-size:14px">20 ms</text>
+</svg>
+<figcaption>Ein Servo nutzt PWM anders: Die Länge des Pulses gibt die Stellung vor, nicht die Leistung. Ein Puls kommt 50-mal pro Sekunde. Nicht maßstäblich.</figcaption>
+</figure>
 
-<h2>Wandler-Typen im Vergleich</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th>Typ</th><th>Kann</th><th>Wirkungsgrad</th><th>Sauberkeit</th><th>Wann nehmen</th></tr></thead>
-<tbody>
-<tr><td><b>Linearregler / LDO</b><br><span class="note" style="font-style:normal">AMS1117, LM317, MCP1700</span></td><td>nur herunter</td><td>U<sub>aus</sub>/U<sub>ein</sub> — bei 12 V → 3,3 V nur 28 %</td><td><b>sehr sauber</b>, kein Schaltrauschen</td><td>Kleine Ströme und geringe Differenz; überall dort, wo Rauschen stört (Analogteil, Sensor, Funk, Audio)</td></tr>
-<tr><td><b>Abwärtswandler (Buck)</b><br><span class="note" style="font-style:normal">MP1584, LM2596, TPS5430</span></td><td>nur herunter</td><td>85–95 %</td><td>Restwelligkeit im mV-Bereich</td><td>Der Standard, sobald mehr als ein paar hundert mA fließen oder die Differenz groß ist</td></tr>
-<tr><td><b>Aufwärtswandler (Boost)</b><br><span class="note" style="font-style:normal">MT3608, TPS61088</span></td><td>nur hinauf</td><td>80–92 %</td><td>Restwelligkeit höher als beim Buck</td><td>Aus einer Zelle 5 V machen, LED-Ketten, Anzeigen mit höherer Spannung</td></tr>
-<tr><td><b>Buck-Boost / SEPIC</b></td><td>hinauf <b>und</b> herunter</td><td>80–90 %</td><td>mittel</td><td>Wenn die Eingangsspannung über den Sollwert wandert — Akkubetrieb: 4,2 V voll, 3,0 V leer, Ausgang 3,3 V</td></tr>
-<tr><td><b>Ladungspumpe</b></td><td>verdoppeln oder invertieren, kleine Ströme</td><td>je nach Typ</td><td>mittel</td><td>Wenn nur wenige mA gebraucht werden und keine Spule aufs Board passt — z. B. negative Hilfsspannung</td></tr>
-<tr><td><b>Sperrwandler (Flyback), isoliert</b></td><td>herunter/hinauf, galvanisch getrennt</td><td>75–90 %</td><td>mittel</td><td>Überall dort, wo Netzspannung im Spiel ist — genau das steckt in jedem Steckernetzteil</td></tr>
-</tbody>
-</table></div>
-<div class="kurz"><div><b>Die Faustregel:</b> Verlustleistung eines LDO ist <span class="formula">P = (U<sub>ein</sub> − U<sub>aus</sub>) × I</span>. Ein AMS1117 an 12 V, der 3,3 V bei 500 mA liefert, verheizt <b>4,35 W</b> — das ist ohne Kühlkörper der sichere Hitzetod. Bei derselben Aufgabe verliert ein Buck-Wandler etwa 0,2 W. Umgekehrt: für 3,3 V aus 5 V bei 50 mA ist der LDO mit 85 mW Verlust die einfachere, ruhigere Wahl.</div></div>
+<h2>Masse schalten oder Plus schalten</h2>
+<div class="bilder">
+<Schaltung breite={280} hoehe={214} titel="Low-Side: Die Last hängt an Plus, ein N-Kanal-MOSFET schaltet sie nach Masse" teile={[
+  plus(130, 34, "12 V"), leitung("M130 34v16M130 90v25M130 165v10"), kasten(98, 50, 64, 40, "Last"), nmos(90, 140), masse(130, 175), leitung("M60 140h30"), text(52, 145, "Pin", "e"), text(146, 145, "N-Kanal"),
+]}><b>Low-Side: Masse schalten</b>Einfach, ein Logic-Level-MOSFET am Pin reicht. Die Last bleibt auch ausgeschaltet an 12 V.</Schaltung>
+<Schaltung breite={280} hoehe={234} titel="High-Side: Ein P-Kanal-MOSFET sitzt zwischen Plus und Last, ein kleiner N-Kanal-MOSFET zieht sein Gate nach Masse" teile={[
+  plus(190, 34, "12 V"), leitung("M190 34v21M190 105v25M190 170v8M190 44H90M90 94h40v-14h20M90 94v31M90 175v3"), knoten(190, 44), knoten(90, 94), widerstand(90, 44, "u"), pmos(150, 80), kasten(158, 130, 64, 40, "Last"), masse(190, 178), nmos(50, 150), masse(90, 178), text(44, 155, "Pin", "e"), text(74, 74, "10 kΩ", "e"), text(204, 85, "P-Kanal"),
+]}><b>High-Side: Plus schalten</b>Ein kleiner N-Kanal zieht das Gate nach unten. Der P-Kanal muss am Gate die volle Versorgung aushalten (V<sub>GS</sub> im Datenblatt), sonst schützt ihn eine Z-Diode.</Schaltung>
+</div>
+<Wahl zeilen={[
+  { wenn: "LED-Streifen, Lüfter, Relais, Heizung", dann: "Low-Side", warum: 'Fertige Schaltung mit Diode: <a href="#lasten">Lasten schalten</a>' },
+  { wenn: "Gerät mit Datenleitung oder USB, Metallgehäuse an Masse", dann: "High-Side", warum: "Sonst fließt der Strom über die Datenleitung oder das Gehäuse und es geht nicht richtig aus" },
+  { wenn: "Die Last soll wirklich spannungsfrei sein", dann: "High-Side" },
+  { wenn: "High-Side bis wenige Ampere", dann: "P-Kanal-MOSFET", warum: "Bei gleicher Größe hat er den zwei- bis dreifachen Widerstand" },
+  { wenn: "High-Side mit viel Strom oder schneller PWM", dann: "Fertiger High-Side-Treiber mit N-Kanal", warum: "Das Gate muss dann über der Versorgung liegen. Der Treiber erzeugt diese Spannung" },
+]} />
+<p><b>MOSFET wird heiß?</b> Bei langsamer PWM fast immer zu wenig Spannung am Gate, er schaltet nur halb ein: P = I² × R<sub>DS(on)</sub>. Bei schneller PWM lädt der Treiber das Gate zu langsam um. Ein Typ mit kleiner Gate-Ladung Q<sub>g</sub> oder ein stärkerer Treiber hilft.</p>
 
-<h2>Die Spule (Induktivität) im Detail</h2>
-<p>Der Kondensator wehrt sich gegen <b>Spannungs</b>änderungen, die Spule gegen <b>Strom</b>änderungen. Genau das macht sie zum Herzstück jedes Schaltreglers: sie sorgt dafür, dass der Strom weiterfließt, auch wenn der Schalter längst offen ist.</p>
-<div class="card">
-<p><b>Das Grundgesetz:</b> <span class="formula">U = L × ΔI/Δt</span> — versucht man, den Strom durch eine Spule schnell zu ändern, entsteht eine Gegenspannung. Je abrupter die Änderung, desto höher die Spannung.</p>
-<p style="margin-bottom:0">Deshalb gehört an jede geschaltete Spule eine <b>Freilaufdiode</b> (warum und wie: Tab <a href="#signale">Signale &amp; Schaltungstechnik</a>) — im Schaltregler ist genau derselbe Effekt der Nutzeffekt.</p>
+<h2>H-Brücke: Motor vor und zurück</h2>
+<div class="bilder">
+<Schaltung breite={280} hoehe={190} titel="H-Brücke, vorwärts: Schalter links oben und rechts unten geschlossen" teile={bruecke(true)}><b>Vorwärts</b>Links oben und rechts unten sind zu.</Schaltung>
+<Schaltung breite={280} hoehe={190} titel="H-Brücke, rückwärts: Schalter rechts oben und links unten geschlossen" teile={bruecke(false)}><b>Rückwärts</b>Rechts oben und links unten sind zu. Der Strom fließt andersherum durch den Motor.</Schaltung>
 </div>
-<h3>Die Kennwerte, auf die es ankommt</h3>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th>Kennwert</th><th>Was er bedeutet</th><th>Was passiert, wenn man ihn ignoriert</th></tr></thead>
-<tbody>
-<tr><td><b>L</b> — Induktivität in µH/mH</td><td>Wie stark sie sich gegen Stromänderungen wehrt</td><td>Zu klein: hohe Stromwelligkeit, laute Wandler. Zu groß: träge Regelung, mehr Kupferverluste.</td></tr>
-<tr><td><b>I<sub>sat</sub></b> — Sättigungsstrom</td><td>Ab hier <b>sättigt der Kern</b> und die Induktivität bricht ein</td><td><b>Der gefährlichste Wert.</b> Über I<sub>sat</sub> wirkt die Spule fast nur noch wie ein Draht, der Strom schießt hoch und zerstört den MOSFET. Passiert schlagartig, nicht allmählich.</td></tr>
-<tr><td><b>I<sub>rms</sub></b> — Dauerstrom</td><td>Thermische Grenze durch den Drahtwiderstand</td><td>Sie wird langsam heiß, Isolation und Kern altern.</td></tr>
-<tr><td><b>DCR</b> — Gleichstromwiderstand</td><td>Widerstand des Wickeldrahts (mΩ)</td><td>Direkter Wirkungsgradverlust: P = I² × DCR. Bei 10 A machen 20 mΩ schon 2 W aus.</td></tr>
-<tr><td><b>SRF</b> — Eigenresonanzfrequenz</td><td>Darüber verhält sie sich wie ein Kondensator</td><td>Der Filter wirkt oberhalb nicht mehr — für die Störfrequenz muss die SRF passen.</td></tr>
-<tr><td><b>Geschirmt / ungeschirmt</b></td><td>Ob der Kern das Magnetfeld einschließt</td><td>Ungeschirmt strahlt ein und aus — neben empfindlicher Analogtechnik oder Funk stört das messbar.</td></tr>
-</tbody>
-</table></div>
-<h3>Die drei Bauformen, die dir begegnen</h3>
-<div class="grid2">
-<div class="card"><h3>Leistungsdrossel (Power Inductor)</h3><p>Der dicke, meist quadratische Klotz neben den MOSFETs — in Wandlern und VRMs. Typisch 0,1–47 µH bei mehreren Ampere. Erkennbar an der geschirmten Bauform und dem sichtbaren dicken Draht.</p></div>
-<div class="card"><h3>Ferritperle (Ferrite Bead)</h3><p>Sieht aus wie ein Widerstand, wird aber <b>nicht in Henry angegeben, sondern in Ohm bei 100 MHz</b> (z. B. „600 Ω @ 100 MHz"). Sie bremst gezielt Hochfrequenzstörungen und lässt Gleichstrom durch. Standard zwischen digitaler und analoger Versorgung.</p></div>
-<div class="card"><h3>Stromkompensierte Drossel</h3><p>Zwei gegenläufige Wicklungen auf einem Kern. Nutzsignal geht durch, gleichphasige Störungen (Gleichtakt) werden gedämpft. Zu finden in Netzteil-Eingängen und auf Datenleitungen wie USB und CAN.</p></div>
-<div class="card"><h3>Messen und prüfen</h3><p>Ein Multimeter zeigt an einer Spule nur den <b>Drahtwiderstand</b> (oft unter 1 Ω) — das sagt nichts über die Induktivität. Für den echten Wert braucht es einen <a href="messen-fehlersuche.html#lcrp1">LCR-Tester</a>. Eine durchgebrannte Drossel misst OL, eine kurzgeschlossene Windung bemerkt man am Multimeter praktisch nie.</p></div>
-</div>
-
-<h2>Kondensatoren im Schaltregler</h2>
-<div class="card">
-<div class="rule"><span class="ico">🔵</span><div><b>Eingangskondensator:</b> puffert die harten Stromimpulse, die der High-Side-FET aus der Zuleitung reißt. Fehlt er oder ist er zu weit weg, schwingt die Versorgung und der ganze Aufbau stört.</div></div>
-<div class="rule"><span class="ico">🟢</span><div><b>Ausgangskondensator:</b> glättet die Restwelligkeit und fängt Lastsprünge ab, bis die Regelung nachzieht.</div></div>
-<div class="rule"><span class="ico">📉</span><div><b>ESR</b> (Ersatz-Serienwiderstand): der unvermeidliche Innenwiderstand — er bestimmt, wie viel Welligkeit übrig bleibt und wie warm der Kondensator wird. Warum alternde Elkos genau daran sterben und wie man ESR misst: Tab <a href="messen-fehlersuche.html#lcrp1">Komponententester</a>.</div></div>
-<div class="rule"><span class="ico">⚠️</span><div><b>Der DC-Bias-Effekt bei Keramikkondensatoren:</b> Ein MLCC mit X5R/X7R verliert unter Gleichspannung dramatisch an Kapazität. Ein 10-µF-Typ für 6,3 V hat an 5 V real oft nur noch 2–4 µF. Wer nach Aufdruck rechnet, baut Wandler, die unter Last instabil werden. Gegenmittel: höhere Spannungsfestigkeit oder größere Bauform wählen — <b>C0G/NP0</b> ist frei davon, gibt es aber nur in kleinen Werten.</div></div>
-</div>
+<div class="stop"><b>Nie zwei Schalter auf derselben Seite gleichzeitig schließen.</b> Das ist ein Kurzschluss und zerstört beide in Mikrosekunden. Treiber warten beim Umschalten 10 bis 100 ns, die Totzeit. Fertige Treiber wie <a href="bauteile-module.html#module">TB6612 oder DRV8871</a> machen das selbst.</div>
+<ul>
+<li><b>Halbbrücke</b> heißt eine Seite davon. Sie steckt auch in jedem <a href="#wandler">Abwärtswandler</a>.</li>
+<li><b>Body-Diode:</b> In jedem MOSFET steckt eine Diode. In der Totzeit fließt der Motorstrom durch sie weiter, dabei fallen etwa 0,7 V ab. Bei 20 A wären das 14 W, durch einen eingeschalteten MOSFET mit 2 mΩ nur 0,8 W. Darum schaltet der Treiber danach sofort den passenden MOSFET ein.</li>
+<li><b>Bootstrap:</b> Viele Treiber versorgen das obere Gate aus einem kleinen Kondensator. Der lädt nur nach, wenn unten eingeschaltet ist. Dauerhaft 100 % geht damit nicht.</li>
+</ul>

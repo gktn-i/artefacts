@@ -1,141 +1,64 @@
 ---
-import "../_mecha.css";
+import "./_style.css";
+/* gr: klein, mittel, gross · th: Themen für den Filter */
+const L = (url, t) => `<a href="${url}">${t}</a>`;
+const projekte = [
+  ["Blinklicht mit Taster", "2 h", "klein chip", "Ein Druck schaltet genau einmal um, nicht dreimal.", "Board, LED, 220 Ω, Taster, Steckbrett", L("#signale", "Pull-up und Entprellen")],
+  ["Spannung mit dem Chip messen", "2 h", "klein chip messen", "Der Wert stimmt auf 2 % mit dem Multimeter überein.", "Zwei Widerstände, Board, Multimeter", L("#analog", "Teiler und ADC")],
+  ["Temperaturanzeige", "3 h", "klein chip messen", "Der Wert ist glaubhaft und steigt beim Anhauchen.", "BME280 oder DS18B20, OLED 128×64, Board", L("#busse", "I²C anschließen")],
+  ["Lastschalter mit MOSFET", "3 h", "klein strom", "Der MOSFET bleibt bei voller Last kalt, der Chip stürzt beim Abschalten nicht ab.", "IRLZ44N oder AO3400, Motor oder LED-Streifen, Diode, eigenes Netzteil", L("#lasten", "Lasten schalten")],
+  ["LED-Dimmer", "3 h", "klein chip strom", "Lässt sich auch ganz dunkel fein einstellen. Dafür die Helligkeit über eine Gamma-Kurve rechnen.", "LED-Streifen, MOSFET, Poti oder Drehgeber EC11", L("#leistung", "PWM")],
+  ["Schaltung auf Lochraster löten", "4 h", "klein", "Übersteht einen Sturz vom Tisch.", "Lochrasterplatine, Buchsenleisten, Draht", L("loeten-referenz.html#tht", "Bedrahtet löten")],
+  ["Sensor mit Batterie", "4 h", "klein chip messen strom", "Gemessene und gerechnete Laufzeit liegen höchstens 20 % auseinander.", "Board mit Deep Sleep, Batteriehalter, Multimeter mit µA-Bereich", L("embedded-firmware.html#strom", "Stromsparen")],
+  ["Messwerte ins Netz", "5 h", "klein chip messen", "Nach einem Neustart kommt der Wert von selbst wieder.", "ESP32, MQTT-Broker, Node-RED oder Home Assistant", L("homeserver-101.html#tcp-ip", "Netzwerk")],
+  ["Datenlogger", "2 Wochenenden", "mittel chip messen", "Läuft vier Wochen und übersteht Stromausfall beim Schreiben.", "Sensoren, Echtzeituhr, SD-Karte oder Flash, Akku mit Ladeschaltung, Gehäuse", L("embedded-firmware.html#strom", "Stromsparen")],
+  ["CAN-Bus zwischen zwei Geräten", "2 Wochenenden", "mittel chip", "Ein abgezogenes Kabel wird in 200 ms erkannt, alles geht in einen sicheren Zustand.", "Zwei Controller, zwei Transceiver, zwei mal 120 Ω", L("#can", "CAN")],
+  ["Temperaturregelung mit PID", "2 bis 3 Wochenenden", "mittel chip strom", "30 K höher ohne Überschwingen, danach weniger als 1 K daneben. Sensorausfall schaltet die Heizung ab.", "Heizelement, Fühler, MOSFET oder SSR, Display, Drehgeber", L("regelung-antriebe.html#pid", "PID einstellen")],
+  ["Achse mit Schrittmotor", "2 bis 3 Wochenenden", "mittel motor", "Stimmt nach 100 Fahrten noch auf einen Schritt genau.", "NEMA 17, TMC2209, Linearführung, Endschalter", L("regelung-antriebe.html#treiber", "Motortreiber")],
+  ["Eigenes Messgerät", "3 Wochenenden", "mittel messen", "Auf 0,1 % gleich mit einem guten Vergleichsgerät.", "Präzisionsreferenz, Instrumentenverstärker, Delta-Sigma-Wandler", L("regelung-antriebe.html#messkette", "Messkette")],
+  ["Labornetzteil", "3 bis 4 Wochenenden", "mittel strom messen", "Ein Kurzschluss am Ausgang wird begrenzt, nichts schwingt oder wird heiß.", "Schaltregler davor, lineare Endstufe, Shunt, Anzeige", L("elektronik-theorie.html#opv", "Operationsverstärker")],
+  ["Balancierender Roboter", "3 bis 5 Wochenenden", "mittel motor chip", "Steht drei Minuten frei und fängt sich nach einem Stoß.", "Zwei Motoren mit Encoder, Lagesensor (IMU), Treiber, Akku", L("regelung-antriebe.html#pid", "PID einstellen")],
+  ["Eigener Abwärtswandler", "1 bis 2 Monate", "gross strom", "Läuft stabil auf eigener Platine, gemessen mit dem Oszilloskop.", "Controller-Chip, MOSFETs, Spule, Oszilloskop", L("#wandler", "Spannung wandeln")],
+  ["FPGA mit eigener Schnittstelle", "1 bis 2 Monate", "gross chip", "Ein Anschluss, den es fertig nicht gibt.", "Board mit iCE40 oder ECP5, Yosys", L("elektronik-theorie.html#timing", "Timing")],
+  ["Akku-Überwachung (BMS)", "2 Monate", "gross strom messen", "Mehrere Zellen werden gemessen, angeglichen und bei Fehler getrennt.", "Zellen, Messchip, dazu immer ein fertiger Schutzbaustein als zweite Sicherung", L("elektronik-theorie.html#versorgung", "Versorgung")],
+  ["Gerät mit sicheren Updates", "2 Monate", "gross chip", "Prüft die Signatur und startet auch nach abgebrochenem Update.", "Zephyr, MCUboot, Update-Server", L("embedded-firmware.html#speicherbild", "Bootloader")],
+  ["Regelung für BLDC-Motor (FOC)", "2 bis 3 Monate", "gross motor strom", "Motor läuft ruhig mit 10 bis 20 kHz Regeltakt.", "BLDC-Motor, Treiberboard, Encoder, Strommessung. Einstieg mit SimpleFOC", L("regelung-antriebe.html#motoren", "Motoren")],
+  ["CNC-Fräse", "3 bis 6 Monate", "gross motor", "Drei Achsen mit GRBL oder LinuxCNC, Endschaltern und Not-Halt.", "Schrittmotoren, Führungen, Spindel, steifer Rahmen", L("mechanik.html#lager", "Lager und Führungen")],
+  ["Roboterarm", "4 bis 6 Monate", "gross motor chip", "Drei bis sechs Achsen fahren eine geplante Bahn.", "Motoren mit Encoder, Treiber, Getriebe mit wenig Spiel", L("robotik.html#robotik", "Robotik")],
+];
+const filter = [["all", "Alle"], ["klein", "Ein Abend"], ["mittel", "Wochenenden"], ["gross", "Monate"], ["chip", "Mikrocontroller"], ["messen", "Messen"], ["motor", "Motor"], ["strom", "Leistung und Akku"]];
 ---
+<div class="kurz"><b>Fang mit einem Projekt an, das an einen Abend passt.</b> Bei jedem steht ein Ziel dabei, an dem du merkst, ob es wirklich funktioniert.</div>
 
-<div class="kurz"><b>Projektideen, sortiert nach Aufwand.</b> Jede nennt Material, Themen und ein Ziel, an dem man prüfen kann, ob es funktioniert. Der Ablauf dahinter steht unter <a href="#vorgehen">Vom Einfall zum Gerät</a>.</div>
-
-<h2>Klein: ein Abend bis ein Wochenende</h2>
-<div class="grid2">
-  <div class="card"><div class="ch"><span>Blinklicht mit Taster</span><span class="n">2 h</span></div>
-    <div class="cd"><b>Ziel:</b> Ein Tastendruck löst genau einen Zustandswechsel aus — nicht drei.</div>
-    <div class="cd"><b>Material:</b> Controller-Board, LED, 220 Ω, Taster, Steckbrett.</div>
-    <div class="cd"><b>Themen:</b> GPIO, Pull-Widerstand, Entprellung, Vorwiderstand rechnen → <a href="#grundlagen">Grundlagen</a></div>
+<div data-scope>
+  <div class="controls" role="group" aria-label="Projekte filtern">
+    {filter.map(([k, t]) => <button type="button" data-filter={k} class={k === "all" ? "active" : ""}>{t}</button>)}
   </div>
-  <div class="card"><div class="ch"><span>Temperaturanzeige</span><span class="n">3 h</span></div>
-    <div class="cd"><b>Ziel:</b> Wert ist plausibel und ändert sich beim Anhauchen.</div>
-    <div class="cd"><b>Material:</b> BME280 oder DS18B20, OLED 128×64, Board.</div>
-    <div class="cd"><b>Themen:</b> I²C, Sensorbibliothek, Display → <a href="#protokolle">Protokolle &amp; Busse</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>Lastschalter mit MOSFET</span><span class="n">3 h</span></div>
-    <div class="cd"><b>Ziel:</b> MOSFET bleibt bei Volllast kalt, Controller stürzt beim Abschalten nicht ab.</div>
-    <div class="cd"><b>Material:</b> IRLZ44N oder AO3400, Motor oder LED-Streifen, Freilaufdiode, separate Versorgung.</div>
-    <div class="cd"><b>Themen:</b> Warum ein GPIO keine Last treibt, Logic-Level-MOSFET, Freilaufdiode → <a href="elektronik-theorie.html#transistoren">Transistoren</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>Spannungsteiler als Messeingang</span><span class="n">2 h</span></div>
-    <div class="cd"><b>Ziel:</b> ADC-Messung stimmt mit dem Multimeter auf 2 % überein — und du kannst die Abweichung erklären.</div>
-    <div class="cd"><b>Material:</b> Zwei Widerstände, Board, Multimeter.</div>
-    <div class="cd"><b>Themen:</b> ADC, Referenz, Teiler dimensionieren, Messfehler → <a href="elektronik-theorie.html#gleichstrom">Gleichstromkreis</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>PWM-Dimmer</span><span class="n">3 h</span></div>
-    <div class="cd"><b>Ziel:</b> Dimmung ist auch im unteren Bereich fein — dafür braucht es eine Gamma-Kurve.</div>
-    <div class="cd"><b>Material:</b> LED-Streifen, MOSFET, Potentiometer oder Drehgeber (EC11).</div>
-    <div class="cd"><b>Themen:</b> Timer, PWM, Tastverhältnis vs. Helligkeit → <a href="embedded-firmware.html#peripherie">Peripherie</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>Lochraster-Aufbau</span><span class="n">4 h</span></div>
-    <div class="cd"><b>Ziel:</b> Der Aufbau übersteht einen Sturz vom Tisch, alle Lötstellen glänzen.</div>
-    <div class="cd"><b>Material:</b> Lochrasterplatine, Buchsenleisten, Draht, eine bestehende Schaltung.</div>
-    <div class="cd"><b>Themen:</b> Löten, Verdrahtung planen, Zugentlastung → <a href="loeten-referenz.html#tht">THT löten</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>Batteriebetrieb</span><span class="n">4 h</span></div>
-    <div class="cd"><b>Ziel:</b> Gemessener Mittelstrom stimmt mit der Laufzeitrechnung auf 20 % überein.</div>
-    <div class="cd"><b>Material:</b> Board mit Deep-Sleep, Batteriehalter, Multimeter mit µA-Bereich.</div>
-    <div class="cd"><b>Themen:</b> Schlafmodi, Aufwachquellen, Strom messen → <a href="embedded-firmware.html#strom">Stromsparen</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>Messwerte ins Netz</span><span class="n">5 h</span></div>
-    <div class="cd"><b>Ziel:</b> Der Wert erscheint nach einem Geräteneustart automatisch wieder.</div>
-    <div class="cd"><b>Material:</b> ESP32, MQTT-Broker, Node-RED oder Home Assistant.</div>
-    <div class="cd"><b>Themen:</b> WLAN, MQTT, JSON, Visualisierung → <a href="homeserver-101.html#tcp-ip">Netzwerke</a></div>
+  <p class="note" data-count aria-live="polite"></p>
+  <div class="grid2" data-list="Projekten">
+    {projekte.map(([name, zeit, cat, ziel, material, mehr]) => (
+      <div class="card" data-item data-cat={cat}>
+        <div class="ch"><span>{name}</span><span class="n">{zeit}</span></div>
+        <div class="cd"><b>Geschafft, wenn:</b> {ziel}</div>
+        <div class="cd"><b>Du brauchst:</b> {material}</div>
+        <div class="cd" set:html={`<b>Dazu:</b> ${mehr}`} />
+      </div>
+    ))}
   </div>
 </div>
-<div class="tip"><b>Ab dem zweiten Projekt:</b> strukturierte UART-Diagnoseausgabe mit Zeitstempel und Log-Stufen einbauen — zwei Stunden Aufwand, zahlt sich bei jeder Fehlersuche aus. Und nach jedem Projekt fünf Zeilen notieren: Ziel, was länger dauerte, was du anders machen würdest.</div>
 
-<h2>Mittel: ganze Geräte an mehreren Wochenenden</h2>
-<div class="grid2">
-  <div class="card"><div class="ch"><span>Temperaturregelung mit PID</span><span class="n">2–3 WE</span></div>
-    <div class="cd"><b>Ziel:</b> Sollwertsprung um 30 K ohne Überschwingen, bleibende Abweichung unter 1 K.</div>
-    <div class="cd"><b>Material:</b> Heizelement, Temperatursensor, MOSFET oder SSR, Display, Drehgeber.</div>
-    <div class="cd"><b>Themen:</b> Sprungversuch, Streckenparameter, Anti-Windup, Sensorausfall-Verhalten → <a href="regelung-antriebe.html#pid">PID</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>Labornetzteil mit Strombegrenzung</span><span class="n">3–4 WE</span></div>
-    <div class="cd"><b>Ziel:</b> Kurzschluss am Ausgang wird sauber begrenzt — nichts wird heiß, nichts schwingt.</div>
-    <div class="cd"><b>Material:</b> Schaltregler-Vorstufe, Linearendstufe, Shunt, Anzeige.</div>
-    <div class="cd"><b>Themen:</b> OPV in der Praxis, zwei Regelschleifen, Verlustleistung, Kühlung → <a href="elektronik-theorie.html#opv">Operationsverstärker</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>Schrittmotor-Achse</span><span class="n">2–3 WE</span></div>
-    <div class="cd"><b>Ziel:</b> Nach 100 Fahrten hin und zurück stimmt die Position auf einen Schritt genau.</div>
-    <div class="cd"><b>Material:</b> NEMA-17, TMC2209, Linearführung, Endschalter.</div>
-    <div class="cd"><b>Themen:</b> Rampen, Referenzfahrt, Schrittverlust, Stromeinstellung → <a href="regelung-antriebe.html#treiber">Motortreiber</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>Datenlogger im Langzeitbetrieb</span><span class="n">2 WE</span></div>
-    <div class="cd"><b>Ziel:</b> Läuft vier Wochen ohne Eingriff und übersteht einen Spannungsausfall beim Schreiben.</div>
-    <div class="cd"><b>Material:</b> Sensoren, Echtzeituhr, SD-Karte oder Flash, Batterie mit Ladeschaltung, Gehäuse.</div>
-    <div class="cd"><b>Themen:</b> Stromsparen, ausfallsicheres Dateisystem, Zeitstempel → <a href="embedded-firmware.html#strom">Stromsparen</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>Selbstbalancierender Roboter</span><span class="n">3–5 WE</span></div>
-    <div class="cd"><b>Ziel:</b> Steht drei Minuten frei und fängt sich nach einem leichten Stoß.</div>
-    <div class="cd"><b>Material:</b> Zwei Motoren mit Encoder, IMU, Treiber, Akku, Rahmen.</div>
-    <div class="cd"><b>Themen:</b> Instabile Strecke, Sensorfusion, Kaskadenregelung → <a href="regelung-antriebe.html#messkette">Messkette</a>, <a href="regelung-antriebe.html#pid">PID</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>CAN-Bus zwischen zwei Baugruppen</span><span class="n">2 WE</span></div>
-    <div class="cd"><b>Ziel:</b> Ein abgezogenes Kabel wird binnen 200 ms erkannt und führt in einen definierten sicheren Zustand.</div>
-    <div class="cd"><b>Material:</b> Zwei Controller mit CAN-Transceiver, Abschlusswiderstände.</div>
-    <div class="cd"><b>Themen:</b> Differentielle Übertragung, Arbitrierung, Protokollentwurf → <a href="#protokolle">Bussysteme</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>Eigenes Messgerät</span><span class="n">3 WE</span></div>
-    <div class="cd"><b>Ziel:</b> Übereinstimmung mit einem Referenzgerät auf 0,1 % über den ganzen Bereich.</div>
-    <div class="cd"><b>Material:</b> Präzisionsreferenz, Instrumentenverstärker, Delta-Sigma-Wandler.</div>
-    <div class="cd"><b>Themen:</b> Fehlerbudget, Rauschen, Drift, Kalibrieren → <a href="regelung-antriebe.html#messkette">Messkette</a></div>
-  </div>
-</div>
-<p class="note">Typisch für diese Größe: mehrere Baugruppen, Fehlerfälle als Teil der Aufgabe, Mechanik als begrenzender Faktor. Realistisch: die Hälfte der Zeit ist Fehlersuche, mindestens ein Bauteil stirbt (zwei kaufen), und erst die zweite Version ist die gute.</p>
-
-<h2>Groß: ein Monat und mehr</h2>
-<p>Zerlegen in lauffähige Zwischenstände, das Risiko zuerst prüfen, fertige Bausteine nutzen. Mehr dazu steht unter <a href="#vorgehen">Vom Einfall zum Gerät</a>.</p>
-<div class="grid2">
-  <div class="card"><div class="ch"><span>Eigener Abwärtswandler</span><span class="n">1–2 Monate</span></div>
-    <div class="cd"><b>Ziel:</b> Buck-Regler mit externem Schalter, eigenem Layout und gemessenem Regelverhalten.</div>
-    <div class="cd"><b>Material:</b> Controller-IC, Spule, eigene Platine — ohne Oszilloskop nicht sinnvoll.</div>
-    <div class="cd"><b>Themen:</b> Magnetik, heiße Schleife im Layout, Kompensation → <a href="elektronik-theorie.html#wandler">Wandler</a>, <a href="leiterplatte-kicad.html#layout">Layout</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>BLDC-Regelung mit FOC</span><span class="n">2–3 Monate</span></div>
-    <div class="cd"><b>Ziel:</b> Dreiphasige Endstufe mit feldorientierter Regelung bei 10–20 kHz Regeltakt.</div>
-    <div class="cd"><b>Material:</b> BLDC-Motor, Endstufe oder fertiges Treiberboard, Encoder, Strommessung; Einstieg über SimpleFOC.</div>
-    <div class="cd"><b>Themen:</b> Leistungselektronik, PWM-synchrone Strommessung, Koordinatentransformation → <a href="regelung-antriebe.html#motoren">Motoren</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>CNC-Portalachse oder Fräse</span><span class="n">3–6 Monate</span></div>
-    <div class="cd"><b>Ziel:</b> Drei Achsen unter GRBL oder LinuxCNC, mit Endschaltern und Not-Halt.</div>
-    <div class="cd"><b>Material:</b> Schrittmotoren, Führungen, Spindel, stabiler Rahmen.</div>
-    <div class="cd"><b>Themen:</b> Steifigkeit, Spiel, Resonanzen — Mechanik wird zum bestimmenden Faktor → <a href="mechanik.html#lager">Lager &amp; Führungen</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>FPGA-Projekt mit eigenem Protokoll</span><span class="n">1–2 Monate</span></div>
-    <div class="cd"><b>Ziel:</b> Eine Schnittstelle, die es als fertige Peripherie nicht gibt, auf iCE40 oder ECP5.</div>
-    <div class="cd"><b>Material:</b> FPGA-Board, quelloffene Toolchain (Yosys).</div>
-    <div class="cd"><b>Themen:</b> Paralleles Denken, Timing-Constraints, Taktdomänen → <a href="elektronik-theorie.html#timing">Timing</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>Batteriemanagement</span><span class="n">2 Monate</span></div>
-    <div class="cd"><b>Ziel:</b> Mehrzelliger Li-Ion-Pack mit Balancing, Überwachung und Schutzabschaltung.</div>
-    <div class="cd"><b>Material:</b> Zellen, Messfrontend, fertiger Schutzbaustein als zweite Ebene — nie allein auf eigene Software verlassen.</div>
-    <div class="cd"><b>Themen:</b> Präzisionsmessung, Ladezustandsschätzung, Sicherheit → <a href="elektronik-theorie.html#versorgung">Versorgung</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>Vernetztes Gerät mit sicheren Updates</span><span class="n">2 Monate</span></div>
-    <div class="cd"><b>Ziel:</b> Signaturprüfung, A/B-Verfahren, Rollback-Schutz — auch bei abgebrochenem Update.</div>
-    <div class="cd"><b>Material:</b> Zephyr + MCUboot, Update-Infrastruktur.</div>
-    <div class="cd"><b>Themen:</b> Bootloader, Schlüsselverwaltung, der Schritt vom Bastelprojekt zum Produkt → <a href="embedded-firmware.html#speicherbild">Speicherbild</a>, <a href="homeserver-101.html#krypto">Security</a></div>
-  </div>
-  <div class="card"><div class="ch"><span>Roboterarm mit mehreren Achsen</span><span class="n">4–6 Monate</span></div>
-    <div class="cd"><b>Ziel:</b> Drei bis sechs Achsen mit Positionsregelung, Kinematik und Bahnplanung.</div>
-    <div class="cd"><b>Material:</b> Motoren mit Encodern, Treiber, steifer Aufbau — Getriebespiel begrenzt alles.</div>
-    <div class="cd"><b>Themen:</b> Antriebe, Regelung, Kinematik, Software als System → <a href="robotik.html#robotik">Robotik</a></div>
-  </div>
-</div>
-<div class="stop"><b>Wo Vorsicht angebracht ist:</b> Netzspannung, Lithium-Akkus in Serie, bewegte Achsen mit Kraft, Laser, hohe Zwischenkreisspannungen. Nicht als erstes Projekt, nicht ohne Schutzmaßnahmen. Bei Netzspannung: Trenntrafo, Differenztastkopf, FI — im Zweifel eine zertifizierte Baugruppe kaufen. Siehe <a href="elektrotechnik.html#sicherheit">Elektrotechnik → Sicherheit</a>.</div>
-
+<div class="stop"><b>Nicht als erstes Projekt:</b> Netzspannung, Lithium-Akkus in Reihe, Laser, Achsen mit viel Kraft. Bei 230 V nimm ein fertiges, geprüftes Netzteil. Vorher lesen: <a href="elektrotechnik.html#sicherheit">Sicherheit bei Strom</a>.</div>
+<ul>
+<li><b>Ab dem zweiten Projekt:</b> eine Textausgabe über UART mit Zeitstempel einbauen. Zwei Stunden Arbeit, spart bei jeder Fehlersuche Zeit.</li>
+<li><b>Bei größeren Projekten:</b> Die Hälfte der Zeit ist Fehlersuche. Wichtige Bauteile doppelt kaufen.</li>
+<li><b>So planst du es:</b> <a href="#vorgehen">Vom Einfall zum Gerät</a>.</li>
+</ul>
 <div class="srcs">
-  <div class="sh">Quellen zu diesem Abschnitt</div>
+  <div class="sh">Quellen und Vorbilder</div>
   <ul>
-    <li>Bibliotheken und Beispiele: <a href="https://github.com/adafruit">Adafruit</a>, <a href="https://github.com/sparkfun">SparkFun</a>, <a href="https://docs.espressif.com/projects/esp-idf/">ESP-IDF</a>, <a href="https://www.raspberrypi.com/documentation/microcontrollers/">Pico SDK</a>.</li>
-    <li>Charles Platt, <i>Make: Electronics</i> — projektbasierter Einstieg; Christophe Basso, <i>Switch-Mode Power Supplies</i> — für den eigenen Wandler.</li>
-    <li>Quelloffene Vorbilder: <a href="https://simplefoc.com/">SimpleFOC</a>, <a href="https://vesc-project.com/">VESC</a>, <a href="https://github.com/gnea/grbl">GRBL</a>, <a href="https://linuxcnc.org/">LinuxCNC</a>, <a href="https://github.com/YosysHQ">YosysHQ</a>, <a href="https://docs.mcuboot.com/">MCUboot</a>.</li>
-    <li>Bezugsquellen: <a href="https://www.reichelt.de/">Reichelt</a>, <a href="https://www.mouser.de/">Mouser</a>, <a href="https://www.tme.eu/de/">TME</a>, <a href="https://www.berrybase.de/">BerryBase</a>.</li>
+    <li>Beispielcode: <a href="https://github.com/adafruit">Adafruit</a>, <a href="https://github.com/sparkfun">SparkFun</a>, <a href="https://docs.espressif.com/projects/esp-idf/">ESP-IDF</a>, <a href="https://www.raspberrypi.com/documentation/microcontrollers/">Pico</a>.</li>
+    <li>Offene Projekte: <a href="https://simplefoc.com/">SimpleFOC</a>, <a href="https://vesc-project.com/">VESC</a>, <a href="https://github.com/gnea/grbl">GRBL</a>, <a href="https://linuxcnc.org/">LinuxCNC</a>, <a href="https://github.com/YosysHQ">YosysHQ</a>, <a href="https://docs.mcuboot.com/">MCUboot</a>.</li>
+    <li>Bücher: Charles Platt, <i>Make: Electronics</i>. Christophe Basso, <i>Switch-Mode Power Supplies</i>.</li>
+    <li>Händler: <a href="https://www.reichelt.de/">Reichelt</a>, <a href="https://www.mouser.de/">Mouser</a>, <a href="https://www.tme.eu/de/">TME</a>, <a href="https://www.berrybase.de/">BerryBase</a>.</li>
   </ul>
 </div>

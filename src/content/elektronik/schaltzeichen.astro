@@ -1,0 +1,70 @@
+---
+import "./_style.css";
+import Schaltung from "../../components/Schaltung.astro";
+import * as z from "../../lib/schaltzeichen.mjs";
+/* Eine Liste je Gruppe: links das Zeichen, daneben Name, Kürzel und wozu es da ist */
+const H = 58;
+const liste = (eintraege) => ({
+  hoehe: eintraege.length * H,
+  teile: eintraege.flatMap(([bild, name, kuerzel, was], i) => [
+    `<g transform="translate(0 ${i * H + 29})">${bild}</g>`,
+    z.text(78, i * H + 25, `<tspan style="font-weight:650">${name}</tspan>`), z.text(354, i * H + 25, kuerzel, "e"), z.text(78, i * H + 43, was, "l", true),
+    i ? `<path class="gd" d="M0 ${i * H}h360"/>` : "",
+  ]),
+  titel: "Schaltzeichen: " + eintraege.map((e) => e[1]).join(", "),
+});
+const klein = (s) => `<g transform="scale(.9)">${s}</g>`;
+const gruppen = [
+  ["Widerstand, Kondensator, Spule", [
+    [z.widerstand(6, 0), "Widerstand", "R", "Begrenzt den Strom"],
+    [z.widerstandUS(6, 0), "Widerstand, US-Zeichen", "R", "Dasselbe Bauteil"],
+    [z.poti(6, 6), "Potentiometer", "RV", "Pfeil ist der Schleifer"],
+    [z.kondensator(6, 0), "Kondensator", "C", "Ungepolt: Keramik oder Folie"],
+    [z.elko(6, 0), "Elko", "C", "Gepolt, helle Platte ist Plus"],
+    [z.spule(6, 0), "Spule, Drossel", "L", "Speichert Energie, filtert"],
+    [z.quarz(6, 0), "Quarz", "Y", "Gibt dem Chip den Takt"],
+  ]],
+  ["Dioden, Transistoren, Chips", [
+    [z.diode(6, 0), "Diode", "D", "Strom nur in Pfeilrichtung"],
+    [z.schottky(6, 0), "Schottky-Diode", "D", "Schnell, wenig Spannungsverlust"],
+    [z.zdiode(6, 0), "Z-Diode", "D", "Leitet rückwärts ab ihrer Spannung"],
+    [z.led(6, 6), "LED", "D, LED", "Langer Draht ist Plus (Anode)"],
+    [klein(z.npn(12, 0)), "NPN-Transistor", "Q", "Pfeil zeigt nach außen"],
+    [klein(z.pnp(12, 0)), "PNP-Transistor", "Q", "Pfeil zeigt zur Basis"],
+    [klein(z.nmos(12, 0)), "N-Kanal-MOSFET", "Q", "Pfeil zum Gate, schaltet Masse"],
+    [klein(z.pmos(12, 0)), "P-Kanal-MOSFET", "Q", "Pfeil weg vom Gate, schaltet Plus"],
+    [`<g transform="translate(3 0) scale(.78)">${z.opv(0, 0)}</g>`, "Operationsverstärker", "U", "Verstärkt den Unterschied"],
+    [z.chip(6, 0), "Chip (IC)", "U", "Kerbe oder Punkt: Pin 1"],
+    [z.optokoppler(6, 0), "Optokoppler", "U", "Trennt Stromkreise mit Licht"],
+  ]],
+  ["Strom, Schalter, Stecker", [
+    [z.pfeilPlus(31, 10), "Versorgung", "VCC, 3V3", "Gleicher Name, gleiche Leitung"],
+    [z.masse(31, -9), "Masse", "GND", "0 V, alle Zeichen sind verbunden"],
+    [z.batterie(6, 0, "r"), "Batterie", "BT", "Langer Strich ist Plus"],
+    [z.wechsel(6, 0), "Wechselspannung", "AC", "Netz oder Trafo"],
+    [z.sicherung(6, 0), "Sicherung", "F", "Trennt bei zu viel Strom"],
+    [z.schalter(6, 4), "Schalter", "SW, S", "Bleibt stehen, gezeichnet: aus"],
+    [z.taster(6, 6), "Taster", "SW, S", "Schließt nur beim Drücken"],
+    [z.relais(10, 0), "Relais", "K", "Spule schaltet einen Kontakt"],
+    [z.trafo(6, 0), "Transformator", "T", "Nur für Wechselspannung"],
+    [z.stecker(10, 0), "Stecker, Buchse", "J", "Verbindung nach außen"],
+  ]],
+  ["Sensoren, Motor, Ton, Funk", [
+    [z.thermistor(6, 0) + z.text(52, -8, "ϑ"), "Thermistor", "TH, RT", "NTC: wärmer heißt weniger Ohm"],
+    [z.ldr(6, 8), "Fotowiderstand", "LDR", "Heller heißt weniger Ohm"],
+    [z.thermistor(6, 0) + z.text(52, -8, "U"), "Varistor", "RV", "Leitet bei Überspannung"],
+    [z.kreis(6, 0, "r", "M"), "Motor", "M", "Braucht eine Freilaufdiode"],
+    [z.lampe(6, 0), "Lampe", "LA, H", "Glühlampe oder Meldeleuchte"],
+    [z.lautsprecher(12, 0), "Lautsprecher, Summer", "LS, BZ", "Summer mit Elektronik piept selbst"],
+    [z.antenne(31, 18), "Antenne", "ANT", "Senden und empfangen"],
+  ]],
+];
+---
+<div class="kurz"><b>Der Buchstabe sagt dir, was es ist: R Widerstand, C Kondensator, D Diode, Q Transistor, U Chip.</b> Die Nummer dahinter ist auf Plan, Platine und Stückliste dieselbe: R5 ist überall R5.</div>
+
+{gruppen.map(([titel, eintraege]) => {
+  const l = liste(eintraege);
+  return <Fragment><h2>{titel}</h2><Schaltung breite={360} hoehe={l.hoehe} titel={l.titel} teile={l.teile} /></Fragment>;
+})}
+
+<p>Weitere Kürzel: <b>FB</b> Ferritperle, <b>TP</b> Messpunkt, <b>JP</b> Lötbrücke oder Steckbrücke. Was ein Teil kann und welches du nimmst, steht im <a href="bauteile-module.html#komponenten">Bauteil-Katalog</a>. Alles zusammen verstehen: <a href="#schaltplan">Schaltplan lesen</a>. Werte wie 4k7 oder 100n: <a href="#werte">Werte und Aufdruck</a>.</p>

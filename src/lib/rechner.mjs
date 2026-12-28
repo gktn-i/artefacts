@@ -129,4 +129,45 @@ export const RECHNER = {
     const strom = ma > 10 ? " Durch den Teiler fließt viel Strom, nimm zehnmal größere Widerstände." : "";
     return { out: `${de(ab, 2)} V am Abgriff, ${de(ma, 2)} mA fließen dauernd`, hint: pin + strom };
   },
+
+  ohm({ u, r }) {
+    const i = u / r, p = u * i;
+    const strom = i >= 1 ? `${de(i, 2)} A` : `${de(i * 1000, 1)} mA`;
+    const watt = p >= 1 ? `${de(p, 1)} W` : `${de(p * 1000)} mW`;
+    return {
+      out: `${strom} fließen, ${watt} werden Wärme`,
+      hint: p <= 0.125 ? "Ein normaler Widerstand mit 1/4 Watt bleibt kühl."
+        : p <= 0.25 ? "1/4 Watt reicht gerade so. Für Dauerbetrieb 1/2 Watt nehmen."
+        : p <= 1 ? `Ein normaler 1/4-Watt-Widerstand verbrennt hier. Nimm einen mit mindestens ${de(Math.ceil(p * 4) / 2, 1)} Watt.`
+        : "Das wird sehr heiß. Hier gehört ein Leistungswiderstand mit Kühlung hin oder ein größerer Wert.",
+    };
+  },
+
+  pwm({ u, d }) {
+    /* fünf Perioden zu je 60, oben y=20 (an), unten y=100 (aus) */
+    const an = (60 * d) / 100;
+    let w = "M40 100";
+    for (let i = 0; i < 5; i++) w += d === 0 ? "h60" : d === 100 ? (i ? "h60" : "V20h60") : `V20h${an.toFixed(1)}V100h${(60 - an).toFixed(1)}`;
+    const y = (100 - 0.8 * d).toFixed(1);
+    return {
+      out: `Im Mittel ${de((u * d) / 100, 1)} V`,
+      hint: `Die Last bekommt trotzdem volle ${de(u)} V, nur kürzer. Ein Heizwiderstand macht ${de(d)} % seiner vollen Leistung.`,
+      set: [["welle", "d", w], ["mittel", "d", `M40 ${y}h300`]],
+    };
+  },
+
+  regler({ ein, aus, ma }) {
+    if (ein <= aus) return { out: "Dafür brauchst du einen Aufwärtswandler", hint: "Ein Linearregler und ein Abwärtswandler können die Spannung nur senken." };
+    const raus = (aus * ma) / 1000, lin = ((ein - aus) * ma) / 1000, buck = raus * (1 / 0.9 - 1);
+    const w = (x) => (x >= 1 ? `${de(x, 1)} W` : `${de(x * 1000)} mW`);
+    return {
+      out: `Linearregler ${w(lin)} Wärme, Schaltregler etwa ${w(buck)}`,
+      hint: (lin <= 0.25 ? "Der Linearregler bleibt kühl. Er ist hier die einfachere Wahl."
+        : lin <= 1 ? "Der Linearregler wird deutlich warm und braucht Kupferfläche."
+        : lin <= 3 ? "Der Linearregler braucht einen Kühlkörper. Besser ist ein Schaltregler."
+        : "Zu viel für einen Linearregler. Nimm einen Schaltregler.")
+        + (ein - aus < 1.3 ? " Achtung, wenig Luft: Nur ein LDO mit kleinem Spannungsabfall schafft das." : "")
+        + " Der Schaltregler ist mit 90 % Wirkungsgrad gerechnet.",
+    };
+  },
 };
