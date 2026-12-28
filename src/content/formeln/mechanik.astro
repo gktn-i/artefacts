@@ -1,0 +1,32 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Formeln from "../../components/Formeln.astro";
+import { FESTIGKEIT, KRAFT, biegelinie } from "./_formeln.mjs";
+---
+<div class="kurz"><b>Rechne in N und mm, dann kommen N/mm² heraus.</b> 1 kg drückt mit rund 10 N. Hochkant schlägt breit: Doppelte Höhe macht einen Balken achtmal so steif, doppelte Breite nur zweimal.</div>
+
+<h2>Hält es?</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 200" role="img" aria-label="Links eingespannter Balken mit Länge L und Kraft F am Ende: hochkant biegt er sich 3 Millimeter durch, flach 12 Millimeter">
+  <path class="fl0" d="M20 10h30v180H20z" /><path class="w" d="M50 10v180" />
+  <path class="acc" style="stroke-width:14" d={biegelinie(6, 40)} /><path class="acc" style="stroke-width:7" d={biegelinie(24, 120)} />
+  <path class="hel" d="M280 5v24M274 21l6 9l6-9M280 100v28M274 120l6 9l6-9" /><text x="290" y="20" style="font-size:15px">F</text><text x="290" y="114" style="font-size:15px">F</text>
+  <text x="290" y="54" style="font-size:14px">3 mm</text><text x="290" y="156" style="font-size:14px">12 mm</text>
+  <text x="70" y="70" style="font-size:14px">hochkant</text><text x="70" y="150" style="font-size:14px">flach</text>
+  <path class="w" d="M50 174h230M50 169v10M280 169v10" /><text class="mi" x="165" y="193" style="font-size:14px">L = 500 mm</text>
+</svg>
+<figcaption>Flachstahl 10 × 20 mm, 100 N am freien Ende. Gleiches Teil, nur gedreht. Biegung stark übertrieben gezeichnet.</figcaption>
+</figure>
+<Formeln liste={FESTIGKEIT} />
+
+<h2>Kräfte, Reibung, Wärme</h2>
+<Formeln liste={KRAFT} />
+
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul>
+    <li>Roloff/Matek, <i>Maschinenelemente</i>, und Gross u. a., <i>Technische Mechanik</i>, siehe <a href="quellen.html#buecher">Bücher</a>.</li>
+    <li>Schrauben anziehen: <a href="mechanik.html#schrauben">Schraubverbindungen</a>. Bohrung und Welle: <a href="werkstoffe-konstruktion.html#toleranzen">Passungen</a>.</li>
+  </ul>
+</div>

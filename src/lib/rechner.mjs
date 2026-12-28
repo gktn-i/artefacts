@@ -168,6 +168,9 @@ export const RECHNER = {
         : "Zu viel für einen Linearregler. Nimm einen Schaltregler.")
         + (ein - aus < 1.3 ? " Achtung, wenig Luft: Nur ein LDO mit kleinem Spannungsabfall schafft das." : "")
         + " Der Schaltregler ist mit 90 % Wirkungsgrad gerechnet.",
+    };
+  },
+
   /* ---- Messen ---- */
   entladen({ u, c, r }) {
     const ohm = { 1: 100, 2: 1000, 3: 4700, 4: 10000 }[r];
@@ -190,6 +193,9 @@ export const RECHNER = {
     return {
       out: `Der echte Wert liegt zwischen ${de(wert - f, n)} und ${de(wert + f, n)} V`,
       hint: `Abweichung höchstens ±${de(f * 1000, 1)} mV: ${de(wert * prozent * 10, 1)} mV durch die Prozent, ${de(digits * s * 1000, 1)} mV durch die Digits.`,
+    };
+  },
+
   /* ---- Mikrocontroller ---- */
   timerpwm({ takt, f, duty }) {
     const stufen = Math.floor((takt * 1e6) / (f * 1e3));
@@ -223,6 +229,9 @@ export const RECHNER = {
         : anteil < 0.4 ? "Der Schlafstrom kostet am meisten: Regler, LED und Sensoren prüfen. "
         : "Wachsein und Schlafen kosten etwa gleich viel. ") + "Gerechnet mit 80 % der Kapazität.",
       set: [["wach", "width", (anteil * 340).toFixed(0)], ["schlaf", "x", (10 + anteil * 340).toFixed(0)], ["schlaf", "width", ((1 - anteil) * 340).toFixed(0)]],
+    };
+  },
+
   /* ---- Bauteile ---- */
   /* Ringe als Farbnummer 0 bis 9, Faktor von 0 (Silber, 0,01) bis 8 (Blau, 1 Mio) */
   farbcode({ a, b, f }) {
@@ -268,6 +277,9 @@ export const RECHNER = {
       out: `${de(p, 1)} W Wärme, etwa ${de(t)} °C im Chip`,
       hint: `${urteil} Vom Strom kommen ${de(eta)} % der Energie am Ausgang an.`,
       set: [["waerme", "width", Math.min(300, (Math.min(t, 175) - 25) * 2).toFixed(0)]],
+    };
+  },
+
   /* ---- Leiterplatte ---- */
   /* IPC-2221: I = k · ΔT^0,44 · A^0,725 mit A in Quadrat-Mil, k = 0,048 außen, 0,024 innen */
   leiterbahn({ i, dt, cu, lage }) {
@@ -318,6 +330,9 @@ export const RECHNER = {
         ["a", "width", x(a).toFixed(0)], ["b", "x", (10 + x(a)).toFixed(0)], ["b", "width", x(b).toFixed(0)],
         ["c", "x", (10 + x(a + b)).toFixed(0)], ["c", "width", x(c).toFixed(0)],
       ],
+    };
+  },
+
   /* ---- Elektronik-Theorie: Schaubilder 300 × 120 ab (44, 30), siehe Seiten ---- */
   thLaden({ r, c, t }) {
     const tau = r * c, x = Math.min(5, t / tau), p = 1 - Math.exp(-t / tau);
@@ -434,6 +449,64 @@ export const RECHNER = {
       out: `α = ${de(al, 2)}: Rauschen auf ${de(Math.sqrt(al / (2 - al)) * 100)} %, Reaktion nach ${de(tau, 1)} Werten`,
       hint: `So ruhig wie der Mittelwert aus ${de(2 / al - 1)} Messungen. Nach ${de(tau, 1)} Werten sind 63 % eines Sprungs angekommen, nach ${de(5 * tau)} fast alles.`,
       set: [["glatt", "d", d]],
+    };
+  },
+
+  /* ---- Formeln und Umrechnen */
+  fmWasser({ liter, von, bis, watt }) {
+    if (bis <= von) return { out: "Es ist schon warm genug", hint: "Die Zieltemperatur muss über der Starttemperatur liegen." };
+    const kwh = (liter * 4.19 * (bis - von)) / 3600, min = (kwh / (watt / 1000)) * 60;
+    return {
+      out: `${de(kwh, 2)} kWh, dauert mindestens ${min < 2 ? `${de(min * 60)} Sekunden` : `${de(min)} Minuten`}`,
+      hint: `Bei 35 Cent je kWh kostet das ${de(kwh * 35, 1)} Cent. In echt braucht es etwas mehr, weil auch Topf und Luft warm werden.`,
+    };
+  },
+
+  fmGefaelle({ hoehe, laenge }) {
+    const p = (hoehe / laenge) * 100, w = (Math.atan(hoehe / laenge) * 180) / Math.PI;
+    return {
+      out: `${de(p, 1)} % oder ${de(w, 1)}°`,
+      hint: `Die schräge Strecke ist ${de(Math.hypot(hoehe, laenge), 1)} cm lang. Auf jeden Meter geht es ${de(p, 1)} cm hoch.`,
+      set: [["keil", "d", `M40 130H340V${(130 - Math.min(110, (hoehe / laenge) * 300)).toFixed(1)}Z`]],
+    };
+  },
+
+  fmWelle({ nm, n }) {
+    const w = (2 * Math.PI * n * nm) / 60;
+    return {
+      out: `${w < 1000 ? `${de(w)} W` : `${de(w / 1000, 1)} kW`} oder ${de(w / 735.49875, 1)} PS`,
+      hint: `Gleiche Leistung mit halber Drehzahl braucht doppeltes Drehmoment, hier ${de(nm * 2)} Nm bei ${de(n / 2)} U/min.`,
+    };
+  },
+
+  emTemp({ c }) {
+    const f = c * 1.8 + 32;
+    return {
+      out: `${de(c)} °C sind ${de(f)} °F`,
+      hint: `Im Kopf: mal 2, plus 30, hier ${de(c * 2 + 30)}. In Kelvin sind es ${de(c + 273.15, 2)} K.`,
+      set: [["saeule", "width", ((c + 40) * (300 / 290)).toFixed(1)]],
+    };
+  },
+
+  emDruck({ bar }) {
+    return {
+      out: `${de(bar, 1)} bar sind ${de(bar * 14.5038, 1)} psi`,
+      hint: `Das sind auch ${de(bar * 100)} kPa oder ${de(bar / 10, 2)} N/mm². Auf jeden Quadratzentimeter drücken rund ${de(bar * 1.01972, 1)} kg.`,
+    };
+  },
+
+  emPs({ ps }) {
+    const kw = ps * 0.73549875;
+    return { out: `${de(ps)} PS sind ${de(kw, kw < 10 ? 1 : 0)} kW`, hint: `Im Kopf: drei Viertel nehmen. Das englische hp ist etwas größer: ${de((kw * 1000) / 745.7, 1)} hp.` };
+  },
+
+  emAwg({ awg }) {
+    const d = 0.127 * Math.pow(92, (36 - awg) / 39), a = (Math.PI * d * d) / 4;
+    const norm = [0.05, 0.08, 0.14, 0.25, 0.34, 0.5, 0.75, 1, 1.5, 2.5, 4, 6, 10, 16, 25, 35].find((x) => x >= a * 0.98);
+    return {
+      out: `AWG ${awg} hat ${de(a, a < 1 ? 3 : 1)} mm² und ${de(d, 2)} mm Durchmesser`,
+      hint: `Der nächste gängige Querschnitt, der reicht, ist ${de(norm, norm < 1 ? 2 : norm % 1 ? 1 : 0)} mm². Drei Nummern kleiner heißt doppelter Querschnitt.`,
+      set: [["draht", "r", (d * 9).toFixed(1)]],
     };
   },
 };

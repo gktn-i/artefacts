@@ -1,0 +1,22 @@
+---
+/* Formelliste aus Daten. Je Eintrag:
+   n Name · was rechnet es aus · f Formel oder mehrere (Schreibweise in formelsatz.mjs)
+   b Buchstaben "U=Spannung in V; …" · z Zahlenbeispiel · link? [Ziel, Text] */
+import { formel, buchstaben, tief } from "../lib/formelsatz.mjs";
+interface Eintrag { n: string; was: string; f: string | string[]; b?: string; z?: string; link?: string[]; }
+interface Props { liste: Eintrag[]; }
+const { liste } = Astro.props;
+---
+<div class="flist">
+  {liste.map((e) => (
+    <div class="frow">
+      <span class="fn">{e.n}<span class="fx" style="display:block;font-weight:400" set:html={tief(e.was)} /></span>
+      <span class="fe" style="font-size:16px;line-height:1.5;font-family:inherit">{[e.f].flat().map((f) => <><span style="display:inline-block;margin:3px 22px 3px 0" set:html={formel(f)} />{" "}</>)}</span>
+      <span class="fx">
+        {e.b && <span style="display:block" set:html={buchstaben(e.b)} />}
+        {e.z && <span style="display:block"><b>Beispiel:</b> <Fragment set:html={tief(e.z)} /></span>}
+        {e.link && <a href={e.link[0]}>{e.link[1]}</a>}
+      </span>
+    </div>
+  ))}
+</div>

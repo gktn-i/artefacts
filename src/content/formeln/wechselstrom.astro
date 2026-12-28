@@ -1,0 +1,25 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Formeln from "../../components/Formeln.astro";
+import { skala, kurve, strich, linie, punkt } from "../../lib/kurve.mjs";
+import { SPEICHER, WECHSELSTROM } from "./_formeln.mjs";
+const X = skala(0, 5, 40, 340), Y = skala(0, 1, 150, 20);
+---
+<div class="kurz"><b>Laden dauert fünfmal R mal C.</b> Und bei Wechselstrom gilt: Wirkleistung in Watt zahlst du, Scheinleistung in VA muss die Leitung aushalten.</div>
+
+<h2>Kondensator und Spule</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 190" role="img" aria-label="Ladekurve eines Kondensators: nach 1 Tau 63 Prozent, nach 2 Tau 86, nach 3 Tau 95, nach 5 Tau über 99 Prozent"
+  set:html={[
+    linie("M40 14V150H346", "w"), strich("M40 20H340", "gd"),
+    ...[1, 2, 3, 5].map((t) => { const v = 1 - Math.exp(-t); return strich(`M${X(t)} 150V${Y(v)}`, "gd") + punkt(X(t), Y(v)) + `<text class="mi" x="${X(t)}" y="${Y(v) + 24}" style="font-size:14px">${Math.floor(v * 100)} %</text><text class="l mi" x="${X(t)}" y="168" style="font-size:14px">${t} τ</text>`; }),
+    kurve((t) => 1 - Math.exp(-t), 0, 5, X, Y),
+    `<text class="l en" x="34" y="25" style="font-size:14px">voll</text><text class="l en" x="34" y="154" style="font-size:14px">leer</text>`,
+  ].join("")} />
+<figcaption>Nach einer Zeitkonstante τ sind 63 % erreicht, nach fünf ist er praktisch voll.</figcaption>
+</figure>
+<Formeln liste={SPEICHER} />
+
+<h2>Wechselstrom</h2>
+<Formeln liste={WECHSELSTROM} />
