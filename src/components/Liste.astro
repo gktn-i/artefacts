@@ -1,0 +1,32 @@
+---
+/* Durchsuchbare Nachschlageliste: links Name, dann kurze Angabe, dann Text. Am Handy untereinander.
+   eintraege: { k: Gruppe, n: Name, u?: Adresse, a?: kurze Angabe, t: Text, s?: Suchwörter }
+   gruppen: { id: Name } gibt Filterknöpfe · was: Wort für den Zähler · suche: Text im Suchfeld
+   Ohne gruppen und suche ist es eine einfache Liste. Filtern macht public/assets/mod-mecha.js. Texte dürfen HTML enthalten. */
+interface Eintrag { k?: string; n: string; u?: string; a?: string; t: string; s?: string; }
+interface Props { eintraege: Eintrag[]; gruppen?: Record<string, string>; was?: string; suche?: string; }
+const { eintraege, gruppen, was = "Einträgen", suche } = Astro.props;
+for (const e of eintraege) if (gruppen && !gruppen[e.k || ""]) throw new Error(`Liste: Gruppe "${e.k}" fehlt bei "${e.n}"`);
+---
+<div data-scope={suche ? "" : undefined}>
+  {suche && <input class="search" type="search" data-search placeholder={suche} aria-label={suche} />}
+  {suche && gruppen && (
+    <div class="controls">
+      <button type="button" data-filter="all" class="active">Alle</button>
+      {Object.entries(gruppen).map(([id, name]) => <button type="button" data-filter={id}>{name}</button>)}
+    </div>
+  )}
+  {suche && <div class="count" data-count></div>}
+  <div class="flist" data-list={suche ? was : undefined}>
+    {eintraege.map((e) => (
+      <div data-item={suche ? "" : undefined} data-cat={e.k} data-k={e.s} style="border-bottom:1px solid var(--border)">
+        <div class="frow">
+          <span class="fn">{e.u ? <a href={e.u} set:html={e.n} /> : <Fragment set:html={e.n} />}</span>
+          <span class="fx" set:html={e.a || ""} />
+          <span class="fx" style="color:var(--text)" set:html={e.t} />
+        </div>
+      </div>
+    ))}
+  </div>
+  {suche && <div class="none" data-none hidden>Nichts gefunden. Versuch ein kürzeres Wort oder die Gruppe „Alle“.</div>}
+</div>

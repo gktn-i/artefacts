@@ -1,0 +1,25 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Formeln from "../../components/Formeln.astro";
+import { BAUTEILE, VERSTAERKER } from "./_formeln.mjs";
+/* 12 V rein, 5 V raus: D = 5/12 einer Periode von 100 Bildpunkten */
+const D = (5 / 12) * 100;
+---
+<div class="kurz"><b>Rechne zuerst die Wärme aus: Verlust mal Wärmewiderstand.</b> Daran scheitern Schaltungen öfter als an der Funktion. Grundformeln wie U = R · I stehen unter <a href="#formeln">Strom und Widerstand</a>.</div>
+
+<h2>LED, Transistor, Wandler</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 150" role="img" aria-label="Rechtecksignal mit Tastgrad 42 Prozent: 12 Volt an, 0 Volt aus, im Mittel 5 Volt">
+  {[0, 1, 2].map((i) => <rect class="accs" x={44 + i * 100} y="25" width={D} height="80" />)}
+  <path class="acc" d={[0, 1, 2].map((i) => `${i ? "" : "M44 105"}V25h${D}V105H${144 + i * 100}`).join("")} />
+  <path class="hel" stroke-dasharray="6 5" d={`M44 ${105 - (5 / 12) * 80}H344`} />
+  <text class="l en" x="38" y="30" style="font-size:14px">12 V</text><text class="l en" x="38" y="110" style="font-size:14px">0 V</text><text class="l en" x="38" y={110 - (5 / 12) * 80} style="font-size:14px">5 V</text>
+  <path class="w" d={`M44 114v12M${44 + D} 114v12M44 120h${D}`} /><text class="mi" x={44 + D / 2} y="142" style="font-size:14px">an: D = 42 %</text>
+</svg>
+<figcaption>Tastgrad D: 42 % der Zeit an, im Mittel bleiben von 12 V noch 5 V. So arbeiten Abwärtswandler und PWM.</figcaption>
+</figure>
+<Formeln liste={BAUTEILE} />
+
+<h2>Verstärker</h2>
+<Formeln liste={VERSTAERKER} />
