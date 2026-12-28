@@ -1,97 +1,99 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
 ---
 
-<div class="kurz"><b>Stahl ist Eisen mit weniger als 2,06 % Kohlenstoff — darüber heißt es Gusseisen; Aluminium ist eine Familie mit Streckgrenzen von 30 bis 500 N/mm².</b> Der E-Modul bleibt innerhalb jeder Familie praktisch konstant: Stahl 210 000, Aluminium 70 000 N/mm². Die Legierung ändert die Festigkeit, nie die Steifigkeit.</div>
+<div class="kurz"><b>Für die meisten Teile reichen drei Metalle: Baustahl S235, Aluminium EN AW-6082 und Edelstahl 1.4301.</b> Stahl ist billig und dreimal so steif wie Alu. Alu wiegt nur ein Drittel und lässt sich leicht bearbeiten. Edelstahl nimmst du bei Nässe.</div>
 
-<h2>Stahlbezeichnungen entschlüsseln</h2>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th data-s="text">Beispiel</th><th>System</th><th>Bedeutung</th></tr></thead>
-<tbody>
-<tr><td><b>S235JR</b></td><td>Nach Verwendung</td><td>S = Stahlbau, 235 = Mindeststreckgrenze in N/mm², JR = 27 J Kerbschlagarbeit bei +20 °C</td></tr>
-<tr><td><b>C45</b></td><td>Unlegiert</td><td>0,45 % Kohlenstoff — der Klassiker für Wellen und Achsen</td></tr>
-<tr><td><b>42CrMo4</b></td><td>Niedriglegiert (&lt; 5 % je Element)</td><td>0,42 % C; Legierungsanteile mit Faktor: Cr, Co, Mn, Ni, Si, W ·4 — Mo, Ti, V, Al ·10. Die 4 heißt also 4/4 = 1 % Cr</td></tr>
-<tr><td><b>X5CrNi18-10</b></td><td>Hochlegiert (X, ≥ 5 %)</td><td>0,05 % C, 18 % Cr, 10 % Ni — der bekannte V2A / 1.4301</td></tr>
-<tr><td><b>1.4301</b></td><td>Werkstoffnummer</td><td>1 = Stahl, 43 = nichtrostend mit Ni, 01 = laufende Nummer. Eindeutiger als der Kurzname</td></tr>
-</tbody>
-</table></div>
+<h2>Welches Metall wofür?</h2>
 
-<h2>Die Stahlgruppen</h2>
-<div class="tbl-wrap"><table style="min-width:920px">
-<thead><tr><th data-s="text">Gruppe</th><th>Typische Vertreter</th><th data-s="num">R_p0,2 [N/mm²]</th><th>Einsatz und Eigenschaften</th></tr></thead>
-<tbody>
-<tr><td><b>Baustahl</b></td><td>S235JR (1.0038), S355J2 (1.0577)</td><td>235 / 355</td><td>Der Brot-und-Butter-Stahl: gut schweißbar, billig, überall verfügbar; nicht härtbar (zu wenig C)</td></tr>
-<tr><td><b>Vergütungsstahl</b></td><td>C45 (1.0503), 42CrMo4 (1.7225)</td><td>490 / 750–900</td><td>Durchhärtend und anlassbar; Wellen, Achsen, hochbelastete Teile. Schweißen nur mit Vorwärmen</td></tr>
-<tr><td><b>Einsatzstahl</b></td><td>16MnCr5 (1.7131), 20MnCr5</td><td>Kern 590–780</td><td>Wenig C im Kern, randaufgekohlt: harte Oberfläche, zäher Kern — Zahnräder, Bolzen</td></tr>
-<tr><td><b>Nitrierstahl</b></td><td>31CrMoV9 (1.8519)</td><td>800–1000</td><td>Sehr harte, dünne Randschicht ohne Verzug; Spindeln, Führungsbahnen</td></tr>
-<tr><td><b>Automatenstahl</b></td><td>11SMn30 (1.0715)</td><td>≈ 300</td><td>Schwefelzusatz für kurze Späne: beste Zerspanbarkeit, schlecht schweißbar</td></tr>
-<tr><td><b>Werkzeugstahl</b></td><td>C105W1, X155CrVMo12-1, HSS</td><td>—</td><td>Hoher C-Gehalt und Karbidbildner: hart und verschleißfest, spröde</td></tr>
-<tr><td><b>Federstahl</b></td><td>51CrV4 (1.8159), 1.4310</td><td>1200–1500</td><td>Hohe Streckgrenze bei guter Zähigkeit</td></tr>
-<tr><td><b>Wälzlagerstahl</b></td><td>100Cr6 (1.3505)</td><td>—</td><td>Durchhärtend auf 60–64 HRC, sehr reine Schmelze</td></tr>
-</tbody>
-</table></div>
+<Wahl zeilen={[
+  { wenn: "Gestell, Halter, geschweißter Rahmen", dann: "S235 oder S355", warum: "Billig, gut schweißbar, überall zu haben." },
+  { wenn: "Welle, Achse, Bolzen", dann: "C45 vergütet", warum: "Bei hoher Last 42CrMo4." },
+  { wenn: "Drehteil in Mengen", dann: "11SMn30 oder Messing", warum: "Kurze Späne. Den Stahl aber nicht schweißen." },
+  { wenn: "Frästeil, Platte", dann: "EN AW-6082 T651", warum: "Verzieht sich beim Fräsen kaum." },
+  { wenn: "Profil, Kühlkörper", dann: "EN AW-6060", warum: "Gut zu pressen und zu eloxieren." },
+  { wenn: "Höchste Festigkeit, wenig Gewicht", dann: "EN AW-7075 oder Titan", warum: "Teuer. 7075 lässt sich nicht gut schweißen." },
+  { wenn: "Draußen oder in Wasser", dann: "1.4301 (V2A)", warum: "An der Küste oder bei Chlor 1.4404 (V4A)." },
+  { wenn: "Gleitbuchse gegen Stahl", dann: "Zinnbronze CuSn8", warum: "Gleitet gut, verträgt Seewasser." },
+  { wenn: "Strom oder Wärme leiten", dann: "Kupfer", warum: "Leitet Wärme 26-mal so gut wie Edelstahl." },
+]} />
 
-<h2>Nichtrostende Stähle</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="text">Typ</th><th>Gefüge</th><th data-s="text">Magnetisch</th><th>Eigenschaften</th></tr></thead>
-<tbody>
-<tr><td><b>1.4301 (V2A, AISI 304)</b></td><td>austenitisch</td><td>nein</td><td>Der Standard. Beständig gegen Wasser und viele Chemikalien, nicht gegen Chlorid; zäh, schlecht zerspanbar, nicht härtbar</td></tr>
-<tr><td><b>1.4404 (V4A, AISI 316L)</b></td><td>austenitisch</td><td>nein</td><td>Mit Molybdän: beständig gegen Salzwasser und Chlorid; niedriger C-Gehalt für Schweißbarkeit</td></tr>
-<tr><td><b>1.4021 / 1.4034</b></td><td>martensitisch</td><td>ja</td><td>Härtbar auf 50–56 HRC; Messer, Wellen mit Korrosionsanforderung</td></tr>
-<tr><td><b>1.4016 (AISI 430)</b></td><td>ferritisch</td><td>ja</td><td>Billiger, weniger beständig; Blenden, Haushaltsgeräte</td></tr>
-<tr><td><b>1.4462 (Duplex)</b></td><td>austenitisch-ferritisch</td><td>teilweise</td><td>Doppelte Festigkeit gegenüber 1.4301, sehr beständig; teuer</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>„Rostfrei“ ist irreführend.</b> Nichtrostende Stähle schützen sich durch eine Chromoxid-Passivschicht. Wird sie durch Schleifstaub von normalem Stahl, durch Chlorid oder durch Sauerstoffmangel im Spalt verletzt, rosten sie sehr wohl. Deshalb: getrennte Bürsten und Schleifmittel für Edelstahl, nach dem Schweißen beizen und passivieren, Spalte vermeiden — Details unter <a href="#behandlung">Wärmebehandlung &amp; Korrosion</a>.</div>
+<h2>Bezeichnungen lesen</h2>
 
-<h2>Gusseisen</h2>
-<div class="tbl-wrap"><table style="min-width:780px">
-<thead><tr><th data-s="text">Sorte</th><th data-s="num">E-Modul [N/mm²]</th><th data-s="num">R_m [N/mm²]</th><th>Eigenschaften</th></tr></thead>
-<tbody>
-<tr><td><b>Grauguss EN-GJL-250</b></td><td>≈ 110 000</td><td>250</td><td>Lamellengraphit: spröde, aber hervorragend dämpfend und gut gleitend. Maschinenbetten, Gehäuse</td></tr>
-<tr><td><b>Sphäroguss EN-GJS-400-15</b></td><td>≈ 170 000</td><td>400</td><td>Kugelgraphit: deutlich zäher (15 % Bruchdehnung), fast wie Stahl belastbar</td></tr>
-<tr><td><b>Temperguss EN-GJMB-350</b></td><td>≈ 175 000</td><td>350</td><td>Dünnwandige, komplexe Teile; Fittings, Beschläge</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Warum Maschinenbetten aus Grauguss sind:</b> Der Lamellengraphit wirkt wie Millionen kleiner Kerben und senkt die Festigkeit — dämpft Schwingungen aber zwei- bis dreimal so gut wie Stahl. Für ein Maschinenbett zählt Dämpfung mehr als Festigkeit; der moderne Nachfolger ist Mineralguss (siehe <a href="#kunststoffe">Kunststoffe &amp; Verbund</a>).</div>
+<figure>
+<svg class="dg k" viewBox="0 0 360 206" role="img" aria-label="Drei Stahlnamen aufgeschlüsselt">
+  <rect class="wa" x="10" y="12" width="28" height="30" rx="4" /><rect class="so" x="42" y="12" width="48" height="30" rx="4" /><rect class="gr" x="94" y="12" width="34" height="30" rx="4" />
+  <text class="mi" x="24" y="32">S</text><text class="mi" x="66" y="32">235</text><text class="mi" x="111" y="32">JR</text>
+  <text x="140" y="24">Stahlbau, Streckgrenze 235 N/mm²,</text><text x="140" y="40">JR: zäh geprüft bei +20 °C</text>
+  <rect class="wa" x="10" y="78" width="36" height="30" rx="4" /><rect class="so" x="50" y="78" width="50" height="30" rx="4" /><rect class="gr" x="104" y="78" width="24" height="30" rx="4" />
+  <text class="mi" x="28" y="98">42</text><text class="mi" x="75" y="98">CrMo</text><text class="mi" x="116" y="98">4</text>
+  <text x="140" y="90">0,42 % Kohlenstoff, Chrom und</text><text x="140" y="106">Molybdän, 4 heißt 1 % Chrom</text>
+  <rect class="wa" x="10" y="144" width="22" height="30" rx="4" /><rect class="so" x="36" y="144" width="46" height="30" rx="4" /><rect class="gr" x="86" y="144" width="46" height="30" rx="4" />
+  <text class="mi" x="21" y="164">X5</text><text class="mi" x="59" y="164">CrNi</text><text class="mi" x="109" y="164">18-10</text>
+  <text x="140" y="156">X: hochlegiert, 0,05 % Kohlenstoff,</text><text x="140" y="172">18 % Chrom, 10 % Nickel (V2A)</text>
+</svg>
+<figcaption>Bei niedrig legierten Stählen sind die Zahlen verschlüsselt: Chrom, Mangan, Nickel, Silizium durch 4 teilen, Molybdän, Titan, Vanadium durch 10.</figcaption>
+</figure>
 
-<h2>Aluminium-Knetlegierungen</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th data-s="text">Legierung</th><th data-s="num">R_p0,2 [N/mm²]</th><th data-s="text">Zerspanbarkeit</th><th>Einsatz</th></tr></thead>
-<tbody>
-<tr><td><b>EN AW-1050A (Al99,5)</b></td><td>20–100</td><td>schlecht (schmiert)</td><td>Rein-Aluminium: Bleche, Elektrotechnik, chemische Beständigkeit</td></tr>
-<tr><td><b>EN AW-5754 (AlMg3)</b></td><td>80–185</td><td>mittel</td><td>Bleche, gut umformbar und schweißbar, seewasserfest</td></tr>
-<tr><td><b>EN AW-6060 / 6063</b></td><td>140–180</td><td>gut</td><td>Der Strangpress-Standard: Konstruktionsprofile, Kühlkörper, gut eloxierbar</td></tr>
-<tr><td><b>EN AW-6082 (AlMgSi1)</b></td><td>250–290</td><td>gut</td><td>Der Konstruktionswerkstoff schlechthin: Platten, Wellen, Frästeile. Schweißbar</td></tr>
-<tr><td><b>EN AW-7075 (AlZnMgCu)</b></td><td>450–500</td><td>sehr gut</td><td>Höchste Festigkeit, fast Stahlniveau. Nicht schweißbar, spannungsrisskorrosionsanfällig, teuer</td></tr>
-<tr><td><b>Al-Guss (AlSi9Cu3 u. ä.)</b></td><td>140–200</td><td>gut</td><td>Druckguss für Gehäuse; komplexe Formen, weniger fest als Knetlegierungen</td></tr>
-</tbody>
-</table></div>
-<p>Der Zustand steht hinter der Legierung: <b>T6</b> = lösungsgeglüht und warmausgelagert (der übliche Festigkeitszustand), <b>T651</b> zusätzlich spannungsarm gereckt, <b>O</b> = weichgeglüht, <b>H</b> = kaltverfestigt.</p>
-<div class="stop"><b>Für Frästeile aus Platte immer den gereckten Zustand nehmen.</b> Gewalzte Aluplatte ohne Spannungsarmglühen enthält Eigenspannungen — einseitig ausgefräst verzieht sich das Teil bei 300 mm Länge um mehrere Zehntel. Plattenqualität wie <b>6082 T651</b> oder <b>5083 H111</b> (Alumec, Certal u. ä.) löst das.</div>
+<p><b>C45</b> ist einfacher Stahl mit 0,45 % Kohlenstoff. Die <b>Werkstoffnummer</b> (1.4301) ist eindeutiger als jeder Name: 1 steht für Stahl, 43 für nicht rostend mit Nickel, 01 ist die laufende Nummer. Bei Alu sagt der Zusatz den Zustand: <b>T6</b> warm ausgehärtet, <b>T651</b> zusätzlich gereckt und damit spannungsarm, <b>O</b> weich, <b>H</b> kalt verfestigt.</p>
 
-<h2>Kupfer, Titan, Magnesium</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="text">Werkstoff</th><th>Charakter</th><th>Einsatz</th></tr></thead>
-<tbody>
-<tr><td><b>Kupfer Cu-ETP</b></td><td>λ = 390 W/(m·K), zäh, schlecht zerspanbar</td><td>Elektrische Leiter, Kühlkörper, Wärmetauscher</td></tr>
-<tr><td><b>Messing CuZn39Pb3 (MS58)</b></td><td>Hervorragend zerspanbar</td><td>Der Drehteilwerkstoff: Fittings, Inserts. Nicht für Ammoniak (Spannungsrisskorrosion)</td></tr>
-<tr><td><b>Rotguss / Zinnbronze CuSn8</b></td><td>Gleitfreudig, seewasserbeständig</td><td>Lagerbuchsen, Schneckenräder — der klassische Gleitpartner zu Stahl</td></tr>
-<tr><td><b>Beryllium-Kupfer CuBe2</b></td><td>Aushärtbar auf 1300 N/mm²; Staub giftig</td><td>Federkontakte, funkenfreie Werkzeuge</td></tr>
-<tr><td><b>Titan Grade 5 (Ti6Al4V)</b></td><td>R_p0,2 bis 900 N/mm² bei 4,4 g/cm³, E nur 110 000; schwer zerspanbar, Späne brennbar, teuer</td><td>Leichtbau, Implantate, korrosive Medien</td></tr>
-<tr><td><b>Magnesium (AZ91, AZ31)</b></td><td>1,8 g/cm³, gut dämpfend; wenig fest, Späne leicht entzündlich — nie mit Wasser löschen</td><td>Druckgussgehäuse, extremer Leichtbau</td></tr>
-</tbody>
-</table></div>
+<h2>Stahl und Guss</h2>
 
-<div class="warn"><b>Kontaktkorrosion beim Mischbau:</b> Aluminium ist gegenüber Edelstahl, Kupfer und Kohlefaser das unedlere Metall und korrodiert bei Feuchtigkeit. Abhilfe und Spannungsreihe unter <a href="#behandlung">Wärmebehandlung &amp; Korrosion</a>; alle Zahlenwerte in der <a href="#auswahl">Werkstofftabelle</a>.</div>
+<Tab kopf={["Gruppe", "Beispiele", "Streckgrenze", "Gut zu wissen"]} zeilen={[
+  ["Baustahl", "S235, S355", "235 und 355", "Schweißbar, nicht härtbar"],
+  ["Vergütungsstahl", "C45, 42CrMo4", "490 und 750 bis 900", "Härtbar. Schweißen nur vorgewärmt."],
+  ["Einsatzstahl", "16MnCr5", "im Kern 590 bis 780", "Harte Haut, zäher Kern: Zahnräder"],
+  ["Nitrierstahl", "31CrMoV9", "800 bis 1000", "Sehr harte Haut fast ohne Verzug: Spindeln"],
+  ["Automatenstahl", "11SMn30", "etwa 300", "Bricht in kurze Späne"],
+  ["Federstahl", "51CrV4, 1.4310", "1200 bis 1500", "Federt weit, ohne verbogen zu bleiben"],
+  ["Lagerstahl", "100Cr6", "gehärtet 60 bis 64 HRC", "Kugeln, Wellen für Linearlager"],
+  ["Werkzeugstahl", "X155CrVMo12-1, HSS", "gehärtet", "Hart, hält die Schneide, spröde"],
+  ["Grauguss", "EN-GJL-250", "reißt bei 250", "Spröde, schluckt aber Schwingungen: Maschinenbetten"],
+  ["Sphäroguss", "EN-GJS-400-15", "250", "Viel zäher als Grauguss"],
+]} />
+
+<p class="note">Streckgrenze in N/mm². Bis 2,06 % Kohlenstoff heißt es Stahl, darüber Gusseisen.</p>
+
+<h3>Edelstahl</h3>
+
+<Tab kopf={["Sorte", "Magnetisch?", "Gut zu wissen"]} zeilen={[
+  ["1.4301, V2A, AISI 304", "kaum", "Der Normalfall. Salz und Chlor greifen ihn an."],
+  ["1.4404, V4A, AISI 316L", "kaum", "Hält Salz und Chlor besser aus, gut schweißbar."],
+  ["1.4016, AISI 430", "ja", "Billiger, rostet eher: Blenden, Haushalt"],
+  ["1.4021, 1.4034", "ja", "Härtbar bis 50 bis 56 HRC: Messer"],
+  ["1.4462, Duplex", "teilweise", "Doppelt so fest wie 1.4301, teuer"],
+]} />
+
+<div class="warn"><b>Auch Edelstahl rostet.</b> Ihn schützt nur eine hauchdünne Schicht aus Chromoxid. Schleifstaub von normalem Stahl, Chlor und enge Spalte zerstören sie. Nimm eigene Bürsten und Scheiben nur für Edelstahl.</div>
+
+<h2>Aluminium, Kupfer, Titan</h2>
+
+<Tab kopf={["Material", "Streckgrenze", "Bearbeiten", "Wofür"]} zeilen={[
+  ["EN AW-1050A", "20 bis 100", "schmiert", "Bleche, Strom, Chemie"],
+  ["EN AW-5754", "80 bis 185", "mittel", "Bleche zum Biegen und Schweißen, Boot"],
+  ["EN AW-6060, 6063", "140 bis 180", "gut", "Profile, Kühlkörper"],
+  ["EN AW-6082", "250 bis 290", "gut", "Platten, Frästeile"],
+  ["EN AW-7075", "450 bis 500", "sehr gut", "Hoch belastete, leichte Teile"],
+  ["Alu-Guss, AlSi9Cu3", "140 bis 200", "gut", "Gehäuse"],
+  ["Messing CuZn39Pb3", "etwa 250", "hervorragend", "Drehteile. Nicht mit Ammoniak."],
+  ["Kupfer", "etwa 60, weich", "zäh", "Leiter, Kühlung"],
+  ["Titan Grade 5", "bis 900", "schwer", "Leicht, rostet nicht, teuer"],
+  ["Magnesium AZ91", "etwa 160", "leicht", "Sehr leichte Gehäuse"],
+]} />
+
+<div class="stop"><b>Späne von Magnesium und feine Titanspäne können brennen. Niemals mit Wasser löschen</b>, sondern mit trockenem Sand oder einem Löscher der Klasse D. Der Staub von Berylliumkupfer ist giftig.</div>
+
+<p>Alu direkt an Edelstahl, Kupfer oder Kohlefaser wird bei Nässe angefressen. Was hilft, steht bei <a href="#behandlung">Härten und Rost</a>.</p>
 
 <div class="srcs">
   <div class="sh">Quellen zu diesem Abschnitt</div>
   <ul>
-    <li>DIN EN 10027-1/-2 — Bezeichnungssysteme für Stähle: Kurznamen und Werkstoffnummern.</li>
-    <li>DIN EN 10025 (Baustähle), 10083 (Vergütungsstähle), 10084 (Einsatzstähle), 10088 (nichtrostende Stähle), DIN EN 1561/1563 (Gusseisen).</li>
-    <li>DIN EN 573-3 und DIN EN 515 — Aluminium: Legierungs- und Zustandsbezeichnungen; DIN EN 755-2 — Strangpressprofile.</li>
-    <li>DIN EN 1652 / EN 12164 — Kupfer und Kupferlegierungen.</li>
-    <li>Roloff/Matek Tabellenbuch — Kennwerte und Zuordnung Kurzname/Werkstoffnummer; <a href="https://www.dew-stahl.com/">Deutsche Edelstahlwerke</a> und <a href="https://www.kupferinstitut.de/">Deutsches Kupferinstitut</a> — frei zugängliche Datenblätter.</li>
+    <li>DIN EN 10027-1 und -2: Bezeichnungen für Stähle.</li>
+    <li>DIN EN 10025 (Baustahl), 10083 (Vergütungsstahl), 10084 (Einsatzstahl), 10088 (Edelstahl), 1561 und 1563 (Gusseisen).</li>
+    <li>DIN EN 573-3, 515 und 755-2: Aluminium, Zustände, Strangpressprofile. DIN EN 1652 und 12164: Kupfer.</li>
+    <li>Roloff/Matek: Tabellenbuch. Freie Datenblätter: <a href="https://www.dew-stahl.com/">Deutsche Edelstahlwerke</a>, <a href="https://www.kupferinstitut.de/">Deutsches Kupferinstitut</a>.</li>
   </ul>
 </div>

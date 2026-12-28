@@ -1,134 +1,138 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Balken from "../../components/Balken.astro";
+import Tab from "../../components/Tab.astro";
 ---
 
-<div class="kurz"><b>Ein Gewinde ist eine schiefe Ebene, die um einen Zylinder gewickelt ist — und je nach Flankenwinkel und Steigung entweder eine Verbindung, eine Abdichtung oder ein Antrieb.</b> Wer die Bauart richtig wählt, spart sich die halbe Konstruktion; wer Norm und Bauart verwechselt, bekommt Leckagen und ausgerissene Gewinde. Das metrische Regelgewinde mit Kernloch, Durchgang und Anziehmoment steht kanonisch unter <a href="mechanik.html#schrauben">Schrauben &amp; Anziehen</a> — hier stehen alle übrigen Gewinde.</div>
+<div class="kurz"><b>Nimm normale metrische Schrauben (M), solange nichts dagegen spricht.</b> Feingewinde lohnt sich zum Einstellen und in dünnen Wänden. Rohrgewinde G, R und NPT sehen ähnlich aus, dichten aber verschieden und dürfen nicht gemischt werden.</div>
 
-<h2>Gewindearten im Überblick</h2>
-<div class="tbl-wrap"><table style="min-width:920px">
-<thead><tr><th data-s="text">Art</th><th>Norm</th><th data-s="num">Flankenwinkel</th><th>Kennzeichen</th><th>Wofür</th></tr></thead>
-<tbody>
-<tr><td><b>Metrisch Regelgewinde (M)</b></td><td>ISO 68-1, DIN 13-1</td><td>60°</td><td>Steigung fest je Durchmesser</td><td>Der Standardfall für alle Verbindungen</td></tr>
-<tr><td><b>Metrisch Feingewinde (M × P)</b></td><td>DIN 13-2 bis -11</td><td>60°</td><td>Kleinere Steigung, Steigung wird mit angegeben</td><td>Dünnwandige Teile, Einstellgewinde, Verschraubungen</td></tr>
-<tr><td><b>Zoll UNC / UNF</b></td><td>ASME B1.1</td><td>60°</td><td>Gänge je Zoll statt Steigung</td><td>US-Technik, Stativ- und Rackgewinde</td></tr>
-<tr><td><b>Rohrgewinde zylindrisch (G)</b></td><td>ISO 228-1</td><td>55°</td><td>Nennmaß ist der <em>Rohr</em>-Innendurchmesser, nicht der Gewindedurchmesser</td><td>Dichtet über Dichtring an der Stirnfläche</td></tr>
-<tr><td><b>Rohrgewinde kegelig (R / Rc)</b></td><td>ISO 7-1</td><td>55°</td><td>Kegel 1:16</td><td>Dichtet im Gewinde, mit Hanf oder PTFE-Band</td></tr>
-<tr><td><b>NPT / NPTF</b></td><td>ASME B1.20.1</td><td>60°</td><td>Kegel 1:16, anderer Flankenwinkel als R</td><td>US-Pneumatik und -Hydraulik</td></tr>
-<tr><td><b>Trapezgewinde (Tr)</b></td><td>DIN 103</td><td>30°</td><td>Symmetrisches Trapez</td><td>Bewegungsgewinde, Spindeln, Schraubstöcke</td></tr>
-<tr><td><b>Sägengewinde (S)</b></td><td>DIN 513</td><td>30° / 3°</td><td>Unsymmetrisch</td><td>Hohe Kraft in <em>einer</em> Richtung, z. B. Pressen</td></tr>
-<tr><td><b>Blechschraubengewinde (ST)</b></td><td>ISO 1478</td><td>60°</td><td>Scharfgängig, formt sein Gegengewinde selbst</td><td>Bleche, Kunststoffgehäuse</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Regel- oder Feingewinde?</b> Feingewinde trägt bei gleichem Außendurchmesser mehr (größerer Spannungsquerschnitt), stellt feiner ein und hält Vibration etwas besser stand. Dafür ist es empfindlicher gegen Beschädigung und Schmutz, verträgt weniger Montagezyklen und braucht ein exakteres Kernloch. Im Zweifel Regelgewinde — es ist überall verfügbar und verzeiht mehr.</div>
+<h2>Rohrgewinde nicht verwechseln</h2>
 
-<h2>Maße jenseits des Regelgewindes</h2>
-<p>Kernloch für rund 75 % Tragtiefe, Durchgang in mittlerer Reihe nach ISO 273, Spannungsquerschnitt A_s nach DIN 13-28 bzw. ASME B1.1.</p>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th data-s="text">Gewinde</th><th data-s="num">Steigung</th><th data-s="num">Kernloch</th><th data-s="num">Durchgang mittel</th><th data-s="num">A_s</th><th>Hinweis</th></tr></thead>
-<tbody>
-<tr><td colspan="6"><b>Metrisches Feingewinde</b> — DIN 13-2 bis -11</td></tr>
-<tr><td><b>M8 × 1</b></td><td>1,0 mm</td><td>7,0 mm</td><td>9,0 mm</td><td>39,2 mm²</td><td>7 % mehr Querschnitt als M8 Regelgewinde</td></tr>
-<tr><td><b>M10 × 1</b></td><td>1,0 mm</td><td>9,0 mm</td><td>11,0 mm</td><td>64,5 mm²</td><td>Sensor- und Verschraubungsgewinde</td></tr>
-<tr><td><b>M10 × 1,25</b></td><td>1,25 mm</td><td>8,8 mm</td><td>11,0 mm</td><td>61,2 mm²</td><td>—</td></tr>
-<tr><td><b>M12 × 1,25</b></td><td>1,25 mm</td><td>10,8 mm</td><td>13,5 mm</td><td>92,1 mm²</td><td>Fahrzeugtechnik</td></tr>
-<tr><td><b>M12 × 1,5</b></td><td>1,5 mm</td><td>10,5 mm</td><td>13,5 mm</td><td>88,1 mm²</td><td>—</td></tr>
-<tr><td><b>M16 × 1,5</b></td><td>1,5 mm</td><td>14,5 mm</td><td>17,5 mm</td><td>167 mm²</td><td>Hydraulikverschraubungen</td></tr>
-<tr><td><b>M20 × 1,5</b></td><td>1,5 mm</td><td>18,5 mm</td><td>22,0 mm</td><td>272 mm²</td><td>—</td></tr>
-<tr><td colspan="6"><b>Rohrgewinde</b> — Zollangabe = lichter Rohrquerschnitt, nicht Gewindedurchmesser</td></tr>
-<tr><td><b>G 1/8″</b></td><td>28 Gänge/Zoll</td><td>8,8 mm</td><td>—</td><td>—</td><td>Zylindrisch ISO 228, dichtet an der Stirnfläche</td></tr>
-<tr><td><b>G 1/4″</b></td><td>19 Gänge/Zoll</td><td>11,8 mm</td><td>—</td><td>—</td><td>Manometer, Pneumatik</td></tr>
-<tr><td><b>G 3/8″</b></td><td>19 Gänge/Zoll</td><td>15,25 mm</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td><b>G 1/2″</b></td><td>14 Gänge/Zoll</td><td>19,0 mm</td><td>—</td><td>—</td><td>Sanitär, Hydraulik</td></tr>
-<tr><td><b>R 1/4″</b></td><td>19 Gänge/Zoll</td><td>11,4 mm</td><td>—</td><td>—</td><td>Kegelig ISO 7, dichtet im Gewinde</td></tr>
-<tr><td><b>NPT 1/4″</b></td><td>18 Gänge/Zoll</td><td>11,1 mm</td><td>—</td><td>—</td><td>60° Flankenwinkel, passt <b>nicht</b> zu G oder R</td></tr>
-<tr><td colspan="6"><b>Zoll UNC</b> — ASME B1.1</td></tr>
-<tr><td><b>#4-40 UNC</b></td><td>40 TPI</td><td>2,26 mm</td><td>3,1 mm</td><td>3,90 mm²</td><td>US-Elektronik, etwas schwächer als M3</td></tr>
-<tr><td><b>#6-32 UNC</b></td><td>32 TPI</td><td>2,70 mm</td><td>3,6 mm</td><td>5,86 mm²</td><td>Computergehäuse, 19-Zoll-Technik</td></tr>
-<tr><td><b>#8-32 UNC</b></td><td>32 TPI</td><td>3,45 mm</td><td>4,3 mm</td><td>9,04 mm²</td><td>—</td></tr>
-<tr><td><b>#10-24 UNC</b></td><td>24 TPI</td><td>3,80 mm</td><td>5,1 mm</td><td>11,3 mm²</td><td>—</td></tr>
-<tr><td><b>1/4″-20 UNC</b></td><td>20 TPI</td><td>5,10 mm</td><td>6,6 mm</td><td>20,5 mm²</td><td>Stativgewinde, entspricht etwa M6</td></tr>
-<tr><td><b>5/16″-18 UNC</b></td><td>18 TPI</td><td>6,50 mm</td><td>8,4 mm</td><td>33,8 mm²</td><td>—</td></tr>
-<tr><td><b>3/8″-16 UNC</b></td><td>16 TPI</td><td>7,90 mm</td><td>10,0 mm</td><td>50,0 mm²</td><td>Großes Stativgewinde, Mikrofonstative</td></tr>
-<tr><td colspan="6"><b>Trapezgewinde</b> — DIN 103, Kernloch der Mutter = d − P</td></tr>
-<tr><td><b>Tr 8 × 1,5</b></td><td>1,5 mm</td><td>6,5 mm</td><td>—</td><td>—</td><td>Z-Achsen im 3D-Druck, selbsthemmend</td></tr>
-<tr><td><b>Tr 8 × 8 (P2, 4-gängig)</b></td><td>P 2 mm, Vorschub 8 mm</td><td>6,0 mm</td><td>—</td><td>—</td><td>Schnellhub, nicht selbsthemmend</td></tr>
-<tr><td><b>Tr 10 × 2</b></td><td>2 mm</td><td>8,0 mm</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td><b>Tr 12 × 3</b></td><td>3 mm</td><td>9,0 mm</td><td>—</td><td>—</td><td>Werkbank- und Schraubstockspindeln</td></tr>
-<tr><td><b>Tr 16 × 4</b></td><td>4 mm</td><td>12,0 mm</td><td>—</td><td>—</td><td>Größere Hubachsen</td></tr>
-</tbody>
-</table></div>
-
-<h2>Rohrgewinde: die häufigste Verwechslung</h2>
-<div class="warn"><b>G, R und NPT sind nicht austauschbar.</b> <b>G</b> (zylindrisch, ISO 228) dichtet <em>nicht</em> im Gewinde, sondern über einen Dichtring oder eine Dichtkante an der Stirnfläche. <b>R</b> (kegelig, ISO 7) dichtet im Gewinde selbst und braucht Hanf oder PTFE-Band. <b>NPT</b> ist ebenfalls kegelig, hat aber 60° statt 55° Flankenwinkel und eine andere Gewindeform — es lässt sich einige Gänge weit einschrauben und leckt danach zuverlässig. Ein R-Außengewinde passt dagegen in ein zylindrisches Rp-Innengewinde: die übliche Kombination in der Pneumatik.</div>
-<ul>
-  <li><b>Nennmaß nicht verwechseln:</b> G 1/4 hat rund 13,2 mm Außendurchmesser, nicht 6,35 mm — die Zollangabe bezeichnet den lichten Rohrquerschnitt.</li>
-  <li><b>Bei Kegelgewinde nicht überdrehen:</b> es zentriert sich selbst und sprengt bei zu viel Moment das Gehäuse — besonders in Aluminium und Guss.</li>
-</ul>
-
-<h2>Bewegungsgewinde</h2>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th data-s="text">Bauart</th><th data-s="num">Wirkungsgrad</th><th>Selbsthemmend</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>Trapezgewinde, eingängig</b> (z. B. Tr 8 × 1,5)</td><td>ca. 25 – 40 %</td><td>ja</td><td>Hält die Last ohne Bremse; Standard für Z-Achsen, Schraubstöcke, Pressen</td></tr>
-<tr><td><b>Trapezgewinde, mehrgängig</b> (z. B. Tr 8 × 8, P2, viergängig)</td><td>ca. 50 – 70 %</td><td>nein</td><td>8 mm Vorschub je Umdrehung; sinkt bei Stromausfall ab, braucht Bremse oder Gegengewicht</td></tr>
-<tr><td><b>Kugelgewindetrieb</b></td><td>90 – 95 %</td><td>nein</td><td>Wenig Reibung, kaum Verschleiß, sehr steif — aber teurer und nie selbsthemmend</td></tr>
-</tbody>
-</table></div>
-<div class="fbox">
-  <span class="f">tan φ = P_h / (π · d₂)&nbsp;&nbsp;·&nbsp;&nbsp;selbsthemmend, wenn φ &lt; ρ′</span>
-  <span class="l">Steigungswinkel φ aus Steigung P_h (Vorschub je Umdrehung) und Flankendurchmesser d₂; ρ′ ist der Reibungswinkel, für Stahl auf Bronze rund 6°. Tr 8 × 1,5 kommt auf 3,8° und hemmt, Tr 8 × 8 auf 20° und hemmt nicht.</span>
+<div class="bilder">
+  <figure><svg class="dg k" viewBox="0 0 220 110" role="img" aria-label="Zylindrisches Gewinde G mit Dichtring an der Stirnfläche"><rect class="fl0" x="60" y="24" width="86" height="56" /><path class="roh" d="M60,24 l7,7 l7,-7 l7,7 l7,-7 l7,7 l7,-7 l7,7 l7,-7 l7,7 l7,-7 l7,7 H146 M60,80 l7,-7 l7,7 l7,-7 l7,7 l7,-7 l7,7 l7,-7 l7,7 l7,-7 l7,7 l7,-7 H146" /><rect class="gr" x="146" y="16" width="9" height="72" /><rect class="fl0" x="155" y="10" width="34" height="84" /><path class="roh" d="M155,10 H189 V94 H155 Z" /></svg><figcaption><b>G: gerade</b>Dichtet mit dem Ring an der Stirnseite, nicht im Gewinde. 55°.</figcaption></figure>
+  <figure><svg class="dg k" viewBox="0 0 220 110" role="img" aria-label="Kegeliges Gewinde R mit Dichtband im Gewinde"><path class="sof" d="M40,32 L150,20 V88 L40,76 Z" /><path class="roh" d="M40,32 l9,5 l9,-8 l9,6 l9,-8 l9,6 l9,-8 l9,6 l9,-8 l9,6 l9,-8 l9,6 l9,-8 M40,76 l9,-5 l9,8 l9,-6 l9,8 l9,-6 l9,8 l9,-6 l9,8 l9,-6 l9,8 l9,-6 l9,8" /><rect class="fl0" x="150" y="10" width="38" height="88" /><path class="roh" d="M150,10 H188 V98 H150 Z" /></svg><figcaption><b>R: kegelig</b>Dichtet im Gewinde, mit Hanf oder PTFE-Band. 55°. Passt auch in gerades Rp.</figcaption></figure>
 </div>
 
-<h2>Gewinde herstellen</h2>
-<div class="fbox">
-  <span class="f">d_Kern ≈ d − P</span>
-  <span class="l">Kernlochdurchmesser für rund 75 % Gewindetragtiefe, den Normalfall. M8 mit P = 1,25 mm ergibt 6,75 mm — der genormte Bohrer ist 6,8 mm. Fertige Maße: Regelgewinde unter <a href="mechanik.html#schrauben">Schrauben &amp; Anziehen</a>, alle übrigen in der Tabelle oben.</span>
-</div>
-<div class="tbl-wrap"><table style="min-width:720px">
-<thead><tr><th data-s="text">Situation</th><th data-s="num">Tragtiefe</th><th>Kernloch</th><th>Warum</th></tr></thead>
-<tbody>
-<tr><td>Stahl, Guss — Normalfall</td><td>75 %</td><td>d − P</td><td>Bester Kompromiss aus Tragfähigkeit und Schneidkraft</td></tr>
-<tr><td>Zäher Werkstoff, Edelstahl, tiefes Sackloch</td><td>60 – 65 %</td><td>rund 0,1 mm größer</td><td>Nur etwa 5 % weniger Tragfähigkeit, aber deutlich weniger Schneidkraft — der Bohrer bricht seltener</td></tr>
-<tr><td>Aluminium, Kunststoff, weiches Material</td><td>75 – 80 %</td><td>d − P</td><td>Weiches Material trägt weniger, hier lohnt die volle Tiefe</td></tr>
-<tr><td>Gewindefurchen statt schneiden</td><td>—</td><td>rund d − 0,55 · P</td><td>Material wird verdrängt statt abgetragen — größeres Kernloch, höhere Festigkeit</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Gewindefurcher statt Gewindebohrer</b> ist bei Aluminium, Kupfer und weichem Stahl fast immer die bessere Wahl: keine Späne und damit kein Spänestau im Sackloch, höhere Gewindefestigkeit durch den kaltverfestigten Rand, längere Standzeit. Bei spröden Werkstoffen wie Grauguss und bei gehärtetem Stahl funktioniert das Verfahren nicht.</div>
+<div class="warn"><b>NPT aus den USA ist auch kegelig, hat aber 60° statt 55°.</b> Es lässt sich ein paar Gänge in G oder R drehen und leckt dann. Kegelgewinde nie mit Gewalt anziehen: Es sprengt Alu und Guss.</div>
 
-<h2>Einschraubtiefe und Gewindeeinsätze</h2>
-<div class="grid3">
-  <div class="card"><div class="ct">Mindesttiefe</div><div class="cd">Stahl 1,0 × d · Grauguss 1,25 × d · Aluminium 1,5 – 2,0 × d · Zinkdruckguss und Kunststoff 2,0 – 2,5 × d. Ziel ist immer, dass die Schraube versagt und nicht das Gewinde im Bauteil.</div></div>
-  <div class="card"><div class="ct">Gewindeeinsätze</div><div class="cd">Drahtgewindeeinsätze nach DIN 8140 (Helicoil) und selbstschneidende Buchsen (Ensat) machen weiches Material tragfähig und reparieren ausgerissene Gewinde. In Aluminium ab etwa zehn Montagezyklen sinnvoll.</div></div>
-  <div class="card"><div class="ct">Im Druckteil</div><div class="cd">Heat-Set-Inserts mit dem Lötkolben einschmelzen ist die haltbarste Lösung, eine eingelegte Sechskantmutter die billigste — Details unter <a href="3d-druck.html#druck3d">Konstruieren für den 3D-Druck</a>.</div></div>
-</div>
+<p><b>Der Name ist nicht das Maß:</b> G 1/4 misst außen etwa 13,2 mm, nicht 6,35 mm. Die Zollzahl meint die alte Rohrweite.</p>
 
-<h2>Normteile, die man ständig braucht</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th data-s="text">Teil</th><th>Norm</th><th>Wofür und worauf achten</th></tr></thead>
-<tbody>
-<tr><td><b>Sicherungsring, Welle</b></td><td>DIN 471</td><td>Axiale Festlegung ohne Bearbeitungsaufwand. Nimmt nur mäßige Axialkraft auf und braucht eine genormte Nut; Zange in der richtigen Größe einplanen</td></tr>
-<tr><td><b>Sicherungsring, Bohrung</b></td><td>DIN 472</td><td>Gegenstück im Gehäuse, etwa zur Lagerfestlegung</td></tr>
-<tr><td><b>Passscheiben</b></td><td>DIN 988</td><td>0,1 bis 1 mm dünn, zum Ausgleich von Lagerspiel und Toleranzketten. Billiger als jede Nacharbeit</td></tr>
-<tr><td><b>Zylinderstift</b></td><td>ISO 2338 (m6 / h8)</td><td>Übernimmt Lage und Querkraft, die Schraube nur die Vorspannung. Zwei Stifte legen ein Bauteil eindeutig fest</td></tr>
-<tr><td><b>Spannstift (Spannhülse)</b></td><td>ISO 8752 / 13337</td><td>Verzeiht grobe Bohrungstoleranzen, weil er federt. Für Wiederholgenauigkeit ist der Zylinderstift besser</td></tr>
-<tr><td><b>Scheibe</b></td><td>ISO 7089 / 7090</td><td>Verteilt die Auflagekraft und schützt weiche Oberflächen. ISO 7090 hat die Fase, ISO 7093 den großen Außendurchmesser für Kunststoff und Blech</td></tr>
-<tr><td><b>Sechskantmutter</b></td><td>ISO 4032</td><td>Normalfall; ISO 4035 ist die niedrige Form für beengten Bauraum und trägt weniger</td></tr>
-<tr><td><b>Klemmmutter</b></td><td>ISO 7040 / 10511</td><td>Ganzmetall (bis 300 °C) oder mit Polyamidring (bis ca. 120 °C, begrenzt wiederverwendbar)</td></tr>
-<tr><td><b>Gewindestift</b></td><td>ISO 4026 – 4029</td><td>Kegelkuppe, Spitze, Zapfen oder Ringschneide — die Kuppenform entscheidet, ob er zentriert, gräbt oder klemmt</td></tr>
-<tr><td><b>Blindnietmutter</b></td><td>—</td><td>Gewinde in dünnem Blech oder Rohr, von einer Seite setzbar. Ersetzt Schweißmutter und Gewindeschneiden</td></tr>
-<tr><td><b>Nutenstein</b></td><td>herstellerspezifisch</td><td>Für Aluprofile: Nut 6 nimmt M5, Nut 8 nimmt M6 und M8. Nicht zwischen Herstellern austauschbar — Nutgeometrie prüfen</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Schlüsselweiten haben sich geändert.</b> Nach DIN EN ISO 4014/4017 hat M10 die Schlüsselweite 16, M12 die 18 und M14 die 21 mm; nach dem zurückgezogenen DIN 931/933 waren es 17, 19 und 22 mm. Beide Varianten sind im Handel und sehen im Regal gleich aus — bei einer Serie deshalb die Norm mitbestellen, sonst passt der Drehmomentschlüssel-Einsatz nicht zu jedem Los.</div>
-<div class="tip"><b>Grenzen dieses Abschnitts:</b> Festigkeitsklassen, Vorspannkraft, Anziehmomente und Schraubensicherung stehen unter <a href="mechanik.html#schrauben">Schrauben &amp; Anziehen</a>, Passfedern, Spannsätze, Kleben und Schweißen unter <a href="mechanik.html#verbindungen">Verbindungen &amp; Fügen</a>.</div>
+<h2>Welches Gewinde wofür?</h2>
+
+<Tab kopf={["Kürzel", "Name", "Wofür"]} zeilen={[
+  ["M8", "metrisch, normal", "fast alle Verbindungen"],
+  ["M8 × 1", "metrisch, fein", "Einstellen, dünne Wände, Sensoren"],
+  ["UNC, UNF", "Zollgewinde", "US-Technik, Stativ, 19-Zoll-Schrank"],
+  ["G, R, NPT", "Rohrgewinde", "Wasser, Druckluft, Hydraulik"],
+  ["Tr 8 × 1,5", "Trapezgewinde", "Spindel, Schraubstock"],
+  ["S", "Sägengewinde", "Presse, große Kraft in eine Richtung"],
+  ["ST", "Blechschraube", "formt ihr Gewinde selbst"],
+]} />
+
+<p>Feingewinde trägt bei gleichem Durchmesser etwas mehr. Dafür verkantet es leichter, und Schmutz schadet ihm schneller. Kernloch, Durchgang und Drehmoment für M2 bis M16 stehen bei <a href="mechanik.html#schrauben">Schrauben</a>.</p>
+
+<h2>Maße zum Nachschlagen</h2>
+
+<h3>Metrisch, normal</h3>
+
+<Tab kopf={["Gewinde", "Steigung", "Senkung Ø für Senkkopf"]} zeilen={[
+  ["M2", "0,4 mm", "k. A."],
+  ["M2,5", "0,45 mm", "k. A."],
+  ["M3", "0,5 mm", "6,3 mm"],
+  ["M4", "0,7 mm", "8,3 mm"],
+  ["M5", "0,8 mm", "10,4 mm"],
+  ["M6", "1,0 mm", "12,4 mm"],
+  ["M8", "1,25 mm", "16,4 mm"],
+  ["M10", "1,5 mm", "20,4 mm"],
+  ["M12", "1,75 mm", "24,4 mm"],
+  ["M14", "2,0 mm", "27,4 mm"],
+  ["M16", "2,0 mm", "30,4 mm"],
+]} />
+
+<h3>Metrisch, fein</h3>
+
+<Tab kopf={["Gewinde", "Kernloch", "Durchgang", "Tragender Querschnitt"]} zeilen={[
+  ["M8 × 1", "7,0 mm", "9,0 mm", "39,2 mm²"],
+  ["M10 × 1", "9,0 mm", "11,0 mm", "64,5 mm²"],
+  ["M10 × 1,25", "8,8 mm", "11,0 mm", "61,2 mm²"],
+  ["M12 × 1,25", "10,8 mm", "13,5 mm", "92,1 mm²"],
+  ["M12 × 1,5", "10,5 mm", "13,5 mm", "88,1 mm²"],
+  ["M16 × 1,5", "14,5 mm", "17,5 mm", "167 mm²"],
+  ["M20 × 1,5", "18,5 mm", "22,0 mm", "272 mm²"],
+]} />
+
+<h3>Rohr und Zoll</h3>
+
+<Tab kopf={["Gewinde", "Gänge je Zoll", "Kernloch", "Wo du es findest"]} zeilen={[
+  ["G 1/8", "28", "8,8 mm", "kleine Druckluft"],
+  ["G 1/4", "19", "11,8 mm", "Druckluft, Manometer"],
+  ["G 3/8", "19", "15,25 mm", "Druckluft, Wasser"],
+  ["G 1/2", "14", "19,0 mm", "Wasserhahn, Hydraulik"],
+  ["R 1/4", "19", "11,4 mm", "dichtet im Gewinde"],
+  ["NPT 1/4", "18", "11,1 mm", "US-Technik"],
+  ["Nr. 4-40 UNC", "40", "2,26 mm", "US-Elektronik, D-Sub-Stecker"],
+  ["Nr. 6-32 UNC", "32", "2,70 mm", "PC-Gehäuse"],
+  ["Nr. 8-32 UNC", "32", "3,45 mm", "US-Geräte"],
+  ["Nr. 10-24 UNC", "24", "3,80 mm", "US-Geräte"],
+  ["1/4-20 UNC", "20", "5,10 mm", "Kamerastativ"],
+  ["5/16-18 UNC", "18", "6,50 mm", "US-Maschinen"],
+  ["3/8-16 UNC", "16", "7,90 mm", "großes Stativ, Mikrofonstativ"],
+]} />
+
+<h3>Trapezgewinde und Spindeln</h3>
+
+<Tab kopf={["Spindel", "Hub je Umdrehung", "Hält von selbst?", "Wirkungsgrad"]} zeilen={[
+  ["Tr 8 × 1,5", "1,5 mm", "ja", "25 bis 40 %"],
+  ["Tr 8 × 8 (P2), viergängig", "8 mm", "nein, sinkt ohne Strom ab", "50 bis 70 %"],
+  ["Tr 10 × 2, Tr 12 × 3, Tr 16 × 4", "2, 3, 4 mm", "ja", "25 bis 40 %"],
+  ["Kugelgewindetrieb", "je nach Typ", "nein", "90 bis 95 %"],
+]} />
+
+<p class="note">Kernloch für die Mutter ist Durchmesser minus Steigung P, also 6,5 mm bei Tr 8 × 1,5. Eine Spindel hält von selbst, wenn sie flacher steigt als der Reibungswinkel, bei Stahl auf Bronze rund 6°. Tr 8 × 1,5 steigt nur 3,8°, Tr 8 × 8 aber 20°.</p>
+
+<h2>Gewinde machen und Teile wählen</h2>
+
+<div class="fbox"><span class="f">Kernloch ≈ Durchmesser − Steigung</span><span class="l">M8 mit Steigung 1,25 mm: 6,75 mm, gebohrt wird mit 6,8 mm.</span></div>
+
+<Tab kopf={["Fall", "Bohre", "Warum"]} zeilen={[
+  ["Stahl, Guss, Alu, Kunststoff", "d − P", "Trägt gut, lässt sich normal schneiden."],
+  ["Edelstahl, tiefes Sackloch", "rund 0,1 mm größer", "Der Gewindebohrer bricht seltener, das Gewinde hält nur etwa 5 % weniger."],
+  ["Gewinde formen statt schneiden", "d − 0,55 · P", "Drückt das Material zur Seite, ohne Späne. Für Alu, Kupfer, weichen Stahl. Nicht für Guss und gehärteten Stahl."],
+]} />
+
+<Balken titel="So tief muss die Schraube mindestens rein" hinweis="Vielfaches des Durchmessers. M6 in Alu: 9 bis 12 mm." werte={[
+  { n: "Stahl", v: 1, t: "1 × d", f: "wasser" },
+  { n: "Grauguss", v: 1.25, t: "1,25 × d", f: "wasser" },
+  { n: "Alu", v: 2, t: "1,5 bis 2 × d", f: "warm" },
+  { n: "Kunststoff, Zinkguss", v: 2.5, t: "2 bis 2,5 × d", f: "warm" },
+]} />
+
+<p>Schraubst du in Alu öfter als etwa zehnmal, setz einen <b>Gewindeeinsatz</b> ein (Helicoil oder Ensat). Er rettet auch ausgerissene Gewinde. Für Druckteile gibt es <a href="3d-druck.html#druck3d">Einschmelzbuchsen</a>.</p>
+
+<h3>Kleinteile</h3>
+
+<Tab kopf={["Teil", "Norm", "Wofür"]} zeilen={[
+  ["Sicherungsring", "DIN 471 Welle, DIN 472 Bohrung", "Hält Lager an ihrem Platz, braucht eine Nut"],
+  ["Passscheibe", "DIN 988", "Gleicht 0,1 bis 1 mm Spiel aus"],
+  ["Zylinderstift", "ISO 2338", "Legt die Lage genau fest, zwei Stifte genügen"],
+  ["Spannstift", "ISO 8752", "Federt, verträgt ungenaue Löcher"],
+  ["Scheibe", "ISO 7089, groß ISO 7093", "Verteilt den Druck. Die große für Kunststoff und Blech."],
+  ["Mutter", "ISO 4032, niedrig ISO 4035", "Niedrige Muttern tragen weniger."],
+  ["Sicherungsmutter", "ISO 7040", "Mit Kunststoffring bis etwa 120 °C, nur wenige Male benutzen"],
+  ["Gewindestift", "ISO 4026 bis 4029", "Klemmt Räder auf Wellen, die Spitze gräbt sich ein"],
+  ["Blindnietmutter", "Herstellermaß", "Gewinde in dünnem Blech oder Rohr, von einer Seite gesetzt"],
+  ["Nutenstein", "je Hersteller anders", "Aluprofil: Nut 6 meist M5, Nut 8 meist M6 oder M8"],
+]} />
+
+<p><b>Schlüsselweite prüfen:</b> Neue Schrauben nach ISO haben bei M10, M12 und M14 die Weiten 16, 18 und 21 mm. Alte nach DIN haben 17, 19 und 22 mm. Beide sind noch im Handel.</p>
 
 <div class="srcs">
   <div class="sh">Quellen zu diesem Abschnitt</div>
   <ul>
-    <li>DIN 13-1 bis -11 (metrisches ISO-Gewinde), ISO 68-1 (Grundprofil), DIN 336 (Kernlochdurchmesser), DIN EN 20273 / ISO 273 (Durchgangslöcher).</li>
-    <li>ISO 228-1 (G, zylindrisch), ISO 7-1 (R, kegelig), ASME B1.20.1 (NPT), ASME B1.1 (UNC/UNF).</li>
-    <li>DIN 103 (Trapezgewinde), DIN 513 (Sägengewinde), DIN ISO 3408 (Kugelgewindetriebe), ISO 1478 (Blechschraubengewinde).</li>
-    <li>DIN 471/472, DIN 988, ISO 2338, ISO 8752, ISO 7089/7090/7093, ISO 4032/4035/7040/10511, ISO 4026–4029, DIN 8140 — Normreihen der genannten Normteile.</li>
-    <li>Roloff/Matek, <i>Maschinenelemente</i> — Kapitel Schraubenverbindungen und Bewegungsschrauben: Einschraubtiefen, Wirkungsgrade, Selbsthemmung.</li>
+    <li>DIN 13-1 bis -11, ISO 68-1, DIN 336, ISO 273: metrische Gewinde, Kernloch, Durchgang. Senkungen: DIN 74.</li>
+    <li>ISO 228-1 (G), ISO 7-1 (R), ASME B1.20.1 (NPT), ASME B1.1 (UNC, UNF).</li>
+    <li>DIN 103 (Trapezgewinde), DIN 513 (Sägengewinde), DIN ISO 3408 (Kugelgewindetriebe), ISO 1478 (Blechschrauben).</li>
+    <li>Roloff/Matek: Maschinenelemente, Kapitel Schrauben und Bewegungsschrauben.</li>
   </ul>
 </div>
