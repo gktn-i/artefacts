@@ -1,39 +1,66 @@
-<h2>Hardware-Optionen im Vergleich</h2>
-<div class="tbl-wrap">
-<table>
-<tr><th>Option</th><th>Preis (ca.)</th><th>Idle-Verbrauch</th><th>Leistung</th><th>Erweiterbar</th><th>Geeignet für</th></tr>
-<tr><td><b>Raspberry Pi 5</b></td><td>80–130 €</td><td>3–6 W</td><td>niedrig</td><td>kaum (USB/NVMe-HAT)</td><td>Pi-hole, Home Assistant, kleine Dienste</td></tr>
-<tr><td><b>Mini-PC (Intel N100/N150)</b></td><td>150–250 €</td><td>6–12 W</td><td>mittel</td><td>begrenzt (1× NVMe, 1× SATA)</td><td>Allround-Einstieg, Docker, Jellyfin</td></tr>
-<tr><td><b>Gebrauchter Office-Mini (Dell/Lenovo/HP „1L“)</b></td><td>80–200 €</td><td>8–15 W</td><td>mittel–hoch</td><td>begrenzt</td><td>Preis-Leistungs-Tipp, Proxmox-Einstieg</td></tr>
-<tr><td><b>Fertig-NAS (Synology/QNAP/Ugreen)</b></td><td>300–800 € + Platten</td><td>15–40 W</td><td>mittel</td><td>Platten ja, sonst wenig</td><td>„Soll einfach laufen“, viel Storage</td></tr>
-<tr><td><b>Eigenbau (ITX/ATX)</b></td><td>400–1000 €</td><td>20–60 W</td><td>frei wählbar</td><td>voll (Platten, PCIe, ECC)</td><td>Viel Storage + Leistung, ZFS, Zukunftssicherheit</td></tr>
-</table>
-</div>
-<div class="tip"><b>Einsteiger-Empfehlung:</b> gebrauchter 1-Liter-Mini-PC oder N100-Box. Günstig, sparsam, leise – und stark genug für 10+ Container. Aufrüsten kann man später immer noch.</div>
+---
+import "../_homelab.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
+const e = (w: number) => `${w} W, ${Math.round(w * 8.76 * 0.38)} €`;
+---
+<div class="kurz"><b>Für die meisten passt ein gebrauchter Mini-PC im 1-Liter-Format mit 16 GB Arbeitsspeicher.</b> Er kostet wenig, ist leise und schafft mehr als zehn Dienste. Nur wer viele Festplatten braucht, nimmt etwas Größeres.</div>
 
-<h2>Worauf beim Kauf achten</h2>
-<div class="grid">
-<div class="card"><div class="ct">CPU</div><div class="cd">Effizienz schlägt Kerne.</div><ul><li>Intel mit <b>QuickSync</b> (iGPU) = Hardware-Transcoding für Jellyfin/Plex/Immich</li><li>N100 reicht für die meisten Setups</li><li>Viele VMs/Nutzer → i5/Ryzen ab 6 Kernen</li></ul></div>
-<div class="card"><div class="ct">RAM</div><div class="cd">Der häufigste Engpass.</div><ul><li>Nur Docker: <b>8 GB</b> ok, <b>16 GB</b> komfortabel</li><li>Proxmox/VMs: <b>16–32 GB</b></li><li>ZFS mag RAM (Faustregel: ab 8 GB + 1 GB je TB ist komfortabel)</li><li><b>ECC</b>: nice-to-have für ZFS/Datengrab, kein Muss im Hobby</li></ul></div>
-<div class="card"><div class="ct">Storage-Anschlüsse</div><div class="cd">Bestimmt die Ausbaufähigkeit.</div><ul><li>NVMe für OS + Container (schnell)</li><li>SATA-Ports / HBA für Daten-HDDs</li><li>USB-Platten nur für Backups, <b>nicht</b> für Pools/RAID</li></ul></div>
-<div class="card"><div class="ct">Netzwerk</div><div class="cd">Kabel ist Pflicht.</div><ul><li><b>1 GbE reicht</b> für fast alles (≈ 110 MB/s)</li><li>2,5 GbE = sinnvolles Future-Proofing</li><li><b>Kein WLAN</b> für den Server – immer LAN</li></ul></div>
-<div class="card"><div class="ct">Idle-Verbrauch</div><div class="cd">Die wichtigste Zahl bei 24/7.</div><ul><li>1 W Dauerlast ≈ 8,76 kWh/Jahr ≈ 3 €/Jahr (bei 0,35 €/kWh)</li><li>Alter Gaming-PC (60 W idle) ≈ 180 €/Jahr</li><li>HDDs: je ca. 3–8 W, Spindown abwägen</li></ul></div>
-<div class="card"><div class="ct">USV (unterbrechungsfreie Stromversorgung)</div><div class="cd">Schutz vor Stromausfall.</div><ul><li>Sauberes Herunterfahren schützt Dateisystem &amp; Datenbanken</li><li>Besonders wichtig bei ZFS-Pools und Nextcloud/Immich (DB!)</li><li>Anbindung per USB + <b>NUT</b> oder apcupsd → Auto-Shutdown</li></ul></div>
-</div>
+<h2>Welches Gerät passt?</h2>
+<Wahl zeilen={[
+  { wenn: "Die üblichen Dienste, auch virtuelle Maschinen", dann: "Gebrauchter Büro-Mini", warum: "80 bis 200 €. Dell, Lenovo oder HP im 1-Liter-Format. Platz für meist zwei Platten" },
+  { wenn: "Dasselbe, aber neu und besonders sparsam", dann: "Mini-PC mit Intel N150", warum: "310 bis 330 $. Rechnet auch Filme um" },
+  { wenn: "Nur Werbeblocker, Home Assistant und Kleines", dann: "Raspberry Pi 5", warum: "110 $ mit 4 GB, 175 $ mit 8 GB. Kaum Platz für Platten" },
+  { wenn: "Viel Speicher, ohne Basteln", dann: "Fertiges NAS", warum: "300 bis 800 € ohne Platten. Synology, QNAP, Ugreen" },
+  { wenn: "Viele Platten und viel Leistung", dann: "Eigenbau", warum: "400 bis 1000 €. Mehr Strom, mehr Arbeit" },
+]} />
+<div class="note">Raspberry Pi und N150: US-Preise, Stand Dezember 2026 (<a href="https://computingforgeeks.com/raspberry-pi-5-vs-n150-mini-pc/">Quelle</a>). Arbeitsspeicher ist 2026 stark teurer geworden. Die übrigen Preise sind ältere Richtwerte, vor dem Kauf nachsehen.</div>
 
-<h3>Standort &amp; Aufstellung</h3>
-<ul>
-<li>Kühl, trocken, staubarm, mit Luftzirkulation – nicht im geschlossenen Schrank ohne Lüftung</li>
-<li>In Router-/Switch-Nähe (LAN-Kabel), Steckdosenleiste mit Überspannungsschutz</li>
-<li>Lautstärke bedenken: HDDs klackern – Schlafzimmer ist ein schlechter Ort</li>
-<li>BIOS: „Restore on AC Power Loss“ auf <b>Power On</b> → Server startet nach Stromausfall selbst</li>
+<h2>Was kostet der Strom im Jahr?</h2>
+<Balken titel="Leerlauf und Stromkosten im Jahr bei 38 Cent je Kilowattstunde" werte={[
+  { n: "Raspberry Pi 5", v: 5, t: e(5), f: "gruen" },
+  { n: "Mini-PC mit N150", v: 9, t: e(9), f: "gruen" },
+  { n: "Büro-Mini", v: 12, t: e(12), f: "gruen" },
+  { n: "NAS mit Platten", v: 28, t: e(28), f: "sonne" },
+  { n: "Eigenbau", v: 40, t: e(40), f: "sonne" },
+  { n: "Alter Gaming-PC", v: 60, t: e(60), f: "rot" },
+]} />
+<p class="note">Typische Werte im Leerlauf, gerechnet mit 38 Cent je Kilowattstunde. Jede Festplatte kommt mit 3 bis 8 W dazu.</p>
+<div class="calc" data-hl="strom">
+  <h4>Eigenen Wert ausrechnen</h4>
+  <div class="row">
+    <div><label for="hw-w">Leistung (W)</label><input id="hw-w" type="number" data-k="w" value="15" min="0" step="0.5" /></div>
+    <div><label for="hw-h">Stunden am Tag</label><input id="hw-h" type="number" data-k="h" value="24" min="0" max="24" step="0.5" /></div>
+    <div><label for="hw-p">Preis (ct/kWh)</label><input id="hw-p" type="number" data-k="p" value="38" min="0" step="0.5" /></div>
+  </div>
+  <div class="out" data-out aria-live="polite">131 kWh und 49,93 € im Jahr</div>
+  <div class="hint" data-hint>Das sind 4,16 € im Monat.</div>
+</div>
+<p>Stromfresser finden: <a href="smart-home.html#energie">Strom messen und sparen</a>.</p>
+
+<h2>Wie viel Arbeitsspeicher?</h2>
+<Balken titel="Empfohlener Arbeitsspeicher nach Einsatz" werte={[
+  { n: "Ein paar kleine Dienste", v: 8, t: "8 GB" },
+  { n: "Docker mit Fotos und Filmen", v: 16, t: "16 GB" },
+  { n: "Proxmox mit mehreren VMs", v: 32, t: "32 GB" },
+]} />
+<p>Speicher ist fast immer eher knapp als Rechenleistung. Achte darauf, dass du nachrüsten kannst.</p>
+
+<h2>Darauf beim Kauf achten</h2>
+<Tab kopf={["Teil", "Nimm", "Meide"]} zeilen={[
+  ["Prozessor", "Intel mit eingebauter Grafik. QuickSync rechnet Filme um, fast ohne Last", "Alte Server aus dem Rechenzentrum: laut und durstig"],
+  ["Systemplatte", "NVMe-SSD ab 500 GB", "SD-Karten für den Dauerbetrieb"],
+  ["Datenplatten", "Anschluss über SATA", "USB-Gehäuse für RAID. Für Backups ist USB in Ordnung"],
+  ["Netzwerk", "Kabel mit 1 Gbit/s, das sind rund 110 MB/s", "WLAN für den Server"],
+  ["ECC-Speicher", "Schön bei wichtigen Daten", "Kein Muss für zuhause"],
+]} />
+
+<h2>Der richtige Platz</h2>
+<ul class="check">
+<li>Kühl, trocken und mit Luft drumherum, nicht im geschlossenen Schrank</li>
+<li>Nahe am Router, damit ein kurzes Netzwerkkabel reicht</li>
+<li>Nicht im Schlafzimmer, Festplatten klackern</li>
+<li>Im BIOS „Restore on AC Power Loss“ auf „Power On“ stellen. Dann startet er nach einem Stromausfall allein</li>
+<li>Bei wichtigen Daten eine <a href="server-praxis.html#usv">USV</a> davor, also einen Akku für sauberes Herunterfahren</li>
 </ul>
-
-<h2>Stromkosten-Rechner</h2>
-<div class="calc">
-<label for="c-watt">Durchschnittlicher Verbrauch (Watt)</label>
-<input id="c-watt" type="number" value="15" min="0" step="1">
-<label for="c-preis">Strompreis (€/kWh)</label>
-<input id="c-preis" type="number" value="0.35" min="0" step="0.01">
-<div class="res" id="c-res"></div>
-</div>

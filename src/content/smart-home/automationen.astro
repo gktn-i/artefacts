@@ -1,0 +1,136 @@
+---
+import "./_style.css";
+const rezepte = [
+  ["Licht bei Bewegung, nur wenn es dunkel ist", "Geht nach drei Minuten ohne Bewegung wieder aus. „restart“ sorgt dafür, dass der Timer bei neuer Bewegung von vorne beginnt.",
+`alias: Flur Licht bei Bewegung
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.flur_bewegung
+    to: "on"
+conditions:
+  - condition: sun
+    after: sunset
+    after_offset: "-00:30:00"
+    before: sunrise
+    before_offset: "00:30:00"
+actions:
+  - action: light.turn_on
+    target: { entity_id: light.flur }
+    data: { brightness_pct: 40 }
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: binary_sensor.flur_bewegung
+        to: "off"
+        for: "00:03:00"
+  - action: light.turn_off
+    target: { entity_id: light.flur }`],
+  ["Waschmaschine ist fertig", "Die Steckdose misst die Leistung. Erst wenn sie fünf Minuten unter 5 Watt bleibt, ist die Maschine wirklich fertig. Der Helfer verhindert Meldungen, wenn sie gar nicht lief.",
+`alias: Waschmaschine fertig
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.waschmaschine_leistung
+    above: 50
+    for: "00:01:00"
+    id: laeuft
+  - trigger: numeric_state
+    entity_id: sensor.waschmaschine_leistung
+    below: 5
+    for: "00:05:00"
+    id: fertig
+actions:
+  - choose:
+      - conditions: { condition: trigger, id: laeuft }
+        sequence:
+          - action: input_boolean.turn_on
+            target: { entity_id: input_boolean.waschmaschine_laeuft }
+      - conditions:
+          - { condition: trigger, id: fertig }
+          - { condition: state, entity_id: input_boolean.waschmaschine_laeuft, state: "on" }
+        sequence:
+          - action: input_boolean.turn_off
+            target: { entity_id: input_boolean.waschmaschine_laeuft }
+          - action: notify.mobile_app_handy
+            data: { message: "Die Wäsche ist fertig." }`],
+  ["Heizung aus, wenn das Fenster offen ist", "Die zwei Minuten Wartezeit verhindern, dass kurzes Öffnen schon die Heizung umschaltet.",
+`alias: Bad Heizung bei offenem Fenster
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.bad_fenster
+    to: "on"
+    for: "00:02:00"
+  - trigger: state
+    entity_id: binary_sensor.bad_fenster
+    from: "on"
+    to: "off"
+actions:
+  - action: climate.set_temperature
+    target: { entity_id: climate.bad }
+    data:
+      temperature: "{{ 12 if is_state('binary_sensor.bad_fenster', 'on') else 21 }}"`],
+  ["Wasser auf dem Boden", "Kritische Meldung, die auf dem iPhone auch bei Stummschaltung durchkommt.",
+`alias: Wasseralarm
+triggers:
+  - trigger: state
+    entity_id:
+      - binary_sensor.keller_wasser
+      - binary_sensor.spuele_wasser
+    to: "on"
+actions:
+  - action: notify.mobile_app_handy
+    data:
+      title: "Wasser!"
+      message: "{{ trigger.to_state.name }} meldet Wasser."
+      data:
+        push:
+          sound: { name: default, critical: 1, volume: 1.0 }`],
+  ["Gerät meldet sich nicht mehr", "Findet leere Batterien, bevor du dich auf den Sensor verlassen musst.",
+`alias: Sensor ausgefallen
+triggers:
+  - trigger: state
+    entity_id:
+      - binary_sensor.keller_wasser
+      - binary_sensor.bad_fenster
+    to: "unavailable"
+    for: "02:00:00"
+actions:
+  - action: notify.mobile_app_handy
+    data: { message: "{{ trigger.to_state.name }} ist seit 2 Stunden weg." }`],
+];
+---
+<div class="kurz"><b>Jede Automation besteht aus drei Teilen: Auslöser, Bedingung, Aktion.</b> Oder in einem Satz: Wenn etwas passiert, und falls die Lage passt, dann tu etwas. Kannst du es nicht in einem Satz sagen, mach zwei Automationen daraus.</div>
+
+<h2>Der Bauplan</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 212" role="img" aria-label="Auslöser, dann Bedingung, dann Aktion">
+  <defs><marker id="auar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" class="accf" /></marker></defs>
+  <rect class="box" x="4" y="4" width="352" height="52" rx="8" /><text class="lblb" x="18" y="35">Wenn</text><text class="lbl" x="70" y="35">Bewegung im Flur</text><text class="lbl" x="342" y="35" text-anchor="end">Auslöser</text>
+  <path class="acc" d="M34 58V73" marker-end="url(#auar)" />
+  <rect class="box" x="4" y="76" width="352" height="52" rx="8" /><text class="lblb" x="18" y="107">Falls</text><text class="lbl" x="70" y="107">es dunkel ist</text><text class="lbl" x="342" y="107" text-anchor="end">Bedingung</text>
+  <path class="acc" d="M34 130V145" marker-end="url(#auar)" />
+  <rect class="accs" x="4" y="148" width="352" height="52" rx="8" /><text class="lblb" x="18" y="179">Dann</text><text class="lbl" x="70" y="179">Licht auf 40 Prozent</text><text class="lbl" x="342" y="179" text-anchor="end">Aktion</text>
+</svg>
+<figcaption>Auslöser ist ein Moment („wird geöffnet“). Bedingung ist ein Zustand („ist offen“).</figcaption>
+</figure>
+
+<h2>Rezepte zum Übernehmen</h2>
+<p>In Home Assistant: Einstellungen, Automationen, neue anlegen, oben rechts „In YAML bearbeiten“. Einfügen und die Namen der Entitäten durch deine ersetzen. Danach lässt sich alles auch per Klick ändern.</p>
+{rezepte.map(([t, d, y]) => <Fragment><h3>{t}</h3><p>{d}</p><pre><code>{y}</code></pre></Fragment>)}
+
+<h2>Was gute Automationen ausmacht</h2>
+<div class="gb">
+<div class="gb-col good"><h4>Hilft im Alltag</h4><ul><li>Spart jeden Tag einen Handgriff</li><li>Der Lichtschalter funktioniert trotzdem</li><li>Meldet nur, wenn du etwas tun musst</li><li>Gäste merken nichts davon</li></ul></div>
+<div class="gb-col bad"><h4>Nervt die Familie</h4><ul><li>Licht geht aus, während jemand auf dem Sofa liest</li><li>Fünf Meldungen am Tag, die keiner braucht</li><li>Sprachbefehl als einziger Weg</li><li>Zwei Automationen, die gegeneinander schalten</li></ul></div>
+</div>
+
+<h2>Welcher Modus?</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Modus</th><th>Wird erneut ausgelöst, während sie läuft</th><th>Passt für</th></tr></thead>
+<tbody>
+<tr><td><code>single</code></td><td>Neuer Auslöser wird ignoriert</td><td>Standard, einmalige Meldungen</td></tr>
+<tr><td><code>restart</code></td><td>Beginnt von vorn</td><td>Licht mit Nachlaufzeit</td></tr>
+<tr><td><code>queued</code></td><td>Stellt sich hinten an</td><td>Ansagen, Rollladen nacheinander</td></tr>
+<tr><td><code>parallel</code></td><td>Läuft mehrfach gleichzeitig</td><td>Eine Automation für viele Sensoren</td></tr>
+</tbody></table></div>
+<div class="tip"><b>Löst nicht aus?</b> In der Automation oben auf „Ablaufverfolgung“ (Traces) klicken. Dort siehst du, welcher Auslöser kam und an welcher Bedingung es hängen blieb.</div>

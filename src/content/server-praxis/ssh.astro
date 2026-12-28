@@ -1,0 +1,63 @@
+---
+import "./_style.css";
+const cfg = `Host server
+  HostName 10.0.20.10
+  User admin
+  IdentityFile ~/.ssh/id_ed25519
+
+Host backup
+  HostName 10.0.20.11
+  User admin
+  ProxyJump server`;
+const hard = `PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+AllowUsers admin`;
+---
+<div class="kurz"><b>SSH ist die Fernbedienung für den Server. Der Schlüssel ersetzt das Passwort:</b> Der private Teil bleibt auf deinem Laptop, der öffentliche kommt auf den Server. Niemand kann ihn erraten.</div>
+
+<h2>Schlüssel einrichten</h2>
+<div class="steps">
+<div class="step"><h4>Erzeugen (am Laptop)</h4><code>ssh-keygen -t ed25519 -C "laptop"</code><br />Eine Passphrase vergeben, das Betriebssystem merkt sie sich.</div>
+<div class="step"><h4>Auf den Server kopieren</h4><code>ssh-copy-id admin@10.0.20.10</code><br />Unter Windows den Inhalt von <code>id_ed25519.pub</code> von Hand in <code>~/.ssh/authorized_keys</code> einfügen.</div>
+<div class="step"><h4>Testen</h4><code>ssh admin@10.0.20.10</code> muss ohne Server-Passwort klappen. Dieses Fenster offen lassen.</div>
+<div class="step"><h4>Passwort-Login abschalten</h4>Datei <code>/etc/ssh/sshd_config.d/10-haerten.conf</code> anlegen, Inhalt siehe unten. Prüfen mit <code>sudo sshd -t</code>, dann <code>sudo systemctl reload ssh</code>.</div>
+<div class="step"><h4>In einem zweiten Fenster testen</h4>Erst wenn das klappt, das erste schließen. So sperrst du dich nicht aus.</div>
+</div>
+<pre><code>{hard}</code></pre>
+
+<h2>Kurznamen statt Adressen</h2>
+<p>In <code>~/.ssh/config</code> auf dem Laptop. Danach reicht <code>ssh server</code>. <code>ProxyJump</code> springt über einen Rechner zum nächsten, ohne dass der zweite direkt erreichbar sein muss.</p>
+<pre><code>{cfg}</code></pre>
+
+<h2>Tunnel: eine Oberfläche nur für dich öffnen</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 196" role="img" aria-label="Browser am Laptop öffnet localhost 8006, SSH leitet verschlüsselt zum Server weiter">
+  <rect class="box" x="4" y="4" width="352" height="48" rx="8" /><text class="lblb" x="180" y="25" text-anchor="middle">Dein Browser</text><text class="lbl" x="180" y="44" text-anchor="middle">localhost:8006</text>
+  <rect class="accs" x="110" y="52" width="140" height="52" /><text class="lblb" x="180" y="83" text-anchor="middle">SSH-Tunnel</text>
+  <rect class="box" x="4" y="104" width="352" height="48" rx="8" /><text class="lblb" x="180" y="125" text-anchor="middle">Server</text><text class="lbl" x="180" y="144" text-anchor="middle">127.0.0.1:8006</text>
+  <text class="lbl" x="180" y="184" text-anchor="middle" style="font-family:var(--mono);font-size:13px">ssh -L 8006:127.0.0.1:8006 server</text>
+</svg>
+<figcaption>Praktisch für Admin-Oberflächen, die absichtlich nur auf dem Server selbst lauschen.</figcaption>
+</figure>
+
+<h2>Dateien übertragen</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Aufgabe</th><th>Befehl</th></tr></thead>
+<tbody>
+<tr><td>Eine Datei hin</td><td><code>scp datei.txt server:/srv/</code></td></tr>
+<tr><td>Eine Datei zurück</td><td><code>scp server:/srv/datei.txt .</code></td></tr>
+<tr><td>Ordner, bei Abbruch fortsetzbar</td><td><code>rsync -avhP fotos/ server:/srv/fotos/</code></td></tr>
+<tr><td>Mit Fenstern</td><td>WinSCP, Cyberduck oder FileZilla mit SFTP</td></tr>
+</tbody></table></div>
+<div class="note">Bei rsync zählt der Schrägstrich am Ende der Quelle: <code>fotos/</code> kopiert den Inhalt, <code>fotos</code> den Ordner selbst.</div>
+
+<h2>Wenn es klemmt</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Meldung</th><th>Bedeutung</th><th>Lösung</th></tr></thead>
+<tbody>
+<tr><td>Connection refused</td><td>Rechner da, SSH läuft nicht</td><td><code>systemctl status ssh</code> an der Konsole</td></tr>
+<tr><td>Connection timed out</td><td>Falsche Adresse, Firewall oder Rechner aus</td><td><code>ping</code>, dann Firewall prüfen</td></tr>
+<tr><td>Permission denied (publickey)</td><td>Schlüssel passt nicht oder falscher Benutzer</td><td><code>ssh -v server</code> zeigt, welche Schlüssel probiert werden. Rechte: <code>.ssh</code> 700, <code>authorized_keys</code> 600</td></tr>
+<tr><td>REMOTE HOST IDENTIFICATION HAS CHANGED</td><td>Server neu installiert, oder jemand gibt sich dafür aus</td><td>Hast du neu installiert: <code>ssh-keygen -R 10.0.20.10</code>. Sonst nicht verbinden</td></tr>
+</tbody></table></div>

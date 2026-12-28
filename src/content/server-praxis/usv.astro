@@ -1,0 +1,86 @@
+---
+import "./_style.css";
+const nut = `# /etc/nut/nut.conf
+MODE=standalone
+
+# /etc/nut/ups.conf
+[usv]
+  driver = usbhid-ups
+  port = auto
+
+# /etc/nut/upsd.users
+[monitor]
+  password = LANGES-PASSWORT
+  upsmon primary
+
+# /etc/nut/upsmon.conf
+MONITOR usv@localhost 1 monitor LANGES-PASSWORT primary
+SHUTDOWNCMD "/sbin/shutdown -h +0"`;
+const nutgo = `sudo apt install nut
+sudo nut-scanner -U            # findet die USV am USB-Kabel
+sudo systemctl enable --now nut-server nut-monitor
+upsc usv@localhost             # alle Werte
+upsc usv@localhost battery.runtime`;
+---
+<div class="kurz"><b>Eine USV ist eine Batterie zwischen Steckdose und Server.</b> Sie soll ihn nicht stundenlang am Leben halten. Sie gibt ihm die fünf Minuten, die er zum sauberen Herunterfahren braucht, und fängt kurze Aussetzer komplett ab.</div>
+
+<h2>Wie lange hält sie?</h2>
+<div class="calc" data-hl="usv">
+  <h4>Laufzeit schätzen</h4>
+  <div class="row">
+    <div><label for="us-w">Verbrauch dahinter (W)</label><input id="us-w" type="number" data-k="w" value="60" min="1" /></div>
+    <div><label for="us-ah">Akku (Ah)</label><input id="us-ah" type="number" data-k="ah" value="9" min="1" step="0.5" /></div>
+    <div><label for="us-n">Anzahl Akkus (12 V)</label><input id="us-n" type="number" data-k="n" value="1" min="1" /></div>
+    <div><label for="us-age">Alter (Jahre)</label><input id="us-age" type="number" data-k="age" value="0" min="0" max="8" /></div>
+  </div>
+  <div class="out" data-out aria-live="polite">Etwa 55 Minuten</div>
+  <div class="hint" data-hint>Grobe Schätzung für Blei-Akkus.</div>
+</div>
+<p class="note">Was im Akku steht: Die Angaben findest du auf dem Akku selbst oder im Datenblatt. Je schneller ein Blei-Akku entladen wird, desto weniger gibt er her. Der Rechner berücksichtigt das vereinfacht.</p>
+
+<h3>VA ist nicht Watt</h3>
+<p>Auf der Packung steht groß „800 VA“. Entscheidend ist die kleinere Zahl in Watt, oft nur 450 W. Plane so, dass deine Geräte höchstens die Hälfte davon brauchen.</p>
+
+<h2>Drei Bauarten</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Bauart</th><th>Bei Stromausfall</th><th>Eigenverbrauch</th><th>Einschätzung</th></tr></thead>
+<tbody>
+<tr><td>Offline (Standby)</td><td>Schaltet in etwa 5 bis 10 ms um</td><td>niedrig</td><td>Reicht für Router und Mini-PC</td></tr>
+<tr><td>Line-Interactive</td><td>Schaltet um, gleicht vorher Schwankungen aus</td><td>niedrig bis mittel</td><td><span class="b ok">Empfehlung</span> für Server und NAS</td></tr>
+<tr><td>Online</td><td>Gar keine Unterbrechung</td><td>hoch, Lüfter läuft immer</td><td>Zuhause unnötig</td></tr>
+</tbody></table></div>
+<ul class="check">
+<li>USB-Anschluss für die automatische Abschaltung vorhanden</li>
+<li>Akku ohne Werkzeug wechselbar und als Normteil erhältlich</li>
+<li>„Reiner Sinus“, falls ein PC mit größerem Netzteil dahinter hängt</li>
+<li>Ausgänge passen: Kaltgeräte oder Schuko</li>
+</ul>
+
+<h2>Was gehört dran?</h2>
+<div class="gb">
+<div class="gb-col good"><h4>Ja</h4><ul><li>Server und NAS</li><li>Router, Modem und Switch. Sonst kommt keine Meldung mehr an</li><li>Backup-Platte</li></ul></div>
+<div class="gb-col bad"><h4>Nein</h4><ul><li>Laserdrucker, der zieht beim Aufheizen zu viel</li><li>Heizlüfter, Kaffeemaschine</li><li>Mehrfachsteckdose hinter Mehrfachsteckdose</li></ul></div>
+</div>
+
+<h2>Ablauf bei Stromausfall</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 196" role="img" aria-label="Strom weg, zwei Minuten warten, Dienste und VMs herunterfahren, Host aus, Strom kommt, Server startet selbst">
+  <line class="wt" x1="96" y1="20" x2="96" y2="170" />
+  <circle class="accf" cx="96" cy="20" r="8" /><text class="lbl" x="78" y="25" text-anchor="end">0 min</text><text class="lblb" x="116" y="18">Strom weg</text><text class="lbl" x="116" y="36">Meldung aufs Handy</text>
+  <circle class="accf" cx="96" cy="70" r="8" /><text class="lbl" x="78" y="75" text-anchor="end">2 min</text><text class="lblb" x="116" y="68">Noch kein Strom</text><text class="lbl" x="116" y="86">Dienste und VMs stoppen</text>
+  <circle class="accf" cx="96" cy="120" r="8" /><text class="lbl" x="78" y="125" text-anchor="end">5 min</text><text class="lblb" x="116" y="118">Server aus</text><text class="lbl" x="116" y="136">Platten sind sicher</text>
+  <circle class="goodf" cx="96" cy="170" r="8" /><text class="lbl" x="78" y="175" text-anchor="end">Strom da</text><text class="lblb" x="116" y="168">BIOS startet neu</text><text class="lbl" x="116" y="186">Alles kommt von selbst</text>
+</svg>
+</figure>
+
+<h2>Automatisch herunterfahren mit NUT</h2>
+<p>Unter Proxmox auf dem Host selbst einrichten, dann werden alle Gäste mit beendet. Synology, TrueNAS und Unraid haben NUT schon in der Oberfläche.</p>
+<h3>Einstellungen</h3><pre><code>{nut}</code></pre>
+<h3>Starten und prüfen</h3><pre><code>{nutgo}</code></pre>
+<div class="note">NUT fährt standardmäßig erst herunter, wenn die USV „Akku fast leer“ meldet. Das reicht meistens. Wer schon nach zwei Minuten herunterfahren will, nutzt dafür <code>upssched</code>.</div>
+<ul class="check">
+<li>Im BIOS „Restore on AC Power Loss“ auf „Power On“</li>
+<li>Wartezeit bis zum Aus länger als die Zeit, die alle VMs zum Beenden brauchen</li>
+<li>Einmal im Jahr testen: Stecker der USV ziehen und zusehen, was passiert. Vorher Backup prüfen</li>
+</ul>
+<div class="warn"><b>Der Akku ist nach etwa 3 bis 5 Jahren verbraucht.</b> Wärme verkürzt das. Ein aufgeblähter Akku gehört sofort raus und in die Sammelstelle, nicht in den Hausmüll.</div>

@@ -1,0 +1,92 @@
+---
+import "./_style.css";
+const create = `# Namen der Platten ansehen, die mit Hersteller und Seriennummer beginnen
+ls -l /dev/disk/by-id/ | grep -v part
+
+# Spiegel aus zwei Platten
+sudo zpool create -o ashift=12 -O compression=lz4 -O atime=off -O xattr=sa \\
+  tank mirror /dev/disk/by-id/ata-PLATTE1 /dev/disk/by-id/ata-PLATTE2
+
+# Bereiche für verschiedene Daten
+sudo zfs create tank/fotos
+sudo zfs create -o recordsize=1M tank/medien`;
+const replace = `# 1. Welche Platte ist defekt? Name und Seriennummer notieren
+zpool status -v tank
+
+# 2. Platte abmelden, Seriennummer auf dem Aufkleber vergleichen, tauschen
+sudo zpool offline tank ata-ALT
+
+# 3. Neue Platte einbinden
+sudo zpool replace tank ata-ALT /dev/disk/by-id/ata-NEU
+
+# 4. Fortschritt ansehen
+watch zpool status tank`;
+const cmds = [
+  ["zpool status", "Gesundheit. Sollte „ONLINE“ und „No known data errors“ zeigen"],
+  ["zpool list", "Größe und Füllstand"],
+  ["zfs list -o space", "Wer belegt den Platz, auch durch Schnappschüsse"],
+  ["zpool scrub tank", "Alle Daten prüfen und reparieren. Einmal im Monat"],
+  ["zfs snapshot -r tank@vor-umbau", "Schnappschuss von allem"],
+  ["zfs list -t snapshot", "Alle Schnappschüsse"],
+  ["ls /tank/fotos/.zfs/snapshot/", "Einzelne Datei aus einem Schnappschuss holen: einfach herauskopieren"],
+  ["zfs rollback tank/fotos@vor-umbau", "Ganzen Bereich zurücksetzen. Alles Neuere ist weg"],
+  ["zpool export tank / zpool import tank", "Pool in einen anderen Rechner umziehen"],
+];
+---
+<div class="kurz"><b>ZFS prüft bei jedem Lesen, ob die Daten noch stimmen, und repariert sie bei Spiegelung selbst.</b> Für zuhause gibt es zwei gute Bauformen: zwei Platten als Spiegel, oder ab fünf Platten RAIDZ2. RAID ersetzt trotzdem kein Backup.</div>
+
+<h2>Bauformen auf einen Blick</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 292" role="img" aria-label="Spiegel: zwei Platten gleich. RAIDZ1: eine von vier Platten für Sicherheit. RAIDZ2: zwei von sechs Platten für Sicherheit">
+  {[[2, 1, "Spiegel", "1 Platte darf ausfallen"], [4, 1, "RAIDZ1", "1 Platte darf ausfallen"], [6, 2, "RAIDZ2", "2 Platten dürfen ausfallen"]].map(([n, p, t, s], r) => (
+    <g>
+      <text class="lblb" x="4" y={18 + r * 88}>{t}</text><text class="lbl" x="78" y={18 + r * 88}>{s}</text>
+      {Array.from({ length: n as number }, (_, i) => { const par = i >= (n as number) - (p as number); return <g><rect class={par ? "box" : "accs"} x={4 + i * 58} y={28 + r * 88} width="50" height="44" rx="6" /><text class="lblb" x={29 + i * 58} y={55 + r * 88} text-anchor="middle">{par ? "S" : "D"}</text></g>; })}
+    </g>
+  ))}
+  <text class="lbl" x="4" y="284">D = Daten, S = Sicherheit</text>
+</svg>
+<figcaption>In Wirklichkeit sind Daten und Sicherheit über alle Platten verteilt.</figcaption>
+</figure>
+
+<h2>Wie viel Platz bleibt?</h2>
+<div class="calc" data-hl="raid">
+  <h4>RAID-Rechner</h4>
+  <div class="row">
+    <div><label for="ra-t">Bauform</label><select id="ra-t" data-k="t" style="width:190px"><option value="mirror">Spiegel (Paare)</option><option value="z1">RAIDZ1 / RAID 5</option><option value="z2" selected>RAIDZ2 / RAID 6</option><option value="z3">RAIDZ3</option></select></div>
+    <div><label for="ra-n">Platten</label><input id="ra-n" type="number" data-k="n" value="6" min="2" max="24" /></div>
+    <div><label for="ra-s">Größe je Platte (TB)</label><input id="ra-s" type="number" data-k="s" value="12" min="0.5" step="0.5" /></div>
+  </div>
+  <div class="out" data-out aria-live="polite">48 TB nutzbar (43,7 TiB), davon sinnvoll füllen: 38,4 TB</div>
+  <div class="hint" data-hint>2 Platten dürfen gleichzeitig ausfallen. Eine Platte neu zu befüllen dauert mindestens etwa 22 Stunden.</div>
+</div>
+<p class="note">Windows und Linux rechnen in TiB, der Hersteller in TB. Deshalb zeigt eine 12-TB-Platte nur 10,9 an. Über 80 Prozent Füllung wird ZFS langsamer. Verwaltung kostet noch ein paar Prozent zusätzlich.</p>
+
+<h3>Welche Bauform wann?</h3>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Platten</th><th>Empfehlung</th><th>Begründung</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Einzeln, plus Backup</td><td>Prüfsummen melden Schäden, können sie aber nicht reparieren</td></tr>
+<tr><td>2</td><td>Spiegel</td><td>Einfach, schnell wieder komplett, später leicht zu erweitern</td></tr>
+<tr><td>3</td><td>RAIDZ1 bis etwa 8 TB je Platte</td><td>Bei größeren dauert das Wiederherstellen lange, und in dieser Zeit fehlt der Schutz</td></tr>
+<tr><td>4</td><td>Zwei Spiegel oder RAIDZ2</td><td>Gleicher Platz. Spiegel sind schneller, RAIDZ2 verkraftet zwei beliebige Ausfälle</td></tr>
+<tr><td>5 bis 8</td><td>RAIDZ2</td><td>Bestes Verhältnis aus Platz und Sicherheit</td></tr>
+</tbody></table></div>
+<div class="tip"><b>Später eine Platte dazustecken geht inzwischen.</b> Seit OpenZFS 2.3 lässt sich ein RAIDZ erweitern: <code>zpool attach tank raidz2-0 /dev/disk/by-id/ata-NEU</code>. Alte Daten behalten ihre alte Aufteilung, deshalb gewinnst du anfangs etwas weniger Platz als gedacht. Die Zahl der Sicherheitsplatten lässt sich nicht nachträglich ändern.</div>
+
+<h2>Pool anlegen</h2>
+<pre><code>{create}</code></pre>
+<p>Immer <code>/dev/disk/by-id/</code> benutzen. Namen wie <code>/dev/sda</code> können nach einem Neustart zu einer anderen Platte gehören.</p>
+
+<h2>Befehle</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Befehl</th><th>Macht</th></tr></thead><tbody>{cmds.map(([c, d]) => <tr><td><code>{c}</code></td><td>{d}</td></tr>)}</tbody></table></div>
+
+<h2>Platte defekt: so tauschst du sie</h2>
+<pre><code>{replace}</code></pre>
+<div class="stop"><b>Die richtige Platte ziehen.</b> Bei Spiegel und RAIDZ1 ist nach dem Ausfall kein Schutz mehr da. Wer dann die gesunde zieht, legt den Pool lahm. Seriennummer zweimal vergleichen und vorher das Backup prüfen.</div>
+
+<h3>Schnappschüsse automatisch</h3>
+<p>Das Paket <code>sanoid</code> legt Schnappschüsse nach Plan an und löscht alte. Ein guter Plan für zuhause: 24 stündliche, 14 tägliche, 3 monatliche. Mit dem Schwesterprogramm <code>syncoid</code> überträgst du sie auf einen zweiten Rechner, und nur die Änderungen gehen über die Leitung.</p>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li><a href="https://manpages.debian.org/testing/zfsutils-linux/zpool-attach.8.en.html">Handbuch zu zpool attach</a>, <a href="https://openzfs.github.io/openzfs-docs/">OpenZFS-Dokumentation</a></li>
+</ul></div>

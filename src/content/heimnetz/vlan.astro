@@ -1,0 +1,61 @@
+---
+import "./_style.css";
+---
+<div class="kurz"><b>Ein VLAN macht aus einem Netz mehrere, ohne neue Kabel zu legen.</b> Die billige Kamera kann dann ins Internet, aber nicht an deinen Server. Wer keine Bastelei will, bekommt mit dem Gastnetz des Routers schon den größten Teil des Nutzens.</div>
+
+<h2>Das Prinzip</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 318" role="img" aria-label="Router mit Firewall, ein Kabel mit drei VLANs zum Switch, dahinter getrennte Netze für Privat, Server und Smart Home">
+  <rect class="box" x="60" y="4" width="240" height="48" rx="8" /><text class="lblb" x="180" y="25" text-anchor="middle">Router mit Firewall</text><text class="lbl" x="180" y="44" text-anchor="middle">entscheidet, wer wohin darf</text>
+  <path class="good" d="M172 52V96" />
+  <path class="acc" d="M180 52V96" />
+  <path class="midl" d="M188 52V96" />
+  <text class="lbl" x="200" y="80">1 Kabel, 3 Netze</text>
+  <rect class="box" x="60" y="96" width="240" height="36" rx="8" /><text class="lblb" x="180" y="119" text-anchor="middle">Switch mit VLAN</text>
+  <path class="good" d="M80 132V146H16V176H24" />
+  <path class="good" d="M16 146" />
+  <path class="acc" d="M180 132V148H10V234H24" />
+  <path class="midl" d="M280 132V150H4V292H24" />
+  <rect class="box" x="28" y="154" width="328" height="48" rx="8" /><text class="lblb" x="40" y="174">VLAN 10 Privat</text><text class="lbl" x="344" y="174" text-anchor="end">10.0.10.x</text><text class="lbl" x="40" y="193">Handy, Laptop, PC</text>
+  <rect class="accs" x="28" y="210" width="328" height="48" rx="8" /><text class="lblb" x="40" y="230">VLAN 20 Server</text><text class="lbl" x="344" y="230" text-anchor="end">10.0.20.x</text><text class="lbl" x="40" y="249">NAS, Proxmox, DNS</text>
+  <rect class="box" x="28" y="266" width="328" height="48" rx="8" /><text class="lblb" x="40" y="286">VLAN 30 Smart Home</text><text class="lbl" x="344" y="286" text-anchor="end">10.0.30.x</text><text class="lbl" x="40" y="305">Kamera, Steckdose, TV</text>
+</svg>
+<figcaption>Innerhalb eines VLANs reden Geräte direkt miteinander. Zwischen zwei VLANs muss alles durch den Router, und dort sitzt die Regel.</figcaption>
+</figure>
+
+<h2>Wer darf wohin</h2>
+<p>Diese Matrix reicht für die meisten Haushalte. Lies sie von links: Das Gerät links möchte nach rechts eine Verbindung öffnen. Antworten auf erlaubte Verbindungen kommen immer zurück.</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Von</th><th>Internet</th><th>Privat</th><th>Server</th><th>Smart Home</th></tr></thead>
+<tbody>
+<tr><td>Privat</td><td><span class="b ok">ja</span></td><td><span class="b ok">ja</span></td><td><span class="b ok">ja</span></td><td><span class="b ok">ja</span></td></tr>
+<tr><td>Server</td><td><span class="b ok">ja</span></td><td><span class="b bad">nein</span></td><td><span class="b ok">ja</span></td><td><span class="b mid">nur Home Assistant</span></td></tr>
+<tr><td>Smart Home</td><td><span class="b mid">nur was es braucht</span></td><td><span class="b bad">nein</span></td><td><span class="b mid">nur DNS und MQTT</span></td><td><span class="b ok">ja</span></td></tr>
+<tr><td>Gäste</td><td><span class="b ok">ja</span></td><td><span class="b bad">nein</span></td><td><span class="b bad">nein</span></td><td><span class="b bad">nein</span></td></tr>
+</tbody></table></div>
+
+<h2>Drei Stufen der Trennung</h2>
+<div class="grid">
+<div class="card"><div class="ct">Stufe 1: Gastnetz</div><div class="cd">Jeder Router kann das.</div><ul><li>Smarte Geräte ins Gast-WLAN</li><li>Aufwand: 5 Minuten</li><li>Nachteil: Geräte, die du lokal steuern willst, sind schwer erreichbar</li></ul></div>
+<div class="card"><div class="ct">Stufe 2: VLANs</div><div class="cd">VLAN-fähiger Router, Switch und Access Point.</div><ul><li>UniFi, OPNsense, OpenWrt, MikroTik, Omada</li><li>Aufwand: ein Wochenende</li><li>Für alle mit Server und vielen smarten Geräten</li></ul></div>
+<div class="card"><div class="ct">Stufe 3: Verwaltung getrennt</div><div class="cd">Eigenes Netz nur für Admin-Oberflächen.</div><ul><li>Router, Switch, Proxmox nur von einem PC aus</li><li>Erst sinnvoll, wenn Stufe 2 ruhig läuft</li></ul></div>
+</div>
+
+<h2>Einrichten, ohne dich auszusperren</h2>
+<div class="steps">
+<div class="step"><h4>Sicherung ziehen</h4>Einstellungen von Router und Switch exportieren.</div>
+<div class="step"><h4>Netze am Router anlegen</h4>Je VLAN eine Nummer, ein Adressbereich und ein DHCP-Server. Nummer und Adresse passend wählen: VLAN 30 bekommt 10.0.30.0/24.</div>
+<div class="step"><h4>Trunk festlegen</h4>Der Anschluss zwischen Router und Switch und der zum Access Point trägt alle VLANs („tagged“).</div>
+<div class="step"><h4>Einen einzigen Port umstellen</h4>An diesem Port nur VLAN 30 „untagged“. Laptop einstecken: Bekommt er eine Adresse aus 10.0.30.x, stimmt alles.</div>
+<div class="step"><h4>WLAN-Namen zuordnen</h4>Im Access Point ein zweites WLAN anlegen und VLAN 30 zuweisen.</div>
+<div class="step"><h4>Regeln schreiben</h4>Erst jetzt sperren. Und immer einen Port im alten Netz lassen, über den du noch an den Switch kommst.</div>
+</div>
+
+<h2>Begriffe, die verwirren</h2>
+<div class="flist">
+<div class="frow hd"><span>Begriff</span><span>Auch genannt</span><span>Bedeutung</span></div>
+<div class="frow"><span class="fn">untagged</span><span class="fe">Access-Port</span><span class="fx">Für normale Geräte. Sie wissen nichts vom VLAN, der Switch sortiert sie ein.</span></div>
+<div class="frow"><span class="fn">tagged</span><span class="fe">Trunk</span><span class="fx">Mehrere VLANs auf einem Kabel, jedes Paket trägt seine Nummer. Für Switch, Access Point, Proxmox.</span></div>
+<div class="frow"><span class="fn">PVID</span><span class="fe">Native VLAN</span><span class="fx">In welches VLAN Pakete ohne Nummer kommen.</span></div>
+</div>
+<div class="warn"><b>Danach geht Chromecast, AirPlay oder der Drucker nicht mehr?</b> Diese Geräte rufen per mDNS in ihr eigenes Netz, und der Ruf endet am VLAN. Abhilfe: im Router die Funktion „mDNS-Repeater“ (oder „mDNS-Reflector“) für beide Netze einschalten. Bei Matter-Geräten kann das zu wenig sein, dort gehört die Zentrale ins selbe Netz.</div>

@@ -1,0 +1,62 @@
+---
+import "./_style.css";
+---
+<div class="kurz"><b>Home Assistant ist die Zentrale, die fast alles verbindet und lokal läuft.</b> Installiere es als „Home Assistant OS“, entweder auf einem eigenen kleinen Gerät oder als virtuelle Maschine. Dann sind Updates, Sicherung und Erweiterungen schon dabei.</div>
+
+<h2>Welche Installation?</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Art</th><th>Erweiterungen per Klick</th><th>Updates</th><th>Wann</th></tr></thead>
+<tbody>
+<tr><td>Home Assistant OS auf eigenem Gerät</td><td><span class="b ok">ja</span></td><td>per Klick</td><td>Am zuverlässigsten: läuft weiter, auch wenn du am Server bastelst</td></tr>
+<tr><td>Home Assistant OS als VM</td><td><span class="b ok">ja</span></td><td>per Klick</td><td>Du hast schon Proxmox. Schnappschuss vor jedem Update</td></tr>
+<tr><td>Container (Docker)</td><td><span class="b bad">nein</span></td><td>neues Image</td><td>Du willst MQTT, Zigbee2MQTT und Co. selbst als Container betreiben</td></tr>
+<tr><td>Core, Supervised</td><td>entfällt</td><td>entfällt</td><td><span class="b bad">Nicht mehr neu aufsetzen.</span> Seit Ende 2025 ohne Unterstützung</td></tr>
+</tbody></table></div>
+
+<h2>VM-Einstellungen in Proxmox</h2>
+<div class="flist">
+<div class="frow hd"><span>Einstellung</span><span>Wert</span><span>Warum</span></div>
+<div class="frow"><span class="fn">BIOS</span><span class="fe">OVMF (UEFI)</span><span class="fx">Das fertige Image startet nur mit UEFI</span></div>
+<div class="frow"><span class="fn">EFI-Disk</span><span class="fe">Pre-Enroll keys: aus</span><span class="fx">Secure Boot verhindert sonst den Start</span></div>
+<div class="frow"><span class="fn">Maschine</span><span class="fe">q35</span><span class="fx">Aktueller Standard</span></div>
+<div class="frow"><span class="fn">CPU</span><span class="fe">2 Kerne, Typ host</span><span class="fx">Reicht auch für viele Geräte</span></div>
+<div class="frow"><span class="fn">RAM</span><span class="fe">4 GB, Ballooning aus</span><span class="fx">Mit Kamera-Erweiterungen eher 8 GB</span></div>
+<div class="frow"><span class="fn">Platte</span><span class="fe">32 GB auf SSD</span><span class="fx">Die Datenbank schreibt ständig</span></div>
+<div class="frow"><span class="fn">USB</span><span class="fe">nach Hersteller-ID durchreichen</span><span class="fx">Dann findet die VM den Funkstick auch an einem anderen Anschluss</span></div>
+</div>
+
+<h2>So hängt alles zusammen</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 238" role="img" aria-label="Geräte melden Zustände an Integrationen, daraus werden Entitäten, die Automationen und Dashboard nutzen">
+  <rect class="box" x="4" y="4" width="82" height="38" rx="8" /><text class="lblb" x="45" y="28" text-anchor="middle">Zigbee</text>
+  <rect class="box" x="94" y="4" width="82" height="38" rx="8" /><text class="lblb" x="135" y="28" text-anchor="middle">WLAN</text>
+  <rect class="box" x="184" y="4" width="82" height="38" rx="8" /><text class="lblb" x="225" y="28" text-anchor="middle">Matter</text>
+  <rect class="box" x="274" y="4" width="82" height="38" rx="8" /><text class="lblb" x="315" y="28" text-anchor="middle">Wetter</text>
+  <path class="wt" d="M45 42V56H315V42M135 42V56M225 42V56M180 56V74" />
+  <rect class="accs" x="60" y="74" width="240" height="58" rx="8" /><text class="lblb" x="180" y="100" text-anchor="middle">Entitäten</text><text class="lbl" x="180" y="119" text-anchor="middle">licht.kueche = an</text>
+  <path class="acc" d="M120 132V160M240 132V160" />
+  <rect class="box" x="4" y="160" width="170" height="54" rx="8" /><text class="lblb" x="89" y="184" text-anchor="middle">Dashboard</text><text class="lbl" x="89" y="203" text-anchor="middle">anzeigen, schalten</text>
+  <rect class="box" x="186" y="160" width="170" height="54" rx="8" /><text class="lblb" x="271" y="184" text-anchor="middle">Automation</text><text class="lbl" x="271" y="203" text-anchor="middle">wenn, dann</text>
+</svg>
+</figure>
+<div class="flist">
+<div class="frow hd"><span>Wort</span><span>Beispiel</span><span>Bedeutung</span></div>
+<div class="frow"><span class="fn">Integration</span><span class="fe">Shelly, ZHA, FRITZ!Box</span><span class="fx">Verbindung zu einem Hersteller oder System</span></div>
+<div class="frow"><span class="fn">Gerät</span><span class="fe">Steckdose Waschmaschine</span><span class="fx">Das Ding selbst, hat mehrere Entitäten</span></div>
+<div class="frow"><span class="fn">Entität</span><span class="fe">sensor.waschmaschine_leistung</span><span class="fx">Ein einzelner Wert oder Schalter</span></div>
+<div class="frow"><span class="fn">Bereich</span><span class="fe">Küche</span><span class="fx">Raum. Ermöglicht „alle Lichter in der Küche aus“</span></div>
+<div class="frow"><span class="fn">Helfer</span><span class="fe">input_boolean.urlaub</span><span class="fx">Selbst angelegter Schalter oder Timer</span></div>
+</div>
+
+<h2>Ordnung von Anfang an</h2>
+<ul class="check">
+<li>Geräte nach dem Schema Raum, Ding, Funktion benennen: <code>kueche_fenster_kontakt</code></li>
+<li>Jedes Gerät sofort einem Bereich zuweisen</li>
+<li>Automatische Sicherung einschalten, Ziel außerhalb der VM (NAS oder Cloud)</li>
+<li>Den Verschlüsselungsschlüssel der Sicherung im Passwortmanager ablegen. Ohne ihn ist sie wertlos</li>
+<li>Monatliches Update erst nach ein paar Tagen einspielen, vorher „Inkompatible Änderungen“ lesen</li>
+<li>Zugriff von unterwegs über VPN oder Home Assistant Cloud, nicht per Portfreigabe</li>
+</ul>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li><a href="https://home-assistant.io/blog/2025/05/22/deprecating-core-and-supervised-installation-methods-and-32-bit-systems/">Home Assistant: Ende von Core, Supervised und 32 Bit</a></li>
+</ul></div>

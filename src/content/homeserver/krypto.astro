@@ -1,98 +1,79 @@
 ---
-import "../_mecha.css";
+import "../_homelab.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
 ---
+<div class="kurz"><b>Bau nie eine eigene Verschlüsselung, nimm fertige Verfahren.</b> Für Geräte am Netz bringen drei Dinge am meisten: kein Standardpasswort, Verbindungen nur mit geprüftem TLS, Updates nur mit Signatur.</div>
 
-<div class="kurz"><b>Sicherheit beginnt mit einer Frage, nicht mit einem Algorithmus:</b> Wovor genau soll geschützt werden, und wer ist der Angreifer? Ein Gerät im eigenen Keller braucht etwas anderes als eines, das aus dem Internet erreichbar ist. Ohne Bedrohungsmodell ist jede Krypto-Entscheidung Ratespiel.</div>
+<h2>Was brauche ich wofür?</h2>
+<Wahl zeilen={[
+  { wenn: "Daten geheim halten", dann: "AES-256-GCM oder ChaCha20-Poly1305", warum: "Beide merken auch, wenn jemand etwas verändert hat" },
+  { wenn: "Prüfen, ob eine Datei unverändert ist", dann: "SHA-256", warum: "Ein Fingerabdruck (Hash). Er sagt nicht, von wem die Datei stammt" },
+  { wenn: "Nachweisen, dass eine Nachricht von einem Partner mit demselben Schlüssel kommt", dann: "HMAC-SHA256" },
+  { wenn: "Firmware oder Dateien unterschreiben", dann: "Ed25519 oder ECDSA P-256", warum: "Unterschreiben mit dem geheimen, prüfen mit dem öffentlichen Schlüssel" },
+  { wenn: "Mit Fremden einen gemeinsamen Schlüssel aushandeln", dann: "X25519", warum: "Neu oft kombiniert mit ML-KEM. Die Gegenseite muss zusätzlich geprüft werden" },
+  { wenn: "Passwörter speichern", dann: "Argon2id", warum: "Auch scrypt oder bcrypt. Nie nur SHA-256, das lässt sich zu schnell durchprobieren" },
+  { wenn: "Zufall erzeugen", dann: "Zufallsgenerator des Chips oder Systems", warum: "<code>rand()</code> ist vorhersagbar und dafür ungeeignet" },
+]} />
+<p>Geprüfte Bibliotheken: <a href="https://doc.libsodium.org/">libsodium</a>, <a href="https://www.trustedfirmware.org/projects/mbed-tls/">Mbed TLS</a>, <a href="https://www.wolfssl.com/">wolfSSL</a>. Fehler stecken selten im Verfahren, meist in der Anwendung. Klassiker ist eine zweimal benutzte Nonce, also eine Zahl, die je Nachricht nur einmal vorkommen darf.</p>
 
-<h2>Bedrohungsmodell in fünf Fragen</h2>
-<div class="steps">
-  <div class="step"><h4>Was ist schützenswert?</h4>Messdaten, Steuerungsfähigkeit, Firmware als geistiges Eigentum, Zugangsdaten zu anderen Systemen — oder schlicht die Verfügbarkeit.</div>
-  <div class="step"><h4>Wer greift an?</h4>Neugieriger Nutzer, automatisierter Scanner aus dem Internet, gezielter Angreifer mit physischem Zugriff, jemand mit Laborausrüstung. Der nötige Aufwand skaliert sehr unterschiedlich.</div>
-  <div class="step"><h4>Über welchen Weg?</h4>Netzwerk, Funk, Debug-Schnittstelle, Firmware-Update, Lieferkette, Speicherkarte.</div>
-  <div class="step"><h4>Was ist der Schaden?</h4>Peinlich, teuer oder gefährlich? Ein manipulierter Heizungsregler ist etwas anderes als eine ausgelesene Temperaturkurve.</div>
-  <div class="step"><h4>Was ist vertretbarer Aufwand?</h4>Perfekte Sicherheit gibt es nicht. Ziel ist, den Angriff teurer zu machen als den möglichen Gewinn.</div>
-</div>
+<h2>Ein eigenes Gerät absichern</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 250" role="img" aria-label="Kette beim Start: Der Chip prüft den Bootloader, der Bootloader prüft die Firmware. Ein Update wird zuerst geprüft und dann in den zweiten Speicherplatz geschrieben">
+  <text class="lblb" x="4" y="18">Beim Start: jeder prüft den Nächsten</text>
+  {[["Chip", 4], ["Bootloader", 130], ["Firmware", 256]].map(([t, x], i) => <g><rect class="accs" x={x as number} y="30" width="100" height="44" rx="8" /><text class="lblb" x={(x as number) + 50} y="57" text-anchor="middle">{t}</text>{i < 2 && <path class="good" d={`M${(x as number) + 104} 52h18M${(x as number) + 117} 47l6 5-6 5`} />}</g>)}
+  <text class="lblb" x="4" y="116">Beim Update: erst prüfen, dann tauschen</text>
+  <rect class="box" x="4" y="128" width="100" height="52" rx="8" /><text class="lblb" x="54" y="150" text-anchor="middle">Neue Datei</text><text class="lbl" x="54" y="169" text-anchor="middle">signiert</text>
+  <path class="good" d="M108 154h18M121 149l6 5-6 5" />
+  <rect class="box" x="130" y="128" width="100" height="52" rx="8" /><text class="lblb" x="180" y="150" text-anchor="middle">Signatur</text><text class="lbl" x="180" y="169" text-anchor="middle">echt?</text>
+  <path class="good" d="M234 154h18M247 149l6 5-6 5" />
+  <rect class="accs" x="256" y="128" width="100" height="52" rx="8" /><text class="lblb" x="306" y="150" text-anchor="middle">Platz B</text><text class="lbl" x="306" y="169" text-anchor="middle">neu</text>
+  <rect class="box" x="256" y="194" width="100" height="52" rx="8" /><text class="lblb" x="306" y="216" text-anchor="middle">Platz A</text><text class="lbl" x="306" y="235" text-anchor="middle">Reserve</text>
+  <text class="lbl" x="244" y="216" text-anchor="end">Startet B nicht richtig,</text><text class="lbl" x="244" y="235" text-anchor="end">läuft A wieder an.</text>
+</svg>
+</figure>
+<Tab kopf={["Maßnahme", "Aufwand", "Bringt"]} zeilen={[
+  ["Jedes Gerät mit eigenem Passwort", "gering", "Stoppt die meisten automatischen Angriffe"],
+  ["Eigenes Netz, kein offener Port", "gering", '<a href="heimnetz.html#vlan">Ein geknacktes Gerät</a> kommt nicht an den Rest'],
+  ["SWD und JTAG in der Serie sperren", "gering", "Sonst liest jeder mit einem Kabel den Speicher aus. Lässt sich oft nicht rückgängig machen"],
+  ["TLS mit Zertifikatsprüfung", "mittel", "Niemand liest oder ändert unterwegs etwas"],
+  ["Signierte Updates und Secure Boot", "mittel", "Nur deine Firmware läuft. Geht mit ESP32, RP2350 und vielen STM32"],
+  ["Zähler gegen alte Versionen", "mittel", "Alte Firmware mit bekannter Lücke lässt sich nicht zurückspielen"],
+  ["Schlüssel im Sicherheitschip", "mittel", "ATECC608, SE050 oder TPM geben den Schlüssel nie heraus"],
+]} />
 
-<h2>Die kryptografischen Bausteine</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th data-s="text">Baustein</th><th>Leistet</th><th>Leistet <b>nicht</b></th><th>Aktuelle Wahl</th></tr></thead>
-<tbody>
-<tr><td><b>Hash</b></td><td>Integrität, Fingerabdruck</td><td>Keine Vertraulichkeit, keine Authentizität</td><td>SHA-256, SHA-3, BLAKE2</td></tr>
-<tr><td><b>MAC</b></td><td>Integrität <b>und</b> Authentizität mit geteiltem Schlüssel</td><td>Keine Vertraulichkeit, keine Nichtabstreitbarkeit</td><td>HMAC-SHA256, Poly1305</td></tr>
-<tr><td><b>Symmetrische Verschlüsselung</b></td><td>Vertraulichkeit</td><td>Ohne MAC keine Integrität</td><td>AES-256-GCM, ChaCha20-Poly1305 (beides AEAD)</td></tr>
-<tr><td><b>Signatur (asymmetrisch)</b></td><td>Authentizität, Nichtabstreitbarkeit</td><td>Langsam für große Datenmengen</td><td>Ed25519, ECDSA P-256</td></tr>
-<tr><td><b>Schlüsselaustausch</b></td><td>Gemeinsames Geheimnis über unsicheren Kanal</td><td>Ohne Authentifizierung angreifbar</td><td>X25519 (ECDH), zunehmend hybrid mit ML-KEM</td></tr>
-<tr><td><b>Passwort-Hash</b></td><td>Passwörter speichern</td><td>Kein Ersatz für Verschlüsselung</td><td>Argon2id, scrypt, bcrypt — <b>nie</b> SHA allein</td></tr>
-<tr><td><b>Zufallszahlen</b></td><td>Grundlage von allem</td><td>—</td><td>Hardware-TRNG des Controllers; <code>rand()</code> ist kryptografisch wertlos</td></tr>
-</tbody>
-</table></div>
-<div class="stop"><b>Die Regel, die alle Fachleute teilen:</b> Keine eigene Kryptografie entwerfen und keine Primitiven selbst kombinieren. Fertige, geprüfte Bibliotheken nehmen — <a href="https://doc.libsodium.org/">libsodium</a>, <a href="https://www.trustedfirmware.org/projects/mbed-tls/">Mbed TLS</a>, <a href="https://www.wolfssl.com/">wolfSSL</a> — und deren fertige Verfahren verwenden (AEAD statt Verschlüsselung plus separatem MAC). Die Fehler stecken nicht im Algorithmus, sondern in der Anwendung: wiederverwendete Nonces, fehlende Konstantzeit-Vergleiche, ungeprüfte Zertifikate.</div>
+<h2>TLS auf dem Mikrocontroller</h2>
+<Tab kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
+  ["Verbindung geht nur mit abgeschalteter Prüfung", "Wurzelzertifikat fehlt", "Zertifikat einbauen. Ohne Prüfung kann sich jeder als Server ausgeben"],
+  ["Zertifikat angeblich ungültig", "Uhr steht auf 1970", "Zuerst die Zeit per NTP holen"],
+  ["Nach Jahren plötzlich keine Verbindung", "Eingebautes Zertifikat abgelaufen", "Zertifikat austauschbar machen"],
+  ["Absturz beim Verbinden", "Zu wenig Arbeitsspeicher", "ECC-Zertifikate statt RSA, kleinere Puffer"],
+]} />
 
-<h2>Schlüssellängen und Sicherheitsniveaus</h2>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th data-s="num">Sicherheitsniveau</th><th>Symmetrisch</th><th>RSA / DH</th><th>ECC</th><th>Hash</th><th>Einordnung</th></tr></thead>
-<tbody>
-<tr><td><b>112 Bit</b></td><td>3DES</td><td>2048 Bit</td><td>224–255 Bit</td><td>SHA-224</td><td>Auslaufend — für Neuentwicklungen nicht mehr wählen</td></tr>
-<tr><td><b>128 Bit</b></td><td>AES-128</td><td>3072 Bit</td><td>256 Bit (P-256, Curve25519)</td><td>SHA-256</td><td>Der heutige Normalfall</td></tr>
-<tr><td><b>192 Bit</b></td><td>AES-192</td><td>7680 Bit</td><td>384 Bit (P-384)</td><td>SHA-384</td><td>Hohe Anforderungen</td></tr>
-<tr><td><b>256 Bit</b></td><td>AES-256</td><td>15360 Bit</td><td>512 Bit (P-521)</td><td>SHA-512</td><td>Langfristig; RSA wird hier praktisch unbrauchbar</td></tr>
-</tbody>
-</table></div>
-<p class="note"><b>Warum ECC auf Mikrocontrollern gewinnt:</b> 256 Bit ECC leisten dasselbe wie 3072 Bit RSA — bei einem Bruchteil an Rechenzeit, RAM und Übertragungsvolumen. Deshalb sind ECC-Zertifikate für kleine Controller oft der Unterschied zwischen „TLS läuft“ und „RAM reicht nicht“. BSI TR-02102-1 nennt als Untergrenzen AES ab 128 Bit, RSA/DH ab 3000 Bit und ECC ab 250 Bit.</p>
-<div class="tip"><b>Quantencomputer, nüchtern betrachtet:</b> Grover halbiert nur das symmetrische Niveau — AES-256 bleibt komfortabel. Shor bricht dagegen RSA und ECC vollständig. Deshalb sind seit August 2024 <b>ML-KEM (FIPS 203)</b>, <b>ML-DSA (FIPS 204)</b> und <b>SLH-DSA (FIPS 205)</b> standardisiert, und TLS 1.3 nutzt in der Praxis bereits hybride Verfahren (X25519 kombiniert mit ML-KEM). Dringend ist das für Daten, die heute mitgeschnitten und später entschlüsselt werden könnten, sowie für Signaturschlüssel mit sehr langer Lebensdauer — für Secure Boot gibt es dafür zusätzlich die zustandsbehafteten Hash-Signaturen LMS und XMSS (NIST SP 800-208).</div>
+<h2>Welche Schlüssellänge reicht?</h2>
+<p><b>128 Bit Sicherheit ist heute der Normalfall.</b> Die Zeile zeigt, welche Längen dafür gleich stark sind. ECC schafft mit 256 Bit, wofür RSA 3072 braucht. Deshalb passt ECC besser auf kleine Chips.</p>
+<Tab kopf={["Sicherheit", "Symmetrisch", "RSA", "ECC"]} zeilen={[
+  ["112 Bit, veraltet", "3DES", "2048 Bit", "224 Bit"],
+  ["128 Bit, normal", "AES-128", "3072 Bit", "256 Bit (P-256, Curve25519)"],
+  ["192 Bit, hoch", "AES-192", "7680 Bit", "384 Bit"],
+  ["256 Bit, sehr hoch", "AES-256", "15360 Bit, unpraktisch", "521 Bit"],
+]} />
+<div class="note"><b>Und Quantencomputer?</b> AES-256 bleibt sicher. RSA und ECC wären mit einem großen Quantencomputer gebrochen. Nachfolger sind seit August 2024 genormt: ML-KEM für den Schlüsselaustausch, ML-DSA und SLH-DSA für Signaturen. Wichtig ist das jetzt schon für Daten, die noch in vielen Jahren geheim sein müssen.</div>
 
-<h2>Sicherer Betrieb eines Geräts</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Secure Boot</div><div class="cd">Das ROM prüft die Signatur des Bootloaders, dieser die der Anwendung — nur signierte Firmware startet. Verfügbar bei ESP32 (Secure Boot v2), STM32 mit TrustZone, RP2350 mit signierten Boot-Images.</div></div>
-  <div class="card"><div class="ct">Signierte Updates</div><div class="cd">Die Signatur wird <b>vor</b> dem Schreiben geprüft, nicht danach. Zwei Speicherbereiche im Wechsel plus Rückfalloption verhindern, dass ein fehlgeschlagenes Update das Gerät unbrauchbar macht (<a href="elektronik-theorie.html#speicher">Speicher</a>).</div></div>
-  <div class="card"><div class="ct">Rollback-Schutz</div><div class="cd">Ein monotoner Zähler verhindert, dass eine alte, korrekt signierte Firmware mit bekannter Lücke wieder eingespielt wird.</div></div>
-  <div class="card"><div class="ct">Debug-Schnittstelle</div><div class="cd">SWD und JTAG erlauben vollen Speicherzugriff. In der Serienfertigung dauerhaft per Fuse sperren — bis dahin sind sie der bequemste Angriffsweg überhaupt.</div></div>
-  <div class="card"><div class="ct">Schlüsselspeicher</div><div class="cd">Schlüssel im normalen Flash sind auslesbar. Besser: eFuses, ein Secure Element (ATECC608, SE050) oder ein TPM. Ein Schlüssel, der den Chip nie verlässt, kann nicht kopiert werden.</div></div>
-  <div class="card"><div class="ct">Individuelle Zugangsdaten</div><div class="cd">Ein Standardpasswort für alle Geräte ist der häufigste Grund für Botnetze aus vernetzten Geräten. Je Gerät ein eigenes, beim ersten Start änderbares Passwort — inzwischen auch regulatorisch gefordert.</div></div>
-</div>
-
-<h2>TLS in eingebetteten Systemen</h2>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th data-s="text">Punkt</th><th>Was oft schiefgeht</th><th>Richtig</th></tr></thead>
-<tbody>
-<tr><td><b>Zertifikatsprüfung</b></td><td>Abgeschaltet, weil es „sonst nicht geht“</td><td>Wurzelzertifikat einbetten und prüfen; ohne Prüfung ist TLS wertlos</td></tr>
-<tr><td><b>Uhrzeit</b></td><td>Ohne gültige Zeit schlägt jede Gültigkeitsprüfung fehl</td><td>NTP vor dem ersten TLS-Aufbau oder eine gepufferte Echtzeituhr</td></tr>
-<tr><td><b>Zertifikatsablauf</b></td><td>Das eingebettete Wurzelzertifikat läuft nach Jahren ab</td><td>Aktualisierbar gestalten oder ein langlebiges Wurzelzertifikat wählen</td></tr>
-<tr><td><b>Speicherbedarf</b></td><td>Der Handshake sprengt den RAM kleiner Controller</td><td>Elliptische Kurven statt RSA, kleinere Puffer, oder DTLS über UDP</td></tr>
-<tr><td><b>Zufall</b></td><td>Schwache Zufallszahlen beim Schlüsselaustausch</td><td>Hardware-TRNG verwenden, Entropie beim ersten Start sammeln</td></tr>
-</tbody>
-</table></div>
-
-<h2>Regulatorischer Rahmen in der EU</h2>
-<div class="grid2">
-  <div class="card"><div class="ct">RED Artikel 3(3), Buchstaben d/e/f</div><div class="cd">Seit 1. August 2025 verbindlich für funkfähige Geräte: Netzschutz, Schutz personenbezogener Daten und Betrugsschutz. Umgesetzt über die Normenreihe EN 18031 — betrifft jedes Gerät mit WLAN, BLE oder LoRa (<a href="embedded-firmware.html#funk">Funk &amp; Wireless</a>).</div></div>
-  <div class="card"><div class="ct">Cyber Resilience Act (EU) 2024/2847</div><div class="cd">Gilt für alle Produkte mit digitalen Elementen. Meldepflichten für aktiv ausgenutzte Schwachstellen ab September 2026, die vollständigen Anforderungen ab Dezember 2027: Schwachstellenmanagement über die Nutzungsdauer, Sicherheitsupdates und eine Software-Stückliste (SBOM).</div></div>
-</div>
-<p class="note">Für private Projekte gilt das nicht — für alles, was in Verkehr gebracht wird, schon. Wer heute ein Produkt entwirft, plant Update-Fähigkeit und Schwachstellenprozess von Anfang an ein, weil beides nachträglich kaum einzubauen ist.</p>
-
-<h2>Die wirksamsten Maßnahmen</h2>
-<div class="flist">
-  <div class="frow hd"><span>Maßnahme</span><span>Aufwand</span><span>Wirkung</span></div>
-  <div class="frow"><span class="fn">Keine Standardpasswörter</span><span class="fe">gering</span><span class="fx">Verhindert die überwiegende Mehrheit automatisierter Angriffe</span></div>
-  <div class="frow"><span class="fn">Debug-Schnittstellen sperren</span><span class="fe">gering</span><span class="fx">Schließt den direktesten physischen Weg</span></div>
-  <div class="frow"><span class="fn">Alle Verbindungen mit TLS</span><span class="fe">mittel</span><span class="fx">Verhindert Mitlesen und Manipulation im Netz</span></div>
-  <div class="frow"><span class="fn">Signierte Firmware-Updates</span><span class="fe">mittel</span><span class="fx">Verhindert die dauerhafte Übernahme des Geräts</span></div>
-  <div class="frow"><span class="fn">Geringste Rechte</span><span class="fe">gering</span><span class="fx">Ein kompromittierter Dienst kompromittiert nicht alles</span></div>
-  <div class="frow"><span class="fn">Netzsegmentierung / eigenes VLAN</span><span class="fe">gering</span><span class="fx">Geräte kommen nicht an die restliche Infrastruktur</span></div>
-  <div class="frow"><span class="fn">Abhängigkeiten aktuell halten</span><span class="fe">laufend</span><span class="fx">Die meisten Lücken sind bekannt und behoben — nur nicht eingespielt</span></div>
-  <div class="frow"><span class="fn">Eingaben validieren</span><span class="fe">gering</span><span class="fx">Pufferüberläufe und Injektionen entstehen fast immer hier (<a href="embedded-firmware.html#software">Fuzzing</a>)</span></div>
-  <div class="frow"><span class="fn">Protokollieren</span><span class="fe">gering</span><span class="fx">Ohne Protokoll bleibt ein Vorfall unbemerkt</span></div>
-  <div class="frow"><span class="fn">Nichts unnötig erreichbar machen</span><span class="fe">gering</span><span class="fx">Der sicherste Dienst ist der, der gar nicht läuft</span></div>
-</div>
-<div class="tip"><b>Für das eigene Netz:</b> Ein separates VLAN oder WLAN für Bastelgeräte, kein Port-Forwarding aus dem Internet, Zugriff von außen ausschließlich über VPN. Das senkt mehr Risiko als jede Krypto-Optimierung im Gerät — Umsetzung in <a href="#sicherheit">Homeserver 101 → Sicherheit</a>.</div>
+<h2>Regeln für verkaufte Geräte in der EU</h2>
+<Tab kopf={["Regel", "Gilt für", "Seit wann"]} zeilen={[
+  ["Funkanlagenrichtlinie (RED), Artikel 3(3) d, e, f", "Geräte mit Funk, die ins Internet kommen oder persönliche Daten verarbeiten. Norm: EN 18031", "1. August 2025"],
+  ["Cyber Resilience Act, Meldepflicht", "Produkte mit digitalen Teilen: ausgenutzte Lücken melden", "11. September 2026"],
+  ["Cyber Resilience Act, alles", "Sicherheitsupdates, Umgang mit Lücken, Liste der verbauten Software (SBOM)", "ab 11. Dezember 2027"],
+]} />
+<p>Für private Basteleien gilt das nicht. Wer ein Produkt plant, sieht Updates besser von Anfang an vor.</p>
 
 <div class="srcs">
   <div class="sh">Quellen</div>
   <ul>
-    <li><a href="https://owasp.org/www-project-internet-of-things/">OWASP IoT Top 10</a> — die häufigsten Schwachstellen vernetzter Geräte.</li>
-    <li>BSI TR-02102-1 (kryptografische Verfahren und Schlüssellängen, jährlich aktualisiert) und NIST SP 800-57 Part 1.</li>
-    <li>NIST FIPS 203/204/205 (ML-KEM, ML-DSA, SLH-DSA) und SP 800-208 (LMS/XMSS für Firmware-Signaturen).</li>
-    <li>EN 18031-1/-2/-3 zu RED Artikel 3(3); Verordnung (EU) 2024/2847 — Cyber Resilience Act.</li>
-    <li>Jean-Philippe Aumasson, <i>Serious Cryptography</i>, No Starch Press — verständlich und aktuell.</li>
+    <li><a href="https://owasp.org/www-project-internet-of-things/">OWASP IoT Top 10</a>: häufige Schwachstellen vernetzter Geräte.</li>
+    <li>BSI TR-02102-1 und NIST SP 800-57 Teil 1: Verfahren und Schlüssellängen.</li>
+    <li>NIST FIPS 203, 204, 205: ML-KEM, ML-DSA, SLH-DSA.</li>
+    <li>EN 18031-1, -2, -3 zur RED; Verordnung (EU) 2024/2847, Cyber Resilience Act.</li>
   </ul>
 </div>

@@ -1,0 +1,64 @@
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Die Firewall in jedem Router folgt einer einfachen Regel: Raus darf alles, rein darf nur, was vorher angefragt wurde.</b> Damit bist du schon gut geschützt. Unsicher wird es erst durch Ausnahmen.</div>
+
+<h2>Wie die Firewall denkt</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 236" role="img" aria-label="Verbindung von innen nach außen ist erlaubt, Antwort kommt zurück, unaufgeforderte Anfrage von außen wird abgewiesen">
+  <defs><marker id="fwok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" class="goodf" /></marker></defs><defs><marker id="fwbad" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" class="badf" /></marker></defs>
+  <rect class="box" x="4" y="4" width="352" height="44" rx="8" /><text class="lblb" x="180" y="31" text-anchor="middle">Internet</text>
+  <rect class="accs" x="4" y="100" width="352" height="40" rx="8" /><text class="lblb" x="180" y="125" text-anchor="middle">Firewall im Router</text>
+  <rect class="box" x="4" y="188" width="352" height="44" rx="8" /><text class="lblb" x="180" y="215" text-anchor="middle">Dein Netz</text>
+  <path class="good" d="M40 186V54" marker-end="url(#fwok)" />
+  <path class="good" d="M160 50V182" marker-end="url(#fwok)" stroke-dasharray="5 5" />
+  <path class="badl" d="M270 50V94" marker-end="url(#fwbad)" />
+  <text class="lbl" x="48" y="72">Seite</text>
+  <text class="lbl" x="48" y="89">aufrufen</text>
+  <text class="lbl" x="168" y="72">Antwort</text>
+  <text class="lbl" x="168" y="89">darf rein</text>
+  <text class="lbl" x="278" y="72">Fremde</text>
+  <text class="lbl" x="278" y="89">Anfrage</text>
+  <text class="lbl" x="270" y="168" text-anchor="middle">kommt nicht an</text>
+</svg>
+</figure>
+<div class="note">Das gilt für IPv4 und IPv6. Bei IPv6 hat zwar jedes Gerät eine eigene öffentliche Adresse, die Firewall im Router blockt fremde Anfragen trotzdem.</div>
+
+<h2>Router im Vergleich</h2>
+<Wahl zeilen={[
+  { wenn: "Es soll einfach laufen", dann: "FritzBox", warum: "Alles in einem Gerät, WireGuard eingebaut, lange Updates. Trennt nur ein Gastnetz ab, keine eigenen VLANs" },
+  { wenn: "Mehrere Access Points und VLANs, bequem bedient", dann: "UniFi", warum: "Router, Switch, WLAN und Kameras in einer Oberfläche" },
+  { wenn: "Vorhandenen Router weiterverwenden", dann: "OpenWrt", warum: "Frei, läuft auf vielen günstigen Geräten, kann VLAN" },
+  { wenn: "Genau steuern und mitlesen", dann: "OPNsense", warum: "Vollwertige Firewall auf eigenem Mini-PC, kann VLAN" },
+  { wenn: "Netzwerk ist dein Hobby", dann: "MikroTik", warum: "Extrem viel Funktion fürs Geld, schwer zu bedienen" },
+]} />
+<div class="warn"><b>Firewall als virtuelle Maschine auf dem Server?</b> Geht, aber dann ist bei jedem Neustart des Servers das Internet für alle weg. Ein eigenes kleines Gerät ist die ruhigere Lösung.</div>
+
+<h2>Eigener Router hinter dem Anbieter-Router</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Variante</th><th>Wie</th><th>Bewertung</th></tr></thead>
+<tbody>
+<tr><td>Modem davor</td><td>Reines Modem oder Glasfaser-ONT, dein Router wählt sich ein</td><td><span class="b ok">sauber</span></td></tr>
+<tr><td>Bridge-Modus</td><td>Anbieter-Router reicht die Verbindung nur durch</td><td><span class="b ok">sauber</span>, bieten nicht alle an</td></tr>
+<tr><td>Doppeltes NAT</td><td>Zwei Router hintereinander</td><td><span class="b mid">läuft</span>. Surfen und Tailscale klappen, Portfreigaben musst du doppelt einrichten</td></tr>
+</tbody></table></div>
+
+<h2>Router absichern</h2>
+<ul class="check">
+<li>Automatische Updates an</li>
+<li>Eigenes, langes Passwort für die Oberfläche, im Passwortmanager</li>
+<li>Fernzugriff auf die Oberfläche aus dem Internet aus</li>
+<li>UPnP („Selbstständige Portfreigaben“) aus, damit kein Gerät heimlich Türen öffnet</li>
+<li>WPS aus oder nur per Knopfdruck</li>
+<li>WLAN mit WPA3, für ältere Geräte WPA2/WPA3 gemischt</li>
+<li>Liste der Portfreigaben prüfen. Ideal ist: leer oder nur WireGuard</li>
+<li>Einstellungen exportieren und sichern</li>
+</ul>
+
+<h2>Bin ich überhaupt von außen erreichbar?</h2>
+<p>Vergleiche die IPv4-Adresse, die dein Router anzeigt, mit der, die <code>curl -4 ifconfig.me</code> ausgibt.</p>
+<div class="gb">
+<div class="gb-col good"><h4>Beide gleich</h4><ul><li>Du hast eine eigene öffentliche Adresse</li><li>WireGuard und Portfreigaben funktionieren</li></ul></div>
+<div class="gb-col bad"><h4>Verschieden, oder Router zeigt 100.64 bis 100.127</h4><ul><li>Du teilst dir die Adresse mit anderen Kunden (CGNAT, DS-Lite)</li><li>Portfreigaben über IPv4 gehen nicht</li><li>Nimm Tailscale oder WireGuard über IPv6</li></ul></div>
+</div>
