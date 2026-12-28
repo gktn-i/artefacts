@@ -1,3 +1,59 @@
 ---
+import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { kasten, leitung, text } from "../../lib/schaltzeichen.mjs";
+import { wort, linie, flaeche } from "../../lib/kurve.mjs";
 ---
-<p>x</p>
+<div class="kurz"><b>Meist reicht ein Mikrocontroller.</b> Ein FPGA lohnt sich, wenn vieles wirklich gleichzeitig und auf Nanosekunden genau passieren muss. Du schreibst kein Programm, das Schritt für Schritt läuft. Du beschreibst eine Schaltung, die der Chip dann nachbildet.</div>
+
+<h2>Mikrocontroller oder FPGA</h2>
+<Wahl zeilen={[
+  { wenn: "Steuern, messen, WLAN, regeln bis einige kHz", dann: "Mikrocontroller", warum: "0,50 bis 15 €, schnell programmiert" },
+  { wenn: "Ein paar schnelle eigene Signale", dann: "RP2040 oder RP2350 mit PIO", warum: "Kleine Zusatzrechner für Pins, spart oft das FPGA" },
+  { wenn: "Viele schnelle Drehgeber, Kamerasensor, Regeltakt um 100 kHz", dann: "FPGA", warum: "Reagiert in Nanosekunden, alles läuft nebeneinander. 5 bis 5000 €" },
+  { wenn: "Sehr große Stückzahl", dann: "Eigener Chip (ASIC)", warum: "Je Stück am billigsten, danach nicht mehr änderbar" },
+]} />
+
+<h2>Was drinsteckt</h2>
+<Schaltung breite={360} hoehe={175} titel="Grundzelle im FPGA: Eingänge wählen eine Zeile der Tabelle, ein Flipflop speichert das Ergebnis" teile={[
+  ...[["A B", "Y"], ["0 0", "0"], ["0 1", "1"], ["1 0", "1"], ["1 1", "0"]].flatMap(([e, y], i) => [i === 2 ? flaeche(83, 16 + i * 26, 104, 24, "so", 3) : "", wort(110, 33 + i * 26, e, "m", i ? "" : "l"), wort(164, 33 + i * 26, y, "m", i ? "" : "l")]), linie("M80 12H190V148H80ZM80 41H190M140 12V148", "w"), leitung("M30 60H80M30 100H80M190 80H235M305 80H350M270 105V135"), kasten(235, 55, 70, 50, "Flipflop"), text(22, 65, "A", "e"), text(22, 105, "B", "e"), text(270, 152, "Takt", "m"), wort(135, 168, "Tabelle (LUT)", "m", "l"),
+]}>Statt Gatter zu verdrahten, speichert das FPGA die Wahrheitstabelle. Hier ein XOR. Echte Tabellen haben 4 bis 6 Eingänge.</Schaltung>
+<ul>
+<li><b>Tabelle und Flipflop,</b> tausendfach. Register kosten fast nichts, darum lohnt <a href="#timing">Pipelining</a>.</li>
+<li><b>Block-RAM:</b> feste Speicher mit meist 9 bis 36 kBit, von zwei Seiten zugleich nutzbar. Für Puffer.</li>
+<li><b>DSP-Block:</b> fertiger Multiplizierer mit Addierer. Für Filter und Matrizen.</li>
+<li><b>Taktnetz und PLL:</b> eigene Leitungen nur für Takte, dazu Schaltungen für neue Frequenzen.</li>
+<li><b>Pins:</b> Pegel frei wählbar, aber immer für eine ganze Gruppe (Bank) gemeinsam.</li>
+</ul>
+
+<h2>Regeln beim Beschreiben</h2>
+<p>Zwei Sprachen: <b>VHDL</b> ist streng und in Europa verbreitet, <b>SystemVerilog</b> ist kürzer. Bei beiden laufen Zeilen nicht nacheinander. Sie stehen für Schaltungsteile, die gleichzeitig arbeiten.</p>
+<div class="steps">
+<div class="step"><h4>Ein Takt für alles</h4>Zwischen zwei Takten nur mit <a href="#timing">Synchronisierer oder FIFO</a>.</div>
+<div class="step"><h4>Takt nie aus Logik erzeugen</h4>Langsamer geht es mit einem Freigabe-Eingang (Enable) am Register.</div>
+<div class="step"><h4>Jeden Fall angeben</h4>Sonst baut das Werkzeug ein Latch ein und warnt mit „inferred latch“.</div>
+<div class="step"><h4>Taktfrequenz vorgeben</h4>Mit <code>create_clock</code>. Ohne diese Angabe prüft das Werkzeug die Zeiten nicht, und alles sieht gut aus.</div>
+<div class="step"><h4>Erst simulieren</h4>Eine Testbench findet in Sekunden, was am echten Chip Stunden kostet.</div>
+</div>
+
+<h2>Board und Werkzeug</h2>
+<Wahl zeilen={[
+  { wenn: "Zum Anfangen", dann: "Lattice iCE40: iCEBreaker, iCESugar", warum: "Freie Werkzeuge Yosys und nextpnr, fertig in Sekunden, ohne Anmeldung" },
+  { wenn: "Billig und größer", dann: "Gowin: Tang Nano 9K oder 20K", warum: "Gowin EDA, teils auch freie Werkzeuge (Apicula)" },
+  { wenn: "Größere Projekte mit freien Werkzeugen", dann: "Lattice ECP5: ULX3S, Colorlight", warum: "Platz für einen eigenen Prozessor" },
+  { wenn: "Viel Lehrmaterial", dann: "AMD Artix-7: Arty A7, Basys 3", warum: "Vivado, sehr große Installation" },
+  { wenn: "Kurs an der Hochschule", dann: "Altera: DE10-Lite, DE0-Nano", warum: "Quartus Prime Lite, kostenlos" },
+]} />
+<div class="warn"><b>Vivado hat seit 2026.1 ein neues Lizenzmodell.</b> Die kostenlose Stufe BASIC braucht jedes Jahr eine neue, kostenlose Lizenzdatei. Laut Medienberichten läuft sie nur noch unter Windows. Vor dem Boardkauf bei AMD nachsehen.</div>
+<p><b>Gute erste Projekte:</b> LED blinken lassen, dann PWM, dann eine serielle Schnittstelle (UART), dann mehrere Drehgeber gleichzeitig, zuletzt einen kleinen RISC-V-Prozessor wie PicoRV32 oder NEORV32 einbauen.</p>
+
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul>
+    <li><a href="https://hdlbits.01xz.net/">HDLBits</a>: Verilog im Browser üben, kostenlos. <a href="https://github.com/YosysHQ">YosysHQ</a>: freie Werkzeuge.</li>
+    <li>Pong P. Chu, <i>FPGA Prototyping by VHDL Examples</i> (auch für Verilog).</li>
+    <li>AMD, Licensing FAQ zu Vivado 2026.1.</li>
+  </ul>
+</div>

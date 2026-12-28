@@ -41,14 +41,14 @@ const byte = (x, y, t, k) => flaeche(x, y, 62, 34, k, 4) + wort(x + 31, y + 22, 
 <div class="warn"><b>Von −128 gibt es kein Plus in 8 Bit.</b> Der Betrag passt nicht hinein, heraus kommt wieder −128. Dasselbe bei INT32_MIN in C. Diesen Fall vorher abfangen.</div>
 
 <h2>Einzelne Bits ändern in C</h2>
-<div class="kv">
-  <div class="k">Bit n auf 1</div><div class="v"><code>x |= (1u &lt;&lt; n)</code></div>
-  <div class="k">Bit n auf 0</div><div class="v"><code>x &amp;= ~(1u &lt;&lt; n)</code></div>
-  <div class="k">Bit n umschalten</div><div class="v"><code>x ^= (1u &lt;&lt; n)</code></div>
-  <div class="k">Bit n lesen</div><div class="v"><code>(x &gt;&gt; n) &amp; 1u</code></div>
-  <div class="k">Mehrere Bits lesen</div><div class="v"><code>(x &gt;&gt; pos) &amp; ((1u &lt;&lt; anzahl) - 1)</code></div>
-  <div class="k">2 Bytes tauschen</div><div class="v"><code>(uint16_t)((x &gt;&gt; 8) | (x &lt;&lt; 8))</code></div>
-</div>
+<ul>
+<li><b>Bit n auf 1:</b> <code>x |= (1u &lt;&lt; n)</code></li>
+<li><b>Bit n auf 0:</b> <code>x &amp;= ~(1u &lt;&lt; n)</code></li>
+<li><b>Bit n umschalten:</b> <code>x ^= (1u &lt;&lt; n)</code></li>
+<li><b>Bit n lesen:</b> <code>(x &gt;&gt; n) &amp; 1u</code></li>
+<li><b>Mehrere Bits lesen:</b> <code>(x &gt;&gt; pos) &amp; ((1u &lt;&lt; anzahl) - 1)</code></li>
+<li><b>2 Bytes tauschen:</b> <code>(uint16_t)((x &gt;&gt; 8) | (x &lt;&lt; 8))</code></li>
+</ul>
 <p>Immer mit <code>1u</code> statt <code>1</code>: Ein Schieben ins Vorzeichenbit ist in C nicht definiert. Hardware-Register zusätzlich als <code>volatile</code>.</p>
 
 <h2>Bytes in falscher Reihenfolge</h2>

@@ -1,82 +1,89 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Regler from "../../components/Regler.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { wort, achsen, skala, linie, anfang, strich } from "../../lib/kurve.mjs";
+const fA = [{ k: "f", label: "Signal", min: 1, max: 30, step: 1, wert: 9, einheit: "Hz" }, { k: "fs", label: "Messungen je Sekunde", min: 4, max: 60, step: 1, wert: 10, einheit: "Hz" }];
+const a = anfang("thAbtasten", fA);
+const fE = [{ k: "a", label: "Anteil des neuen Werts (α)", min: 2, max: 100, step: 1, wert: 10, einheit: "%" }];
+const e = anfang("thEma", fE), roh = anfang("thEma", [{ k: "a", wert: 100 }]);
+/* Spektrum eines Sinus mit 10,5 Perioden im Block von 64 Werten, einmal ohne, einmal mit Hann-Fenster */
+const N = 64, X = skala(0, 32, 50, 345), Y = skala(-80, 0, 140, 20);
+const spektrum = (fenster) => {
+  const w = Array.from({ length: N }, (_, n) => (fenster ? 0.5 - 0.5 * Math.cos((2 * Math.PI * n) / N) : 1)), summe = w.reduce((p, q) => p + q, 0);
+  return linie("M" + Array.from({ length: 33 }, (_, k) => {
+    let re = 0, im = 0;
+    for (let n = 0; n < N; n++) { const s = w[n] * Math.sin((2 * Math.PI * 10.5 * n) / N), p = (2 * Math.PI * k * n) / N; re += s * Math.cos(p); im += s * Math.sin(p); }
+    const db = 20 * Math.log10(Math.max((2 * Math.hypot(re, im)) / summe, 1e-6));
+    return `${X(k).toFixed(1)} ${Y(Math.max(db, -80)).toFixed(1)}`;
+  }).join("L"), fenster ? "acc" : "hel");
+};
+/* Ausreißer: Mittelwert gegen Median über 5 Werte */
+const werte = Array.from({ length: 31 }, (_, i) => (i === 9 ? 1 : i < 18 ? 0.2 : 0.7)), um = (i) => [-2, -1, 0, 1, 2].map((d) => werte[Math.min(30, Math.max(0, i + d))]);
+const zug = (g, dy, k) => linie("M" + werte.map((_, i) => `${20 + i * 10} ${(dy - g(i) * 60).toFixed(1)}`).join("L"), k);
 ---
+<div class="kurz"><b>Miss mehr als doppelt so schnell, wie sich dein Signal ändert, besser fünf- bis zehnmal.</b> Was schneller schwingt als die halbe Messrate, taucht als falsches, langsames Signal auf. Das kann kein Programm mehr reparieren.</div>
 
-<div class="kurz"><b>Digitale Signalverarbeitung beginnt mit einer Regel:</b> Erfassbar sind nur Frequenzen unterhalb der halben Abtastrate. Alles darüber erscheint als etwas anderes — und ist danach nicht mehr zu retten. Der zweitwichtigste Satz: Die Fensterung entscheidet, ob eine FFT brauchbar aussieht.</div>
+<h2>Zu langsam gemessen (Aliasing)</h2>
+<Regler rechner="thAbtasten" titel="Was sieht der Rechner?" felder={fA}>
+<Schaltung breite={380} hoehe={165} titel="Echtes Signal, Messpunkte und das daraus erkannte falsche Signal in einer Sekunde" teile={[
+  `<path class="wt" data-r="signal" d="${a.signal}"/><path class="hel" data-r="alias" d="${a.alias}"/><path class="accf" data-r="proben" d="${a.proben}"/>`, wort(20, 16, "schwarz: echt"), wort(130, 16, "blau: gemessen", "l", "accf"), wort(255, 16, "orange: Irrtum", "l", "hef"), wort(360, 158, "1 Sekunde", "e", "l"),
+]} />
+</Regler>
+<p><b>Beispiel:</b> 50-Hz-Netzbrumm, 60-mal je Sekunde gemessen, erscheint als 10 Hz. Darum gehört vor den ADC ein <a href="#filter">Tiefpass aus echten Bauteilen</a>.</p>
 
-<h2>Abtastung und Aliasing</h2>
-<div class="fbox"><span class="f">f_s &gt; 2 · f_max&nbsp;&nbsp;(Nyquist-Shannon-Abtasttheorem)</span>
-<span class="l">In der Praxis rechnet man mit dem Fünf- bis Zehnfachen der höchsten Nutzfrequenz — das entspannt das Antialiasing-Filter erheblich.</span></div>
-<svg class="dg l" viewBox="-10 0 620 170" role="img" aria-label="Zu langsam abgetastetes Signal erscheint als niedrigere Frequenz">
-  <path class="w" d="M40,20 V150 H580" />
-  <path class="gd" d="M40,85 H580" />
-  <path class="acc" d="M40,85 C60,30 80,140 100,85 C120,30 140,140 160,85 C180,30 200,140 220,85 C240,30 260,140 280,85 C300,30 320,140 340,85 C360,30 380,140 400,85 C420,30 440,140 460,85 C480,30 500,140 520,85" />
-  <path class="badl" d="M40,85 C120,30 200,140 280,85 C360,30 440,140 520,85" style="stroke-dasharray:6 4" />
-  <circle class="badf" cx="40" cy="85" r="4" /><circle class="badf" cx="120" cy="52" r="4" />
-  <circle class="badf" cx="200" cy="118" r="4" /><circle class="badf" cx="280" cy="85" r="4" />
-  <circle class="badf" cx="360" cy="52" r="4" /><circle class="badf" cx="440" cy="118" r="4" />
-  <circle class="badf" cx="520" cy="85" r="4" />
-  <text class="lbla" x="200" y="18">echtes Signal</text>
-  <text class="lbl" x="380" y="18" style="fill:var(--bad)">was der Rechner sieht (Alias)</text>
-</svg>
-<div class="stop"><b>Aliasing ist nicht reparierbar.</b> Ein 60-Hz-Brumm, mit 100 Hz abgetastet, erscheint als 40-Hz-Signal — mathematisch ununterscheidbar von einem echten 40-Hz-Anteil. Deshalb gehört vor jeden ADC ein <b>analoges</b> Tiefpassfilter (<a href="#filter">Elektrotechnik → Filter</a>). Ein digitales Filter danach ist wirkungslos, weil die Verfälschung schon beim Abtasten entsteht.</div>
+<h2>Messwerte glätten</h2>
+<Regler rechner="thEma" titel="Einfacher Tiefpass (EMA)" felder={fE}>
+<Schaltung breite={360} hoehe={175} titel="Verrauschte Messwerte mit Sprung und geglätteter Verlauf" teile={[
+  achsen(44, 150, 352, 14), `<path class="wt" d="${roh.glatt}"/><path class="acc" data-r="glatt" d="${e.glatt}"/>`, wort(60, 30, "schwarz: gemessen"), wort(200, 170, "blau: geglättet", "l", "accf"),
+]} />
+</Regler>
+<div class="fbox"><span class="f">y += α * (x - y)</span><span class="f">α = dt / (dt + τ)</span><span class="l">Eine Zeile Code. dt ist der Messabstand, τ die Zeitkonstante. Mit dt = 10 ms und α = 0,1 ist τ = 90 ms. Das Rauschen sinkt wie bei einem Mittel über 19 Werte.</span></div>
+<Schaltung breite={340} hoehe={175} titel="Ein Ausreißer: der Mittelwert über 5 Werte verschmiert ihn, der Median entfernt ihn ganz und lässt die Stufe steil" teile={[
+  zug((i) => werte[i], 80, "wt"), zug((i) => um(i).reduce((p, q) => p + q, 0) / 5, 118, "hel"), zug((i) => um(i).sort((p, q) => p - q)[2], 156, "acc"), wort(320, 55, "gemessen", "e"), wort(320, 93, "Mittelwert", "e", "hef"), wort(320, 131, "Median", "e", "accf"),
+]}>Ausreißer: Der Median über 3 oder 5 Werte wirft ihn weg.</Schaltung>
+<Wahl zeilen={[
+  { wenn: "Sensorwert zappelt", dann: "EMA", warum: "Eine Zeile, kaum Speicher" },
+  { wenn: "Einzelne falsche Werte", dann: "Median über 3 oder 5", warum: "Lässt Sprünge steil" },
+  { wenn: "Netzbrumm", dann: "Über genau 20 ms mitteln", warum: "Eine ganze 50-Hz-Schwingung ergibt null. Oder Notch-Filter" },
+  { wenn: "Bestimmte Frequenzen trennen, Audio", dann: "Biquad", warum: "Fünf Zahlen für Tief-, Hoch-, Bandpass oder Notch. Mehrere hintereinander werden steiler" },
+  { wenn: "Lage aus Beschleunigung und Drehrate", dann: "Kalman-Filter", warum: 'Verbindet Messung und Modell, siehe <a href="regelung-antriebe.html#digital">Regelung</a>' },
+]} />
+<p><b>FIR oder IIR:</b> FIR (wie der gleitende Mittelwert) ist immer stabil und kann alle Frequenzen gleich verzögern, rechnet aber viel. IIR (EMA, Biquad) ist sparsam, verschiebt die Phase ungleich und kann bei falschen Zahlen schwingen. In einem Regler macht jede Verzögerung Probleme.</p>
 
-<h2>Die FFT richtig anwenden</h2>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th data-s="text">Größe</th><th>Formel</th><th>Beispiel bei f_s = 10 kHz, N = 1024</th></tr></thead>
-<tbody>
-<tr><td><b>Frequenzauflösung</b></td><td>Δf = f_s / N</td><td>9,77 Hz je Bin</td></tr>
-<tr><td><b>Höchste darstellbare Frequenz</b></td><td>f_s / 2</td><td>5 kHz (Bin 512)</td></tr>
-<tr><td><b>Messdauer</b></td><td>N / f_s</td><td>102,4 ms — die Auflösung folgt direkt aus der Beobachtungsdauer</td></tr>
-<tr><td><b>Aufwand</b></td><td>O(N·log N)</td><td>Deshalb „schnell“; die direkte DFT wäre O(N²)</td></tr>
-</tbody>
-</table></div>
-<p class="note"><b>Der wichtigste Zusammenhang:</b> Feinere Frequenzauflösung gibt es nur durch längere Messdauer. Wer 1 Hz auflösen will, muss mindestens eine Sekunde messen — unabhängig von Abtastrate und Rechenleistung. Zero-Padding erzeugt mehr Stützstellen, aber keine zusätzliche Auflösung.</p>
+<h2>Frequenzen finden mit der FFT</h2>
+<ul>
+<li><b>Feinheit = Messrate / Anzahl.</b> 10 kHz und 1024 Werte ergeben Schritte von 9,8 Hz.</li>
+<li><b>Höchste Frequenz = halbe Messrate,</b> hier 5 kHz.</li>
+<li><b>Feiner geht nur mit längerem Messen.</b> Für 1 Hz musst du mindestens 1 Sekunde messen. Nullen anhängen macht die Kurve nur glatter.</li>
+</ul>
+<Schaltung breite={360} hoehe={180} titel="Spektrum eines einzelnen Tons: ohne Fenster breit verschmiert, mit Hann-Fenster ein schmaler Berg" teile={[
+  strich("M50 80H345", "gd"), spektrum(false), spektrum(true), achsen(50, 140, 352, 10), wort(46, 25, "0 dB", "e", "l"), wort(46, 85, "−40", "e", "l"), wort(46, 145, "−80", "e", "l"), wort(345, 62, "ohne Fenster", "e", "hef"), wort(228, 100, "mit Hann-Fenster", "l", "accf"), wort(345, 160, "Frequenz", "e", "l"),
+]}>Ein einziger Ton. Passt er nicht genau in den Messblock, verschmiert er. Ein Fenster blendet den Block an den Rändern aus und verhindert das.</Schaltung>
+<ul>
+<li><b>Hann:</b> nimm es im Normalfall. Nebenzipfel höchstens −31 dB.</li>
+<li><b>Hamming:</b> −43 dB, wenn ein starker Ton direkt daneben liegt.</li>
+<li><b>Blackman-Harris:</b> −92 dB, für sehr leise neben sehr lauten Tönen. Trennt nahe Töne schlechter.</li>
+<li><b>Flat-Top:</b> etwa −90 dB, wenn die Höhe eines Tons genau stimmen muss.</li>
+<li><b>Ohne Fenster:</b> −13 dB. Nur wenn das Signal genau in den Block passt oder ein kurzer Impuls ist.</li>
+</ul>
 
-<h2>Fensterfunktionen</h2>
-<p>Die FFT nimmt an, das Signal wiederhole sich periodisch mit der Blocklänge. Passt die Frequenz nicht exakt in ein Vielfaches, entsteht ein Sprung an der Blockgrenze, der Energie über das ganze Spektrum verschmiert (Leck-Effekt).</p>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th data-s="text">Fenster</th><th>Höchster Nebenzipfel</th><th>Hauptzipfelbreite</th><th>Wofür</th></tr></thead>
-<tbody>
-<tr><td><b>Rechteck (kein Fenster)</b></td><td>−13 dB</td><td>schmal</td><td>Nur bei exakt periodischen Signalen oder Impulsen</td></tr>
-<tr><td><b>Hann</b></td><td>−31 dB</td><td>mittel</td><td>Der vernünftige Standard für allgemeine Analyse</td></tr>
-<tr><td><b>Hamming</b></td><td>−43 dB</td><td>mittel</td><td>Wenn ein starker Nachbarton unterdrückt werden muss</td></tr>
-<tr><td><b>Blackman-Harris</b></td><td>−92 dB</td><td>breit</td><td>Sehr großer Dynamikumfang, dafür schlechte Trennschärfe</td></tr>
-<tr><td><b>Flat Top</b></td><td>−90 dB</td><td>sehr breit</td><td>Amplitudengenaue Messung eines einzelnen Tons</td></tr>
-</tbody>
-</table></div>
-
-<h2>Digitale Filter, die man wirklich braucht</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Exponentieller Tiefpass (EMA)</div>
-    <div class="cd">Eine Zeile, kein Ringpuffer:</div>
-    <div class="fbox" style="margin:.4rem 0"><span class="f">y += α · (x − y)</span></div>
-    <div class="cd">α = dt/(dt + τ). Mit α = 0,1 entspricht das etwa einer Mittelung über zehn Werte — der Standardfilter für Sensorwerte am Mikrocontroller.</div>
-  </div>
-  <div class="card"><div class="ct">Gleitender Mittelwert</div><div class="cd">Über N Werte: lineare Phase, einfache Vorstellung, aber ein Ringpuffer nötig. Bei N als Zweierpotenz wird die Division zum Schieben.</div></div>
-  <div class="card"><div class="ct">Medianfilter</div><div class="cd">Über 3 oder 5 Werte. Entfernt einzelne Ausreißer vollständig, ohne Flanken zu verschmieren — das kann kein lineares Filter. Ideal gegen Störimpulse.</div></div>
-  <div class="card"><div class="ct">Biquad (IIR 2. Ordnung)</div><div class="cd">Fünf Koeffizienten für beliebige Tief-, Hoch-, Band- und Notch-Filter; mehrere in Reihe ergeben höhere Ordnungen. Der Baustein jeder Audioverarbeitung.</div></div>
-  <div class="card"><div class="ct">Notch-Filter</div><div class="cd">Entfernt gezielt eine Frequenz, typisch 50 Hz Netzbrumm. Alternative ohne Filter: über ein ganzzahliges Vielfaches der Netzperiode mitteln (20 ms), dann fällt der Brumm systematisch heraus.</div></div>
-  <div class="card"><div class="ct">Kalman-Filter</div><div class="cd">Kombiniert Modellwissen mit Messungen und schätzt die Unsicherheit mit. Standard bei der Lagebestimmung aus Beschleunigungs- und Drehratensensoren — Herleitung in <a href="regelung-antriebe.html#digital">Regelung → Zustandsraum</a>.</div></div>
-</div>
-<div class="warn"><b>FIR oder IIR?</b> FIR (gleitender Mittelwert, Fensterentwurf) ist immer stabil und kann exakt lineare Phase haben, braucht aber viele Koeffizienten. IIR (EMA, Biquad) erreicht dieselbe Flankensteilheit mit einem Bruchteil des Aufwands, kann aber instabil werden und verzerrt die Phase — bei Regelkreisen ist genau diese Phasendrehung die Gefahr, weil sie den Phasenrand frisst.</div>
-
-<h2>Praktische Rezepte</h2>
-<div class="steps">
-  <div class="step"><h4>Drehzahl aus einem Encoder</h4>Bei hoher Drehzahl Impulse in einem festen Zeitfenster zählen, bei niedriger die Periodendauer messen. Gute Implementierungen wechseln zwischen beiden Verfahren (<a href="regelung-antriebe.html#position">Regelung → Position</a>).</div>
-  <div class="step"><h4>Nulldurchgang bestimmen</h4>Mit Hysterese arbeiten, sonst löst Rauschen mehrfach aus. Für höhere Genauigkeit linear zwischen den beiden Abtastwerten um den Nulldurchgang interpolieren.</div>
-  <div class="step"><h4>Effektivwert eines Wechselstroms</h4>Quadrate über eine ganze Anzahl Perioden summieren, mitteln, Wurzel ziehen. Bei unbekannter Frequenz über ein deutlich längeres Fenster mitteln.</div>
-  <div class="step"><h4>Frequenz genauer als ein Bin</h4>Parabolische Interpolation über die drei Magnituden um das Maximum — mit Hann-Fenster typisch eine Größenordnung genauer als der reine Bin-Index.</div>
-  <div class="step"><h4>Rechenlast begrenzen</h4>Die FFT im Hintergrund über einen per DMA gefüllten Puffer rechnen, nie in der Interruptroutine. CMSIS-DSP (Cortex-M) und ESP-DSP nutzen eingebaute Beschleuniger und sind um ein Vielfaches schneller als eigener C-Code.</div>
-</div>
+<h2>Rezepte</h2>
+<ul>
+<li><b>Drehzahl:</b> schnell drehend Impulse zählen, langsam drehend die Zeit zwischen zwei Impulsen messen, siehe <a href="regelung-antriebe.html#position">Position messen</a>.</li>
+<li><b>Nulldurchgang:</b> mit Hysterese erkennen, dann zwischen den beiden Werten gerade verbinden.</li>
+<li><b>Effektivwert:</b> Werte quadrieren, über ganze Perioden mitteln, Wurzel ziehen.</li>
+<li><b>Frequenz genauer bestimmen:</b> durch die drei höchsten FFT-Werte eine Parabel legen. Mit Hann-Fenster etwa zehnmal genauer.</li>
+<li><b>Schnell rechnen:</b> CMSIS-DSP (Cortex-M) oder ESP-DSP nehmen. Werte per DMA sammeln und nie im Interrupt rechnen.</li>
+</ul>
 
 <div class="srcs">
   <div class="sh">Quellen</div>
   <ul>
-    <li>Richard G. Lyons, <i>Understanding Digital Signal Processing</i>, Pearson — der beste Einstieg, praxisnah.</li>
-    <li>Steven W. Smith, <a href="https://www.dspguide.com/">The Scientist and Engineer's Guide to Digital Signal Processing</a> — vollständig kostenlos online.</li>
-    <li>Fredric J. Harris, <i>On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform</i>, Proc. IEEE 1978 — die Referenz zu Fensterfunktionen.</li>
-    <li><a href="https://arm-software.github.io/CMSIS-DSP/latest/">CMSIS-DSP</a> — optimierte Filter- und FFT-Bibliothek für Cortex-M.</li>
-    <li><a href="https://docs.scipy.org/doc/scipy/reference/signal.html">scipy.signal</a> — Filter am PC entwerfen und prüfen, bevor sie auf den Controller kommen.</li>
+    <li>Steven W. Smith, <a href="https://www.dspguide.com/">The Scientist and Engineer's Guide to DSP</a>, komplett kostenlos.</li>
+    <li>Richard Lyons, <i>Understanding Digital Signal Processing</i>. Fredric Harris, <i>On the Use of Windows</i>, Proc. IEEE 1978.</li>
+    <li><a href="https://arm-software.github.io/CMSIS-DSP/latest/">CMSIS-DSP</a>. Filter am PC entwerfen: <a href="https://docs.scipy.org/doc/scipy/reference/signal.html">scipy.signal</a>.</li>
   </ul>
 </div>
