@@ -58,3 +58,24 @@ export const opv = (x, y, plusOben = false) => p(`M${x} ${y - 15}h12M${x} ${y + 
   text(x + 21, y - 10, plusOben ? "+" : "−", "m") + text(x + 21, y + 20, plusOben ? "−" : "+", "m");
 export const kasten = (x, y, b, h, t, zweite) => `<rect class="accs" x="${x}" y="${y}" width="${b}" height="${h}" rx="6"/>` +
   (zweite ? text(x + b / 2, y + h / 2 - 3, t, "m") + text(x + b / 2, y + h / 2 + 14, zweite, "m", true) : text(x + b / 2, y + h / 2 + 5, t, "m"));
+
+/* ---- Weitere Zweipole, ebenfalls 50 lang ---- */
+export const widerstandUS = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h10l2.500-7 5 14 5-14 5 14 5-14 5 14 2.500-7h10"));
+export const poti = (x, y, dir = "r") => widerstand(x, y, dir) + lage(x, y, dir, p("M25-24v11") + `<path class="f" d="M25-7l-4-8h8z"/>`);
+export const thermistor = (x, y, dir = "r") => widerstand(x, y, dir) + lage(x, y, dir, p("M8 12h6L38-13"));
+export const ldr = (x, y, dir = "r") => widerstand(x, y, dir) + lage(x, y, dir, p("M11-24l7 12M19-18l-1 6-5-3M24-24l7 12M32-18l-1 6-5-3", "acc"));
+export const quarz = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h17M33 0h17M17-9v18M33-9v18M21-11h8v22h-8z"));
+export const wechsel = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h9M41 0h9M9 0a16 16 0 1 1 32 0a16 16 0 1 1-32 0M16 0c3-10 6-10 9 0s6 10 9 0"));
+
+/* ---- Bauteile mit mehr Anschlüssen, x links, y in der Mitte, etwa 50 breit und 40 hoch ---- */
+export const relais = (x, y) => lage(x, y, "r", p("M9-18v9M9 9v9M0-9h18v18H0zM40-18v8M40 18v-8M40 10L30-9") + `<path class="w" style="stroke-dasharray:3 4" d="M18 0h16"/>`);
+export const trafo = (x, y) => lage(x, y, "r", p("M4-18h6a4.500 4.500 0 0 1 0 9a4.500 4.500 0 0 1 0 9a4.500 4.500 0 0 1 0 9a4.500 4.500 0 0 1 0 9h-6M46-18h-6a4.500 4.500 0 0 0 0 9a4.500 4.500 0 0 0 0 9a4.500 4.500 0 0 0 0 9a4.500 4.500 0 0 0 0 9h6M22-18v36M28-18v36"));
+export const optokoppler = (x, y) => lage(x, y, "r", p("M6-20h40v40H6zM0-13h14v7M14 5v8H0M8-6h12L14 5zM8 5h12M34-9v18M34-3l7-6v-4h9M34 3l7 6v4h9") + p("M22-4h7l-3-3M22 3h7l-3-3", "acc") + `<path class="f" d="M42 11l-7-1 4-5z"/>`);
+export const chip = (x, y) => lage(x, y, "r", p("M10-18h30v36H10zM0-10h10M0 0h10M0 10h10M40-10h10M40 0h10M40 10h10M21-18a4 4 0 0 0 8 0"));
+export const stecker = (x, y) => lage(x, y, "r", p("M0-12h18M0 0h18M0 12h18M14-20h18v40H14z") + `<circle class="f" cx="22" cy="-12" r="3"/><circle class="f" cx="22" r="3"/><circle class="f" cx="22" cy="12" r="3"/>`);
+export const lautsprecher = (x, y) => lage(x, y, "r", p("M0-5h14M0 5h14M14-10h9v20h-9zM23-10l12-9v38l-12-9z"));
+/* Antenne: Anschluss unten bei (x, y) · Versorgungspfeil: Anschluss unten bei (x, y) */
+export const antenne = (x, y) => p(`M${x} ${y}v-34M${x} ${y - 14}l-13-18M${x} ${y - 14}l13-18`);
+export const pfeilPlus = (x, y, t) => p(`M${x} ${y}v-15M${x - 6} ${y - 9}l6-7 6 7`) + (t ? text(x, y - 22, t, "m") : "");
+/* Nummer im Kreis, um im Bild auf eine Erklärung zu verweisen */
+export const nummer = (x, y, n) => `<circle class="accf" cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y + 5}" style="font-size:14px;font-weight:700;fill:var(--surface);text-anchor:middle">${n}</text>`;

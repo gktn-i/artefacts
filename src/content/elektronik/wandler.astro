@@ -1,0 +1,89 @@
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+import Regler from "../../components/Regler.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, spule, kondensator, schalter, masse, batterie, kasten } from "../../lib/schaltzeichen.mjs";
+/* Abwärtswandler in beiden Zuständen: gleiche Schaltung, der Stromweg wechselt */
+const buck = (an) => [
+  batterie(40, 80, "u"), text(58, 110, "12 V"), leitung("M40 80v-20h20M40 130v20M110 60h30M190 60h60M250 60v10M210 60v5M210 115v35M120 60v20M120 130v20M40 150h210M250 110v40"), masse(120, 150),
+  an ? `<circle class="accf" cx="72" cy="60" r="3"/><circle class="accf" cx="98" cy="60" r="3"/>` : schalter(60, 60, "r"),
+  an ? schalter(120, 80, "u") : `<circle class="accf" cx="120" cy="92" r="3"/><circle class="accf" cx="120" cy="118" r="3"/>`,
+  spule(140, 60, "r"), kondensator(210, 65, "u"), kasten(228, 70, 44, 40, "Last"), knoten(120, 60), knoten(210, 60), knoten(120, 150), knoten(210, 150),
+  `<path class="acc fluss" d="${an ? "M40 86V60H149" : "M120 150V60H149"}M181 60H250V70M250 110V150H${an ? "40V122" : "120"}"/>`, text(165, 46, "Spule", "m"),
+];
+/* Drei Phasen um je ein Drittel versetzt, Tastgrad 10 %. Darunter ihr Mittelwert im selben Maßstab */
+const welle = (t) => { const x = ((t % 1) + 1) % 1; return x < 0.1 ? x / 0.1 : 1 - (x - 0.1) / 0.9; };
+const zeiten = Array.from({ length: 291 }, (_, i) => i / 97);
+const zug = (f, unten) => "M" + zeiten.map((t, i) => `${60 + i} ${(unten - 22 * f(t)).toFixed(1)}`).join("L");
+const phase = (i) => zug((t) => welle(t - i / 3), 34 + i * 28);
+const summe = zug((t) => (welle(t) + welle(t - 1 / 3) + welle(t - 2 / 3)) / 3, 124);
+/* Spulenstrom: steigt 1/4 der Zeit, fällt 3/4 */
+const saege = "M40 90" + Array.from({ length: 4 }, () => "l18-50l54 50").join("");
+---
+<div class="kurz"><b>Bis etwa ein halbes Watt Wärme nimm einen Linearregler, darüber einen Schaltregler.</b> Der Linearregler verheizt die Differenz: (Eingang − Ausgang) × Strom. 12 V auf 3,3 V bei 500 mA sind 4,35 W, das hält kein kleiner Regler aus.</div>
+
+<h2>Linearregler oder Schaltregler</h2>
+<Regler rechner="regler" titel="Wie viel Wärme entsteht?" felder={[
+  { k: "ein", label: "Eingang", min: 3.5, max: 30, step: 0.5, wert: 12, einheit: "V" },
+  { k: "aus", label: "Ausgang", min: 1.8, max: 12, step: 0.1, wert: 3.3, einheit: "V" },
+  { k: "ma", label: "Strom", min: 10, max: 3000, step: 10, wert: 500, einheit: "mA" },
+]} />
+<Wahl zeilen={[
+  { wenn: "Wenig Strom, kleine Differenz, saubere Spannung", dann: "Linearregler oder LDO: AMS1117, LM317, MCP1700", warum: "Kein Schaltrauschen, gut für Sensoren, Funk und Audio. LDO heißt: Er kommt mit wenig Differenz aus" },
+  { wenn: "Spannung senken, mehr als ein paar hundert mA", dann: "Abwärtswandler (Buck): MP1584, LM2596, TPS5430", warum: "Wirkungsgrad 85 bis 95 %" },
+  { wenn: "Spannung erhöhen, etwa 5 V aus einer Akkuzelle", dann: "Aufwärtswandler (Boost): MT3608, TPS61088", warum: "80 bis 92 %. Ausgang unruhiger als beim Buck" },
+  { wenn: "3,3 V aus einer Li-Ion-Zelle (4,2 bis 3,0 V)", dann: "Buck-Boost oder SEPIC", warum: "Kann beides, 80 bis 90 %" },
+  { wenn: "Nur ein paar mA, doppelt oder negativ", dann: "Ladungspumpe", warum: "Kommt ohne Spule aus" },
+  { wenn: "Aus 230 V", dann: "Fertiges Steckernetzteil", warum: "Darin steckt ein Sperrwandler (Flyback) mit Trennung vom Netz, 75 bis 90 %. Nicht selbst bauen" },
+]} />
+<p>Sauber und trotzdem kühl: erst ein Schaltregler auf knapp über Ziel, dahinter ein LDO. Hintergrund: <a href="elektronik-theorie.html#versorgung">Linear- und Schaltregler in der Theorie</a>.</p>
+
+<h2>So arbeitet ein Abwärtswandler</h2>
+<div class="bilder">
+<Schaltung breite={290} hoehe={176} titel="Oberer Schalter zu: Strom fließt aus 12 Volt durch die Spule zur Last und steigt" teile={buck(true)}><b>Oben zu: Strom steigt</b>Die Spule speichert Energie.</Schaltung>
+<Schaltung breite={290} hoehe={176} titel="Unterer Schalter zu: Die Spule treibt den Strom weiter durch die Last, er fällt" teile={buck(false)}><b>Unten zu: Strom fällt</b>Die Spule treibt den Strom weiter, obwohl 12 V getrennt sind.</Schaltung>
+</div>
+<figure>
+<svg class="dg k" viewBox="0 0 350 124" role="img" aria-label="Der Strom in der Spule steigt und fällt sägezahnförmig um einen Mittelwert, er reißt nie ab">
+<path class="w" d="M40 14v96h300" /><path class="acc" d={saege} /><path class="hel" style="stroke-dasharray:6 5" d="M40 65h296" />
+<text x="48" y="28" style="font-size:14px">Strom in der Spule</text><text class="l en" x="340" y="60" style="font-size:14px">Mittel</text>
+</svg>
+<figcaption>Spule und Kondensator machen aus den Stößen eine glatte Spannung.</figcaption>
+</figure>
+<p>Ausgang = Tastgrad × Eingang. Für 1,2 V aus 12 V ist der obere Schalter nur 10 % der Zeit zu.</p>
+
+<h2>Spule und Kondensator aussuchen</h2>
+<p>Diese Angaben stehen bei der Spule im Datenblatt:</p>
+<ul>
+<li><b>Sättigungsstrom I<sub>sat</sub>, der wichtigste Wert:</b> Darüber wirkt die Spule fast nur noch wie ein Draht. Der Strom schießt schlagartig hoch und zerstört den Schalter. Reserve einplanen.</li>
+<li><b>Induktivität L in µH:</b> zu klein heißt viel Welligkeit, zu groß heißt träge und mehr Drahtwiderstand. Üblich sind 0,1 bis 47 µH.</li>
+<li><b>Dauerstrom I<sub>rms</sub>:</b> Grenze durch Erwärmung, muss über dem Laststrom liegen.</li>
+<li><b>Drahtwiderstand DCR:</b> Verlust ist I² × DCR. 20 mΩ bei 10 A sind schon 2 W.</li>
+<li><b>Eigenresonanz SRF:</b> muss über der Schaltfrequenz liegen, darüber wirkt die Spule wie ein Kondensator.</li>
+<li><b>Geschirmt:</b> Das Magnetfeld bleibt im Kern. Neben Funk und Messtechnik immer nehmen.</li>
+</ul>
+<p>Kondensatoren und andere Drosseln:</p>
+<ul>
+<li><b>Kondensator am Eingang:</b> direkt am Schaltregler. Er liefert die harten Stromstöße, sonst schwingt und stört alles.</li>
+<li><b>Kondensator am Ausgang:</b> glättet und fängt Lastsprünge ab. Sein Innenwiderstand (ESR) bestimmt, wie viel Welligkeit bleibt. Bei alten Elkos steigt er: <a href="messen-fehlersuche.html#lcrp1">ESR messen</a>.</li>
+<li><b>Ferritperle:</b> sieht aus wie ein Widerstand, Angabe in Ohm bei 100 MHz. Lässt Gleichstrom durch und bremst Störungen, etwa vor einem Analogteil.</li>
+<li><b>Stromkompensierte Drossel:</b> zwei Wicklungen auf einem Kern. Bremst Störungen, die auf beiden Leitungen gleich sind, etwa bei Netzteilen, USB und CAN.</li>
+<li><b>Prüfen:</b> Das Multimeter zeigt nur den Drahtwiderstand, oft unter 1 Ω. OL heißt durchgebrannt. Den Wert zeigt nur ein <a href="messen-fehlersuche.html#lcrp1">Komponententester</a>.</li>
+</ul>
+<div class="warn"><b>Keramikkondensatoren verlieren unter Spannung Kapazität.</b> Ein 10-µF-Typ (X5R oder X7R) für 6,3 V hat an 5 V oft nur noch 2 bis 4 µF. Höhere Spannung oder größere Bauform nehmen. C0G hat das Problem nicht, gibt es aber nur mit kleinen Werten.</div>
+
+<h2>VRM: Strom für CPU und Grafikkarte</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 150" role="img" aria-label="Der Strom von drei zeitversetzten Phasen, darunter ihr gemeinsamer Strom mit nur einem Drittel der Welligkeit">
+{[0, 1, 2].map((i) => <path class="w" d={phase(i)} />)}
+<path class="acc" d={summe} />
+<text x="0" y="52" style="font-size:14px">einzeln</text><text x="0" y="118" style="font-size:14px">alle</text><text class="l" x="60" y="142" style="font-size:14px">zusammen viel glatter</text>
+</svg>
+</figure>
+<p>Ein VRM macht aus 12 V die 0,8 bis 1,4 V für den Prozessor, bei 150 bis 250 A. Dafür arbeiten viele Abwärtswandler parallel, die <b>Phasen</b>. 150 A auf 12 Phasen sind etwa 12 A je Phase. Das verteilt Strom und Wärme und macht die Spannung glatter.</p>
+<ul>
+<li><b>„12+2 Phasen“:</b> 12 für die Kerne, 2 für Nebenspannungen. Manche Hersteller zählen verdoppelte MOSFETs als eigene Phase.</li>
+<li><b>Der untere MOSFET</b> ist bei 1,2 V etwa 90 % der Zeit an und deshalb größer oder doppelt vorhanden.</li>
+<li><b>VRM defekt?</b> So prüfst du die Platine: <a href="messen-fehlersuche.html#fehlersuche">Fehler suchen</a>.</li>
+</ul>

@@ -1,222 +1,88 @@
 ---
-import "../_mecha.css";
-import Profiles from "../../components/Profiles.astro";
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+/* Karte: Länge in m nach x, Bit/s nach y, beide logarithmisch */
+const X = (m) => +(48 + (Math.log10(m) + 1) * 72).toFixed(1);
+const Y = (b) => +(226 - (Math.log10(b) - 4) * 38).toFixed(1);
+const punkte = [
+  ["SPI", 0.3, 1e8, 10, 5, ""], ["I²C, UART", 1, 1e6, 0, 20, "mi"], ["USB 2.0", 5, 4.8e8, 0, -10, "mi"], ["Ethernet", 100, 1e9, 0, 20, "mi"],
+  ["RS-485", 12, 1e7, 8, -8, ""], ["", 1200, 1e5, 0, 0, ""], ["CAN", 40, 1e6, -10, 14, "en"], ["", 1000, 5e4, 0, 0, ""], ["RS-232", 15, 1.15e5, 0, 20, "mi"], ["1-Wire", 100, 1.6e4, 10, 5, ""],
+];
 ---
+<div class="kurz"><b>Auf einer Platine: I²C für Sensoren, SPI für Displays und Speicher, UART für zwei Geräte.</b> Über Meter hinweg: CAN oder RS-485. Klemmt es, prüfe zuerst Masse, Pegel und Widerstände, dann erst das Programm.</div>
 
-<div class="part mx-elektronik">
-<div class="kurz"><b>Drei Fragen klären fast jedes Bus-Problem:</b> Haben beide Seiten <b>gemeinsame Masse</b>? Stimmen die <b>Pegel</b> (3,3 V ↔ 5 V)? Sind die nötigen <b>Pull-ups bzw. Abschlusswiderstände</b> da? Erst danach lohnt es sich, die Software zu verdächtigen.</div>
+<h2>Was nehme ich?</h2>
+<Wahl zeilen={[
+  { wenn: "Mehrere Sensoren, kleines Display", dann: "I²C", warum: "Nur 2 Leitungen, jedes Gerät hat eine Adresse. Bis etwa 1 m" },
+  { wenn: "Farbdisplay, SD-Karte, schneller ADC", dann: "SPI", warum: "Sehr schnell, aber 4 Leitungen und je Gerät eine extra. Bis etwa 30 cm" },
+  { wenn: "GPS, Funkmodul, Debug-Ausgabe", dann: "UART", warum: "Am einfachsten, aber nur zwischen zwei Geräten" },
+  { wenn: "Mehrere Baugruppen über Meter, Motoren daneben", dann: "CAN", warum: "Sehr störfest, erkennt Fehler selbst. Braucht je Gerät einen Transceiver" },
+  { wenn: "Sehr lange Leitung, Modbus, DMX", dann: "RS-485", warum: "Bis 1200 m. Es darf immer nur einer senden" },
+  { wenn: "Temperaturfühler an langem Kabel", dann: "1-Wire", warum: "Zum Beispiel DS18B20, bis etwa 100 m" },
+  { wenn: "Mikrofon oder Audio-Wandler", dann: "I²S", warum: "Nur für Ton. Hat trotz des Namens nichts mit I²C zu tun" },
+  { wenn: "Alles am PC", dann: "USB, oft als UART über USB" },
+]} />
+<p>Verdrahten, Signalbilder und Fehler dazu: <a href="#busse">I²C, SPI und UART</a>, <a href="#can">CAN und RS-485</a>.</p>
 
-<h2>Wie Daten über Leitungen laufen</h2>
-<p>Ein Protokoll legt fest, <b>wie</b> Daten über die Leitungen laufen: welche Leitung was tut, wer wann senden darf, wie ein Bit aussieht. Hier steht jedes gängige Protokoll im selben Raster — Leitungen, Verdrahtung, Einstellungen, typische Fehler.</p>
+<h2>Reichweite und Tempo</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 262" role="img" aria-label="Karte der Busse nach Reichweite und Tempo: SPI schnell und kurz, I²C und UART mittel und kurz, RS-485 und CAN weit, aber langsamer, Ethernet weit und schnell">
+{[0.1, 1, 10, 100, 1000].map((m) => <g><path class="gd" d={`M${X(m)} 14V226`} /><text class="l mi" x={X(m)} y="244" style="font-size:14px">{m < 1 ? "10 cm" : m === 1000 ? "1 km" : `${m} m`}</text></g>)}
+{[[1e4, "10 k"], [1e6, "1 M"], [1e8, "100 M"]].map(([b, t]) => <g><path class="gd" d={`M44 ${Y(b)}H362`} /><text class="l en" x="40" y={Y(b) + 5} style="font-size:14px">{t}</text></g>)}
+<path class="w" d="M44 14V226H362" />
+<path class="hel" d={`M${X(40)} ${Y(1e6)}L${X(1000)} ${Y(5e4)}`} /><path class="grl" d={`M${X(12)} ${Y(1e7)}L${X(1200)} ${Y(1e5)}`} />
+{punkte.map(([n, m, b, dx, dy, a]) => <g><circle class="accf" cx={X(m)} cy={Y(b)} r="5" /><text class={a} x={X(m) + dx} y={Y(b) + dy} style="font-size:14px">{n}</text></g>)}
+<text class="l" x="50" y="10" style="font-size:14px">Bit pro Sekunde</text><text class="l en" x="362" y="260" style="font-size:14px">Leitungslänge</text>
+</svg>
+<figcaption>Obere Grenzen, beide Achsen in Zehnerschritten. Bei CAN und RS-485 gilt: je länger, desto langsamer.</figcaption>
+</figure>
+<ul>
+<li><b>I²C</b> läuft meist mit 100 oder 400 kbit/s, <b>SPI</b> am Steckbrett eher mit 1 bis 10 Mbit/s.</li>
+<li><b>UART</b> direkt vom Chip hat keine Norm für die Länge. Mehr als etwa 1 m nur mit RS-232 oder RS-485 dazwischen.</li>
+<li><b>RS-485</b> trägt 32 Geräte und mehr, <b>1-Wire</b> schafft nur etwa 16 kbit/s.</li>
+</ul>
 
-<h3>Die Auswahl auf einen Blick</h3>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th>Protokoll</th><th>Leitungen</th><th>Reichweite</th><th>Tempo</th><th>Teilnehmer</th><th>Typisch für</th></tr></thead>
-<tbody>
-<tr><td><b>I²C</b></td><td>2 (SDA, SCL)</td><td>&lt; 1 m</td><td>100 k–1 Mbit/s</td><td>viele (Adressen)</td><td>Sensoren, kleine Displays, EEPROM</td></tr>
-<tr><td><b>SPI</b></td><td>4 (MOSI, MISO, SCK, CS)</td><td>&lt; 30 cm</td><td>1–100 Mbit/s</td><td>viele (je 1 CS)</td><td>Displays, SD-Karte, Flash, Funkmodule</td></tr>
-<tr><td><b>UART</b></td><td>2 (TX, RX)</td><td>&lt; 15 m</td><td>9,6 k–1 Mbit/s</td><td>genau 2</td><td>Debug-Konsole, GPS, Bluetooth-Module</td></tr>
-<tr><td><b>RS-232</b></td><td>2–9, ±12 V</td><td>~15 m</td><td>bis 115 kbit/s</td><td>2</td><td>Altgeräte, Industrie-Konsolen</td></tr>
-<tr><td><b>RS-485</b></td><td>2 differenziell</td><td><b>bis 1200 m</b></td><td>bis 10 Mbit/s</td><td>bis 32+</td><td>Industrie, Modbus, DMX</td></tr>
-<tr><td><b>CAN</b></td><td>2 differenziell</td><td>bis 1000 m</td><td>bis 1 Mbit/s (CAN-FD mehr)</td><td>viele, kein Master</td><td>Fahrzeug, Automation</td></tr>
-<tr><td><b>1-Wire</b></td><td>1 (+ Masse)</td><td>bis ~100 m</td><td>~16 kbit/s</td><td>viele (Seriennummer)</td><td>Temperatursensoren</td></tr>
-<tr><td><b>I²S</b></td><td>3 (BCLK, WS, DATA)</td><td>kurz</td><td>Audio-Datenrate</td><td>1 Sender</td><td>Digital-Audio, Mikrofone, DAC</td></tr>
-<tr><td><b>USB</b></td><td>2 differenziell + Versorgung</td><td>~5 m</td><td>12 M–10 Gbit/s</td><td>Host + Geräte</td><td>alles am PC</td></tr>
-<tr><td><b>JTAG / SWD</b></td><td>4–5 / 2</td><td>kurz</td><td>—</td><td>Debug-Kette</td><td>Programmieren, Debuggen</td></tr>
-<tr><td><b>Ethernet</b></td><td>2–4 Paare</td><td>100 m</td><td>100 M–1 Gbit/s</td><td>Netzwerk</td><td>LAN, PoE</td></tr>
-</tbody>
-</table></div>
-</div>
-
-<div class="part mx-mecha">
-<h3>Welcher Bus wofür</h3>
-<Profiles
-  label="Bus"
-  criteria={["Datenrate", "Reichweite", "Störfest", "Teilnehmer", "Wenig Pins", "Einfach"]}
-  items={[
-    {
-      name: "I²C",
-      tag: "2 Leitungen, Adressen",
-      scores: [2, 1, 1, 4, 5, 4],
-      pro: "Zwei Leitungen für viele Sensoren, Adressierung eingebaut, jede Bibliothek kann es.",
-      con: "Unter einem Meter, blockierbar, Adresskonflikte; Pull-ups wollen dimensioniert sein.",
-      use: "Sensoren, Displays, EEPROMs auf derselben Platine.",
-    },
-    {
-      name: "SPI",
-      tag: "4 Leitungen, CS je Gerät",
-      scores: [5, 1, 2, 3, 2, 5],
-      pro: "Sehr schnell, Vollduplex, trivial zu implementieren.",
-      con: "Ein Chip Select je Teilnehmer, keine Rückmeldung, nur kurze Leitungen.",
-      use: "Displays, Flash, ADCs, alles mit hoher Datenrate auf dem Board.",
-    },
-    {
-      name: "UART",
-      tag: "TX, RX",
-      scores: [3, 3, 2, 1, 4, 5],
-      pro: "Denkbar einfach, überall vorhanden, mit RS-485-Treiber weit.",
-      con: "Nur Punkt zu Punkt, Baudraten müssen passen, keine Fehlerprüfung.",
-      use: "Debug-Ausgabe, GPS, Funkmodule, zwei Controller miteinander.",
-    },
-    {
-      name: "CAN / CAN FD",
-      tag: "differentiell, Arbitrierung",
-      scores: [3, 4, 5, 5, 4, 2],
-      pro: "Sehr störfest, Arbitrierung ohne Kollisionsverlust, Fehlererkennung in Hardware.",
-      con: "Transceiver und Abschlusswiderstände nötig; das Protokoll darüber entwirft man selbst.",
-      use: "Mehrere Baugruppen über Meter: Roboterarm, Fahrzeug, Maschine.",
-    },
-    {
-      name: "RS-485",
-      tag: "differentiell, halbduplex",
-      scores: [3, 5, 5, 3, 4, 3],
-      pro: "Bis 1200 m, robust, günstige Transceiver.",
-      con: "Halbduplex mit Richtungsumschaltung; Protokoll (meist Modbus) selbst.",
-      use: "Gebäude, Feld, Sensoren über lange Leitungen.",
-    },
-  ]}
-  note="Punkte sind Einordnungen typischer Vertreter (5 = sehr gut), keine Messwerte. Sie helfen bei der Vorauswahl — entschieden wird am Datenblatt."
-/>
-</div>
-
-<div class="part mx-elektronik">
-<h3>I²C — zwei Drähte, viele Bauteile</h3>
-<div class="grid">
-<div class="card"><h3>Leitungen</h3><ul><li><b>SDA</b> — Daten (bidirektional)</li><li><b>SCL</b> — Takt, kommt vom Master</li><li><b>GND</b> — zwingend gemeinsam</li></ul></div>
-<div class="card"><h3>Verdrahtung</h3><ul><li><b>Pull-ups nach VCC: 4,7 kΩ</b> als Standard</li><li>Kurze Busse / hohes Tempo: 2,2 kΩ</li><li>Viele Module: <b>nur einmal</b> Pull-ups — Module bringen oft eigene mit</li></ul></div>
-<div class="card"><h3>Einstellungen</h3><ul><li>Takt: <b>100 kHz</b> (Standard), 400 kHz (Fast), 1 MHz (Fast+)</li><li>Adresse: 7 Bit (0x08–0x77)</li><li>Im Zweifel mit 100 kHz starten</li></ul></div>
-</div>
-<p><b>Wie es funktioniert:</b> Beide Leitungen werden von den Pull-ups auf High gehalten. Jedes Gerät kann sie nur nach <b>Low</b> ziehen (Open-Drain) — deshalb ist ein Kurzschluss zweier gleichzeitig sendender Geräte unmöglich. Der Master schickt zuerst die 7-Bit-Adresse plus ein Bit für Lesen/Schreiben; nur das angesprochene Gerät antwortet mit einem ACK.</p>
-<div class="tbl-wrap"><table style="min-width:700px">
-<thead><tr><th>Symptom</th><th>Ursache</th><th>Prüfen</th></tr></thead>
-<tbody>
-<tr><td>Scanner findet kein Gerät</td><td>Pull-ups fehlen, Adresse falsch, Masse fehlt</td><td>SDA/SCL im Ruhezustand messen: müssen <b>beide auf VCC</b> liegen</td></tr>
-<tr><td>SDA hängt dauerhaft auf Low</td><td>Bus blockiert — Gerät wartet mitten in einer Übertragung</td><td>Reset des Geräts; 9 Taktimpulse auf SCL und eine Stopp-Bedingung geben den Bus frei. Am besten gleich in die Initialisierung einbauen</td></tr>
-<tr><td>Zwei Geräte, eins funktioniert nicht</td><td><b>Adresskonflikt</b></td><td>Adresspins (A0/A1/A2) am Bauteil umlöten, Bauteilvariante wechseln oder I²C-Multiplexer (TCA9548A) einsetzen</td></tr>
-<tr><td>Funktioniert nur mit kurzem Kabel</td><td>Buskapazität zu hoch (Grenze ~400 pF)</td><td>Kürzer, kleinere Pull-ups, Takt senken oder Buspuffer (P82B715)</td></tr>
-<tr><td>Sporadische Fehler</td><td>Pegel-Mismatch 3,3 ↔ 5 V</td><td>Pegelwandler mit MOSFET (BSS138) einsetzen, normale Puffer können kein Open-Drain (<a class="goto" href="#signale">Signale</a>)</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Erster Schritt bei jedem I²C-Problem:</b> Einen I²C-Scanner laufen lassen. Findet er die Adresse, ist die Hardware in Ordnung und das Problem liegt in der Software. Findet er nichts, ist es Verdrahtung, Pull-up oder Pegel.</div>
-
-<h3>SPI — schnell, aber eine Leitung mehr pro Gerät</h3>
-<div class="grid">
-<div class="card"><h3>Leitungen</h3><ul><li><b>SCK</b> — Takt vom Master</li><li><b>MOSI</b> — Master → Gerät (auch: SDO/COPI)</li><li><b>MISO</b> — Gerät → Master (SDI/CIPO)</li><li><b>CS/SS</b> — eine <b>eigene</b> Leitung je Gerät, aktiv Low</li></ul></div>
-<div class="card"><h3>Die vier Modi</h3><ul><li><b>CPOL</b> — Ruhepegel des Takts (0 = Low)</li><li><b>CPHA</b> — Übernahme bei erster oder zweiter Flanke</li><li>Modus 0 (CPOL 0/CPHA 0) ist der häufigste</li><li>Falscher Modus = nur Müll, kein Fehler</li></ul></div>
-<div class="card"><h3>Einstellungen</h3><ul><li>Taktrate — im Datenblatt des Geräts</li><li>Bitreihenfolge: meist MSB first</li><li>Keine Adressen, keine Pull-ups, keine Rückmeldung</li></ul></div>
-</div>
-<div class="tbl-wrap"><table style="min-width:660px">
-<thead><tr><th>Symptom</th><th>Ursache</th><th>Prüfen</th></tr></thead>
-<tbody>
-<tr><td>Nur 0x00 oder 0xFF zurück</td><td>CS nicht aktiv, MISO nicht verbunden</td><td>CS muss während der Übertragung <b>Low</b> sein. Manche Bausteine brauchen zwischen zwei Übertragungen eine steigende Flanke</td></tr>
-<tr><td>Daten verschoben oder unsinnig</td><td>Falscher SPI-Modus</td><td>Alle vier Modi durchprobieren</td></tr>
-<tr><td>Funktioniert langsam, nicht schnell</td><td>Leitungen zu lang, keine Masse-Rückführung</td><td>Takt senken, Leitungen kürzen, 22 bis 47 Ω in Reihe zum Takt</td></tr>
-<tr><td>Zwei Geräte stören sich</td><td>Zwei CS gleichzeitig aktiv</td><td>Immer nur ein CS auf Low</td></tr>
-</tbody>
-</table></div>
-
-<h3>UART — die Debug-Schnittstelle</h3>
-<p>Kein Takt, dafür müssen beide Seiten dieselbe <b>Baudrate</b> vereinbart haben. <b>TX geht auf RX</b> und umgekehrt — gekreuzt, nicht 1:1.</p>
-<div class="tbl-wrap"><table style="min-width:640px">
-<thead><tr><th>Einstellung</th><th>Übliche Werte</th><th>Standard</th></tr></thead>
-<tbody>
-<tr><td>Baudrate</td><td>9600, 19200, 38400, 57600, <b>115200</b></td><td>115200 für Debug, 9600 für alte Module</td></tr>
-<tr><td>Datenbits</td><td>7 oder 8</td><td><b>8</b></td></tr>
-<tr><td>Parität</td><td>keine (N), gerade (E), ungerade (O)</td><td><b>N</b></td></tr>
-<tr><td>Stoppbits</td><td>1 oder 2</td><td><b>1</b></td></tr>
-<tr><td>Flusskontrolle</td><td>keine, RTS/CTS, XON/XOFF</td><td>keine</td></tr>
-</tbody>
-</table></div>
-<div class="note">Die Kurzschreibweise <b>115200 8N1</b> heißt: 115200 Baud, 8 Datenbits, keine Parität, 1 Stoppbit — der Normalfall.</div>
-<div class="tbl-wrap"><table style="min-width:640px">
-<thead><tr><th>Symptom</th><th>Ursache</th></tr></thead>
-<tbody>
-<tr><td>Nur Zeichensalat</td><td>Baudrate stimmt nicht — durchprobieren</td></tr>
-<tr><td>Gar nichts</td><td>TX/RX nicht gekreuzt oder Masse fehlt</td></tr>
-<tr><td>Erste Zeichen fehlen</td><td>Empfänger war beim Senden noch nicht bereit</td></tr>
-<tr><td>Einzelne falsche Zeichen</td><td>Pegelproblem oder Leitung zu lang/gestört</td></tr>
-</tbody>
-</table></div>
-
-<h3>Differenzielle Busse: RS-485 und CAN</h3>
-<p>Beide übertragen ein Bit als <b>Spannungsdifferenz zwischen zwei Leitungen</b>. Eine Störung trifft beide Adern gleich und fällt bei der Differenzbildung heraus — deshalb die großen Reichweiten.</p>
-<div class="tbl-wrap"><table style="min-width:740px">
-<thead><tr><th></th><th>RS-485</th><th>CAN</th></tr></thead>
-<tbody>
-<tr><td><b>Leitungen</b></td><td>A / B (+ GND)</td><td>CAN-H / CAN-L (+ GND)</td></tr>
-<tr><td><b>Wer sendet</b></td><td>Ein Master fragt, Slaves antworten (halbduplex)</td><td>Jeder darf senden; bei Kollision gewinnt die niedrigere ID</td></tr>
-<tr><td><b>Abschluss</b></td><td><b>120 Ω an beiden Busenden</b></td><td><b>120 Ω an beiden Busenden</b></td></tr>
-<tr><td><b>Ruhepegel messen</b></td><td>Differenz nahe 0 V</td><td>beide Leitungen ~2,5 V</td></tr>
-<tr><td><b>Aktiv messen</b></td><td>±1,5–5 V Differenz</td><td>H steigt auf ~3,5 V, L fällt auf ~1,5 V</td></tr>
-<tr><td><b>Typisch mit</b></td><td>Modbus RTU, DMX</td><td>OBD-II, Motorsteuerung, Industrie</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Schnelltest ohne Oszilloskop:</b> Bus stromlos, dann Widerstand zwischen den beiden Adern messen. <b>~60 Ω</b> = beide Abschlusswiderstände da (zwei mal 120 Ω parallel). <b>120 Ω</b> = einer fehlt. <b>Sehr hochohmig</b> = beide fehlen — der Bus wird auf Länge unzuverlässig.</div>
-
-<h4>CAN in eigenen Projekten</h4>
-<div class="grid2">
-<div class="card"><h3>Warum er so robust ist</h3><p>Differenziell übertragen, CRC in Hardware, defekte Knoten schalten sich selbst ab. Senden zwei gleichzeitig, gewinnt die niedrigere Kennung, ohne dass ihre Nachricht verloren geht.</p></div>
-<div class="card"><h3>Was man braucht</h3><p>Einen CAN-Controller (in vielen Mikrocontrollern eingebaut), je Knoten einen Transceiver (MCP2551, TJA1051, SN65HVD230) und 120 Ω an beiden Enden der Leitung.</p></div>
-<div class="card"><h3>CAN FD und CAN XL</h3><p>CAN FD überträgt 64 statt 8 Byte je Nachricht bei bis zu 8 Mbit/s. CAN XL geht bis 2048 Byte und 20 Mbit/s.</p></div>
-<div class="card"><h3>Wann er sich lohnt</h3><p>Sobald Baugruppen über Meter verteilt sind, etwa Roboterarm, Fahrzeug oder Maschine. Dort ist CAN die bessere Wahl als ein verlängerter I²C-Bus.</p></div>
-</div>
-
-<h3>Weitere Schnittstellen</h3>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th>Schnittstelle</th><th>Prinzip</th><th>Worauf es ankommt</th></tr></thead>
-<tbody>
-<tr><td><b>1-Wire</b></td><td>Daten (und teils Versorgung) über eine Leitung; jedes Gerät hat eine eindeutige 64-Bit-Seriennummer</td><td>Pull-up <b>4,7 kΩ</b>. Bei langen Strecken oder vielen Sensoren echte Versorgung statt Parasitärspeisung</td></tr>
-<tr><td><b>LIN</b></td><td>Einzeldraht-Bus im Auto, langsam (bis 20 kbit/s), ein Master</td><td>Für unkritische Nebensachen wie Fensterheber und Spiegel — dort, wo CAN zu teuer wäre</td></tr>
-<tr><td><b>I²S</b></td><td>Reiner Audio-Datenstrom: Bitclock, Wordselect (links/rechts), Daten</td><td>Trotz Namensähnlichkeit <b>nichts</b> mit I²C zu tun. Keine Adressen, kein Rückkanal</td></tr>
-<tr><td><b>USB</b></td><td>Differenzielles Paar D+/D−, Host steuert, Gerät antwortet</td><td>Leitungsimpedanz 90 Ω, Paar gleich lang führen. Ohne gemeinsame Masse geht nichts</td></tr>
-<tr><td><b>USB-PD</b></td><td>Aushandeln der Spannung über die CC-Leitungen</td><td>5/9/15/20 V bis 5 A. <b>Ohne</b> CC-Widerstände bleibt es bei 5 V — häufigste Ursache für „Kabel lädt nicht"</td></tr>
-<tr><td><b>PCIe</b></td><td>Serielle Punkt-zu-Punkt-Verbindung in Lanes (x1, x4, x8, x16)</td><td>Jede Lane ist ein eigenes differenzielles Paar je Richtung. Mehr Lanes = mehr Bandbreite, nicht mehr Geräte</td></tr>
-<tr><td><b>MIPI DSI / CSI</b></td><td>Hochgeschwindigkeits-Schnittstellen für Display (DSI) und Kamera (CSI)</td><td>In jedem Smartphone und auf Einplatinenrechnern. Sehr empfindliche differenzielle Paare — beschädigte Flexkabel sind ein häufiger Fehler</td></tr>
-<tr><td><b>JTAG</b></td><td>TCK, TMS, TDI, TDO (+ optional TRST) als Kette durch mehrere Chips</td><td>Kann auch Lötstellen prüfen (Boundary-Scan), ohne dass Software läuft</td></tr>
-<tr><td><b>SWD</b></td><td>Zweidraht-Debug bei ARM: SWDIO, SWCLK</td><td>Die abgespeckte JTAG-Variante. Das, was Debug-Adapter üblicherweise nutzen</td></tr>
-<tr><td><b>Ethernet</b></td><td>Differenzielle Paare; MAC im Controller, PHY als Übertrager-Chip (Anbindung MAC ↔ PHY: RMII/RGMII)</td><td>Zwischen PHY und Buchse sitzen Übertrager (Magnetics) zur galvanischen Trennung — oft in der Buchse integriert</td></tr>
-<tr><td><b>PWM als Signal</b></td><td>Pulsbreite codiert einen Wert, nicht Leistung</td><td>Erklärung samt Servo-Werten im Abschnitt <a class="goto" href="#leistung">Leistung &amp; PWM</a></td></tr>
-</tbody>
-</table></div>
-
-<h3>Funk-Protokolle</h3>
-<div class="tbl-wrap"><table style="min-width:760px">
-<thead><tr><th>Technik</th><th>Reichweite</th><th>Stromhunger</th><th>Datenrate</th><th>Typisch für</th></tr></thead>
-<tbody>
-<tr><td><b>WLAN</b> (2,4/5 GHz)</td><td>~30 m innen</td><td>hoch</td><td>hoch</td><td>Alles, was ins Heimnetz soll</td></tr>
-<tr><td><b>Bluetooth Classic</b></td><td>~10 m</td><td>mittel</td><td>mittel</td><td>Audio, serielle Brücken</td></tr>
-<tr><td><b>BLE</b> (Low Energy)</td><td>~10–30 m</td><td><b>sehr niedrig</b></td><td>niedrig</td><td>Sensoren, Wearables, Batteriebetrieb</td></tr>
-<tr><td><b>Zigbee / Thread</b></td><td>Mesh, je Knoten ~20 m</td><td>niedrig</td><td>niedrig</td><td>Smart Home, viele Knoten</td></tr>
-<tr><td><b>LoRa / LoRaWAN</b></td><td><b>km-Bereich</b></td><td>sehr niedrig</td><td>sehr niedrig</td><td>Sensordaten über weite Strecken</td></tr>
-<tr><td><b>ESP-NOW</b></td><td>~100 m</td><td>niedrig</td><td>mittel</td><td>Direkte Verbindung zwischen Modulen ohne Router</td></tr>
-<tr><td><b>433/868 MHz</b> einfach</td><td>~100 m</td><td>niedrig</td><td>sehr niedrig</td><td>Fernbedienungen, Funksteckdosen</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Antennen-Regel:</b> Kein Metall und keine Masseflächen unter oder direkt neben der Antennenfläche eines Funkmoduls — auch nicht auf der Rückseite der Platine. Das ist der häufigste Grund für „Reichweite viel schlechter als versprochen".</div>
-
-<h3>Fehlersuche am Bus — die Reihenfolge</h3>
+<h2>Bus antwortet nicht</h2>
 <div class="steps">
-<div class="step"><b>Masse prüfen.</b> Gemeinsames GND zwischen allen Teilnehmern? Ohne Bezugspunkt ist jedes Signal bedeutungslos.</div>
-<div class="step"><b>Versorgung messen.</b> Liegt am Modul wirklich die erwartete Spannung an — unter Last, nicht im Leerlauf?</div>
-<div class="step"><b>Ruhepegel messen.</b> I²C: beide Leitungen auf VCC. UART: TX-Leitung im Ruhezustand High. CAN: beide ~2,5 V.</div>
-<div class="step"><b>Pegel-Kompatibilität klären.</b> 3,3-V-Eingang an 5-V-Ausgang braucht einen Pegelwandler.</div>
-<div class="step"><b>Verdrahtung gegenprüfen.</b> UART gekreuzt? SPI je Gerät ein eigener CS? Pull-ups nur einmal?</div>
-<div class="step"><b>Auf Aktivität schauen.</b> Mit dem Oszilloskop am Takt: kommen überhaupt Flanken? Sind sie sauber rechteckig oder verschliffen?</div>
-<div class="step"><b>Langsamer machen.</b> Takt/Baudrate deutlich senken. Läuft es dann, ist es ein Leitungs- oder Terminierungsproblem.</div>
-<div class="step"><b>Logikanalysator anschließen.</b> Ein 8-Kanal-Gerät für unter 20 € zeigt mit <a href="https://sigrok.org/wiki/PulseView">PulseView</a>, was wirklich auf der Leitung liegt, und dekodiert I²C, SPI, UART, CAN und 1-Wire.</div>
-<div class="step"><b>Auf ein Gerät reduzieren.</b> Alles abklemmen bis auf einen Teilnehmer — dann einzeln wieder dazu.</div>
-</div>
-<div class="kurz"><b>Was ein Multimeter am Bus kann:</b> Ruhepegel, Versorgung, Durchgang, Abschlusswiderstände. <b>Was es nicht kann:</b> laufende Daten beurteilen — dafür braucht es ein <a class="goto" href="messen-fehlersuche.html#oszilloskop">Oszilloskop</a>.</div>
+<div class="step"><h4>Masse und Versorgung messen</h4>Alle GND verbunden? Kommt am Modul die richtige Spannung an, auch wenn es arbeitet?</div>
+<div class="step"><h4>Ruhepegel messen</h4>I²C: beide Leitungen auf Plus. UART: Sendeleitung auf Plus. CAN: beide etwa 2,5 V.</div>
+<div class="step"><h4>Pegel vergleichen</h4>3,3 V und 5 V gemischt? Dann gehört ein <a href="#signale">Pegelwandler</a> dazwischen.</div>
+<div class="step"><h4>Leitungen prüfen</h4>UART gekreuzt? Bei SPI für jedes Gerät eine eigene CS-Leitung? Pull-ups nur einmal?</div>
+<div class="step"><h4>Langsamer machen</h4>Läuft es dann, liegt es an der Leitung: zu lang, falsche Widerstände.</div>
+<div class="step"><h4>Mitlesen</h4>Ein Logikanalysator mit 8 Kanälen für unter 20 € zeigt mit <a href="https://sigrok.org/wiki/PulseView">PulseView</a> die Daten im Klartext. Ob Flanken sauber sind, zeigt nur das <a href="messen-fehlersuche.html#oszilloskop">Oszilloskop</a>.</div>
+<div class="step"><h4>Auf ein Gerät reduzieren</h4>Alles andere abklemmen, dann einzeln wieder dazu.</div>
 </div>
 
-<div class="part mx-mecha">
+<h2>Funk</h2>
+<Wahl zeilen={[
+  { wenn: "Ins Heimnetz", dann: "WLAN", warum: "Etwa 30 m im Haus, braucht viel Strom" },
+  { wenn: "Sensor mit Batterie, Verbindung zum Handy", dann: "Bluetooth LE", warum: "10 bis 30 m, sehr sparsam" },
+  { wenn: "Ton oder Ersatz für ein serielles Kabel", dann: "Bluetooth Classic", warum: "Etwa 10 m" },
+  { wenn: "Smart Home mit vielen Geräten", dann: "Zigbee oder Thread", warum: "Etwa 20 m je Gerät, Geräte leiten weiter" },
+  { wenn: "ESP32 zu ESP32 ohne Router", dann: "ESP-NOW", warum: "Etwa 100 m im Freien" },
+  { wenn: "Fernbedienung, Funksteckdose", dann: "433 oder 868 MHz", warum: "Etwa 100 m, kaum Daten" },
+  { wenn: "Wenige Messwerte über Kilometer", dann: "LoRa", warum: "Sehr sparsam, sehr langsam" },
+]} />
+<p>Mehr dazu: <a href="embedded-firmware.html#funk">Funk mit Mikrocontrollern</a>.</p>
+<div class="warn"><b>Funk reicht viel kürzer als versprochen?</b> Unter und neben der Antenne eines Funkmoduls darf kein Metall und keine Massefläche sein, auch nicht auf der Rückseite der Platine.</div>
+
+<h2>Weitere Anschlüsse</h2>
+<ul>
+<li><b>USB-C mit Power Delivery:</b> 5, 9, 15 oder 20 V bis 5 A, neuere Geräte bis 48 V. Baust du selbst einen Eingang, gehören 5,1 kΩ von CC1 und CC2 je nach Masse. Ohne sie gibt ein Netzteil über ein C-zu-C-Kabel gar nichts aus. Mehr als 5 V gibt es nur mit einem Aushandlungs-Chip.</li>
+<li><b>USB-Daten:</b> D+ und D− als gleich langes Paar führen, 90 Ω.</li>
+<li><b>SWD und JTAG:</b> zum Programmieren und Debuggen. SWD braucht 2 Leitungen (SWDIO, SWCLK), JTAG 4 bis 5. JTAG kann auch Lötstellen prüfen (Boundary-Scan). Weiter: <a href="embedded-firmware.html#debug">Debuggen</a>.</li>
+<li><b>1-Wire:</b> 4,7 kΩ nach Plus. Jeder Fühler hat eine feste 64-Bit-Nummer. Bei langen Leitungen alle drei Adern anschließen, nicht nur zwei.</li>
+<li><b>LIN:</b> ein Draht im Auto, bis 20 kbit/s, für Fensterheber und Spiegel.</li>
+<li><b>Ethernet:</b> Der PHY-Chip macht aus den Daten Signale (Anbindung RMII oder RGMII). Übertrager trennen die Leitung, oft stecken sie in der Buchse.</li>
+<li><b>MIPI DSI und CSI:</b> Display und Kamera am Handy oder Raspberry Pi. Fehler kommen oft vom beschädigten Flachkabel.</li>
+<li><b>PCIe:</b> Jede Lane hat ein Leitungspaar je Richtung. Mehr Lanes heißt mehr Tempo, nicht mehr Geräte.</li>
+</ul>
 <div class="srcs">
   <div class="sh">Quellen</div>
   <ul>
-    <li>NXP, <a href="https://www.nxp.com/docs/en/user-guide/UM10204.pdf">UM10204 — I²C-bus specification and user manual</a>.</li>
-    <li>Bosch, <i>CAN Specification 2.0</i> und ISO 11898; <a href="https://www.can-cia.org/">CiA — CAN in Automation</a> für CAN FD und CAN XL.</li>
-    <li>Texas Instruments, <i>SPI Interface Design Considerations</i> und <i>RS-485 Design Guide</i> (SLLA272).</li>
-    <li><a href="https://sigrok.org/">sigrok / PulseView</a> — quelloffene Logikanalysator-Software mit Protokolldekodern.</li>
+    <li><a href="https://www.can-cia.org/">CiA, CAN in Automation</a>: CAN, CAN FD, CAN XL.</li>
+    <li>Texas Instruments, <i>RS-485 Design Guide</i> (SLLA272).</li>
+    <li>USB-IF, <i>USB Type-C Cable and Connector Specification</i>: Widerstände an CC.</li>
+    <li><a href="https://sigrok.org/">sigrok und PulseView</a>: freie Software für Logikanalysatoren.</li>
   </ul>
-</div>
 </div>
