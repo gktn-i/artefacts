@@ -1,0 +1,64 @@
+---
+import "../_mecha.css"; import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Regler from "../../components/Regler.astro";
+---
+<div class="kurz"><b>Zuerst immer das Multimeter.</b> Es zeigt, wie groß ein Wert gerade ist. Wie er sich schnell ändert, sieht nur das Oszilloskop.</div>
+
+<h2>Was willst du wissen</h2>
+<Wahl zeilen={[
+  { wenn: "Kommt Spannung an? Ist das Kabel heil?", dann: "Handmultimeter", warum: '<a href="#messen">So misst du</a>. An Netzspannung auf die <a href="#sicherheit">Kategorie</a> achten' },
+  { wenn: "Sind es genau 3,300 V? Wie viele µA im Schlaf?", dann: "Tischmultimeter", warum: '<a href="#dmm-tisch">Bedienung</a>. Feine Auflösung, ruhige Anzeige' },
+  { wenn: "Signal flackert, PWM, Störungen, kurze Einbrüche", dann: "Oszilloskop", warum: '<a href="#oszilloskop">Bedienung</a>. Zeigt den Verlauf über die Zeit' },
+  { wenn: "Was ist das für ein Bauteil? Ist der Elko noch gut?", dann: "Komponententester", warum: '<a href="#lcrp1">Bedienung</a>. Typ, Beinchen, Wert und ESR' },
+  { wenn: "Verträgt die Schaltung auch 3,0 V? Zieht sie zu viel Strom?", dann: "Labornetzteil", warum: '<a href="#netzteil">Bedienung</a>. Stellt ein, begrenzt und zeigt den Strom' },
+  { wenn: "Wo sitzt der Kurzschluss?", dann: "Labornetzteil und Tischmultimeter", warum: '<a href="#kurzschluss">Kurzschluss finden</a>' },
+  { wenn: "Was wird heiß?", dann: "Wärmebildkamera oder Infrarot-Thermometer", warum: "Infrarot misst auf blankem Metall falsch. Mattes Klebeband hilft" },
+  { wenn: "Was läuft auf I²C, SPI oder UART?", dann: "Logikanalysator", warum: "Viele Leitungen, Klartext, aber nur High und Low" },
+  { wenn: "Großer Strom, ohne zu trennen", dann: "Strommesszange", warum: "Um einen einzelnen Leiter. Unter 100 mA meist unbrauchbar, Gleichstrom nur mit Hall-Sensor" },
+  { wenn: "Ein Testsignal erzeugen", dann: "Signalgenerator", warum: "Oft reicht ein Mikrocontroller mit PWM" },
+]} />
+<p><b>Reihenfolge beim Kaufen:</b> Handmultimeter, Labornetzteil, Komponententester, Oszilloskop, Tischmultimeter. Mehr unter <a href="elektronik-grundlagen.html#arbeitsplatz">Arbeitsplatz</a>.</p>
+
+<h2>Was sie nicht können</h2>
+<p>Fett steht, was nicht geht, darunter der Ausweg.</p>
+<Wahl zeilen={[
+  ["Multimeter", "Kurze Einbrüche, Signalform, Daten auf einem Bus", "Oszilloskop oder wenigstens MIN/MAX"],
+  ["Multimeter", "Eingelötete Bauteile genau messen, ESR", "Ein Bein auslöten, Komponententester"],
+  ["Oszilloskop", "Genaue Werte, typisch ±2 bis 3 %", "Wert mit dem Multimeter, Form mit dem Oszilloskop"],
+  ["Oszilloskop", "Zwei Punkte mit verschiedener Masse", "Zwei Kanäle voneinander abziehen oder Differenztastkopf"],
+  ["Komponententester", "Eingelötete Bauteile, ICs, Verhalten bei hoher Spannung", "Auslöten, im Betrieb prüfen"],
+  ["Anzeige am Netzteil", "Genau messen, oft ±1 % oder schlechter", "Multimeter direkt am Verbraucher"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+
+<h2>Wie genau ist die Anzeige</h2>
+<p>In der Anleitung steht etwa „±0,5 % + 3 Digits“. Prozent gelten vom Messwert, Digits sind Schritte der letzten Stelle.</p>
+<Regler rechner="messfehler" titel="Wo liegt der echte Wert?" felder={[
+  { k: "wert", label: "Anzeige", min: 0.1, max: 30, step: 0.1, wert: 5, einheit: "V" },
+  { k: "prozent", label: "Fehler in Prozent", min: 0.05, max: 3, step: 0.05, wert: 0.5, einheit: "%" },
+  { k: "digits", label: "Fehler in Digits", min: 0, max: 20, step: 1, wert: 3 },
+  { k: "schritt", label: "Letzte Stelle", min: 1, max: 3, wert: 2, namen: ["0,1 mV", "1 mV", "10 mV"] },
+]} />
+<p><b>Viele Stellen heißen nicht genau.</b> Ein Gerät kann 0,1 mV anzeigen und 30 mV danebenliegen. Für Vergleiche ist die feine Stelle trotzdem gut.</p>
+
+<h2>Kennzahlen im Datenblatt</h2>
+<Wahl zeilen={[
+  ["Counts", "Schritte pro Messbereich", "Hand 2000 bis 6000, Tisch 20 000 und mehr"],
+  ["True RMS", "Richtiger Wert auch bei verzerrtem Wechselstrom", "Nötig bei Dimmer, PWM, Schaltnetzteil"],
+  ["Eingangswiderstand", "Wie wenig das Gerät die Schaltung belastet", "Multimeter meist 10 MΩ, Oszilloskop 1 MΩ, mit 10×-Tastkopf 10 MΩ"],
+  ["Bürdenspannung", "Was beim Strommessen im Gerät abfällt", "Im mA-Bereich bis mehrere hundert mV"],
+  ["Bandbreite", "Frequenz, bei der die Anzeige schon 30 % zu klein ist", "5-mal so hoch wie das schnellste Signal"],
+  ["Abtastrate", "Messpunkte pro Sekunde", "10-mal die Signalfrequenz"],
+  ["Messkategorie", "Verträgliche Spannungsspitzen", '<a href="#sicherheit">CAT II, III, IV</a>'],
+  ["Kalibrierung", "Abgleich gegen ein Normal, meist jährlich", "Im Hobby reicht der Vergleich zweier Geräte"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+
+<h2>Zubehör, das sich lohnt</h2>
+<ul>
+<li><b>Krokodilklemmen und kleine Greifer:</b> beide Hände frei. Das wichtigste Zubehör.</li>
+<li><b>Nadelspitzen:</b> für SMD-Pins. Normale Spitzen sind bei 0,5 mm Abstand zu dick.</li>
+<li><b>Kelvin-Klemmen:</b> vier Leitungen, die den Widerstand der Kabel ausblenden. Für wenige mΩ.</li>
+<li><b>Bananenstecker-Kabel:</b> feste Verbindung bei langen Messungen.</li>
+<li><b>Ersatzsicherungen:</b> genau der Typ, der im Messgerät steckt.</li>
+<li><b>Massefeder:</b> für schnelle Signale am <a href="#oszilloskop">Oszilloskop</a>.</li>
+</ul>

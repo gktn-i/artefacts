@@ -1,148 +1,84 @@
-<div class="kurz"><b>Immer in dieser Reihenfolge:</b> ① <b>Strom-Limit</b> setzen (Buchsen kurzschließen, Regler hochdrehen) · ② Output aus, Spannung einstellen · ③ Schaltung anklemmen · ④ Output an. Das Strom-Limit ist eine einstellbare Sicherung — richtig gesetzt verhindert es fast jeden Rauchschaden.</div>
+---
+import "../_mecha.css"; import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Erst Strom begrenzen, dann Spannung einstellen, dann anschließen, dann einschalten.</b> Bei einer neuen Schaltung mit 50 bis 100 mA anfangen. So brennt fast nichts durch.</div>
 
-<h2>Mein Labornetzteil im Griff</h2>
-<p>Eine einstellbare Gleichstromquelle, bei der du <b>Spannung und maximalen Strom getrennt</b> vorgibst. Dadurch ist es zugleich Stromversorgung, Schutzschaltung und Live-Strommesser für die Schaltung.</p>
+<h2>CV oder CC: was die Lampe sagt</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 230" role="img" aria-label="Kennlinie: Bis zum eingestellten Stromlimit bleibt die Spannung konstant, das ist CV. Am Limit bleibt der Strom konstant und die Spannung sinkt, das ist CC">
+<path class="wa" d="M50 60h190v130h-190z" /><path class="w" d="M50 20v170h290" />
+<path class="grl" d="M50 60h190" /><path class="hel" d="M240 60v130" /><circle class="f" cx="240" cy="60" r="4" />
+<text x="64" y="48" style="font-size:14px;font-weight:700">CV: Spannung bleibt</text><text x="252" y="112" style="font-size:14px;font-weight:700">CC: Strom</text><text x="252" y="130" style="font-size:14px;font-weight:700">bleibt</text>
+<text class="mi" x="145" y="130" style="font-size:14px">normaler Betrieb</text><text class="mi" x="240" y="212" style="font-size:14px">Stromlimit</text><text class="l" x="56" y="28" style="font-size:14px">Volt</text><text class="l en" x="340" y="208" style="font-size:14px">Ampere</text>
+</svg>
+<figcaption>CV ist normal. Leuchtet CC, will die Schaltung mehr Strom als erlaubt, und das Netzteil senkt die Spannung.</figcaption>
+</figure>
+<Wahl zeilen={[
+  ["CV, Strom bleibt ruhig", "Alles gut", "Den Wert notieren. Er hilft später bei der Fehlersuche"],
+  ["CC sofort beim Einschalten", "Ausschalten, Fehler suchen", "Kurzschluss, verpolt oder falsches Bauteil"],
+  ["Kurz CC, dann CV", "Normal", "Kondensatoren laden sich. Limit leicht erhöhen, wenn der Start scheitert"],
+  ["Spannung niedriger als eingestellt", "Netzteil ist in CC", "Nicht einfach Limit hoch, erst Ursache klären"],
+  ["Viel mehr Strom als sonst", "Ausschalten, heiße Stelle suchen", "Von 120 auf 400 mA ist ein Defekt, auch wenn alles noch läuft"],
+  ["Viel weniger Strom als sonst", "Spannung am Verbraucher messen", "Startet nicht oder Leitung unterbrochen"],
+  ["Strom schwankt im Takt", "Oft normal", 'Funk, Motor oder PWM. Spitzen zeigt das <a href="#oszilloskop">Oszilloskop</a>'],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
 
-<h3>Das Herzstück: CV und CC</h3>
-<div class="grid">
-<div class="card"><div class="ct">CV — Konstantspannung (Normalfall)</div><div class="cd">Das Netzteil hält die eingestellte <b>Spannung</b> konstant. Wie viel Strom fließt, bestimmt die Schaltung.</div><ul><li>Solange der Verbrauch unter dem Limit bleibt</li><li>Die Ampere-Anzeige ist dann ein Messwert</li></ul></div>
-<div class="card"><div class="ct">CC — Konstantstrom (Schutzfall)</div><div class="cd">Will die Schaltung <b>mehr</b> Strom als erlaubt, begrenzt das Netzteil den <b>Strom</b> und <b>senkt dafür die Spannung</b>.</div><ul><li>Kurzschluss, Verpolung, Bauteilfehler</li><li>Unerwartetes CC = in der Schaltung stimmt etwas nicht</li></ul></div>
-</div>
-<svg class="sy sy-mid" style="max-width:380px" viewBox="-32 0 372 165" role="img" aria-label="Kennlinie eines Labornetzteils: Spannung bleibt konstant bis zum Strom-Limit, danach begrenzt das Gerät den Strom und senkt die Spannung"><path class="w" d="M35,15 V135 H320"/><path class="acc" d="M35,45 H230 L230,133"/><path class="w" style="stroke-dasharray:4 4;stroke-width:1" d="M230,135 V45"/><text class="lbl" x="30" y="49" text-anchor="end">U ein-</text><text class="lbl" x="30" y="61" text-anchor="end">gestellt</text><text class="lbl" x="230" y="150" text-anchor="middle">Strom-Limit</text><text class="lbl" x="130" y="36" text-anchor="middle">CV — Spannung konstant</text><text class="lbl" x="240" y="95">CC — Strom</text><text class="lbl" x="240" y="108">begrenzt</text><text class="lbl" x="316" y="150" text-anchor="end">Strom →</text><text class="lbl" x="18" y="14">U</text></svg>
-<div class="note">In <b>CV</b> bestimmt die Schaltung den Strom, in <b>CC</b> bestimmt das Netzteil den Strom. Welcher Zustand aktiv ist, zeigt eine LED oder ein Symbol im Display — sie ist die wichtigste Information auf der ganzen Frontplatte.</div>
-
-<h3>Bedienelemente</h3>
-<svg class="sy sy-mid" style="max-width:360px" viewBox="0 0 380 252" role="img" aria-label="Frontplatte eines Labornetzteils: zwei Anzeigen für Volt und Ampere, CV- und CC-Lampe, Voltage- und Current-Drehknopf, Output-Taste und drei Buchsen"><rect class="w" x="20" y="12" width="340" height="228" rx="10"/><rect class="w" x="40" y="28" width="140" height="46" rx="4"/><text class="lbl" x="110" y="58" text-anchor="middle" style="font-size:17px">5.00 V</text><rect class="w" x="200" y="28" width="140" height="46" rx="4"/><text class="lbl" x="270" y="58" text-anchor="middle" style="font-size:17px">0.13 A</text><circle class="accf" cx="46" cy="92" r="4.5"/><text class="pin" x="56" y="96">CV</text><circle class="w" cx="96" cy="92" r="4.5"/><text class="pin" x="106" y="96">CC</text><circle class="w" cx="110" cy="148" r="26"/><path class="w" style="stroke-width:3" d="M110,148 L95,127"/><text class="pin" x="110" y="190" text-anchor="middle">Voltage</text><circle class="w" cx="270" cy="148" r="26"/><path class="w" style="stroke-width:3" d="M270,148 L255,127"/><text class="pin" x="270" y="190" text-anchor="middle">Current</text><rect class="w" x="238" y="202" width="66" height="24" rx="5"/><text class="pin" x="271" y="217" text-anchor="middle">OUTPUT</text><circle style="stroke:var(--rate-bad);stroke-width:2.4;fill:none" cx="60" cy="214" r="8"/><circle style="stroke:var(--text);stroke-width:2.4;fill:none" cx="100" cy="214" r="8"/><circle style="stroke:var(--rate-good);stroke-width:2.4;fill:none" cx="140" cy="214" r="8"/><text class="pin" x="60" y="200" text-anchor="middle">+</text><text class="pin" x="100" y="200" text-anchor="middle">−</text><text class="pin" x="140" y="200" text-anchor="middle">⏚</text></svg>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th>Element</th><th>Was es tut</th><th>Wann du es anfasst</th></tr></thead>
-<tbody>
-<tr><td><b>Voltage (V)</b></td><td>Stellt die Ausgangsspannung ein, oft grob + fein</td><td>Vor jedem Anschließen — und immer bei ausgeschaltetem Output</td></tr>
-<tr><td><b>Current (A)</b></td><td>Stellt das Strom-Limit ein, ab dem auf CC umgeschaltet wird</td><td><b>Vor jeder neuen Schaltung</b> neu setzen</td></tr>
-<tr><td><b>Output On/Off</b></td><td>Schaltet die Buchsen scharf; solange aus, liegt nichts an</td><td>Immer als <b>letzter</b> Schritt einschalten, als <b>erster</b> ausschalten</td></tr>
-<tr><td><b>Anzeige V / A</b></td><td>Zeigt die <b>Ist-Werte</b>, nicht die Sollwerte</td><td>Ständig mitlesen — der Strom verrät den Zustand der Schaltung</td></tr>
-<tr><td><b>CV/CC-Anzeige</b></td><td>Sagt, welche Größe gerade geregelt wird</td><td>Nach jedem Einschalten prüfen</td></tr>
-<tr><td><b>Rote Buchse (+)</b></td><td>Pluspol</td><td>—</td></tr>
-<tr><td><b>Schwarze Buchse (−)</b></td><td>Minuspol</td><td>—</td></tr>
-<tr><td><b>Grüne Buchse (⏚)</b></td><td><b>Schutzerde</b> des Gehäuses — <b>nicht</b> der Minuspol</td><td>Nur bewusst mit Minus brücken, wenn die Anwendung einen Erdbezug braucht</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Plus und Minus schweben.</b> Sie haben keinen Bezug zur Erde — deshalb kannst du zwei Netzteile in Reihe schalten oder den Ausgang auf ein beliebiges Potential legen. Verwechselst du aber die grüne Erdbuchse mit dem Minuspol, fließt der Rückstrom über den Schutzleiter statt über deine Leitung. Das ist der klassische Verdrahtungsfehler an diesem Gerät.</div>
-
-<h3>Alle Einstellungen</h3>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th>Einstellung</th><th>Werte</th><th>Standard</th><th>Wofür ändern</th></tr></thead>
-<tbody>
-<tr><td><b>Ausgangsspannung</b></td><td>0 V bis Gerätemaximum</td><td>Sollspannung des Verbrauchers</td><td>Toleranzen austesten: läuft die Schaltung auch bei 3,0 statt 3,3 V?</td></tr>
-<tr><td><b>Strom-Limit</b></td><td>0 A bis Gerätemaximum</td><td><b>Normalverbrauch + 20–50 %</b></td><td>Bei Erstinbetriebnahme <b>sehr</b> knapp (50–100 mA), danach schrittweise hoch</td></tr>
-<tr><td><b>Output</b></td><td>an / aus</td><td>aus</td><td>Nie mit aktivem Ausgang verkabeln</td></tr>
-<tr><td><b>OVP</b> (Überspannungsschutz)</td><td>Abschaltschwelle in V</td><td>knapp über der Sollspannung</td><td>Schützt die Schaltung, falls der Spannungsregler am Netzteil verstellt wird</td></tr>
-<tr><td><b>OCP</b> (Überstromschutz)</td><td>Abschaltschwelle in A</td><td>aus oder deutlich über dem CC-Limit</td><td><b>Unterschied zu CC:</b> CC regelt herunter und lässt an — OCP <b>schaltet hart ab</b></td></tr>
-<tr><td><b>OPP / OTP</b></td><td>Leistungs- bzw. Temperaturabschaltung</td><td>Werkseinstellung</td><td>Greift bei Dauerlast; Gerät braucht danach Abkühlzeit</td></tr>
-<tr><td><b>Speicherplätze / Presets</b></td><td>feste V/A-Kombinationen</td><td>—</td><td>Wiederkehrende Aufgaben (3,3 V/0,5 A · 5 V/1 A · 12 V/2 A) einmal ablegen</td></tr>
-<tr><td><b>Einschaltverhalten</b></td><td>Output beim Einschalten an / aus</td><td><b>aus</b></td><td>„An" ist bequem und gefährlich — auf „aus" lassen</td></tr>
-<tr><td><b>Sense (4-Draht)</b></td><td>lokal / remote</td><td>lokal</td><td>Bei hohen Strömen oder langen Leitungen: misst direkt am Verbraucher und gleicht den Leitungsabfall aus</td></tr>
-<tr><td><b>Serie / Parallel</b> (Mehrkanalgeräte)</td><td>unabhängig · Serie · Parallel · Tracking</td><td>unabhängig</td><td>Serie = mehr Spannung · Parallel = mehr Strom · Tracking = symmetrisch ±U für Analogtechnik</td></tr>
-</tbody>
-</table></div>
-
-<h3>Werte ablesen und bewerten</h3>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th>Beobachtung</th><th>Bedeutung</th><th>Was du tust</th></tr></thead>
-<tbody>
-<tr><td><b>CV leuchtet, Strom stabil</b></td><td>Alles normal, die Anzeige ist der echte Verbrauch</td><td>Wert merken — er ist die Referenz für später</td></tr>
-<tr><td><b>Sofort CC beim Einschalten</b></td><td>Kurzschluss, Verpolung oder falsch bestücktes Bauteil</td><td>Output aus. Erst suchen, dann erneut einschalten</td></tr>
-<tr><td><b>Kurz CC, dann CV</b></td><td>Einschaltstrom durch Stützkondensatoren — normal</td><td>Limit leicht erhöhen, wenn es den Start verhindert</td></tr>
-<tr><td><b>Strom deutlich höher als erwartet</b></td><td>Bauteil defekt, Verpolung, oder etwas wird warm</td><td>Sofort ausschalten und Temperaturen abtasten</td></tr>
-<tr><td><b>Strom deutlich niedriger als erwartet</b></td><td>Schaltung startet nicht, Unterbrechung, Verbraucher hängt nicht dran</td><td>Spannung direkt am Verbraucher messen</td></tr>
-<tr><td><b>Spannung sackt unter den Sollwert</b></td><td>Gerät ist in CC gegangen</td><td>CV/CC-Anzeige prüfen — nicht das Netzteil verdächtigen</td></tr>
-<tr><td><b>Anzeige weicht vom Multimeter ab</b></td><td>Eingebaute Anzeigen sind grob (oft ±1 % + Digits)</td><td>Für genaue Werte am <b>Verbraucher</b> messen, nicht am Netzteil</td></tr>
-<tr><td><b>Strom schwankt im Takt</b></td><td>Normale Lastwechsel (Funkmodul, Motor, PWM)</td><td>Mittelwert bewerten; Spitzen mit dem <a class="goto" href="#oszilloskop">Oszilloskop</a> ansehen</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Die Stromanzeige ist ein vollwertiges Diagnosewerkzeug.</b> Ein Board, das gestern 120 mA gezogen hat und heute 400 mA zieht, hat einen Defekt — auch wenn es noch läuft. Notiere den Normalverbrauch deiner Aufbauten; die Abweichung findet den Fehler oft schneller als jede Messreihe.</div>
-
-<h3>Workflows</h3>
-<h4>① Strom-Limit setzen (der wichtigste Handgriff)</h4>
-<p>Ohne Stromfluss zeigt die Anzeige das Limit nicht — sichtbar wird es erst im CC-Zustand. Deshalb wird der Ausgang bewusst kurzgeschlossen; genau dafür ist das Gerät gebaut, mehr als das Limit fließt nie.</p>
+<h2>Stromlimit einstellen</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 290" role="img" aria-label="Frontplatte: Anzeigen für Volt und Ampere, Lampen CV und CC, Drehknöpfe für Spannung und Strom, Taste Output, Buchsen Minus schwarz, Erde grün und Plus rot">
+<rect class="roh" x="6" y="6" width="348" height="278" rx="12" />
+<rect class="accs" x="24" y="22" width="146" height="50" rx="5" /><text class="mi" x="97" y="55" style="font-size:22px">5.00 V</text><rect class="accs" x="190" y="22" width="146" height="50" rx="5" /><text class="mi" x="263" y="55" style="font-size:22px">0.13 A</text>
+<circle class="grf" cx="150" cy="94" r="6" /><text class="en" x="138" y="99" style="font-size:14px">CV</text><circle class="w" cx="206" cy="94" r="6" /><text x="218" y="99" style="font-size:14px">CC</text>
+<circle class="w" cx="97" cy="142" r="28" /><path class="w" style="stroke-width:3" d="M97 142L82 121" /><text class="mi" x="97" y="190" style="font-size:14px">Voltage</text>
+<circle class="w" cx="263" cy="142" r="28" /><path class="w" style="stroke-width:3" d="M263 142L248 121" /><text class="mi" x="263" y="190" style="font-size:14px">Current</text>
+<rect class="accs" x="250" y="218" width="86" height="34" rx="6" /><text class="mi" x="293" y="240" style="font-size:14px">OUTPUT</text>
+<circle class="w" style="stroke-width:4" cx="50" cy="232" r="11" /><circle class="grl" style="stroke-width:4" cx="118" cy="232" r="11" /><circle class="badl" style="stroke-width:4" cx="186" cy="232" r="11" />
+<text class="mi" x="50" y="270" style="font-size:14px">− Minus</text><text class="mi" x="118" y="270" style="font-size:14px">Erde</text><text class="mi" x="186" y="270" style="font-size:14px">+ Plus</text>
+</svg>
+<figcaption>Die Anzeige zeigt, was gerade fließt, nicht was eingestellt ist. Deshalb der Kurzschluss-Trick.</figcaption>
+</figure>
 <div class="steps">
-<div class="step"><b>Output aus.</b> Rote und schwarze Buchse mit einem Messkabel direkt verbinden.</div>
-<div class="step"><b>Strom-Regler auf Minimum</b>, dann Output <b>an</b>. Die CC-Anzeige leuchtet, die Ampere-Anzeige steht nahe null — genau so soll es sein.</div>
-<div class="step"><b>Strom-Regler langsam aufdrehen.</b> Die Anzeige zeigt live dein künftiges Limit. Beim Wunschwert stoppen.</div>
-<div class="step"><b>Output aus</b>, Kurzschlusskabel entfernen. Die Einstellung bleibt erhalten.</div>
-<div class="step"><b>Spannung einstellen</b>, kurz Output an und den Wert kontrollieren, dann wieder aus.</div>
-<div class="step"><b>Schaltung anklemmen</b> (Polung prüfen!) und erst dann Output an.</div>
+<div class="step"><h4>Output aus, Rot und Schwarz mit einem Kabel verbinden</h4>Ein Labornetzteil mit Strombegrenzung hält das aus.</div>
+<div class="step"><h4>Current ganz zurückdrehen, Output an</h4>CC leuchtet, der Strom steht nahe null.</div>
+<div class="step"><h4>Current aufdrehen bis zum Wunschwert</h4>Die Anzeige zeigt jetzt dein Limit.</div>
+<div class="step"><h4>Output aus, Kabel weg, Spannung einstellen</h4>Kurz einschalten, Volt ablesen, wieder aus.</div>
+<div class="step"><h4>Schaltung polrichtig anklemmen, Output an</h4>Sofort auf CV und CC sehen.</div>
 </div>
-<div class="note">Geräte mit Zifferneingabe zeigen das Limit direkt im Display — dort tippst du den Wert einfach ein. Der Kurzschluss-Trick ist nur bei reinen Drehknopf-Geräten nötig.</div>
+<p>Geräte mit Zifferntasten zeigen das Limit direkt. Dort entfällt der Trick.</p>
+<div class="warn"><b>Grün ist Schutzerde, nicht Minus.</b> Plus und Minus haben keine Verbindung zur Erde. Klemmst du die Schaltung an Plus und Grün, läuft sie nicht, oder der Strom sucht sich einen Weg über andere geerdete Geräte.</div>
 
-<h4>② Erstinbetriebnahme einer unbekannten Schaltung („Smoke-Test")</h4>
-<div class="steps">
-<div class="step"><b>Sichtprüfung zuerst:</b> Polung der Elkos, Brücken, Lötstellen, Fremdkörper.</div>
-<div class="step"><b>Strom-Limit auf 50–100 mA</b> setzen, Spannung auf den Sollwert.</div>
-<div class="step"><b>Output an und sofort auf die CC-Anzeige schauen.</b> Bleibt sie aus, ist der Grundverbrauch plausibel.</div>
-<div class="step"><b>Geht das Gerät in CC:</b> Output aus, Fehler suchen. Die Spannung ist dabei automatisch eingebrochen — es ist nichts passiert.</div>
-<div class="step"><b>Mit dem Finger prüfen</b>, ob etwas warm wird — bei begrenztem Strom ist das gefahrlos und die schnellste Fehlersuche.</div>
-<div class="step"><b>Limit schrittweise erhöhen</b>, bis die Schaltung normal startet. Den erreichten Wert notieren.</div>
-</div>
+<h2>Welche Werte einstellen</h2>
+<p>Spannung vom Aufdruck, Limit normaler Verbrauch plus 20 bis 50 %.</p>
+<Wahl zeilen={[
+  ["Unbekannt oder frisch repariert", "0,05 bis 0,1 A", "Dann langsam erhöhen und fühlen, ob etwas warm wird"],
+  ["Sensoren und Module, 3,3 V", "0,2 bis 0,5 A", "Mit WLAN eher 0,5 A wegen kurzer Spitzen"],
+  ["Mikrocontroller am 5-V-Pin", "0,5 bis 1 A", "Genau 5,0 V einstellen"],
+  ["Steckbrett mit LEDs, 5 V", "0,5 A"],
+  ["Modellbau-Servo, 5 bis 6 V", "1 bis 2 A"],
+  ["Farb-LED-Streifen, 5 V", "60 mA je LED", "60 LEDs in Weiß brauchen bis 3,6 A und dicke Leitungen"],
+  ["Kleiner Getriebemotor, 6 V", "1 bis 1,5 A"],
+  ["12-V-Lüfter, LED-Band", "Nennstrom plus 30 %"],
+  ["12-V-Motor unter Last", "2- bis 3-facher Nennstrom", "Sonst scheitert der Anlauf"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
 
-<h4>③ Kurzschluss auf einer Platine finden</h4>
-<p>Das vollständige Vorgehen samt Alternativen (Milliohm-Methode, Spannungsabfall verfolgen, Sektionieren) steht im Abschnitt <a class="goto" href="#fehlersuche">Fehlersuche</a> — hier nur die Netzteil-Einstellung dafür:</p>
-<div class="steps">
-<div class="step"><b>Spannung sehr niedrig</b> (0,5–2 V), <b>Strom-Limit auf einige hundert mA bis 1 A</b>, dann an die kurzgeschlossene Rail. Das Gerät geht sofort in CC und speist einen definierten Strom ein — das defekte Bauteil wird warm (Finger, IR-Thermometer, Wärmebild).</div>
-<div class="step"><b>Nicht zu lange einspeisen:</b> Die niedrige Spannung schützt die Umgebung, aber das defekte Bauteil kann durchbrennen.</div>
-</div>
-
-<h4>④ LED oder Bauteil mit Konstantstrom testen</h4>
-<div class="steps">
-<div class="step"><b>Spannung auf einen Wert über der erwarteten Durchlassspannung</b> stellen (bei LEDs z. B. 5 V).</div>
-<div class="step"><b>Strom-Limit auf den gewünschten Betriebsstrom</b> (LED: 10–20 mA).</div>
-<div class="step"><b>Bauteil anschließen.</b> Das Netzteil geht in CC und arbeitet als Konstantstromquelle — exakt der eingestellte Strom fließt, unabhängig von der Farbe der LED.</div>
-<div class="step"><b>Die angezeigte Spannung ist die Durchlassspannung</b> des Bauteils — ein nützlicher Nebenmesswert.</div>
-</div>
-
-<h4>⑤ Verbrauch einer Baugruppe bestimmen</h4>
-<div class="steps">
-<div class="step"><b>Spannung exakt auf den Sollwert</b>, Limit großzügig, damit nichts begrenzt wird.</div>
-<div class="step"><b>Ruhestrom notieren</b>, danach jede Funktion einzeln aktivieren und den Zuwachs messen.</div>
-<div class="step"><b>Kurze Spitzen</b> (Funkmodul, Motoranlauf) sieht die Netzteilanzeige nicht — dafür Multimeter mit Max/Min oder Oszilloskop mit Shunt.</div>
-<div class="step"><b>Ergebnis dokumentieren:</b> Der Normalverbrauch ist später die beste Referenz für die Fehlersuche.</div>
-</div>
-
-<h3>Typische Einstellungen</h3>
-<p><b>Spannung</b> = was der Verbraucher laut Aufdruck oder Datenblatt braucht. <b>Strom-Limit</b> = normaler Verbrauch plus 20–50 % Reserve.</p>
-<div class="tbl-wrap"><table style="min-width:760px">
-<thead><tr><th>Zweck</th><th>Spannung</th><th>Strom-Limit</th><th>Hinweis</th></tr></thead>
-<tbody>
-<tr><td>Unbekannte oder frisch reparierte Schaltung</td><td>erwartete Betriebsspannung</td><td><b>0,05–0,1 A</b>, dann erhöhen</td><td>Sofortiges CC = Fehler in der Schaltung</td></tr>
-<tr><td>3,3-V-Module und Sensoren</td><td>3,3 V</td><td>0,2–0,5 A</td><td>WLAN-Module haben kurze Spitzen → eher 0,5 A</td></tr>
-<tr><td>Mikrocontroller-Board über den 5-V-Pin</td><td>5,0 V</td><td>0,5–1 A</td><td>Umgeht den Board-Regler — Spannung exakt einstellen</td></tr>
-<tr><td>Logikaufbau mit LEDs und Sensoren</td><td>5 V</td><td>0,5 A</td><td>Reicht für die meisten Steckbrett-Aufbauten</td></tr>
-<tr><td>Modellbau-Servo</td><td>5–6 V</td><td>1–2 A</td><td>Stellspitzen sind kurz, aber hoch</td></tr>
-<tr><td>Adressierbarer LED-Streifen</td><td>5 V</td><td>ca. 60 mA je LED bei Weiß</td><td>60 LEDs → bis 3,6 A; dicke Zuleitung nötig</td></tr>
-<tr><td>Kleiner Getriebemotor</td><td>6 V</td><td>1–1,5 A</td><td>Anlauf- und Blockierstrom sind ein Vielfaches</td></tr>
-<tr><td>12-V-Lüfter oder LED-Streifen</td><td>12 V</td><td>Nennstrom + 30 %</td><td>Angabe steht auf dem Gerät</td></tr>
-<tr><td>12-V-Motor unter Last</td><td>12 V</td><td>2–3× Nennstrom</td><td>Zu knapp gesetzt riegelt CC schon beim Start ab</td></tr>
-<tr><td>Li-Ion-Zelle notdürftig laden</td><td><b>exakt 4,20 V</b></td><td>0,5 × Kapazität</td><td><b>Nie unbeaufsichtigt</b> — siehe Warnung unten</td></tr>
-</tbody>
-</table></div>
-
-<h3>Begriffe</h3>
-<div class="grid">
-<div class="card"><div class="ct">CC vs. OCP</div><div class="cd"><b>CC</b> regelt den Strom auf das Limit herunter und lässt den Ausgang an. <b>OCP</b> schaltet den Ausgang hart ab und muss quittiert werden.</div><ul><li>CC zum Schützen beim Experimentieren</li><li>OCP, wenn ein Fehler sofort <b>komplett</b> trennen soll</li></ul></div>
-<div class="card"><div class="ct">Sense-Leitungen (4-Draht)</div><div class="cd">Zwei dünne Extraleitungen messen die Spannung direkt am Verbraucher und gleichen den Leitungsabfall aus.</div><ul><li>Erst bei hohen Strömen oder langen Kabeln relevant</li></ul></div>
-<div class="card"><div class="ct">Mehrkanal: Serie · Parallel · Tracking</div><div class="cd">Zwei Ausgänge in Reihe = mehr Spannung, parallel = mehr Strom. <b>Tracking</b> koppelt zwei Ausgänge für symmetrische Versorgung (+12 V / −12 V für Operationsverstärker).</div><ul><li>Nur bei Geräten, die das ausdrücklich erlauben</li><li>Beim Tracking wird der gemeinsame Punkt zur Masse</li></ul></div>
-</div>
-<p class="note"><b>Ripple/Restwelligkeit</b> und <b>Linear vs. Schaltnetzteil</b> sind im Abschnitt <a class="goto" href="elektronik-grundlagen.html#leistung">Leistung &amp; PWM</a> erklärt — Ripple sichtbar machen: Tab <a class="goto" href="#oszilloskop">Oszilloskop</a>, Workflow ④.</p>
-
-<h3>Fehler und Grenzen</h3>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th>Problem</th><th>Ursache</th><th>Lösung</th></tr></thead>
-<tbody>
-<tr><td>Schaltung startet nicht, Spannung ist zu niedrig</td><td>Gerät hängt in CC</td><td>Limit erhöhen — oder besser: erst herausfinden, warum so viel Strom fließt</td></tr>
-<tr><td>Anzeige zeigt Sollspannung, am Board kommt weniger an</td><td>Spannungsabfall auf dünnen oder langen Leitungen</td><td>Dickere Leitungen, oder Sense-Anschlüsse nutzen</td></tr>
-<tr><td>Beim Anklemmen funkt es</td><td>Output war an</td><td>Reihenfolge einhalten: verkabeln, dann einschalten</td></tr>
-<tr><td>Verpolt angeschlossen</td><td>Rot/Schwarz vertauscht</td><td>Das Strom-Limit begrenzt den Schaden — deshalb wird es <b>vorher</b> gesetzt</td></tr>
-<tr><td>Gerät schaltet unter Last ab</td><td>OTP/OPP: Übertemperatur oder Leistungsgrenze</td><td>Abkühlen lassen, Lüftungsschlitze frei halten, Dauerlast reduzieren</td></tr>
-<tr><td>Empfindliche Analogschaltung stört</td><td>Ripple des Schaltnetzteils</td><td>Zusätzliche Filterung, oder linear geregelte Quelle</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Akkus laden nur mit voller Aufmerksamkeit.</b> Ein Labornetzteil kann grob laden (Spannung = Ladeschlussspannung, Strom = Ladestrom), hat aber <b>keine Abschaltung, keine Zellüberwachung und keinen Verpolungsschutz</b> wie ein echtes Ladegerät. Nie unbeaufsichtigt, nie über Nacht, nie bei beschädigten Zellen — und Li-Ion niemals über 4,20 V pro Zelle. Für regelmäßiges Laden gehört ein dediziertes Ladegerät her.</div>
+<h2>Was es noch kann</h2>
+<ul>
+<li><b>LED oder Durchlassspannung testen:</b> Limit 10 bis 20 mA, 5 V, Output aus. LED anklemmen, dann einschalten. Das Netzteil regelt den Strom, die Voltanzeige ist die Spannung der LED. Nie an den eingeschalteten Ausgang halten: Der Kondensator im Netzteil gibt einen Stromstoß ab.</li>
+<li><b>Grenzen testen:</b> Läuft die Schaltung auch mit 3,0 statt 3,3 V?</li>
+<li><b>Verbrauch messen:</b> erst Ruhe notieren, dann jede Funktion einzeln einschalten. Kurze Spitzen sieht die Anzeige nicht.</li>
+<li><b>Kurzschluss suchen:</b> <a href="#kurzschluss">kleine Spannung, begrenzter Strom</a>, dann fühlen, was warm wird.</li>
+</ul>
+<Wahl zeilen={[
+  ["OVP", "Schaltet bei zu viel Spannung ab", "Knapp über die Sollspannung stellen"],
+  ["OCP", "Schaltet bei zu viel Strom ganz ab", "CC regelt nur herunter und bleibt an"],
+  ["OPP, OTP", "Schaltet bei zu viel Leistung oder Hitze ab", "Abkühlen lassen, Lüftung frei halten"],
+  ["Sense, 4 Leitungen", "Misst direkt am Verbraucher", "Gleicht Verluste langer oder dünner Kabel aus"],
+  ["Serie, Parallel, Tracking", "Mehr Spannung, mehr Strom oder plus und minus zugleich", "Nur, wenn die Anleitung es erlaubt"],
+  ["Output beim Einschalten", "Auf „aus“ stellen", "Speicherplätze nur für Werte nutzen, die du oft brauchst"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+<ul>
+<li><b>Am Board kommt weniger an?</b> Leitung zu dünn oder zu lang. Direkt am Verbraucher messen.</li>
+<li><b>Analogschaltung rauscht?</b> Schaltnetzteile haben <a href="elektronik-grundlagen.html#leistung">Restwelligkeit</a>. Filter davor oder lineares Netzteil.</li>
+</ul>
+<div class="stop"><b>Li-Ion nur im Notfall damit laden:</b> genau 4,20 V je Zelle, Strom höchstens halbe Kapazität (1 A bei 2000 mAh), polrichtig, die ganze Zeit dabeibleiben. Das Netzteil erkennt weder volle noch kaputte Zellen. Zellen unter 2,5 V oder beschädigte gar nicht laden. Für mehrere Zellen in Reihe ein <b>Ladegerät mit Balancer</b> nehmen.</div>

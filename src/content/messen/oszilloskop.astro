@@ -1,181 +1,79 @@
-<div class="kurz"><b>Vier Handgriffe, bevor du irgendetwas glaubst:</b> ① Tastkopf steht auf <b>10×</b> — und das Gerät auch · ② Masseklemme an eine <b>echte Masse derselben Schaltung</b> · ③ <b>Kopplung DC</b>, außer du suchst Ripple · ④ <b>Trigger</b> so einstellen, dass das Bild <b>steht</b>. Ein zappelndes Bild ist kein Messergebnis.</div>
+---
+import "../_mecha.css"; import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, masse, kasten } from "../../lib/schaltzeichen.mjs";
+/* Schirm: 8 Kästchen breit, 6 hoch, je 40 px */
+const gx = (d) => 24 + d * 40, gy = (d) => 16 + d * 40;
+const signal = `M${gx(0)} ${gy(5)}H${gx(1)}V${gy(1)}H${gx(2.5)}V${gy(5)}H${gx(4)}V${gy(1)}H${gx(5.5)}V${gy(5)}H${gx(7)}V${gy(1)}H${gx(8)}`;
+---
+<div class="kurz"><b>Tastkopf auf 10×, im Kanalmenü auch 10×, Klemme an Masse, Kopplung DC.</b> Dann Auto-Set drücken und den Trigger drehen, bis das Bild steht.</div>
 
-<h2>Mein Oszilloskop im Griff</h2>
-<p>Das Multimeter zeigt <b>eine Zahl</b>, das Oszilloskop den <b>zeitlichen Verlauf</b>: Form, Frequenz, Störungen, Timing. Dieser Abschnitt beschreibt Bedienung, alle Einstellungen und die Standard-Abläufe. Wann welches Gerät sinnvoll ist, steht im Abschnitt <a class="goto" href="#messen">Messen</a>.</p>
+<h2>Wohin mit der Masseklemme</h2>
+<Schaltung breite={360} hoehe={230} titel="Gefährlicher Kreis: Die Masseklemme des Oszilloskops sitzt an 5 Volt. Oszilloskop und Schaltung sind beide über die Schutzerde verbunden, dadurch entsteht ein Kurzschluss" teile={[
+  kasten(10, 30, 110, 90, "Oszilloskop"), kasten(230, 30, 120, 90, "Schaltung", "am PC (USB)"),
+  leitung("M65 120v45h115M290 120v45h-110M180 165v10"), knoten(180, 165), masse(180, 175), text(200, 192, "Schutzerde"), text(284, 142, "GND", "e"),
+  `<path class="badl" style="stroke-width:3" d="M120 95h110"/><circle class="badf" cx="230" cy="95" r="5"/>`, text(175, 86, "Klemme", "m"), text(175, 116, "an 5 V", "m"), text(180, 222, "So fließt ein Kurzschluss über die Erde", "m"),
+]}>Die Klemme ist im Gerät fest mit der Schutzerde verbunden. Sie darf nur an GND.</Schaltung>
+<div class="stop"><b>Nie die Klemme in ein Gerät mit Netzspannung hängen.</b> Es gibt einen Kurzschluss, das Metall am Tastkopf kann unter Spannung stehen: Lebensgefahr. Auch nie den Schutzleiter des Oszilloskops abkleben. Dafür gibt es <b>Differenztastköpfe</b>. Ein Trenntrafo für das gemessene Gerät verhindert den Kurzschluss, aber keinen Schlag, und der FI hilft dahinter nicht.</div>
+<ul>
+<li><b>Sicher:</b> Schaltungen an Batterie, USB oder isoliertem Netzteil, Klemme an GND.</li>
+<li><b>Zwei Tastköpfe:</b> Beide Klemmen an denselben Massepunkt. Sie sind innen verbunden.</li>
+<li><b>Ohne GND messen,</b> etwa über einem Widerstand: beide Spitzen an die Enden, dann Math, CH1−CH2.</li>
+<li><b>Höchste Spannung:</b> Am Eingang oft 300 V, am Tastkopf gilt der Aufdruck. Bei hohen Frequenzen ist es viel weniger.</li>
+</ul>
 
-<h3>Das Bild verstehen</h3>
-<p>Der Schirm ist ein Raster aus Kästchen („Divisions"). Zwei Knöpfe legen fest, was ein Kästchen bedeutet — einer waagerecht (Zeit), einer senkrecht (Spannung).</p>
-<svg class="sy sy-mid" style="max-width:430px" viewBox="-46 0 486 250" role="img" aria-label="Oszilloskop-Schirm mit Raster, Rechtecksignal, Triggerlinie und Beschriftung der Achsen"><rect class="w" x="30" y="14" width="336" height="196" rx="4"/><g style="stroke:var(--border);stroke-width:1;fill:none"><path d="M72,14 V210 M114,14 V210 M156,14 V210 M198,14 V210 M240,14 V210 M282,14 V210 M324,14 V210"/><path d="M30,42 H366 M30,70 H366 M30,98 H366 M30,126 H366 M30,154 H366 M30,182 H366"/></g><path class="acc" style="stroke-width:2.4" d="M30,168 H72 V70 H156 V168 H240 V70 H324 V168 H366"/><path style="stroke:var(--rate-bad);stroke-width:1.4;stroke-dasharray:5 4;fill:none" d="M30,112 H366"/><text class="lbl" x="372" y="116" style="fill:var(--rate-bad)">Trigger</text><path style="stroke:var(--rate-bad);stroke-width:1.4;fill:none" d="M366,112 l-7,-5 M366,112 l-7,5"/><text class="lbl" x="198" y="234" text-anchor="middle">Zeit → &nbsp;·&nbsp; ein Kästchen = Zeitbasis (s/div)</text><text class="lbl" x="22" y="60" text-anchor="end">Spannung</text><text class="lbl" x="22" y="74" text-anchor="end">↑ V/div</text></svg>
-
-<h3>Bedienelemente und Einstellungen</h3>
-<p>Ein Knopf oder ein Menüpunkt — dieselbe Tabelle. Was direkt auf der Frontplatte sitzt, steht als Knopf/Taste; alles andere erreichst du über die Kanaltaste bzw. das Trigger-Menü.</p>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th>Bereich</th><th>Element / Einstellung</th><th>Was es tut · Werte</th><th>Standard · Wann du es anfasst</th></tr></thead>
-<tbody>
-<tr><td rowspan="7"><b>Vertikal</b><br><span class="cd">je Kanal</span></td><td>Großer Drehknopf <b>V/div</b></td><td>Spannung pro Kästchen, 1 mV … 10 V</td><td>Bis das Signal etwa <b>4–6 Kästchen</b> hoch ist. Kleiner = mehr Auflösung, aber Gefahr, dass das Signal aus dem Bild läuft</td></tr>
-<tr><td>Kleiner Knopf <b>Position</b></td><td>Verschiebt die Kurve nach oben/unten</td><td>Nulllinie sauber platzieren, Kanäle trennen</td></tr>
-<tr><td>Kanaltaste (CH1/CH2 …)</td><td>Kanal ein/aus und öffnet dessen Menü — dort stehen die vier folgenden Punkte</td><td>Bei jedem Kanalwechsel gegenprüfen</td></tr>
-<tr><td>↳ <b>Kopplung</b></td><td><b>DC</b> · AC · GND</td><td><b>DC.</b> <b>AC</b> blendet den Gleichanteil aus → Ripple auf 12 V sichtbar machen. <b>GND</b> zeigt, wo die Nulllinie liegt</td></tr>
-<tr><td>↳ <b>Tastkopf-Faktor</b></td><td>1× · 10× · 100×</td><td><b>10×</b> — muss mit der Stellung <b>am Tastkopf</b> übereinstimmen, siehe Abschnitt Tastkopf</td></tr>
-<tr><td>↳ <b>Bandbreitenbegrenzung</b></td><td>aus · 20 MHz</td><td>aus. <b>20 MHz an</b> macht verrauschte Bilder ruhig — verfälscht aber schnelle Flanken</td></tr>
-<tr><td>↳ <b>Invertieren</b></td><td>an/aus</td><td>aus. Für Differenzbetrachtungen und negative Versorgungen</td></tr>
-<tr><td rowspan="2"><b>Horizontal</b></td><td>Drehknopf <b>s/div</b> (Zeitbasis)</td><td>Zeit pro Kästchen, ns … s</td><td>Bis <b>2–5 Perioden</b> sichtbar sind. Langsamer für den Gesamtablauf, schneller für die einzelne Flanke</td></tr>
-<tr><td>Knopf <b>Position</b></td><td>Verschiebt den Triggerpunkt im Speicher</td><td>Vorgeschichte vor dem Ereignis ansehen</td></tr>
-<tr><td rowspan="6"><b>Trigger</b></td><td>Drehknopf <b>Level</b> (Pegel)</td><td>Auf welcher Spannung ausgelöst wird</td><td><b>Der wichtigste Knopf</b> — bis das Bild steht. Standard: Mitte des Signalhubs; bei verrauschten Signalen weg von der Rauschzone</td></tr>
-<tr><td>Taste <b>Mode</b></td><td><b>Auto</b> · Normal · Single</td><td>Auto zum Suchen, <b>Normal</b> zum Messen — siehe eigene Tabelle unten</td></tr>
-<tr><td>↳ <b>Quelle</b></td><td>CH1 · CH2 · extern · Netz</td><td>Der Kanal mit dem <b>saubersten</b> Signal; bei zwei Signalen immer auf das <b>Taktsignal</b> triggern</td></tr>
-<tr><td>↳ <b>Flanke</b></td><td>steigend · fallend · beide</td><td>steigend. Fallend, wenn dich das Ende eines Impulses interessiert</td></tr>
-<tr><td>↳ <b>Trigger-Kopplung / Reject</b></td><td>DC · AC · HF-Reject · Rausch-Reject</td><td>DC. Wenn hochfrequentes Rauschen den Trigger unruhig macht</td></tr>
-<tr><td>↳ <b>Holdoff</b></td><td>Zeit nach dem Trigger, in der nicht neu getriggert wird</td><td>minimal. Bei Signalen mit mehreren Flanken pro Periode (Bursts, Pakete)</td></tr>
-<tr><td rowspan="3"><b>Erfassung</b></td><td><b>Erfassungsart</b></td><td><b>Normal</b> · Peak Detect · Average · High-Res</td><td><b>Peak Detect</b> findet kurze Störspitzen · <b>Average</b> beruhigt wiederkehrende Signale · <b>High-Res</b> mittelt für mehr Auflösung</td></tr>
-<tr><td><b>Speichertiefe</b></td><td>k … M Punkte</td><td>Auto. Groß, wenn du lange Zeiträume mit feiner Auflösung aufzeichnen willst</td></tr>
-<tr><td><b>Darstellung</b></td><td>Vektor (verbunden) · Punkte · Nachleuchten</td><td>Vektor. <b>Nachleuchten</b> macht seltene Ausreißer sichtbar</td></tr>
-<tr><td rowspan="4"><b>Bedienung</b></td><td><b>Auto / Auto-Set</b></td><td>Stellt Zeitbasis, V/div und Trigger automatisch</td><td>Als Startpunkt, danach <b>immer</b> von Hand nachziehen</td></tr>
-<tr><td><b>Run / Stop</b></td><td>Erfassung läuft bzw. friert ein</td><td>Bild festhalten zum Auswerten</td></tr>
-<tr><td><b>Single</b></td><td>Wartet auf <b>ein</b> Triggerereignis und stoppt</td><td>Einmalige Vorgänge fangen — Einschaltmoment, Glitch</td></tr>
-<tr><td><b>Default / Preset</b></td><td>Setzt alles auf Werkszustand</td><td>Wenn du dich verstellt hast — schneller als Suchen</td></tr>
-<tr><td rowspan="4"><b>Auswertung</b></td><td><b>Measure</b></td><td>Automatische Messwerte (Vpp, Frequenz, Duty …)</td><td>Für Zahlen statt Kästchen zählen</td></tr>
-<tr><td><b>Cursor</b></td><td>Zwei Linien, deren Abstand angezeigt wird</td><td>Wenn du einen <b>bestimmten</b> Abschnitt ausmessen willst</td></tr>
-<tr><td><b>Math</b></td><td>CH1−CH2, FFT, Integral</td><td>Differenzmessung, Frequenzanalyse</td></tr>
-<tr><td><b>Save / Utility</b></td><td>Bildschirmfoto, Kurvendaten, Grundeinstellungen</td><td>Dokumentation, Sprache, Kalibrierung</td></tr>
-</tbody>
-</table></div>
-
-<h4>Trigger-Modus — der Unterschied, der am meisten Verwirrung stiftet</h4>
-<div class="tbl-wrap"><table style="min-width:760px">
-<thead><tr><th>Modus</th><th>Verhalten</th><th>Wann</th></tr></thead>
-<tbody>
-<tr><td><b>Auto</b></td><td>Zeichnet auch <b>ohne</b> Triggerereignis weiter — es ist immer ein Bild da, notfalls ein zappelndes</td><td>Zum <b>Suchen</b>: „kommt hier überhaupt etwas an?"</td></tr>
-<tr><td><b>Normal</b></td><td>Zeichnet <b>nur</b> bei echtem Triggerereignis. Ohne Trigger bleibt der Schirm leer bzw. steht das alte Bild</td><td>Zum <b>Messen</b>: das Bild steht garantiert und ist echt</td></tr>
-<tr><td><b>Single</b></td><td>Wartet auf ein einziges Ereignis, zeichnet es und stoppt</td><td>Einmalige Vorgänge: Einschaltstrom, Reset, sporadischer Glitch</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Bleibt der Schirm im Normal-Modus leer</b>, ist das eine <b>Information</b>: Der eingestellte Pegel wird nie gekreuzt. Entweder liegt das Signal woanders, ist kleiner als gedacht — oder es kommt gar nicht. In Auto umschalten und den Pegel in den tatsächlichen Signalbereich legen.</div>
-
-<h3>Tastkopf — richtig einstellen und abgleichen</h3>
-<p><b>10×</b> ist der Standard — hier bleibt er: teilt durch 10, belastet die Schaltung kaum (ca. 10 MΩ), volle Bandbreite. <b>1×</b> leitet direkt durch (1 MΩ), hat aber stark reduzierte Bandbreite und mehr Rauschen — nur für sehr kleine, langsame Signale.</p>
-<div class="warn"><b>Der häufigste Anfängerfehler:</b> Tastkopf steht auf 10×, das Gerät auf 1× — angezeigt wird dann <b>ein Zehntel</b> der echten Spannung. Aus 5 V werden 0,5 V. Bei jedem Kanalwechsel den Faktor im Kanalmenü gegenprüfen.</div>
+<h2>Signal finden</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 312" role="img" aria-label="Bildschirm mit Raster: ein Rechtecksignal, vier Kästchen hoch, eine Periode drei Kästchen lang, gestrichelte Triggerlinie in der Mitte">
+<rect class="roh" x={gx(0)} y={gy(0)} width="320" height="240" rx="3" />
+<path class="gd" d={[1, 2, 3, 4, 5, 6, 7].map((i) => `M${gx(i)} ${gy(0)}V${gy(6)}`).join("") + [1, 2, 3, 4, 5].map((i) => `M${gx(0)} ${gy(i)}H${gx(8)}`).join("")} />
+<path class="acc" style="stroke-width:3" d={signal} /><path class="hel" style="stroke-dasharray:7 5" d={`M${gx(0)} ${gy(3)}H${gx(8)}`} />
+<text x={gx(2.6)} y={gy(3) - 7} style="font-size:14px">Trigger</text>
+<path class="w" d={`M${gx(4)} ${gy(5) + 14}H${gx(7)}m-6-5l6 5l-6 5M${gx(4)} ${gy(5) + 14}m6-5l-6 5l6 5`} /><text class="mi" x={gx(5.5)} y={gy(5) + 33} style="font-size:14px">Periode</text>
+<text class="mi" x="184" y="280" style="font-size:14px">nach rechts: Zeit, s/div je Kästchen</text><text class="mi" x="184" y="302" style="font-size:14px">nach oben: Spannung, V/div je Kästchen</text>
+</svg>
+<figcaption>Bei 1 V/div und 0,1 ms/div: 4 Kästchen hoch sind 4 V. 3 Kästchen Periode sind 0,3 ms, also 3,3 kHz.</figcaption>
+</figure>
 <div class="steps">
-<div class="step"><b>Abgleich (einmal pro Tastkopf und Kanal):</b> Spitze an den Kalibrier-Ausgang des Geräts (meist 1 kHz Rechteck), Masseklemme an den Masseanschluss daneben.</div>
-<div class="step"><b>Rechteck ansehen:</b> Ecken müssen <b>scharf und gerade</b> sein. Verrundete Ecken = unterkompensiert, Überschwingen = überkompensiert.</div>
-<div class="step"><b>Mit dem kleinen Schräubchen</b> am Tastkopf oder am BNC-Ende nachdrehen, bis die Kante gerade ist.</div>
-<div class="step"><b>Masseleitung kurz halten:</b> Für schnelle Signale die kurze Massefeder statt der langen Krokoleitung benutzen — sonst zeigt das Bild ein Klingeln, das in der Schaltung gar nicht existiert.</div>
+<div class="step"><h4>Default drücken, 10× einstellen</h4>Am Tastkopf und im Kanalmenü. Steht nur der Tastkopf auf 10×, zeigt das Gerät ein Zehntel: 0,5 statt 5 V.</div>
+<div class="step"><h4>Masse zuerst, dann Spitze an den Messpunkt</h4>Klemme nah am Messpunkt.</div>
+<div class="step"><h4>Auto-Set drücken</h4>Danach nachstellen: 4 bis 6 Kästchen hoch, 2 bis 5 Perioden breit.</div>
+<div class="step"><h4>Trigger auf Normal, Level in die Mitte des Signals</h4>Steht das Bild, ist es echt.</div>
+<div class="step"><h4>Nichts zu sehen?</h4>Zurück auf Auto. Masse und Pin prüfen, dann mit dem <a href="#messen">Multimeter</a> nachsehen, ob Spannung da ist.</div>
 </div>
 
-<h3>Werte ablesen und bewerten</h3>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th>Messwert</th><th>Bedeutung</th><th>Guter Wert / Bewertung</th></tr></thead>
-<tbody>
-<tr><td><b>Vpp</b> (Spitze-Spitze)</td><td>Vom höchsten zum tiefsten Punkt</td><td>Bei Logiksignalen ≈ Versorgungsspannung. Deutlich weniger = Treiber überlastet</td></tr>
-<tr><td><b>Vmax / Vmin</b></td><td>Extremwerte inklusive Überschwingen</td><td>Vmax über der Versorgung = Überschwingen → Terminierung oder Masse prüfen</td></tr>
-<tr><td><b>Vavg</b> (Mittelwert)</td><td>Das, was auch das Multimeter zeigen würde</td><td>Bei PWM: <span class="formula">Vavg = Tastgrad × Vpp</span></td></tr>
-<tr><td><b>Vrms</b></td><td>Effektivwert</td><td>Für Leistungsbetrachtungen an Wechselgrößen</td></tr>
-<tr><td><b>Frequenz / Periode</b></td><td>Wie oft pro Sekunde bzw. Dauer einer Periode</td><td>Gegen den Sollwert prüfen — Quarze weichen um &lt; 0,1 % ab</td></tr>
-<tr><td><b>Tastgrad (Duty)</b></td><td>Anteil High an der Periode</td><td>Der eigentliche Messwert bei PWM. 50 % = symmetrisch</td></tr>
-<tr><td><b>Anstiegszeit (Rise)</b></td><td>10 % → 90 % der Flanke</td><td>Zu langsam = zu hohe Last, zu schwacher Treiber, zu viel Kapazität</td></tr>
-<tr><td><b>Überschwingen</b></td><td>Wie weit die Flanke über den Endwert hinausschießt</td><td>Bis ~10 % normal. Mehr = Masseproblem oder zu lange Masseleitung am Tastkopf</td></tr>
-<tr><td><b>Ripple</b> (mit AC-Kopplung)</td><td>Restwelligkeit auf einer Gleichspannung</td><td>Linearregler &lt; 10 mVpp · Schaltregler 20–100 mVpp normal · &gt; 200 mVpp verdächtig</td></tr>
-</tbody>
-</table></div>
-<div class="kurz"><b>Cursor oder Measure?</b> <b>Measure</b> misst automatisch über das ganze Bild — schnell, aber es misst, was es findet. <b>Cursor</b> misst genau den Abschnitt, den du markierst — langsamer, aber du weißt, <i>was</i> gemessen wurde. Bei unregelmäßigen Signalen immer Cursor.</div>
+<h2>Die wichtigen Knöpfe</h2>
+<Wahl zeilen={[
+  ["Trigger Mode", "Auto zum Suchen, Normal zum Messen, Single für ein einziges Ereignis", "Leerer Schirm bei Normal heißt: Das Signal erreicht den Level nie"],
+  ["Trigger Source", "Der Kanal mit dem saubersten Signal", "Bei Takt und Daten immer der Takt"],
+  ["Trigger Slope", "Steigende Flanke", "Fallend, wenn dich das Ende eines Impulses interessiert"],
+  ["Holdoff", "Klein", "Größer, wenn Pakete mit mehreren Flanken zappeln. Hilft auch: HF- oder Noise-Reject"],
+  ["Coupling", "DC", "AC blendet den Gleichanteil aus, für Ripple. GND zeigt die Nulllinie"],
+  ["Bandwidth Limit", "Aus", "20 MHz macht verrauschte Bilder ruhig, rundet aber schnelle Flanken"],
+  ["Position", "Senkrecht: Kurve verschieben. Waagerecht: mehr vor dem Trigger sehen", ""],
+  ["Acquire", "Normal", "Peak Detect findet kurze Spitzen, Average glättet Wiederholtes, High-Res bringt feinere Stufen"],
+  ["Memory Depth", "Auto", "Groß für lange Aufnahmen mit feiner Auflösung"],
+  ["Display", "Vektoren", "Nachleuchten macht seltene Ausreißer sichtbar"],
+  ["Measure oder Cursor", "Measure für schnelle Zahlen, Cursor für eine bestimmte Stelle", "Bei unregelmäßigen Signalen Cursor nehmen"],
+  ["Run/Stop, Save", "Bild einfrieren und speichern", ""],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
 
-<h4>Was täuscht — und wie du es erkennst</h4>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th>Bild</th><th>Ursache</th><th>Gegenprobe</th></tr></thead>
-<tbody>
-<tr><td>Signal wandert langsam durchs Bild</td><td>Zeitbasis zu langsam für die echte Frequenz (Aliasing)</td><td>Zeitbasis ändern — ein <b>echtes</b> Signal ändert dabei seine Frequenzanzeige nicht</td></tr>
-<tr><td>Rechteck sieht rund aus</td><td>Bandbreite reicht nicht, oder Bandbreitenlimit ist an, oder Tastkopf auf 1×</td><td>Limit aus, Tastkopf auf 10×, Abgleich prüfen</td></tr>
-<tr><td>Starkes Klingeln an jeder Flanke</td><td>Lange Masseleitung am Tastkopf</td><td>Massefeder direkt neben dem Messpunkt benutzen</td></tr>
-<tr><td>Alles rauscht, keine Struktur</td><td>V/div zu klein, Masseklemme nicht angeschlossen</td><td>Masse prüfen, 20-MHz-Limit einschalten</td></tr>
-<tr><td>50-Hz-Welle über allem</td><td>Netzeinstreuung, offene oder schlechte Masse</td><td>Masse fest anklemmen, Leitungen kurz</td></tr>
-<tr><td>Bild zappelt trotz Trigger</td><td>Falsche Quelle, Pegel im Rauschen oder mehrere Flanken pro Periode</td><td>Auf das Taktsignal triggern, Pegel verschieben, Holdoff erhöhen</td></tr>
-<tr><td>Signal bricht ein, sobald du antastest</td><td>Der Tastkopf belastet die Schaltung (Kapazität)</td><td>10× benutzen; empfindliche Oszillatoren nur kurz antasten</td></tr>
-</tbody>
-</table></div>
+<h2>Einstellung für typische Aufgaben</h2>
+<Wahl zeilen={[
+  ["PWM", "2 bis 5 Perioden, Normal, steigend", "Measure: Frequenz, Tastgrad, Vpp. Das Multimeter zeigt nur Tastgrad mal Spannung"],
+  ["Ripple auf der Versorgung", "AC, 10 bis 50 mV/div, einige ms", "Direkt am Kondensator, mit Massefeder. Peak Detect zeigt Spitzen"],
+  ["Einschalten, Aussetzer", "Single, Level über dem Rauschen", "Trigger nach rechts schieben, dann siehst du die Zeit davor. Großer Speicher"],
+  ["Zwei Signale vergleichen", "Gleiche V/div, auf den Takt triggern", "Zeitabstand mit Cursor messen"],
+  ["I²C, SPI, UART lesen", "Takt auf CH1, Daten auf CH2, Decoder an", 'Baudrate, Polarität, Bitfolge und Schwelle eintragen. Trigger auf Start oder CS fallend. <a href="elektronik-grundlagen.html#protokolle">Protokolle</a>'],
+  ["Quarz", "10×, kurz an einen der beiden Pins", "Sinusähnlich heißt: läuft. Er kann durch den Tastkopf stehen bleiben. Besser am Taktausgang messen"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
 
-<h3>Workflows</h3>
-<h4>① Session starten</h4>
-<div class="steps">
-<div class="step"><b>Default/Preset drücken</b> — bekannter Ausgangszustand statt Reste der letzten Messung.</div>
-<div class="step"><b>Tastkopf auf 10×</b> stellen und im Kanalmenü <b>10×</b> eintragen.</div>
-<div class="step"><b>Abgleich prüfen</b> am Kalibrier-Ausgang (nur bei neuem Tastkopf oder neuem Kanal nötig).</div>
-<div class="step"><b>Kopplung DC</b>, Trigger-Modus <b>Auto</b>, Trigger-Quelle auf den benutzten Kanal.</div>
-<div class="step"><b>Masseklemme setzen</b> — auf die Masse <b>der zu messenden Schaltung</b>, möglichst nah am Messpunkt.</div>
-</div>
-
-<h4>② Ein Signal überhaupt finden</h4>
-<div class="steps">
-<div class="step"><b>Auto-Set drücken.</b> Das ist der schnellste Weg zu „ist da was?".</div>
-<div class="step"><b>Von Hand nachziehen:</b> V/div so, dass das Signal 4–6 Kästchen füllt; s/div so, dass 2–5 Perioden sichtbar sind.</div>
-<div class="step"><b>Nulllinie prüfen:</b> Kopplung kurz auf <b>GND</b> stellen — dort liegt die Null. Danach zurück auf DC.</div>
-<div class="step"><b>Auf Normal umschalten</b> und den Trigger-Pegel in die Mitte des Signalhubs legen. Steht das Bild, ist es echt.</div>
-<div class="step"><b>Wenn nichts kommt:</b> Masse falsch? Falscher Pin? Signal existiert nicht? Zuerst mit dem <a class="goto" href="#messen">Multimeter</a> prüfen, ob überhaupt Spannung anliegt.</div>
-</div>
-
-<h4>③ PWM messen</h4>
-<div class="steps">
-<div class="step"><b>Tastkopf an den Ausgangspin</b>, Masse an GND derselben Schaltung.</div>
-<div class="step"><b>Zeitbasis</b> auf 2–5 Perioden, Trigger <b>Normal</b> auf steigende Flanke.</div>
-<div class="step"><b>Measure aktivieren:</b> Frequenz, Tastgrad und Vpp anzeigen lassen.</div>
-<div class="step"><b>Bewerten:</b> Frequenz muss dem Sollwert entsprechen, Tastgrad dem programmierten Wert, Vpp der Versorgungsspannung.</div>
-<div class="step"><b>Achtung:</b> Das Multimeter zeigt hier nur <span class="formula">Tastgrad × Vpp</span> — den nutzlosen Mittelwert. Was wirklich passiert, sieht man nur hier.</div>
-</div>
-
-<h4>④ Ripple und Störungen auf einer Versorgung messen</h4>
-<div class="steps">
-<div class="step"><b>Kopplung auf AC</b> stellen — der Gleichanteil verschwindet, nur die Welligkeit bleibt.</div>
-<div class="step"><b>V/div klein</b> (10–50 mV), Zeitbasis auf einige Millisekunden.</div>
-<div class="step"><b>Massefeder statt Krokoleitung</b> benutzen und direkt am Kondensator des Verbrauchers messen.</div>
-<div class="step"><b>Measure → Vpp</b> ablesen und mit den Richtwerten oben vergleichen.</div>
-<div class="step"><b>Erfassung auf Peak Detect</b> stellen, um einzelne Störspitzen zu finden, die im Normalbetrieb untergehen.</div>
-<div class="step"><b>Bewerten:</b> Ripple mit der Schaltfrequenz des Reglers = normal. Ripple <b>im Takt der Last</b> = Regler oder Elko am Limit.</div>
-</div>
-
-<h4>⑤ Ein einmaliges Ereignis fangen</h4>
-<div class="steps">
-<div class="step"><b>Trigger-Modus Single</b>, Quelle und Flanke passend wählen.</div>
-<div class="step"><b>Pegel dort hinlegen, wo das Ereignis sicher durchgeht</b> — aber über dem Rauschen.</div>
-<div class="step"><b>Horizontal-Position nach rechts schieben</b>, damit die Vorgeschichte <b>vor</b> dem Trigger mit aufgezeichnet wird.</div>
-<div class="step"><b>Speichertiefe groß</b> wählen, dann Single starten und den Vorgang auslösen.</div>
-<div class="step"><b>Nach dem Stopp in Ruhe auswerten</b> — mit Cursor und Zoom durch die aufgezeichneten Daten fahren.</div>
-</div>
-
-<h4>⑥ Zwei Signale vergleichen (Timing)</h4>
-<div class="steps">
-<div class="step"><b>Beide Kanäle einschalten</b>, gleiche V/div, Nulllinien mit der Position sauber übereinander- oder untereinanderlegen.</div>
-<div class="step"><b>Beide Massen an denselben Punkt</b> — beide Tastköpfe teilen sich intern die Masse.</div>
-<div class="step"><b>Auf das Taktsignal triggern</b>, nicht auf die Daten.</div>
-<div class="step"><b>Cursor setzen</b> und den Zeitversatz ablesen (Setup-/Hold-Zeiten, Laufzeit, Verzögerung).</div>
-<div class="step"><b>Math → CH1−CH2</b>, wenn dich die Differenz interessiert, etwa über einem Shunt.</div>
-</div>
-
-<h4>⑦ Bus mitlesen (Protokoll-Dekodierung)</h4>
-<div class="steps">
-<div class="step"><b>Takt auf Kanal 1, Daten auf Kanal 2</b> (bei UART reicht ein Kanal).</div>
-<div class="step"><b>Dekoder aktivieren</b> und Protokoll wählen (I²C, SPI, UART).</div>
-<div class="step"><b>Parameter eintragen:</b> Baudrate bzw. Takt, Polarität, Bit-Reihenfolge, Schwellenspannung.</div>
-<div class="step"><b>Auf das Startereignis triggern</b> (I²C-Start, CS fallend, UART-Startbit).</div>
-<div class="step"><b>Klartext ablesen</b> und mit dem erwarteten Telegramm vergleichen — Details je Protokoll im Abschnitt <a class="goto" href="elektronik-grundlagen.html#protokolle">Protokolle &amp; Busse</a>.</div>
-</div>
-
-<h4>⑧ Quarz und Takt prüfen</h4>
-<div class="steps">
-<div class="step"><b>10×-Tastkopf</b>, Masse ganz kurz, an <b>einen</b> der beiden Quarzpins.</div>
-<div class="step"><b>Sinusähnliche Schwingung</b> = Oszillator läuft. Nichts = steht.</div>
-<div class="step"><b>Nur kurz antasten:</b> Die Kapazität des Tastkopfs kann den Oszillator stören oder ganz stoppen — das ist kein Defekt, sondern Rückwirkung.</div>
-<div class="step"><b>Besser den Taktausgang messen</b>, falls das IC einen hat: dort belastest du den Schwingkreis nicht.</div>
-</div>
-
-<h3>Fehler und Grenzen</h3>
-<div class="danger-box"><p style="margin:0"><b>⚠️ Die Masseklemme ist die Gefahrenstelle.</b> Sie liegt intern auf <b>Schutzerde</b>. Klemmst du sie an einen Punkt, der nicht auf Erdpotential liegt — etwa irgendwo in einem netzbetriebenen Gerät ohne Trenntrafo —, erzeugst du einen <b>Kurzschluss über den Schutzleiter</b>: Funken, zerstörtes Gerät, Lebensgefahr. Regel: <b>nur an batterie- oder netzteilgespeisten Kleinspannungs-Schaltungen messen.</b> Für alles am Netz braucht es einen Trenntrafo oder einen Differenztastkopf. <b>Nie</b> den Schutzleiter des Oszilloskops abkleben. Siehe Tab <a href="#sicherheit">Sicherheit</a>.</p></div>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th>Grenze</th><th>Was das bedeutet</th><th>Alternative</th></tr></thead>
-<tbody>
-<tr><td><b>Genauigkeit typ. ±2–3 %</b></td><td>Absolutwerte sind gröber als beim Multimeter</td><td>Form am Oszilloskop, Absolutwert am <a class="goto" href="#dmm-tisch">Tischmultimeter</a></td></tr>
-<tr><td><b>Beide Kanäle teilen die Masse</b></td><td>Zwei Punkte mit unterschiedlichem Bezug gehen nicht gleichzeitig</td><td>Math → CH1−CH2 oder Differenztastkopf</td></tr>
-<tr><td><b>Bandbreite</b></td><td>Über der Bandbreite wird jedes Signal zu klein und zu rund dargestellt</td><td>Regel: Bandbreite ≥ 5× die höchste interessierende Frequenz</td></tr>
-<tr><td><b>Abtastrate und Speichertiefe</b></td><td>Lange Zeiträume und feine Auflösung schließen sich gegenseitig aus</td><td>Zeitfenster verkleinern oder Speichertiefe erhöhen</td></tr>
-<tr><td><b>Eingangsspannung begrenzt</b></td><td>Typisch 300 V (mit 10×-Tastkopf); darüber wird der Eingang zerstört</td><td>Aufdruck am Tastkopf beachten, hohe Spannungen nur mit passendem Tastkopf</td></tr>
-<tr><td><b>Rückwirkung</b></td><td>Tastkopf-Kapazität verändert schnelle und hochohmige Schaltungen</td><td>10× benutzen, kurz messen, Messpunkt niederohmig wählen</td></tr>
-</tbody>
-</table></div>
+<h2>Tastkopf</h2>
+<ul>
+<li><b>10×</b> belastet die Schaltung wenig (10 MΩ) und zeigt die volle Bandbreite.</li>
+<li><b>1×</b> nur für sehr kleine, langsame Signale. 1 MΩ, viel weniger Bandbreite.</li>
+<li><b>Abgleichen:</b> Spitze an den Testausgang (meist 1 kHz), am Schräubchen drehen, bis das Rechteck <a href="#oszi-bilder">gerade Ecken</a> hat. Einmal je Tastkopf und Kanal.</li>
+<li><b>Schnelle Signale:</b> Massefeder statt langer Klemme.</li>
+</ul>
+<p>Bild sieht seltsam aus? <a href="#oszi-bilder">Oszilloskop-Bilder deuten</a>.</p>
