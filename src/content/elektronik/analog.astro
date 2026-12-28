@@ -1,0 +1,58 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Regler from "../../components/Regler.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, widerstand, kondensator, masse, plus, opv } from "../../lib/schaltzeichen.mjs";
+---
+<div class="kurz"><b>Zwei Widerstände teilen eine Spannung, ein Widerstand und ein Kondensator glätten sie.</b> Beides ist nur zum Messen gedacht, nicht zum Versorgen.</div>
+
+<h2>Spannungsteiler</h2>
+<Regler rechner="teiler" titel="Was kommt am Abgriff an?" felder={[
+  { k: "u", label: "Eingang", min: 1, max: 30, step: 0.5, wert: 5, einheit: "V" },
+  { k: "r1", label: "R1 (oben)", min: 0.1, max: 100, step: 0.1, wert: 1.8, einheit: "kΩ" },
+  { k: "r2", label: "R2 (unten)", min: 0.1, max: 100, step: 0.1, wert: 3.3, einheit: "kΩ" },
+]}>
+<Schaltung breite={280} hoehe={190} titel="Spannungsteiler: R1 vom Eingang zum Abgriff, R2 vom Abgriff nach Masse" teile={[
+  plus(110, 30, "Eingang"), widerstand(110, 30, "u"), leitung("M110 80v20M110 90h80"), knoten(110, 90), widerstand(110, 100, "u"), masse(110, 150),
+  text(94, 60, "R1", "e"), text(94, 130, "R2", "e"), text(196, 95, "Abgriff"),
+]} />
+</Regler>
+<p>Formel: <span class="formula">U<sub>Abgriff</sub> = U × R2 / (R1 + R2)</span>. Was am Abgriff hängt, muss mindestens zehnmal so viel Widerstand haben wie R2, sonst sinkt die Spannung.</p>
+
+<h2>Signal glätten mit RC-Filter</h2>
+<Schaltung breite={300} hoehe={130} titel="Tiefpass: Widerstand in Reihe, Kondensator nach Masse" teile={[
+  text(10, 45, "rein"), leitung("M44 40h26"), widerstand(70, 40, "r"), leitung("M120 40h110M170 40v10"), knoten(170, 40), kondensator(170, 50, "u"), masse(170, 100), text(236, 45, "raus"), text(95, 24, "R", "m"), text(192, 80, "C"),
+]}>Langsames kommt durch, schnelle Störungen fließen über C nach Masse ab. Das heißt Tiefpass.</Schaltung>
+<Tab min={420} kopf={["Wofür", "R und C", "Grenze"]} zeilen={[
+  ["Sensor glätten", "10 kΩ, 100 nF", "159 Hz"],
+  ["Störfilter vor dem ADC", "10 kΩ, 10 nF", "1,6 kHz"],
+  ["Aus PWM mit 1 kHz eine Spannung machen", "10 kΩ, 10 µF", "1,6 Hz"],
+]} />
+<ul>
+<li><b>Grenze</b> = 1 / (2 × π × R × C). Dort kommen noch 71 % an, beim Zehnfachen nur noch 10 %.</li>
+<li><b>Verzögerung:</b> R × C ist die Zeitkonstante. Nach dem Fünffachen ist der Kondensator voll.</li>
+<li><b>R und C vertauscht</b> ergibt einen Hochpass. Er lässt nur Änderungen durch, etwa bei Audio.</li>
+</ul>
+
+<h2>Spannung genau messen (ADC)</h2>
+<div class="steps">
+<div class="step"><h4>Feste Referenz wählen</h4>Mit der Versorgung als Referenz schwankt jeder Messwert mit.</div>
+<div class="step"><h4>Quelle niederohmig machen</h4>Unter 10 kΩ. Sonst einen Spannungsfolger davorsetzen.</div>
+<div class="step"><h4>Tiefpass davorsetzen</h4>So misst du schnelle Störungen nicht mit.</div>
+<div class="step"><h4>Mehrmals messen und mitteln</h4>16 Messungen machen das Rauschen viermal kleiner.</div>
+</div>
+<p>Kleinster Schritt bei 3,3 V: 3,2 mV mit 10 Bit, 0,8 mV mit 12 Bit.</p>
+
+<h2>Verstärken und vergleichen mit OPV</h2>
+<Schaltung breite={340} hoehe={210} titel="Nicht invertierender Verstärker: Signal am Plus-Eingang, R2 vom Ausgang zum Minus-Eingang, R1 von dort nach Masse" teile={[
+  text(6, 50, "Signal"), leitung("M54 45h76"), opv(130, 60, true), leitung("M200 60h70M240 60v55M240 115h-50M140 115h-30v-40h20M110 115v5"), knoten(240, 60), knoten(110, 115), widerstand(140, 115, "r"), widerstand(110, 120, "u"), masse(110, 170), text(276, 65, "raus"), text(165, 142, "R2", "m"), text(94, 150, "R1", "e"),
+]}>Verstärkung = 1 + R2 / R1. Mit 9 kΩ und 1 kΩ wird das Signal zehnmal so groß.</Schaltung>
+<Tab min={480} kopf={["Schaltung", "So verbinden", "Wofür"]} zeilen={[
+  ["Spannungsfolger", "Ausgang direkt an Minus, Signal an Plus", "Schwaches Signal belastbar machen, etwa vor dem ADC"],
+  ["Verstärker", "Wie im Bild", "Kleine Sensorsignale"],
+  ["Umkehrer", "Signal über R1 an Minus, Plus an Masse", "Faktor −R2 / R1, kann auch addieren"],
+  ["Komparator", "Schwelle an Minus, Signal an Plus, etwa 100 kΩ vom Ausgang an Plus", "Ja oder nein: heller, wärmer, voller"],
+]} />
+<div class="warn"><b>Nur 3,3 V oder 5 V da?</b> Dann einen „Rail-to-Rail“-Typ wie MCP6002 nehmen. Ein LM358 kommt am Ausgang nur bis etwa 1,5 V unter die Versorgung.</div>
+<p>Warum das so funktioniert: <a href="elektronik-theorie.html#opv">Operationsverstärker in der Theorie</a>.</p>

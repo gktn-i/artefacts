@@ -1,0 +1,50 @@
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, widerstand, diode, nmos, masse, plus, kasten, led, akzent } from "../../lib/schaltzeichen.mjs";
+---
+<div class="kurz"><b>Alles über 20 mA schaltet ein Transistor, nie der Pin selbst.</b> Standard ist ein MOSFET: AO3400 am 3,3-V-Pin, IRLB8721 am 5-V-Pin. An Motor, Relais und Magnetventil kommt immer eine Freilaufdiode.</div>
+
+<h2>Die Standardschaltung</h2>
+<Schaltung breite={360} hoehe={300} titel="MOSFET schaltet eine Last gegen Masse, mit 100 Ohm am Gate, 10 Kiloohm nach Masse und Freilaufdiode parallel zur Last" teile={[
+  plus(210, 40, "12 V"), leitung("M210 40v20M210 60h70v15"), knoten(210, 60), leitung("M210 60v15"), kasten(178, 75, 64, 50, "Last"), leitung("M210 125v45M210 150h70v-25"), knoten(210, 150),
+  diode(280, 125, "o"), nmos(170, 195), leitung("M210 220v30"), masse(210, 250),
+  kasten(8, 173, 64, 44, "Pin"), leitung("M72 195h8"), widerstand(80, 195, "r"), leitung("M130 195h40"), knoten(150, 195), widerstand(150, 195, "u"), leitung("M150 245v5"), masse(150, 250),
+  text(105, 180, "100 Ω", "m"), text(136, 226, "10 kΩ", "e"), text(222, 200, "MOSFET"), text(298, 96, "Freilauf-"), text(298, 113, "diode"),
+]}>Der Pin schaltet nur das Gate. Den Strom für die Last liefert das Netzteil.</Schaltung>
+<ul>
+<li><b>100 Ω</b> bremsen den kurzen Stromstoß ins Gate und schützen den Pin.</li>
+<li><b>10 kΩ nach Masse</b> halten die Last aus, solange der Chip noch startet.</li>
+<li><b>Freilaufdiode:</b> Eine Spule will ihren Strom behalten. Beim Abschalten macht sie ohne Diode eine Spannungsspitze, die den Transistor zerstört.</li>
+<li><b>Masse</b> von Chip und Netzteil verbinden, sonst schaltet nichts.</li>
+</ul>
+<div class="warn"><b>Nur „Logic-Level“ geht an 3,3 V.</b> Der Einschaltwiderstand R<sub>DS(on)</sub> muss im Datenblatt für 2,5 V angegeben sein, bei 5-V-Pins für 4,5 V. Ein IRF540N braucht 10 V, öffnet sonst nur halb und wird heiß.</div>
+
+<h2>Welcher Schalter passt</h2>
+<Tab min={480} kopf={["Last", "Nimm", "Dazu"]} zeilen={[
+  ["LED-Streifen 12 V oder 24 V", "MOSFET, bei 5 V am Pin IRLB8721 oder IRLZ44N", "Keine Diode nötig"],
+  ["Kleine Last bis etwa 2 A", "AO3400, winzig, arbeitet ab 2,5 V", "Diode bei Spulen"],
+  ["Relais oder Magnetventil", "Fertiges Relaismodul oder MOSFET", "1N4148 bis 150 mA, darüber 1N4007"],
+  ["Motor, eine Richtung", "MOSFET", "Schottky-Diode, 100 nF direkt am Motor"],
+  ["Motor, zwei Richtungen", 'H-Brücke, zum Beispiel <a href="bauteile-module.html#module">TB6612 oder DRV8871</a>', "Diode steckt schon drin"],
+  ["Gerät mit eigener Datenleitung", 'High-Side-Schalter, siehe <a href="#leistung">Leistung und PWM</a>', "Masse bleibt verbunden"],
+]} />
+<p><b>Richtung der Diode:</b> Der Ring zeigt zu Plus. Andersherum ist sie ein Kurzschluss.</p>
+
+<h2>Relais, Halbleiterrelais oder Optokoppler</h2>
+<Wahl zeilen={[
+  { wenn: "Ein paar Mal am Tag schalten, egal ob Gleich- oder Wechselstrom", dann: "Relais", warum: "Trennt wirklich. Klickt und verschleißt. Die Spule braucht 30 bis 100 mA" },
+  { wenn: "Oft und lautlos Wechselstrom schalten", dann: "Halbleiterrelais (SSR)", warum: "Braucht Kühlung, etwa 1 W Wärme je Ampere. Lässt auch aus etwas Strom durch" },
+  { wenn: "Nur ein Signal in einen anderen Stromkreis bringen", dann: "Optokoppler", warum: "Licht statt Leitung. Vorwiderstand am Eingang, Pull-up am Ausgang, das Signal kommt umgedreht an" },
+]} />
+<div class="stop"><b>Bei 230 V nur fertige, gekapselte Module nehmen.</b> Ein SSR ist kein Trennschalter: Auch ausgeschaltet kann der Ausgang Strom führen. 10 A für Wechselstrom gelten nicht für Gleichstrom, dort sind es oft viel weniger.</div>
+
+<h2>Kleiner NPN-Transistor statt MOSFET</h2>
+<p>Ein BC337 schaltet bis etwa 500 mA und kostet Cent. Er braucht immer einen Widerstand an der Basis:</p>
+<ul>
+<li>Basisstrom = Laststrom geteilt durch 20</li>
+<li>Widerstand = (Spannung am Pin − 0,7 V) geteilt durch Basisstrom</li>
+</ul>
+<p><b>Beispiel:</b> 200 mA Last an einem 5-V-Pin brauchen 10 mA Basisstrom. (5 − 0,7) / 0,01 = 430 Ω, also 390 Ω nehmen. Andere Werte: <a href="#rechner">Basiswiderstand berechnen</a>.</p>

@@ -1,0 +1,60 @@
+/* ============================================================================
+   Schaltzeichen (IEC) als kleine Bausteine für <Schaltung teile={[…]} />.
+   Zweipole starten bei (x, y) und sind immer 50 lang:
+     dir "r" = nach rechts, "u" = nach unten, "l" = nach links, "o" = nach oben.
+   Damit passt alles auf ein Raster von 50. Dioden und LEDs leiten in dir-Richtung.
+   ========================================================================== */
+const WINKEL = { r: 0, u: 90, l: 180, o: 270 };
+const lage = (x, y, dir, inhalt) => `<g transform="translate(${x} ${y}) rotate(${WINKEL[dir]})">${inhalt}</g>`;
+const p = (d, k = "w") => `<path class="${k}" d="${d}"/>`;
+
+/* ---- Leitung, Knoten, Text ---- */
+export const leitung = (d) => p(d);
+export const akzent = (d) => p(d, "acc");
+export const knoten = (x, y) => `<circle class="f" cx="${x}" cy="${y}" r="3.5"/>`;
+/* anker: "l" beginnt bei x, "m" sitzt mittig, "e" endet bei x · leise: graue Nebenangabe */
+export const text = (x, y, t, anker = "l", leise = false) =>
+  `<text x="${x}" y="${y}"${leise ? ' class="l"' : ""} style="font-size:14px;text-anchor:${{ l: "start", m: "middle", e: "end" }[anker]}">${t}</text>`;
+
+/* ---- Zweipole ---- */
+export const widerstand = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h10M40 0h10M10-7h30v14H10z"));
+export const kondensator = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h21M29 0h21M21-13v26M29-13v26"));
+/* Elko: Plus liegt am Anfang */
+export const elko = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h19M31 0h19M19-13h5v26h-5zM12-14v8M8-10h8") + `<path class="f" d="M27-13h4v26h-4z"/>`);
+export const spule = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h9a4 4 0 0 1 8 0a4 4 0 0 1 8 0a4 4 0 0 1 8 0a4 4 0 0 1 8 0h9"));
+export const diode = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h17M33 0h17M17-9v18L33 0zM33-9V9"));
+export const schottky = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h17M33 0h17M17-9v18L33 0zM28-6v-3h5V9h5V6"));
+export const zdiode = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h17M33 0h17M17-9v18L33 0zM28-9h5V9h5"));
+export const led = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h17M33 0h17M17-9v18L33 0zM33-9V9") + p("M22-13l6-8M23-21h5v5M31-13l6-8M32-21h5v5", "acc"));
+export const schalter = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h12M38 0h12M12 0l24-12") + `<circle class="f" cx="12" r="3"/><circle class="f" cx="38" r="3"/>`);
+export const taster = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h12M38 0h12M10-9h30M25-9v-9M19-18h12") + `<circle class="f" cx="12" r="3"/><circle class="f" cx="38" r="3"/>`);
+export const sicherung = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h50M10-7h30v14H10z"));
+/* Batterie: Plus (langer Strich) liegt am Anfang */
+export const batterie = (x, y, dir = "u") => lage(x, y, dir, p("M0 0h21M29 0h21M21-14v28") + `<path class="f" d="M28-7h4V7h-4z"/>`);
+/* Kreis mit Buchstabe: M Motor, V Spannungsmesser, A Strommesser */
+export const kreis = (x, y, dir, t) => lage(x, y, dir, p("M0 0h9M41 0h9M9 0a16 16 0 1 1 32 0a16 16 0 1 1-32 0")) +
+  text(x + { r: 25, u: 0, l: -25, o: 0 }[dir], y + { r: 5, u: 30, l: 5, o: -20 }[dir], t, "m");
+export const lampe = (x, y, dir = "r") => lage(x, y, dir, p("M0 0h9M41 0h9M9 0a16 16 0 1 1 32 0a16 16 0 1 1-32 0M13.7-11.3l22.6 22.6M36.3-11.3L13.7 11.3"));
+
+/* ---- Versorgung ---- */
+export const masse = (x, y) => p(`M${x} ${y}v8M${x - 12} ${y + 8}h24M${x - 7} ${y + 13}h14M${x - 3} ${y + 18}h6`);
+export const plus = (x, y, t) => p(`M${x} ${y}v-8M${x - 9} ${y - 8}h18`) + text(x, y - 14, t, "m");
+
+/* ---- Halbleiter mit drei Beinen. Steueranschluss links bei (x, y),
+        die anderen beiden bei (x+40, y-25) oben und (x+40, y+25) unten ---- */
+/* N-Kanal: oben Drain, unten Source */
+export const nmos = (x, y) => lage(x, y, "r", p("M0 0h20M20-14v28M26-18v9M26-4.500v9M26 9v9M26-13.500h14V-25M26 13.500h14V25M34 0h6v13.500") + `<path class="f" d="M26 0l9-4.500v9z"/>`);
+/* P-Kanal: oben Source, unten Drain */
+export const pmos = (x, y) => lage(x, y, "r", p("M0 0h20M20-14v28M26-18v9M26-4.500v9M26 9v9M26-13.500h14V-25M26 13.500h14V25M26 0h14v-13.500") + `<path class="f" d="M37 0l-9-4.500v9z"/>`);
+/* NPN: oben Kollektor, unten Emitter */
+export const npn = (x, y) => lage(x, y, "r", p("M0 0h22M22-14v28M22-6l18-9v-10M22 6l18 9v10") + `<path class="f" d="M38 14l-9.500-.5 4-7.500z"/>`);
+/* PNP: oben Emitter, unten Kollektor */
+export const pnp = (x, y) => lage(x, y, "r", p("M0 0h22M22-14v28M22-6l18-9v-10M22 6l18 9v10") + `<path class="f" d="M25-7.500l9.500-.5-4-7.500z"/>`);
+
+/* ---- Kästen ---- */
+/* Operationsverstärker: Eingänge links bei (x, y-15) und (x, y+15), Ausgang bei (x+70, y).
+   plusOben tauscht die Eingänge */
+export const opv = (x, y, plusOben = false) => p(`M${x} ${y - 15}h12M${x} ${y + 15}h12M${x + 12} ${y - 32}v64l46-32zM${x + 58} ${y}h12`) +
+  text(x + 21, y - 10, plusOben ? "+" : "−", "m") + text(x + 21, y + 20, plusOben ? "−" : "+", "m");
+export const kasten = (x, y, b, h, t, zweite) => `<rect class="accs" x="${x}" y="${y}" width="${b}" height="${h}" rx="6"/>` +
+  (zweite ? text(x + b / 2, y + h / 2 - 3, t, "m") + text(x + b / 2, y + h / 2 + 14, zweite, "m", true) : text(x + b / 2, y + h / 2 + 5, t, "m"));
