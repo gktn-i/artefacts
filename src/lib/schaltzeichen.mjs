@@ -79,6 +79,7 @@ export const antenne = (x, y) => p(`M${x} ${y}v-34M${x} ${y - 14}l-13-18M${x} ${
 export const pfeilPlus = (x, y, t) => p(`M${x} ${y}v-15M${x - 6} ${y - 9}l6-7 6 7`) + (t ? text(x, y - 22, t, "m") : "");
 /* Nummer im Kreis, um im Bild auf eine Erklärung zu verweisen */
 export const nummer = (x, y, n) => `<circle class="accf" cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y + 5}" style="font-size:14px;font-weight:700;fill:var(--surface);text-anchor:middle">${n}</text>`;
+
 /* ---- Zeichnungen: Flächen, Linien und Wörter mit beliebiger Klasse (Kupfer, Kabelfarben, Zonen) ---- */
 export const linie = (klasse, d) => p(d, klasse);
 export const flaeche = (klasse, x, y, b, h, rx = 0) => `<rect class="${klasse}" x="${x}" y="${y}" width="${b}" height="${h}" rx="${rx}"/>`;
@@ -89,6 +90,7 @@ export const wort = (x, y, t, anker = "l", klasse = "") =>
 export const spitze = (x, y, dir = "r", klasse = "accf") => lage(x, y, dir, p("M0 0l-9-5v10z", klasse));
 /* Maßlinie waagerecht von x1 bis x2 mit Text darunter */
 export const mass = (x1, x2, y, t) => p(`M${x1} ${y - 5}v10M${x2} ${y - 5}v10M${x1} ${y}H${x2}`, "wt") + text((x1 + x2) / 2, y + 19, t, "m", true);
+
 /* ---- Logikgatter nach IEC 60617: Kasten 40 × 50, linke obere Ecke bei (x, y).
         Eingänge links bei y+12 und y+38 (NICHT: y+25), Ausgang rechts bei (x+60, y+25).
         typ: und, oder, xor, nicht, nand, nor, xnor ---- */

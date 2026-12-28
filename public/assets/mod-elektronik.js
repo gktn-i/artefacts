@@ -31,7 +31,7 @@ const iReal=(vs-vf)/best;
 const mw=(vs-vf)*iReal*1000;
 const ptxt=mw<=125?"ein 1/4-W-Widerstand (250 mW) reicht locker (unter halber Last)":mw<=250?"ein 1/4-W-Widerstand (250 mW) reicht, ist aber schon über die Hälfte ausgelastet — bei Dauerbetrieb 1/2 W nehmen":"über 250 mW — mindestens einen 1/2-W-Widerstand nehmen";
 out.textContent=`R ≈ ${r.toFixed(0)} Ω  →  Normwert ${best} Ω (aufgerundet)`;
-note.textContent=`Realer Strom durch ${best} Ω: ${(iReal*1000).toFixed(1)} mA · Verlustleistung am Widerstand: ${mw.toFixed(0)} mW — ${ptxt}.`;
+note.textContent=`Realer Strom durch ${best} Ω: ${(iReal*1000).toFixed(1)} mA · Verlustleistung am Widerstand: ${mw.toFixed(0)} mW: ${ptxt}.`;
 }
 wire(["led-vs","led-vf","led-i"],calcLED);
 
@@ -47,8 +47,8 @@ let U=u,I=i,R=r;
 if(has===3){
 if(Math.abs(u-i*r)>Math.max(0.005,Math.abs(u)*0.01)){out.textContent=`Die drei Werte passen nicht zusammen: zu I und R gehört U = ${(i*r).toFixed(3)} V. Ein Feld leeren, dann rechne ich es aus.`;return}
 }else if(isNaN(u)){U=I*R}
-else if(isNaN(i)){if(R===0){out.textContent="R = 0 Ω wäre ein Kurzschluss — der Strom ist dann nicht begrenzt.";return}I=U/R}
-else{if(I===0){out.textContent="Bei I = 0 A fließt nichts — R lässt sich so nicht bestimmen.";return}R=U/I}
+else if(isNaN(i)){if(R===0){out.textContent="R = 0 Ω wäre ein Kurzschluss. Der Strom ist dann nicht begrenzt.";return}I=U/R}
+else{if(I===0){out.textContent="Bei I = 0 A fließt nichts. R lässt sich so nicht bestimmen.";return}R=U/I}
 const P=U*I;
 out.innerHTML=`U = ${U.toFixed(3)} V &nbsp;·&nbsp; I = ${I.toFixed(4)} A (${(I*1000).toFixed(1)} mA) &nbsp;·&nbsp; R = ${R.toFixed(1)} Ω &nbsp;·&nbsp; P = ${P.toFixed(3)} W`;
 }
@@ -125,7 +125,7 @@ function e12near(r,up){
   return up?(hi===null?lo:hi):(lo===null?hi:lo);
 }
 function fmtR(v){
-  if(v===null||!isFinite(v))return"—";
+  if(v===null||!isFinite(v))return"?";
   const nice=x=>String(parseFloat(x.toPrecision(4)));
   if(v>=1e6)return nice(v/1e6)+" MΩ";
   if(v>=1e3)return nice(v/1e3)+" kΩ";
@@ -140,7 +140,7 @@ function noteVT(){
   if(isNaN(vin)||isNaN(r1)||isNaN(r2)||(r1+r2)<=0){n.textContent="";return}
   const i=vin/(r1+r2), p=vin*i;
   n.textContent=`Querstrom durch den Teiler: ${(i*1000).toFixed(2)} mA · Verlustleistung gesamt ${(p*1000).toFixed(1)} mW. `
-    +`Damit der Ausgang stabil bleibt, muss der angeschlossene Verbraucher mindestens ${fmtR(r2*10)} haben (Zehnfaches von R2) — `
+    +`Damit der Ausgang stabil bleibt, muss der angeschlossene Verbraucher mindestens ${fmtR(r2*10)} haben (Zehnfaches von R2). `
     +`sonst bricht die Spannung unter Last ein.`;
 }
 wire(["vt-in","vt-r1","vt-r2"],noteVT);
@@ -157,7 +157,7 @@ function calcRC(){
   out.textContent=`τ = ${t(tau)}  ·  Grenzfrequenz f_g = ${f(fg)}`;
   note.textContent=`Nach 1 τ ist der Kondensator auf 63 % geladen, nach 5 τ (${t(tau*5)}) praktisch voll. `
     +`Als Tiefpass bleibt bei ${f(fg)} noch 70 % übrig, darüber sinkt es um Faktor 10 je Faktor 10 Frequenz. `
-    +`Als Entprellung sind 20–50 ms üblich.`;
+    +`Als Entprellung sind 20 bis 50 ms üblich.`;
 }
 wire(["rc-r","rc-c","rc-cu"],calcRC);
 
@@ -174,10 +174,10 @@ function calcPW(){
   out.textContent=`Spannungsabfall ${du.toFixed(2)} V × ${(i*1000).toFixed(0)} mA  →  ${p<1?(p*1000).toFixed(0)+" mW":p.toFixed(2)+" W"} Wärme`;
   const wirk=uin>0?(uout/uin*100):0;
   let rat;
-  if(p<=0.25)rat="Unkritisch — ein kleines Gehäuse ohne Kühlkörper reicht.";
+  if(p<=0.25)rat="Unkritisch. Ein kleines Gehäuse ohne Kühlkörper reicht.";
   else if(p<=1)rat="Wird deutlich warm. Kühlfläche vorsehen oder auf ein größeres Gehäuse gehen.";
   else if(p<=3)rat="Kühlkörper nötig. Ohne Kühlung schaltet ein Linearregler thermisch ab.";
-  else rat="Zu viel für einen Linearregler — hier gehört ein Schaltregler hin.";
+  else rat="Zu viel für einen Linearregler. Hier gehört ein Schaltregler hin.";
   note.textContent=`Wirkungsgrad bei einem Linearregler: ${wirk.toFixed(0)} %. ${rat} `
     +`Faustregel: Bauteile nur bis zur halben Datenblatt-Angabe belasten (siehe Bauteile & Module, Datenblatt lesen).`;
 }
@@ -203,10 +203,10 @@ function calcTB(){
   const ib=il/h, r=(u-0.7)/ib, norm=e12near(r,false);
   out.textContent=`Basisstrom ${(ib*1000).toFixed(2)} mA  →  R_B ≈ ${fmtR(r)}  →  Normwert ${fmtR(norm)}`;
   const ibReal=(u-0.7)/norm;
-  note.textContent=`Hier wird auf den nächstkleineren Normwert abgerundet, damit der Basisstrom eher zu groß als zu klein ist — `
+  note.textContent=`Hier wird auf den nächstkleineren Normwert abgerundet, damit der Basisstrom eher zu groß als zu klein ist. `
     +`nur ein voll durchgeschalteter Transistor bleibt kühl. Realer Basisstrom: ${(ibReal*1000).toFixed(2)} mA, `
-    +`Belastung des steuernden Pins ebenfalls ${(ibReal*1000).toFixed(2)} mA (Mikrocontroller-Pins vertragen typisch 20–40 mA). `
-    +`Bei einem MOSFET entfällt diese Rechnung: dort genügen 100–220 Ω in die Gate-Leitung und 10–100 kΩ vom Gate nach Masse.`;
+    +`Belastung des steuernden Pins ebenfalls ${(ibReal*1000).toFixed(2)} mA (Mikrocontroller-Pins vertragen typisch 20 bis 40 mA, manche weniger). `
+    +`Bei einem MOSFET entfällt diese Rechnung: dort genügen 100 bis 220 Ω in die Gate-Leitung und 10 bis 100 kΩ vom Gate nach Masse.`;
 }
 wire(["tb-u","tb-i","tb-h"],calcTB);
 

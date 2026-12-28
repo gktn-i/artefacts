@@ -168,6 +168,9 @@ export const RECHNER = {
         : "Zu viel für einen Linearregler. Nimm einen Schaltregler.")
         + (ein - aus < 1.3 ? " Achtung, wenig Luft: Nur ein LDO mit kleinem Spannungsabfall schafft das." : "")
         + " Der Schaltregler ist mit 90 % Wirkungsgrad gerechnet.",
+    };
+  },
+
   /* ---- Messen ---- */
   entladen({ u, c, r }) {
     const ohm = { 1: 100, 2: 1000, 3: 4700, 4: 10000 }[r];
@@ -190,6 +193,9 @@ export const RECHNER = {
     return {
       out: `Der echte Wert liegt zwischen ${de(wert - f, n)} und ${de(wert + f, n)} V`,
       hint: `Abweichung höchstens ±${de(f * 1000, 1)} mV: ${de(wert * prozent * 10, 1)} mV durch die Prozent, ${de(digits * s * 1000, 1)} mV durch die Digits.`,
+    };
+  },
+
   /* ---- Mikrocontroller ---- */
   timerpwm({ takt, f, duty }) {
     const stufen = Math.floor((takt * 1e6) / (f * 1e3));
@@ -223,6 +229,9 @@ export const RECHNER = {
         : anteil < 0.4 ? "Der Schlafstrom kostet am meisten: Regler, LED und Sensoren prüfen. "
         : "Wachsein und Schlafen kosten etwa gleich viel. ") + "Gerechnet mit 80 % der Kapazität.",
       set: [["wach", "width", (anteil * 340).toFixed(0)], ["schlaf", "x", (10 + anteil * 340).toFixed(0)], ["schlaf", "width", ((1 - anteil) * 340).toFixed(0)]],
+    };
+  },
+
   /* ---- Bauteile ---- */
   /* Ringe als Farbnummer 0 bis 9, Faktor von 0 (Silber, 0,01) bis 8 (Blau, 1 Mio) */
   farbcode({ a, b, f }) {
@@ -268,6 +277,9 @@ export const RECHNER = {
       out: `${de(p, 1)} W Wärme, etwa ${de(t)} °C im Chip`,
       hint: `${urteil} Vom Strom kommen ${de(eta)} % der Energie am Ausgang an.`,
       set: [["waerme", "width", Math.min(300, (Math.min(t, 175) - 25) * 2).toFixed(0)]],
+    };
+  },
+
   /* ---- Leiterplatte ---- */
   /* IPC-2221: I = k · ΔT^0,44 · A^0,725 mit A in Quadrat-Mil, k = 0,048 außen, 0,024 innen */
   leiterbahn({ i, dt, cu, lage }) {
@@ -318,6 +330,9 @@ export const RECHNER = {
         ["a", "width", x(a).toFixed(0)], ["b", "x", (10 + x(a)).toFixed(0)], ["b", "width", x(b).toFixed(0)],
         ["c", "x", (10 + x(a + b)).toFixed(0)], ["c", "width", x(c).toFixed(0)],
       ],
+    };
+  },
+
   /* ---- Elektronik-Theorie: Schaubilder 300 × 120 ab (44, 30), siehe Seiten ---- */
   thLaden({ r, c, t }) {
     const tau = r * c, x = Math.min(5, t / tau), p = 1 - Math.exp(-t / tau);
