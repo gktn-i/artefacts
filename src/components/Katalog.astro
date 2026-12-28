@@ -6,7 +6,7 @@ interface Props { name: string; kopf: string[]; filter: { id: string; n: string 
 const { name, kopf, filter, zeilen, min = 620 } = Astro.props;
 for (const z of zeilen) {
   if (z.c.length !== kopf.length) throw new Error(`Katalog: ${z.c.length} Zellen statt ${kopf.length} in Zeile "${z.c[0]}"`);
-  for (const c of z.cat.split(" ")) if (!filter.some((f) => f.id === c)) throw new Error(`Katalog: Filter "${c}" fehlt`);
+  for (const c of z.cat.split(" ").filter(Boolean)) if (!filter.some((f) => f.id === c)) throw new Error(`Katalog: Filter "${c}" fehlt`);
 }
 ---
 <div data-scope>
