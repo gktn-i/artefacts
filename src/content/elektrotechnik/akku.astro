@@ -1,0 +1,44 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, punkt } from "../../lib/schaltzeichen.mjs";
+---
+<div class="kurz"><b>Minus zuerst ab, zuletzt wieder dran.</b> Vorher Ringe und Uhr ablegen. Sicherung direkt an den Pluspol, und das Ladegerät muss zum Akkutyp passen: Blei, LiFePO4 und Li-Ion brauchen verschiedene.</div>
+
+<h2>Batterie ab- und anklemmen</h2>
+<Schaltung breite={360} hoehe={200} titel="Autobatterie: Beim Abklemmen erst das schwarze Kabel am Minuspol lösen, dann das rote am Pluspol. Beim Anklemmen umgekehrt" teile={[
+  flaeche("sf", 90, 80, 180, 90, 8), flaeche("roh", 112, 62, 32, 18, 3), flaeche("roh", 216, 62, 32, 18, 3), wort(128, 112, "−", "m"), wort(232, 112, "+", "m"), wort(180, 144, "12 V", "m"),
+  linie("aS", "M128 62C128 30 90 40 20 40"), linie("aR", "M232 62C232 30 270 40 340 40"), wort(20, 28, "zur Karosserie"), wort(340, 28, "zu den Geräten", "e"),
+  wort(84, 74, "ab: 1.", "e"), wort(84, 92, "dran: 2.", "e"), wort(276, 74, "ab: 2."), wort(276, 92, "dran: 1."),
+]}>Im Auto ist die Karosserie Minus. Ist Minus ab, macht ein abrutschender Schlüssel am Pluspol keinen Kurzschluss.</Schaltung>
+<ul>
+<li>Isoliertes Werkzeug, Kappe auf den Pol, an dem du gerade nicht arbeitest.</li>
+<li>Vorher alle Verbraucher aus, sonst funkt es.</li>
+</ul>
+
+<h2>Welcher Akku, worauf achten</h2>
+<Tab min={440} kopf={["Typ", "Aufpassen", "Laden"]} zeilen={[
+  ["Blei, AGM, 12 V", "Nicht tief entladen, sonst geht er kaputt", "Dabei entsteht Knallgas: lüften, keine Funken"],
+  ["LiFePO4, 12,8 V", "Sehr hoher Kurzschlussstrom. Nur mit BMS, das ist die Schutzelektronik im Akku", "Nicht unter 0 °C"],
+  ["Li-Ion, LiPo, 3,6 bis 3,7 V je Zelle", "Brandgefahr. Beschädigte oder dicke Akkus nicht mehr benutzen", "Nur mit passendem Lader, nicht unbeaufsichtigt, nicht unter 0 °C"],
+]} />
+<div class="stop"><b>Akku dick, heiß oder beschädigt?</b> Nicht laden, nicht aufstechen. Wenn es gefahrlos geht, nach draußen auf Stein oder in Sand legen. Raucht oder brennt er: raus, Tür zu, 112. Der Rauch ist giftig.</div>
+
+<h2>Auto und Wohnmobil</h2>
+<ul>
+<li><b>Masse</b> an blankem Metall, fest verschraubt, gegen Rost geschützt.</li>
+<li><b>Kabel durch Blech</b> nur mit Gummitülle.</li>
+<li><b>Große Verbraucher</b> über ein Relais mit eigener Sicherung.</li>
+<li><b>Wechselrichter:</b> Am Ausgang liegt echte Netzspannung. Es gelten dieselben Regeln wie im Haus, und er darf nie mit dem Hausnetz verbunden werden.</li>
+</ul>
+
+<h2>Solar an den Akku</h2>
+<Schaltung breite={370} hoehe={130} titel="Reihenfolge: zuerst den Akku an den Laderegler, danach das Solarmodul" teile={[
+  flaeche("accs", 5, 30, 90, 54, 6), wort(50, 62, "Modul", "m"), flaeche("roh", 140, 30, 90, 54, 6), wort(185, 62, "Laderegler", "m"), flaeche("sf", 275, 30, 90, 54, 6), wort(320, 62, "Akku", "m"),
+  linie("aR", "M95 46H140M230 46H275"), linie("aS", "M95 68H140M230 68H275"), wort(118, 108, "als Zweites", "m"), wort(252, 108, "zuerst", "m"), wort(252, 22, "Sicherung", "m"), flaeche("badz", 242, 39, 22, 14, 2),
+]}>Abbauen in umgekehrter Reihenfolge: erst das Modul, dann den Akku.</Schaltung>
+<ul>
+<li><b>Bei Kälte steigt die Spannung</b> des Moduls. Der Laderegler braucht Reserve nach oben.</li>
+<li><b>MC4-Stecker nie unter Last trennen.</b> Der Lichtbogen brennt weiter. Vorher das Modul abdecken oder die Last abschalten.</li>
+</ul>

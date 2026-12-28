@@ -1,0 +1,47 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
+/* Verlust in Prozent: 2 × Länge × Strom × 0,0178 Ω·mm²/m durch Querschnitt und Spannung */
+const verlust = [1.5, 2.5, 4, 6, 10].map((a) => { const v = 2 * 5 * 10 * 0.0178 * 100 / (a * 12); return { n: `${a} mm²`.replace(".", ","), v, t: `${v.toFixed(1).replace(".", ",")} %`, f: v > 5 ? "rot" : v > 3 ? "sonne" : "gruen" }; });
+---
+<div class="kurz"><b>Das Kabel muss zwei Dinge schaffen: den Strom tragen und wenig Spannung verlieren.</b> Bei 12 V und mehr als ein paar Metern entscheidet fast immer der Verlust. Doppelte Länge braucht doppelten Querschnitt.</div>
+
+<div class="calc" data-calc="leitung">
+  <h4>Dein Kabel</h4>
+  <div class="row">
+    <div><label>Spannung in V</label><input data-k="u" type="number" step="any" value="12" /></div>
+    <div><label>Strom in A</label><input data-k="i" type="number" step="any" value="10" /></div>
+    <div><label>Länge einfach in m</label><input data-k="l" type="number" step="any" value="5" /></div>
+    <div><label>Querschnitt in mm²</label><select data-k="a">
+      <option value="">automatisch</option>
+      <option value="0.25">0,25</option><option value="0.5">0,5</option><option value="0.75">0,75</option>
+      <option value="1">1,0</option><option value="1.5">1,5</option><option value="2.5">2,5</option>
+      <option value="4">4</option><option value="6">6</option><option value="10">10</option>
+      <option value="16">16</option><option value="25">25</option><option value="35">35</option></select></div>
+    <div><label>Erlaubter Verlust in %</label><input data-k="max" type="number" step="any" value="3" /></div>
+    <div><label>Netz</label><select data-k="sys">
+      <option value="1">Gleichstrom / 230 V</option><option value="3">Drehstrom 400 V</option></select></div>
+  </div>
+  <div class="out" data-out></div>
+  <div class="hint" data-hint hidden></div>
+</div>
+<div class="tip"><b>Im Haus höchstens 3 %.</b> Bei 12 V bist du schnell darüber: Derselbe Strom kostet prozentual rund zwanzigmal so viel wie bei 230 V. Mit 24 V halbiert sich der Strom, prozentual geht nur ein Viertel verloren.</div>
+
+<h2>Was dickeres Kabel bringt</h2>
+<Balken titel="Spannungsverlust bei 12 V, 10 A und 5 m Kabel" werte={verlust} hinweis="Hin- und Rückweg gerechnet, Kupfer bei 20 °C. Grün: höchstens 3 %." />
+
+<h2>Wie viel Strom ein Kabel trägt</h2>
+<Tab min={440} kopf={["Kupfer", "≈ AWG", "Strom bis", "Typisch"]} zeilen={[
+  ["0,5 mm²", "20", "3 A, nur bis 2 m", "Kleingeräte, Sensoren"],
+  ["0,75 mm²", "18", "6 A", "Lampen, kleine 12-V-Geräte"],
+  ["1,5 mm²", "15 bis 16", "16 A", "Verlängerung bis 25 m"],
+  ["2,5 mm²", "13 bis 14", "25 A", "Verlängerung über 25 m"],
+  ["6 mm²", "9 bis 10", "40 A", "Batterie, Solar"],
+  ["16 mm²", "5 bis 6", "etwa 80 A", "Batterie zum Wechselrichter"],
+]} />
+<p>Für einzelne Leitungen frei in Luft. AWG ist das amerikanische Maß: kleinere Zahl, dickerer Draht.</p>
+
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>EN 60335-1 (Gerätekabel), DIN 18015-1 (Spannungsfall im Wohngebäude)</li>
+</ul></div>

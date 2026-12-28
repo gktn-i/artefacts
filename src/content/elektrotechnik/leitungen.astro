@@ -1,123 +1,56 @@
 ---
 import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, punkt, wort } from "../../lib/schaltzeichen.mjs";
+const ader = (x, y, st) => `<circle cx="${x}" cy="${y}" r="23" style="${st}"/>` + punkt("sof", x, y, 11);
 ---
-
-<div class="kurz"><b>Erst das Kabel wählen, dann die passende Sicherung. Nie umgekehrt.</b> Der Querschnitt entscheidet, wie viel Strom das Kabel dauerhaft trägt, ohne heiß zu werden, und wie viel Spannung auf langen Wegen verloren geht.</div>
-
-<h2>Die Bezeichnung lesen</h2>
-<svg class="dg l" viewBox="0 0 660 190" role="img" aria-label="Querschnitt einer Mantelleitung NYM-J 3 mal 1,5 mit Mantel, Füllmischung und drei Adern in braun, blau und grün-gelb, daneben die Bedeutung der Typenbezeichnung">
-  <circle class="sf" cx="110" cy="95" r="70" />
-  <circle class="box" cx="110" cy="95" r="58" />
-  <circle cx="110" cy="66" r="21" style="fill:var(--ad-l)" />
-  <circle cx="85" cy="110" r="21" style="fill:var(--ad-n)" />
-  <circle cx="135" cy="110" r="21" style="fill:var(--ad-g);stroke:var(--ad-y);stroke-width:6;stroke-dasharray:7 7" />
-  <circle cx="110" cy="66" r="10" style="fill:#c8793c" />
-  <circle cx="85" cy="110" r="10" style="fill:#c8793c" />
-  <circle cx="135" cy="110" r="10" style="fill:#c8793c" />
-  <path class="wt" d="M172,58 L204,40 H214 M162,78 L204,72 H214 M116,68 L204,104 H214 M152,124 L204,136 H214" />
-  <text class="lbl" x="218" y="44">Mantel</text>
-  <text class="lbl" x="218" y="76">Füllung</text>
-  <text class="lbl" x="218" y="108">Kupfer</text>
-  <text class="lbl" x="218" y="140">Ader</text>
-  <text class="lsm" x="110" y="182" text-anchor="middle">NYM-J 3 × 1,5, außen etwa 8 mm</text>
-  <text class="big" x="294" y="44">NYM-J 3×1,5</text>
-  <path class="wt" d="M419,52 V84 H425 M379,52 V100 H385 M353,52 V116 H359 M327,52 V132 H333 M314,52 V148 H320 M301,52 V164 H307" />
-  <text class="lbl" x="429" y="88">je 1,5 mm² Kupfer</text>
-  <text class="lbl" x="389" y="104">drei Adern</text>
-  <text class="lbl" x="363" y="120">J: mit grün-gelbem Schutzleiter (O: ohne)</text>
-  <text class="lbl" x="337" y="136">M: Mantelleitung</text>
-  <text class="lbl" x="324" y="152">Y: Isolierung aus PVC</text>
-  <text class="lbl" x="311" y="168">N: nach VDE genormter Typ</text>
-</svg>
-
-<h2>Welches Kabel wofür</h2>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Typ</th><th>Wofür</th></tr></thead>
-<tbody>
-<tr><td><b>NYM-J</b> grau, starr</td><td>Feste Installation im Haus, auf und unter Putz. Nicht in die Erde, nicht in die Sonne</td></tr>
-<tr><td><b>NYY-J</b> schwarz, starr</td><td>Erdkabel, draußen, Garten, Garage</td></tr>
-<tr><td><b>H07RN-F</b> schwarz, Gummi</td><td>Verlängerung für draußen, Baustelle, Werkstatt. Robust und kältefest</td></tr>
-<tr><td><b>H05VV-F</b> weiß oder schwarz</td><td>Geräteanschluss innen: Lampen, Haushaltsgeräte</td></tr>
-<tr><td><b>H07V-K</b> Einzelader</td><td>Nur im Rohr, im Verteiler oder im Gehäuse, nie offen verlegen</td></tr>
-<tr><td><b>Silikon- oder Fahrzeuglitze</b></td><td>12 V, Akkus, Modellbau, Auto</td></tr>
-</tbody>
-</table></div>
-<div class="gb">
-  <div class="gb-col"><h4>Starr</h4><ul>
-    <li>Für feste Verlegung (NYM)</li>
-    <li>Klemmt ohne Aderendhülse</li>
-    <li>Bricht, wenn er sich bewegt</li>
-  </ul></div>
-  <div class="gb-col"><h4>Litze</h4><ul>
-    <li>Für alles, was sich bewegt oder rüttelt</li>
-    <li>In Schraubklemmen nur mit Aderendhülse</li>
-    <li>Nie verzinnt unter eine Schraube</li>
-  </ul></div>
-</div>
+<div class="kurz"><b>Im Haus: 1,5 mm² mit B16, für Küche, Waschmaschine und außen 2,5 mm².</b> In Wärmedämmung wird 1,5 mm² nur mit B13 oder B10 abgesichert. Erst das Kabel wählen, dann die Sicherung, nie umgekehrt.</div>
 
 <h2>Querschnitt und Sicherung im Haus</h2>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th data-s="num">Querschnitt</th><th>Sicherung</th><th>Typisch</th></tr></thead>
-<tbody>
-<tr><td><b>1,5 mm²</b></td><td>B16, in Dämmung B13 oder B10</td><td>Licht, Steckdosen</td></tr>
-<tr><td><b>2,5 mm²</b></td><td>B16</td><td>Küche, Waschmaschine, Bad, außen</td></tr>
-<tr><td><b>4 mm²</b></td><td>B25, in Dämmung B20</td><td>Garage, kleiner Durchlauferhitzer</td></tr>
-<tr><td><b>6 mm²</b></td><td>B32, in Dämmung B25</td><td>Durchlauferhitzer, Wallbox</td></tr>
-</tbody>
-</table></div>
-<p>Warum „in Dämmung“ weniger: Das Kabel wird seine Wärme nicht los. Dieselbe 1,5-mm²-Leitung trägt je nach Verlegung zwischen 15 und 22 A:</p>
-<svg class="dg l" viewBox="0 0 660 176" role="img" aria-label="Strombelastbarkeit einer 1,5-Quadratmillimeter-Leitung je nach Verlegeart: in Wärmedämmung etwa 15 Ampere, im Rohr auf der Wand 16,5, direkt auf oder in der Wand 19,5, frei in Luft etwa 22 Ampere">
-  <text class="lblb" x="10" y="36">In Wärmedämmung (A1)</text>
-  <text class="lblb" x="10" y="72">Im Rohr auf der Wand (B2)</text>
-  <text class="lblb" x="10" y="108">Auf oder im Putz (C)</text>
-  <text class="lblb" x="10" y="144">Frei in Luft (E)</text>
-  <rect class="badz" x="210" y="22" width="300" height="20" rx="3" />
-  <rect class="midz" x="210" y="58" width="330" height="20" rx="3" />
-  <rect class="okz" x="210" y="94" width="390" height="20" rx="3" />
-  <rect class="okz" x="210" y="130" width="440" height="20" rx="3" />
-  <text class="lbad" x="220" y="36">≈ 15 A</text>
-  <text class="lmid" x="220" y="72">16,5 A</text>
-  <text class="lok" x="220" y="108">19,5 A</text>
-  <text class="lok" x="220" y="144">≈ 22 A</text>
-  <path class="acc" d="M530,14 V156" style="stroke-dasharray:4 3" />
-  <text class="lbla" x="534" y="166">16 A</text>
-  <text class="lsm" x="10" y="170">Zwei belastete Adern, 30 °C.</text>
-</svg>
-<p class="note">Richtwerte. Die verbindliche Bemessung nach DIN VDE 0298-4 macht der Fachbetrieb.</p>
+<Tab min={420} kopf={["Kupfer", "Sicherung", "Typisch"]} zeilen={[
+  ["1,5 mm²", "B16, in Dämmung B13 oder B10", "Licht, Steckdosen"],
+  ["2,5 mm²", "B16", "Küche, Waschmaschine, Bad, außen"],
+  ["4 mm²", "B25, in Dämmung B20", "Garage, kleiner Durchlauferhitzer"],
+  ["6 mm²", "B32, in Dämmung B25", "Durchlauferhitzer, Wallbox"],
+]} />
+<Balken titel="So viel trägt 1,5 mm² dauerhaft, je nach Verlegung" werte={[
+  { n: "In Wärmedämmung (A1, A2)", v: 15.5, t: "15,5 A", f: "rot" },
+  { n: "Im Rohr auf der Wand (B2)", v: 16.5, t: "16,5 A", f: "sonne" },
+  { n: "Auf oder im Putz (C)", v: 19.5, t: "19,5 A", f: "gruen" },
+  { n: "Frei in Luft (E)", v: 22, t: "22 A", f: "gruen" },
+]} hinweis="Zwei belastete Adern, 30 °C. Mit drei belasteten Adern (Drehstrom) sind es in Dämmung nur 13 A. In Dämmung wird das Kabel seine Wärme nicht los, 16 A sind dann zu viel." />
+<p>Das sind Richtwerte. Festlegen muss es der Fachbetrieb nach DIN VDE 0298-4.</p>
 
-<h2>Geräte, Verlängerungen, Projekte</h2>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th data-s="num">Querschnitt</th><th>≈ AWG</th><th>Strom bis</th><th>Typisch</th></tr></thead>
-<tbody>
-<tr><td><b>0,5 mm²</b></td><td>20</td><td>3 A, nur bis 2 m</td><td>Kleingeräte, Sensoren</td></tr>
-<tr><td><b>0,75 mm²</b></td><td>18</td><td>6 A</td><td>Lampen, 12-V-Verbraucher</td></tr>
-<tr><td><b>1,5 mm²</b></td><td>15 bis 16</td><td>16 A</td><td>Verlängerung bis 25 m</td></tr>
-<tr><td><b>2,5 mm²</b></td><td>13 bis 14</td><td>25 A</td><td>Verlängerung über 25 m</td></tr>
-<tr><td><b>6 mm²</b></td><td>9 bis 10</td><td>40 A</td><td>Batterie, Solar</td></tr>
-<tr><td><b>16 mm²</b></td><td>5 bis 6</td><td>etwa 80 A</td><td>Batterie zu Wechselrichter</td></tr>
-</tbody>
-</table></div>
-<p class="note">Nach EN 60335-1 für einzelne Leitungen. AWG: kleinere Zahl, dickerer Draht. Im Zweifel die nächstdickere nehmen.</p>
+<h2>Welches Kabel wofür</h2>
+<Tab min={420} kopf={["Typ", "Wofür"]} zeilen={[
+  ["NYM-J, grau, starr", "Feste Leitung im Haus, auf und unter Putz. Nicht in die Erde, nicht in die Sonne"],
+  ["NYY-J, schwarz, starr", "Erdkabel für Garten und Garage"],
+  ["H07RN-F, schwarz, Gummi", "Verlängerung für draußen, Baustelle, Werkstatt. Robust, auch bei Kälte"],
+  ["H05VV-F, weiß oder schwarz", "Anschlusskabel innen: Lampen, Haushaltsgeräte"],
+  ["H07V-K, einzelne Ader", "Nur im Rohr, im Sicherungskasten oder im Gehäuse"],
+  ["Silikon- oder Fahrzeuglitze", "12 V, Akkus, Modellbau, Auto"],
+]} />
+<ul>
+<li><b>Starr</b> für feste Verlegung. Braucht keine Aderendhülse, bricht aber, wenn es sich bewegt.</li>
+<li><b>Litze</b> für alles, was sich bewegt. In Schraubklemmen nur mit <a href="#verbinden">Aderendhülse</a>, nie verzinnt.</li>
+</ul>
 
-<h2>Spannungsfall und Rechner</h2>
-<p>Auf langen Wegen geht Spannung im Kabel verloren. Im Haus sollen es höchstens 3 % sein, bei 12 V wird das schnell knapp.</p>
-<div class="calc" data-calc="leitung">
-  <h4>Querschnitt und Spannungsfall</h4>
-  <div class="row">
-    <div><label>Spannung in V</label><input data-k="u" type="number" step="any" value="12" /></div>
-    <div><label>Strom in A</label><input data-k="i" type="number" step="any" value="10" /></div>
-    <div><label>Länge einfach in m</label><input data-k="l" type="number" step="any" value="5" /></div>
-    <div><label>Querschnitt in mm²</label><select data-k="a">
-      <option value="">automatisch</option>
-      <option value="0.25">0,25</option><option value="0.5">0,5</option><option value="0.75">0,75</option>
-      <option value="1">1,0</option><option value="1.5">1,5</option><option value="2.5">2,5</option>
-      <option value="4">4</option><option value="6">6</option><option value="10">10</option>
-      <option value="16">16</option><option value="25">25</option><option value="35">35</option></select></div>
-    <div><label>Erlaubter Verlust in %</label><input data-k="max" type="number" step="any" value="3" /></div>
-    <div><label>Netz</label><select data-k="sys">
-      <option value="1">Gleichstrom / 230 V</option><option value="3">Drehstrom 400 V</option></select></div>
-  </div>
-  <div class="out" data-out></div>
-  <div class="hint" data-hint hidden></div>
-</div>
-<div class="tip"><b>Bei 12 V wird es eng.</b> Prozentual verliert 12 V zwanzigmal mehr als 230 V. Für längere Wege lieber 24 V: halber Strom, ein Viertel des Verlusts.</div>
+<h2>Aufdruck lesen: NYM-J 3×1,5</h2>
+<Schaltung breite={360} hoehe={190} titel="Schnitt durch eine Mantelleitung NYM-J 3 mal 1,5: grauer Mantel, Füllung, drei Adern in Braun, Blau und Grün-Gelb mit Kupferkern" teile={[
+  punkt("sf", 105, 95, 80), punkt("box", 105, 95, 66),
+  ader(105, 64, "fill:var(--ad-l)"), ader(77, 112, "fill:var(--ad-n)"), ader(133, 112, "fill:var(--ad-g);stroke:var(--ad-y);stroke-width:6;stroke-dasharray:7 7"),
+  linie("wt", "M176 60l34-22M158 78l52-6M116 64l94 42M156 116l54 24"), wort(214, 42, "Mantel (Y)"), wort(214, 76, "Füllung"), wort(214, 110, "Kupfer, 1,5 mm²"), wort(214, 144, "Ader, isoliert (Y)"),
+]}>Außen etwa 8 mm dick.</Schaltung>
+<ul>
+<li><b>N</b> genormter Typ, <b>Y</b> Isolierung aus PVC, <b>M</b> Mantelleitung</li>
+<li><b>J</b> mit grün-gelbem Schutzleiter, <b>O</b> ohne</li>
+<li><b>3×1,5</b> drei Adern mit je 1,5 mm² Kupfer</li>
+</ul>
+
+<p>Verlängerung, 12 V oder lange Leitung? <a href="#querschnitt">Querschnitt berechnen</a></p>
+
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>DIN VDE 0298-4, Werte nach <a href="https://library.e.abb.com/public/a19220198bd04e058074627e0d8f1523/2CDC400027D0104_Rev_E_Kabel_Leitungsdimensionierung_DE_2023-10_WEB.pdf">ABB Kabel- und Leitungsdimensionierung</a>, Tabelle 2</li>
+</ul></div>

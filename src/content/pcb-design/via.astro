@@ -1,0 +1,45 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Werte from "../../components/Werte.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, punkt, mass } from "../../lib/schaltzeichen.mjs";
+---
+<div class="kurz"><b>Ein normales Via hat 0,3 mm Loch und 0,6 mm Durchmesser und trägt etwa 1 A.</b> Ein Via ist ein verkupfertes Loch, das die Lagen verbindet. Für mehr Strom oder Wärme setzt du mehrere nebeneinander.</div>
+
+<h2>So ist ein Via aufgebaut</h2>
+<Schaltung breite={360} hoehe={230} titel="Links der Schnitt durch ein Via: Kupferhülse von 20 bis 25 Mikrometern verbindet alle Lagen. Rechts der Blick von oben: Loch 0,3 Millimeter, Durchmesser 0,6, der Restring ist 0,15 Millimeter breit" teile={[
+  flaeche("gr", 10, 40, 160, 120), flaeche("erf", 10, 34, 160, 8), flaeche("erf", 10, 78, 55, 6), flaeche("erf", 115, 78, 55, 6), flaeche("erf", 10, 118, 45, 6), flaeche("erf", 125, 118, 45, 6), flaeche("erf", 10, 158, 160, 8),
+  flaeche("erf", 65, 34, 50, 132), flaeche("roh", 74, 30, 32, 140), wort(90, 20, "Schnitt", "m"),
+  linie("wt", "M69 150v36"), wort(90, 202, "Kupferhülse", "m"), wort(90, 220, "20 bis 25 µm", "m", "l"),
+  punkt("erf", 275, 95, 48), punkt("roh", 275, 95, 24), wort(275, 20, "von oben", "m"),
+  wort(275, 100, "0,3", "m"), linie("wt", "M227 150v14M323 150v14M227 158h96"), wort(275, 178, "0,6 mm", "m"),
+  wort(275, 202, "Restring 0,15 mm", "m"),
+]}>Der Restring ist das Kupfer um das Loch. Ist er zu schmal, bricht der Bohrer seitlich aus.</Schaltung>
+
+<h2>Wie viele brauchst du</h2>
+<Werte werte={[
+  { n: "Strom je Via 0,3 mm", v: "1 bis 1,5 A", h: "Rechne mit 1 A und einem Via Reserve" },
+  { n: "Unter Kühlflächen", v: "alle 1 mm", h: "Viele kleine Löcher mit 0,3 mm kühlen besser als wenige große" },
+  { n: "Lagenwechsel, schnelles Signal", v: "+1 Massevia", h: "direkt daneben, für den Rückstrom" },
+]} />
+<div class="warn"><b>Kein offenes Via in eine Lötfläche setzen.</b> Es saugt das Lot weg. Geht es nicht anders, „Via in Pad“ mit Füllung und Kupferdeckel bestellen.</div>
+
+<h2>Welche Arten es gibt</h2>
+<Schaltung breite={380} hoehe={200} titel="Schnitt durch vier Lagen: ein durchgehendes Via durch alle Lagen, ein Blind Via von außen zu einer Innenlage, ein Buried Via zwischen den Innenlagen und ein Micro Via zur nächsten Lage" teile={[
+  flaeche("gr", 10, 30, 360, 120), ...[30, 66, 106, 144].map((y) => flaeche("er", 10, y, 360, 7)),
+  flaeche("erf", 50, 28, 16, 125), flaeche("erf", 142, 28, 16, 85), flaeche("erf", 232, 66, 16, 47), linie("erf", "M318 28h22l-5 45h-12z"),
+  wort(58, 172, "durchgehend", "m"), wort(150, 172, "Blind", "m"), wort(240, 172, "Buried", "m"), wort(329, 172, "Micro", "m"),
+  wort(58, 190, "Standard", "m", "l"), wort(150, 190, "teuer", "m", "l"), wort(240, 190, "teuer", "m", "l"), wort(329, 190, "teuer", "m", "l"),
+]} />
+<Tab min={440} kopf={["Art", "Verbindet", "Wann nötig"]} zeilen={[
+  ["Durchgehend", "Alle Lagen", "Immer zuerst. Reicht für fast alles"],
+  ["Blind", "Außenlage mit Innenlage", "Sehr dichte Platinen (HDI)"],
+  ["Buried", "Nur Innenlagen", "Sehr dichte Platinen. Die Lagen werden nacheinander gefertigt"],
+  ["Micro", "Eine Lage mit der nächsten, mit Laser gebohrt, ab 0,1 mm", "BGA mit feinem Raster"],
+]} />
+
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>IPC-2221B. Der Strom je Via folgt aus dem Kupferquerschnitt der Hülse mit derselben Formel wie bei der <a href="#leiterbahn">Bahnbreite</a>, bei 10 K Erwärmung.</li>
+</ul></div>

@@ -1,0 +1,52 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, punkt, kasten, leitung } from "../../lib/schaltzeichen.mjs";
+---
+<div class="kurz"><b>Schalte eine neue Platine nur mit Strombegrenzung ein, bei kleinen Schaltungen 50 bis 150 mA.</b> Vorher ohne Strom messen: Unter 1 Ω zwischen Plus und Masse ist fast sicher ein Kurzschluss.</div>
+
+<Schaltung breite={370} hoehe={220} titel="Messaufbau: Labornetzteil mit eingestellter Spannung und Strombegrenzung versorgt die Platine, das Multimeter misst an den Prüfpunkten gegen Masse" teile={[
+  flaeche("roh", 5, 30, 120, 90, 6), flaeche("accs", 17, 42, 96, 46, 4), wort(65, 61, "5,00 V", "m"), wort(65, 80, "0,10 A", "m"), wort(65, 20, "Labornetzteil", "m"), punkt("hef", 40, 104, 6), punkt("f", 90, 104, 6),
+  flaeche("gr", 185, 30, 175, 100, 6), wort(272, 20, "neue Platine", "m"), flaeche("roh", 236, 62, 40, 40, 3), wort(192, 57, "5 V"), wort(192, 117, "GND"),
+  linie("hel", "M40 110v24h125V52H185"), linie("w", "M90 110v14h61V112h34"), punkt("sof", 340, 52, 6), punkt("sof", 340, 112, 6), wort(328, 57, "3,3 V", "e"), wort(328, 117, "GND", "e"),
+  flaeche("roh", 200, 158, 90, 54, 6), flaeche("accs", 210, 166, 70, 24, 3), wort(245, 183, "3,30 V", "m"), wort(192, 190, "Multimeter", "e"),
+  linie("hel", "M290 176H354V52H346"), linie("w", "M290 200H340V118"),
+]}>Die Strombegrenzung rettet die Platine, wenn etwas falsch bestückt ist.</Schaltung>
+
+<h2>In sechs Schritten einschalten</h2>
+<div class="steps">
+<div class="step"><h4>Widerstand messen</h4>Ohne Strom zwischen Plus und Masse. Unter 10 Ω ist verdächtig. Der Wert klettert, weil das Messgerät erst die Kondensatoren lädt.</div>
+<div class="step"><h4>Netzteil einstellen</h4>Spannung ohne Last einstellen, Strombegrenzung knapp über das, was du erwartest. Erst dann anschließen.</div>
+<div class="step"><h4>Strom beobachten</h4>Springt das Netzteil sofort in die Begrenzung: aus, Kurzschluss suchen.</div>
+<div class="step"><h4>Spannungen messen</h4>An jedem Prüfpunkt gegen Masse.</div>
+<div class="step"><h4>Wärme prüfen</h4>Mit Wärmebildkamera oder vorsichtig mit dem Finger. Was heiß wird, zeigt den Fehler.</div>
+<div class="step"><h4>Welligkeit, Takt, Reset</h4>Mit dem Oszilloskop direkt am Versorgungspin. 200 mV Welligkeit sind zu viel. Reset muss auf dem ruhenden Pegel liegen, bei nRST ist das High.</div>
+</div>
+<p>Danach erst die Firmware aufspielen. <a href="embedded-firmware.html#debug">Mit SWD verbinden</a></p>
+
+<h2>Wenn etwas nicht geht</h2>
+<Tab min={480} kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
+  ["Sofort Kurzschluss", "Lötbrücke, Elko oder Tantal verpolt, Chip verdreht", "Kleine Spannung mit Strombegrenzung anlegen und mit der Wärmebildkamera suchen. Teile der Schaltung abtrennen"],
+  ["Regler ohne Ausgang", "Enable offen, Kondensator fehlt, falsche Teilerwiderstände", "Eingang und Enable messen, mit der Beispielschaltung im Datenblatt vergleichen"],
+  ["Mikrocontroller meldet sich nicht", "Ein Versorgungspin offen, Reset hängt, Boot-Pins falsch, kein Takt", "Jeden Versorgungspin messen, dann Reset, dann Takt"],
+  ["Geht nur manchmal", "Kalte Lötstelle, Haarriss, fehlender Pull-up", "Vorsichtig drücken und dabei messen, Versorgung unter Last ansehen"],
+  ["Bus antwortet nicht", "Adresse, Pull-ups, SPI-Modus, Leitungen vertauscht", 'Logikanalysator anschließen. <a href="elektronik-grundlagen.html#protokolle">I²C, SPI und UART</a>'],
+  ["Messwerte rauschen", "Schaltregler stört, Kondensator fehlt", 'Frequenz der Störung mit der des Reglers vergleichen. <a href="#masse">Masse und Abblocken</a>'],
+]} />
+<div class="stop"><b>Ohne Strombegrenzung kostet ein kleiner Fehler oft die ganze Platine,</b> und du erfährst nicht einmal, welcher es war. Hängt Netzspannung oder ein großer Akku daran, erst mit dem Labornetzteil testen.</div>
+<p>Systematisch suchen: <a href="messen-fehlersuche.html#fehlersuche">Fehlersuche Schritt für Schritt</a>.</p>
+
+<h2>Prototyp nachbessern</h2>
+<ul>
+<li><b>Fehlende Verbindung:</b> Lackdraht mit 0,1 bis 0,2 mm, mit Lack oder Kleber festgelegt.</li>
+<li><b>Falsche Verbindung:</b> Bahn zweimal mit dem Skalpell einritzen, das Stück abheben, mit dem Durchgangsprüfer kontrollieren.</li>
+<li><b>Fehlendes Bauteil:</b> Widerstand oder Kondensator huckepack auf ein vorhandenes löten.</li>
+<li><b>Jede Änderung sofort in den Schaltplan</b> eintragen, mit Foto. Sonst hat die nächste Platine denselben Fehler.</li>
+<li><b>Prototyp beschriften und aufheben.</b> Notiere auch, was zu eng war und welcher Prüfpunkt fehlte.</li>
+</ul>
+
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>IPC-7711/7721 (Reparatur von Leiterplatten)</li>
+</ul></div>

@@ -1,127 +1,53 @@
 ---
 import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort } from "../../lib/schaltzeichen.mjs";
+/* Teile der Anlage von oben nach unten */
+const glied = (y, name, klasse, wer) => flaeche(klasse, 10, y, 130, 40, 6) + wort(75, y + 25, name, "m") + (y > 10 ? linie("w", `M75 ${y - 14}v14`) : "") + wer.map((t, i) => wort(172, y + 17 + i * 18, t)).join("");
 ---
+<div class="kurz"><b>Geräte, Stecker, Lampen und alles mit Kleinspannung: selbst, wenn du weißt wie. Neue Steckdosen, Leitungen und der Sicherungskasten: nur der eingetragene Fachbetrieb.</b> Defekte Schalter und Steckdosen darfst du in Deutschland gegen gleiche tauschen, du haftest aber dafür.</div>
 
-<p class="lede">Elektrotechnik zum Anwenden: Kabel, Klemmen, Sicherungen, Lampen und Steckdosen, 12-V-Projekte. Kurz, mit Bildern, ohne Formeln, wo keine nötig sind.</p>
+<h2>Wo die Grenze liegt</h2>
+<Schaltung breite={370} hoehe={320} titel="Vom Hausanschluss bis zum Gerät: Hausanschluss und Zähler nur Netzbetreiber und eingetragener Betrieb. Verteiler, Leitungen, Steckdosen: Neues nur Fachbetrieb, gleiches Ersetzen erlaubt. Geräte: selbst" teile={[
+  glied(10, "Hausanschluss", "badz", ["Tabu, auch für", "Reparaturen."]), glied(64, "Zähler", "badz", ["Verplombt"]),
+  glied(118, "Sicherungskasten", "midz", ["Neu, erweitern, ändern:"]), glied(172, "Leitung", "midz", ["nur Fachbetrieb."]), glied(226, "Dose, Schalter", "midz", ["Defektes gleich ersetzen:", "mit Sachkunde erlaubt."]),
+  glied(280, "Stecker, Gerät", "okz", ["Nicht Teil der Anlage.", "Du haftest."]),
+  linie("badl", "M156 14v86"), linie("midl", "M156 122v140"), linie("good", "M156 284v32"),
+]}>Nach NAV § 13 Absatz 2. Die Anlage beginnt hinter der Hausanschlusssicherung.</Schaltung>
+<Tab min={440} kopf={["Arbeit", "Wer"]} zeilen={[
+  ["Sicherung einschalten, FI testen, Stromkreise beschriften", '<span class="b ok">jeder</span>'],
+  ["Projekte mit Kleinspannung aus geprüftem Netzteil oder Akku", '<span class="b ok">jeder</span>'],
+  ["Balkonkraftwerk bis 800 VA einstecken", '<span class="b ok">selbst</span> Mit Schuko-Stecker bis 960 Wp Module, mit Energiestecker bis 2000 Wp. Im Marktstammdatenregister anmelden'],
+  ["Leuchte an den vorhandenen Auslass, Stecker ans Gerätekabel", '<span class="b mid">mit Sachkunde</span>'],
+  ["Defekten Schalter oder defekte Steckdose gegen gleiche tauschen", '<span class="b mid">mit Sachkunde</span>'],
+  ["Neue Steckdose, Leitung verlängern, Smart-Home-Aktor, Arbeiten im Sicherungskasten", '<span class="b bad">Fachbetrieb</span>'],
+  ["Herd, Durchlauferhitzer, Wallbox, Zählerschrank", '<span class="b bad">Fachbetrieb</span> Wallbox beim Netzbetreiber melden'],
+]} />
+<div class="warn"><b>„Mit Sachkunde“ heißt, alles davon trifft zu:</b> Du arbeitest nach den <a href="#sicherheit">fünf Sicherheitsregeln</a>, hast einen zweipoligen Spannungsprüfer, erkennst L, N und PE auch bei falschen Farben und weißt, wie die Klemme richtig sitzt. Fehlt eins: Fachbetrieb.</div>
 
-<div class="kurz z"><b>Erst spannungsfrei, dann anfassen.</b> Fast alles hier folgt aus drei Sätzen: Strom durch den Körper tötet. Zu viel Strom in einer Leitung brennt. Eine lose Klemme glüht.</div>
+<h2>Welche Spannung ist gefährlich</h2>
+<Tab min={440} kopf={["Spannung", "Wo", "Selbst arbeiten?"]} zeilen={[
+  ["5, 12, 24 V", "USB, Auto, LED-Streifen, Steuerungen", "Ja. Sicherung an die Quelle, passendes Kabel, geprüftes Netzteil"],
+  ["48 V Gleichstrom", "E-Bike, Speicher, Netzwerk (PoE)", "Ja, mit Berührungsschutz. Voll geladen sind es fast 60 V"],
+  ["230 V", "Steckdose, Licht", "Nur wie oben beschrieben. Lebensgefahr"],
+  ["400 V", "Herd, Wallbox", "Nur Fachbetrieb"],
+]} />
+<ul>
+<li><b>Kleinspannung</b> geht bis 50 V Wechselstrom oder 120 V Gleichstrom (DIN VDE 0100-410).</li>
+<li><b>Offen berührbar</b> darf sie nur bis 25 V Wechselstrom oder 60 V Gleichstrom sein, und nur im Trockenen. Bei Nässe gelten 12 V und 30 V.</li>
+</ul>
 
-<h2>Welche Spannung, welche Regeln</h2>
-<svg class="dg l" viewBox="0 0 660 200" role="img" aria-label="Spannungsleiter von 5 Volt bis 400 Volt mit Beispielen und der Frage, wer daran arbeiten darf">
-  <rect class="okz" x="20" y="78" width="330" height="30" rx="6" />
-  <rect class="midz" x="354" y="78" width="146" height="30" rx="6" />
-  <rect class="badz" x="504" y="78" width="136" height="30" rx="6" />
-  <text class="lok" x="185" y="97" text-anchor="middle">Kleinspannung bis 50 V~ / 120 V=</text>
-  <text class="lmid" x="427" y="97" text-anchor="middle">Netz 230 V</text>
-  <text class="lbad" x="572" y="97" text-anchor="middle">Drehstrom 400 V</text>
-  <path class="wt" d="M55,78 V60 M125,78 V60 M200,78 V60 M290,78 V60 M427,78 V60 M572,78 V60" />
-  <text class="lblb" x="55" y="36" text-anchor="middle">5 V</text>
-  <text class="lbl" x="55" y="52" text-anchor="middle">USB, Arduino</text>
-  <text class="lblb" x="125" y="36" text-anchor="middle">12 V</text>
-  <text class="lbl" x="125" y="52" text-anchor="middle">LED, Auto</text>
-  <text class="lblb" x="200" y="36" text-anchor="middle">24 V</text>
-  <text class="lbl" x="200" y="52" text-anchor="middle">Steuerung</text>
-  <text class="lblb" x="290" y="36" text-anchor="middle">48 V</text>
-  <text class="lbl" x="290" y="52" text-anchor="middle">E-Bike, PoE</text>
-  <text class="lblb" x="427" y="36" text-anchor="middle">230 V</text>
-  <text class="lbl" x="427" y="52" text-anchor="middle">Steckdose, Licht</text>
-  <text class="lblb" x="572" y="36" text-anchor="middle">400 V</text>
-  <text class="lbl" x="572" y="52" text-anchor="middle">Herd, Wallbox</text>
-  <text class="lbl" x="185" y="130" text-anchor="middle">Selbst bauen: ja.</text>
-  <text class="lbl" x="185" y="144" text-anchor="middle">Pflicht: Sicherung an der Quelle,</text>
-  <text class="lbl" x="185" y="158" text-anchor="middle">passender Querschnitt, geprüftes Netzteil</text>
-  <text class="lbl" x="427" y="130" text-anchor="middle">Geräte, Leuchte, Tausch</text>
-  <text class="lbl" x="427" y="144" text-anchor="middle">mit Sachkunde.</text>
-  <text class="lbl" x="427" y="158" text-anchor="middle">Neues: Fachbetrieb</text>
-  <text class="lbl" x="572" y="130" text-anchor="middle">Nur Fachbetrieb.</text>
-  <text class="lbl" x="572" y="144" text-anchor="middle">Wallbox: beim</text>
-  <text class="lbl" x="572" y="158" text-anchor="middle">Netzbetreiber melden</text>
-  <text class="lsm" x="20" y="190">Grenzen nach DIN VDE 0100-410. Berührbar ohne Schutz nur bis 25 V~ / 60 V=, im Bad noch weniger.</text>
-</svg>
+<h2>Mietwohnung, Eigenleistung, Ausland</h2>
+<ul>
+<li><b>Mietwohnung:</b> Die Anlage gehört dem Vermieter. Mängel schriftlich melden.</li>
+<li><b>Geld sparen:</b> Viele Betriebe lassen dich Schlitze klopfen und Leerrohre legen, wenn das vorher abgesprochen ist.</li>
+<li><b>Österreich:</b> Installationen nur durch befugte Elektrotechniker.</li>
+<li><b>Schweiz:</b> In der selbst bewohnten Wohnung darfst du Steckdosen und Lichtschalter hinter einem FI mit 30 mA setzen. Danach ist eine Kontrolle mit Sicherheitsnachweis Pflicht (NIV Art. 16).</li>
+</ul>
 
-<h2>Die zehn Grundregeln</h2>
-<div class="grid rk">
-  <div class="card"><h3>Fünf Regeln vor jedem Griff</h3><p>Freischalten, sichern, Spannungsfreiheit messen, erden wo nötig, abdecken. Auch für „nur kurz“.</p></div>
-  <div class="card"><h3>Messen, nicht vermuten</h3><p>Mit einem zweipoligen Spannungsprüfer an allen Adern. Der Phasenprüfer-Schraubendreher zählt nicht.</p></div>
-  <div class="card"><h3>Farbe ist kein Beweis</h3><p>Im Altbau kann Rot der Schutzleiter sein. Vor jeder Annahme messen.</p></div>
-  <div class="card"><h3>FI schützt dich, Sicherung die Leitung</h3><p>Die Sicherung merkt den Strom durch einen Menschen gar nicht. Tödlich sind schon 50 mA.</p></div>
-  <div class="card"><h3>Nie größer absichern</h3><p>Fliegt die Sicherung, gibt es einen Grund. Eine größere macht aus der Leitung eine Heizung.</p></div>
-  <div class="card"><h3>Grün-gelb ist nur Schutzleiter</h3><p>Nie als Schaltdraht, nie abschneiden. Im Stecker ist er die längste Ader.</p></div>
-  <div class="card"><h3>Zupftest an jeder Klemme</h3><p>Jede Ader nach dem Klemmen kräftig ziehen. Litze unter Schrauben nur mit Aderendhülse.</p></div>
-  <div class="card"><h3>Verbindungen gehören in Dosen</h3><p>Keine Klemme lose in Wand, Decke oder Dämmung. Jede Dose bleibt zugänglich.</p></div>
-  <div class="card"><h3>Sicherung an die Quelle</h3><p>Bei 12 V und Akkus sitzt die Sicherung direkt am Pluspol, nicht am Verbraucher.</p></div>
-  <div class="card"><h3>Aufschreiben</h3><p>Stromkreise im Verteiler beschriften, Leitungen vor dem Verputzen fotografieren.</p></div>
-</div>
-
-<h2>Was darfst du selbst?</h2>
-<p>In Deutschland darf an der festen Anlage im Haus nur ein eingetragener Elektrofachbetrieb bauen, erweitern und ändern (NAV § 13). Ein defektes Teil gleichartig ersetzen (Instandhaltung) ist hinter dem Zähler ausgenommen. Dafür brauchst du trotzdem Sachkunde, und die Haftung liegt bei dir.</p>
-<svg class="dg l" viewBox="0 0 680 206" role="img" aria-label="Vom Hausanschlusskasten bis zum Gerät: welche Teile nur der Netzbetreiber, welche nur ein eingetragener Betrieb und welche du selbst anfassen darfst">
-  <rect class="badz" x="10" y="10" width="198" height="42" rx="7" />
-  <text class="lbad" x="109" y="27" text-anchor="middle">Netzbetreiber und</text>
-  <text class="lbad" x="109" y="42" text-anchor="middle">eingetragener Betrieb</text>
-  <rect class="midz" x="226" y="10" width="326" height="42" rx="7" />
-  <text class="lmid" x="389" y="27" text-anchor="middle">Kundenanlage: Neu, Erweitern, Ändern nur</text>
-  <text class="lmid" x="389" y="42" text-anchor="middle">eingetragener Betrieb. Instandhalten frei</text>
-  <rect class="okz" x="570" y="10" width="100" height="42" rx="7" />
-  <text class="lok" x="620" y="27" text-anchor="middle">Gerät, nicht</text>
-  <text class="lok" x="620" y="42" text-anchor="middle">Teil der Anlage</text>
-  <path class="w" d="M100,92 H118 M208,92 H226 M316,92 H334 M434,92 H452 M552,92 H570" />
-  <rect class="box" x="10" y="70" width="90" height="44" rx="6" />
-  <rect class="box" x="118" y="70" width="90" height="44" rx="6" />
-  <rect class="box" x="226" y="70" width="90" height="44" rx="6" />
-  <rect class="box" x="334" y="70" width="100" height="44" rx="6" />
-  <rect class="box" x="452" y="70" width="100" height="44" rx="6" />
-  <rect class="box" x="570" y="70" width="100" height="44" rx="6" />
-  <text class="lblb" x="55" y="89" text-anchor="middle">Hausanschl.-</text>
-  <text class="lblb" x="55" y="104" text-anchor="middle">kasten</text>
-  <text class="lblb" x="163" y="96" text-anchor="middle">Zähler</text>
-  <text class="lblb" x="271" y="96" text-anchor="middle">Verteiler</text>
-  <text class="lblb" x="384" y="89" text-anchor="middle">Leitung in</text>
-  <text class="lblb" x="384" y="104" text-anchor="middle">der Wand</text>
-  <text class="lblb" x="502" y="89" text-anchor="middle">Steckdose,</text>
-  <text class="lblb" x="502" y="104" text-anchor="middle">Schalter</text>
-  <text class="lblb" x="620" y="89" text-anchor="middle">Stecker,</text>
-  <text class="lblb" x="620" y="104" text-anchor="middle">Gerät</text>
-  <text class="lbl" x="109" y="138" text-anchor="middle">Plombe, Hauptsicherung,</text>
-  <text class="lbl" x="109" y="152" text-anchor="middle">Zähler: Finger weg,</text>
-  <text class="lbl" x="109" y="166" text-anchor="middle">auch für Reparaturen</text>
-  <text class="lbl" x="389" y="138" text-anchor="middle">Defekten Schalter gleichartig tauschen:</text>
-  <text class="lbl" x="389" y="152" text-anchor="middle">Instandhaltung. Neue Steckdose, neue</text>
-  <text class="lbl" x="389" y="166" text-anchor="middle">Leitung, Schalter versetzen: Fachbetrieb</text>
-  <text class="lbl" x="620" y="138" text-anchor="middle">Stecker, Kabel,</text>
-  <text class="lbl" x="620" y="152" text-anchor="middle">Verlängerung:</text>
-  <text class="lbl" x="620" y="166" text-anchor="middle">du haftest</text>
-  <text class="lsm" x="10" y="196">Nach NAV § 13 Abs. 2. Die Anlage beginnt hinter der Hausanschlusssicherung.</text>
-</svg>
-<div class="tbl-wrap"><table style="min-width:640px">
-<thead><tr><th>Arbeit</th><th>Wer</th></tr></thead>
-<tbody>
-<tr><td><b>Sicherung einschalten, FI-Prüftaste drücken, Stromkreise beschriften</b></td><td><span class="b ok">jeder</span></td></tr>
-<tr><td><b>Projekte mit Kleinspannung aus geprüftem Netzteil oder Akku</b></td><td><span class="b ok">jeder</span></td></tr>
-<tr><td><b>Leuchte an vorhandenen Deckenauslass, Stecker an Geräteleitung</b></td><td><span class="b mid">mit Sachkunde</span></td></tr>
-<tr><td><b>Defekten Schalter oder Steckdose gleichartig ersetzen</b></td><td><span class="b mid">mit Sachkunde</span></td></tr>
-<tr><td><b>Neue Steckdose, Leitung verlängern, Smart-Home-Aktor, Arbeiten im Verteiler</b></td><td><span class="b bad">Fachbetrieb</span></td></tr>
-<tr><td><b>Herd, Durchlauferhitzer, Wallbox, Zählerschrank</b></td><td><span class="b bad">Fachbetrieb</span></td></tr>
-<tr><td><b>Balkonkraftwerk bis 800 VA und 2000 Wp einstecken</b></td><td><span class="b ok">selbst</span> Im Marktstammdatenregister anmelden</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>„Mit Sachkunde“ heißt:</b> Du machst die <a href="#sicherheit">fünf Regeln</a>, hast einen zweipoligen Spannungsprüfer, erkennst L, N und PE auch bei falschen Farben und weißt, wie die Klemme richtig sitzt. Fehlt eins davon: Fachbetrieb. In der Mietwohnung gehört die Anlage dem Vermieter, Mängel meldest du ihm schriftlich.</div>
-<p class="note">Österreich: Installationen nur durch befugte Elektrotechniker. Schweiz: Laien dürfen in der eigenen Wohnung Steckdosen und Schalter hinter FI 30 mA setzen, danach ist eine Kontrolle mit Sicherheitsnachweis Pflicht (NIV Art. 16). Viele Betriebe akzeptieren Eigenleistung wie Schlitze und Leerrohre, wenn es vorher abgesprochen ist.</p>
-
-<h2>Wo was steht</h2>
-<div class="map">
-  <a href="#grundlagen"><div class="mt"><span class="i">🔋</span>Die Basics</div><div class="md">Spannung, Strom, Widerstand, Leistung. Watt in Ampere</div></a>
-  <a href="#sicherheit"><div class="mt"><span class="i">⚠️</span>Sicherheit &amp; 5 Regeln</div><div class="md">Freischalten, prüfen, Erste Hilfe</div></a>
-  <a href="#hausnetz"><div class="mt"><span class="i">🏠</span>Sicherungskasten</div><div class="md">FI, Sicherungen, Aderfarben, was an eine Steckdose passt</div></a>
-  <a href="#leitungen"><div class="mt"><span class="i">🧵</span>Kabel &amp; Querschnitt</div><div class="md">Welches Kabel, wie dick, welche Sicherung. Mit Rechner</div></a>
-  <a href="#verlegen"><div class="mt"><span class="i">📐</span>Leitungen verlegen</div><div class="md">Wo Leitungen liegen, Dosen, Bad, draußen</div></a>
-  <a href="#verbinden"><div class="mt"><span class="i">🔗</span>Verbinden &amp; Klemmen</div><div class="md">Hebelklemme, Aderendhülse, Crimpen, Stecker</div></a>
-  <a href="#schaltungen"><div class="mt"><span class="i">💡</span>Lampe, Steckdose, Schalter</div><div class="md">Anschließen und die Grundschaltungen</div></a>
-  <a href="#kleinspannung"><div class="mt"><span class="i">🔋</span>12 V &amp; Akkus</div><div class="md">Netzteil, Sicherungen, Batterie, LED-Streifen</div></a>
-  <a href="#projekte"><div class="mt"><span class="i">🧰</span>Projekte verkabeln</div><div class="md">Plan, Farben, Beschriften, Stecker, Gehäuse</div></a>
-  <a href="#pruefen"><div class="mt"><span class="i">🔎</span>Prüfen &amp; Fehlersuche</div><div class="md">Vor dem Einschalten, wenn FI oder Sicherung fliegen</div></a>
-  <a href="#faustregeln"><div class="mt"><span class="i">📏</span>Faustregeln</div><div class="md">Alle wichtigen Zahlen auf einer Seite</div></a>
-  <a href="elektronik-theorie.html"><div class="mt"><span class="i">📐</span>Mehr Theorie<span class="bg">optional</span></div><div class="md">Eigenes Modul für alle, die rechnen wollen</div></a>
-</div>
-
-<div class="stop"><b>Dieses Modul ersetzt keine Ausbildung.</b> Es zeigt, wie es richtig geht, und wo die Grenze zum Fachbetrieb liegt.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li><a href="https://www.gesetze-im-internet.de/nav/__13.html">NAV § 13</a> (Niederspannungsanschlussverordnung), DIN VDE 0100-410</li>
+<li>Balkonkraftwerk: Produktnorm DIN VDE V 0126-95, <a href="https://www.vde.com/de/presse/pressemitteilungen/weltweit-erste-produktnorm-fuer-steckersolargeraete">Mitteilung des VDE</a></li>
+<li>Diese Seiten ersetzen keine Ausbildung.</li>
+</ul></div>

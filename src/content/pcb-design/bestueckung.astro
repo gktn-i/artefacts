@@ -1,100 +1,70 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Werte from "../../components/Werte.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, mass, spitze } from "../../lib/schaltzeichen.mjs";
+/* Temperaturprofil: 0 bis 300 s auf 40 bis 340, 0 bis 260 °C auf 200 bis 18 */
+const X = (s) => 40 + s, Y = (t) => 200 - t * 0.7;
+const profil = (pts) => "M" + pts.map(([s, t]) => `${X(s)} ${Y(t).toFixed(1)}`).join("L");
+const bleifrei = [[0, 25], [75, 150], [165, 180], [195, 217], [212, 243], [220, 245], [228, 243], [245, 217], [285, 90]];
 ---
+<div class="kurz"><b>Erst flach, dann hoch: SMD, danach bedrahtete Teile, zuletzt Elkos und Stecker.</b> Baue die Stromversorgung zuerst auf und miss sie, bevor der Rest dazukommt. Ein falscher Regler zerstört sonst alles auf einmal.</div>
 
-<div class="kurz"><b>Eine neue Platine wird nicht eingeschaltet, sondern in Betrieb genommen.</b> Der Unterschied: Strombegrenzung, Baugruppe für Baugruppe, mit Messgerät statt mit Hoffnung. Die ersten fünf Minuten entscheiden, ob man einen Fehler findet oder eine Platine verliert.</div>
-
-<h2>Bestücken in der richtigen Reihenfolge</h2>
+<h2>Reihenfolge</h2>
 <div class="steps">
-  <div class="step"><h4>Flach vor hoch</h4>Erst SMD, dann Durchsteckbauteile, zuletzt hohe Teile wie Elkos und Steckverbinder — sonst liegt die Platine nicht mehr plan auf.</div>
-  <div class="step"><h4>Nur die Spannungsversorgung zuerst</h4>Regler, Kondensatoren, Schutzbeschaltung. Alles andere bleibt vorerst unbestückt.</div>
-  <div class="step"><h4>Versorgung prüfen, bevor der Rest kommt</h4>Ein Regler, der 12 V statt 3,3 V liefert, zerstört sonst jeden Baustein der Platine gleichzeitig.</div>
-  <div class="step"><h4>Controller und Debug-Anschluss</h4>Erst wenn die Versorgung stimmt. Danach prüfen, ob sich der Baustein über SWD meldet → <a href="embedded-firmware.html#debug">Embedded → Debuggen</a>.</div>
-  <div class="step"><h4>Peripherie einzeln</h4>Eine Baugruppe nach der anderen mit jeweils einem kurzen Test. Der Aufwand wirkt übertrieben — bis der erste Fehler in zehn Sekunden statt in drei Stunden gefunden ist.</div>
+<div class="step"><h4>Stromversorgung bestücken</h4>Regler, Kondensatoren, Schutz. Sonst nichts.</div>
+<div class="step"><h4>Spannungen messen</h4>Mit Strombegrenzung einschalten. <a href="#inbetriebnahme">So schaltest du ein</a></div>
+<div class="step"><h4>Mikrocontroller und Programmieranschluss</h4>Meldet er sich über SWD? <a href="embedded-firmware.html#debug">Debuggen</a></div>
+<div class="step"><h4>Den Rest einzeln</h4>Nach jeder Gruppe kurz testen. So kommt ein Fehler immer aus dem letzten Schritt.</div>
 </div>
+<p>Kommt alles auf einmal durch den Reflow-Ofen, geht das so nicht. Dann hilft eine Trennstelle hinter dem Regler, etwa eine Lötbrücke oder ein 0-Ω-Widerstand.</p>
 
-<h2>Lotpaste und Reflow — die Eckwerte</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th data-s="text">Phase</th><th>Temperatur</th><th>Dauer</th><th>Was dabei passiert</th></tr></thead>
-<tbody>
-<tr><td><b>1 · Vorheizen (Ramp)</b></td><td>25 → 150 °C, höchstens 3 K/s</td><td>60–90 s</td><td>Lösungsmittel dampfen aus der Paste ab. Zu schnell erzeugt Spritzer und Lotperlen</td></tr>
-<tr><td><b>2 · Soak</b></td><td>150–180 °C</td><td>60–120 s</td><td>Flussmittel wird aktiv, Temperatur gleicht sich über die Platine an</td></tr>
-<tr><td><b>3 · Peak (Reflow)</b></td><td>bleifrei <b>240–250 °C</b> · bleihaltig <b>205–215 °C</b></td><td>30–60 s über Schmelzpunkt</td><td>Lot wird flüssig, Bauteile ziehen sich mittig (Self-Alignment)</td></tr>
-<tr><td><b>4 · Abkühlen</b></td><td>Peak → unter 100 °C, höchstens 6 K/s</td><td>—</td><td>Schockkühlen macht Lötstellen spröde und verzieht das Board</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Peak-Regel:</b> 20–30 K über dem Schmelzpunkt des Lots, so kurz wie möglich. SAC305 schmilzt bei 217–220 °C, Sn63Pb37 bei 183 °C. Das Datenblatt der Paste schlägt jede Ofenvoreinstellung — vollständiges Profil samt Heizplattenpraxis unter <a href="loeten-referenz.html#heizplatte">Löten → Heizplatte</a> und <a href="loeten-referenz.html#heissluft">Heißluft &amp; Reflow</a>.</div>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th data-s="text">Material</th><th>Kennwert</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>Lotpaste Typ 3</b></td><td>Korngröße 25–45 µm</td><td>Standard bis etwa 0,5 mm Raster</td></tr>
-<tr><td><b>Lotpaste Typ 4</b></td><td>Korngröße 20–38 µm</td><td>Für QFN, 0402 und feinere Raster; teurer und kürzer haltbar</td></tr>
-<tr><td><b>Lagerung</b></td><td>kühl, 0–10 °C</td><td>Vor dem Öffnen <b>verschlossen</b> auf Raumtemperatur bringen (zwei bis vier Stunden), sonst schlägt sich Wasser nieder</td></tr>
-<tr><td><b>Schablonendicke</b></td><td>0,10–0,12 mm</td><td>Dünner nur bei sehr feinem Raster; Öffnungsverhältnis (Fläche zu Wandfläche) über 0,66 halten, sonst bleibt die Paste in der Öffnung</td></tr>
-</tbody>
-</table></div>
+<h2>Paste auftragen</h2>
+<Schaltung breite={360} hoehe={150} titel="Schnitt: Die Schablone liegt auf der Platine, der Rakel schiebt Lotpaste in die Öffnungen über den Lötflächen" teile={[
+  flaeche("gr", 10, 100, 340, 26), flaeche("erf", 60, 94, 40, 6), flaeche("erf", 160, 94, 40, 6), flaeche("erf", 260, 94, 40, 6),
+  flaeche("so", 60, 82, 40, 12), flaeche("so", 160, 82, 40, 12), flaeche("roh", 10, 82, 50, 12), flaeche("roh", 100, 82, 60, 12), flaeche("roh", 200, 82, 60, 12), flaeche("roh", 300, 82, 50, 12),
+  linie("so", "M206 82c0-22 24-22 30-22l12 22z"), linie("w", "M236 58l26 24M262 82l28-60"), linie("acc", "M190 40h-50"), linie("accf", "M130 40l12-6v12z"),
+  wort(300, 34, "Rakel"), wort(10, 74, "Schablone"), wort(180, 144, "Lötfläche, Platine", "m", "l"),
+]}>Ein Zug, flach und mit gleichem Druck. Danach die Schablone gerade nach oben abheben.</Schaltung>
+<Werte werte={[
+  { n: "Schablone", v: "0,10 bis 0,12 mm", h: "dick, aus Edelstahl, 5 bis 20 €" },
+  { n: "Paste bis 0,5 mm Raster", v: "Typ 3", h: "Körner 25 bis 45 µm" },
+  { n: "QFN, 0402, feiner", v: "Typ 4", h: "Körner 20 bis 38 µm, kürzer haltbar" },
+  { n: "Lagern", v: "0 bis 10 °C", h: "vor dem Öffnen verschlossen 2 bis 4 h warm werden lassen" },
+]} />
+<ul>
+<li><b>Kalt geöffnet</b> zieht Paste Wasser aus der Luft und spritzt beim Löten.</li>
+<li><b>Sehr kleine Öffnungen:</b> Fläche geteilt durch Wandfläche soll über 0,66 liegen, sonst bleibt die Paste in der Schablone hängen.</li>
+<li><b>Bleifreier Standard</b> ist SAC305.</li>
+</ul>
 
-<h2>Sichtprüfung vor dem Einschalten</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th data-s="text">Prüfung</th><th>Werkzeug</th><th>Wonach man sucht</th></tr></thead>
-<tbody>
-<tr><td><b>Polarität</b></td><td>Auge, Lupe</td><td>Dioden, Elkos, ICs, Tantalkondensatoren — der häufigste Bestückungsfehler</td></tr>
-<tr><td><b>Lötbrücken</b></td><td>Mikroskop, gegen Licht</td><td>Besonders an feinen Rastern und QFN-Kanten</td></tr>
-<tr><td><b>Kalte Stellen</b></td><td>Mikroskop</td><td>Matte, kugelige Lötstellen ohne Benetzung → <a href="loeten-referenz.html#fehler">Löten → Fehler &amp; Regeln</a></td></tr>
-<tr><td><b>Verrutschte Bauteile</b></td><td>Auge</td><td>Grabsteineffekt bei Passiven, verdrehte ICs</td></tr>
-<tr><td><b>Kurzschluss Versorgung–Masse</b></td><td>Multimeter, Widerstandsmessung</td><td>Unter 1 Ω ist praktisch sicher ein Kurzschluss, unter etwa 10 Ω verdächtig. Der Wert steigt beim Messen langsam an, weil das Messgerät die Abblockkondensatoren erst lädt</td></tr>
-<tr><td><b>Durchgang wichtiger Netze</b></td><td>Durchgangsprüfer</td><td>Masse an allen Massepins, Versorgung an allen Versorgungspins</td></tr>
-</tbody>
-</table></div>
+<h2>Heizen: die Temperaturkurve</h2>
+<Schaltung breite={370} hoehe={250} titel="Reflow-Profil bleifrei: in 75 Sekunden auf 150 Grad, dann 90 Sekunden langsam auf 180 Grad, kurz auf 245 Grad, etwa 50 Sekunden über 217 Grad, danach abkühlen" teile={[
+  flaeche("he", X(195), Y(260), 50, Y(0) - Y(260)), ...[100, 150, 217].map((t) => linie("gd", `M40 ${Y(t)}H345`) + wort(36, Y(t) + 5, String(t), "e", "l")),
+  linie("w", "M40 14V200H350"), linie("hel", profil(bleifrei)), ...[0, 100, 200, 300].map((s) => wort(X(s), 218, String(s), "m", "l")), wort(190, 240, "Sekunden", "m", "l"), wort(48, 24, "°C", "l", "l"),
+  wort(84, 160, "aufheizen"), wort(110, 70, "halten"), wort(X(220), 14, "Spitze", "m"), wort(X(282), 100, "kühlen"), wort(X(190), 44, "Lot flüssig", "e"),
+]}>Beispiel für bleifreie Paste. Das Datenblatt deiner Paste geht immer vor.</Schaltung>
+<Tab min={460} kopf={["Abschnitt", "Temperatur", "Dauer", "Zu viel davon"]} zeilen={[
+  ["Aufheizen", "auf 150 °C, höchstens 3 °C je Sekunde", "60 bis 90 s", "Spritzer, Lotperlen"],
+  ["Halten", "150 bis 180 °C", "60 bis 120 s", "Flussmittel verbraucht"],
+  ["Spitze bleifrei", "240 bis 250 °C, Lot schmilzt bei 217 bis 220 °C", "30 bis 60 s flüssig", "Bauteile und Platine leiden"],
+  ["Spitze mit Blei", "205 bis 215 °C, Lot schmilzt bei 183 °C", "30 bis 60 s flüssig", "wie oben"],
+  ["Abkühlen", "höchstens 6 °C je Sekunde", "bis unter 100 °C", "Risse in Lötstellen und Keramik"],
+]} />
+<p>Praxis dazu: <a href="loeten-referenz.html#heizplatte">Löten auf der Heizplatte</a>, <a href="loeten-referenz.html#heissluft">Heißluft und Reflow</a>.</p>
 
-<h2>Erstinbetriebnahme</h2>
-<div class="steps">
-  <div class="step"><h4>1 · Netzteil vorbereiten</h4>Spannung im Leerlauf einstellen, Strombegrenzung knapp über die Erwartung setzen — bei einer kleinen Baugruppe 50–150 mA. <b>Danach</b> anschließen.</div>
-  <div class="step"><h4>2 · Stromaufnahme beobachten</h4>Geht das Netzteil sofort in die Begrenzung, liegt ein Kurzschluss vor: abschalten, suchen.</div>
-  <div class="step"><h4>3 · Spannungen messen</h4>An jedem Prüfpunkt gegen Masse. Stimmen alle Werte — auch die, die man nicht erwartet hat?</div>
-  <div class="step"><h4>4 · Temperatur prüfen</h4>Vorsichtig mit dem Finger oder mit der Wärmebildkamera. Ein heißes Bauteil zeigt den Fehler direkt an.</div>
-  <div class="step"><h4>5 · Rippel ansehen</h4>Oszilloskop, AC-Kopplung, direkt am Versorgungspin. Ein Schaltregler mit 200 mV Rippel ist ein Problem, das später schwer zu finden ist.</div>
-  <div class="step"><h4>6 · Erst dann Signale und Firmware</h4>Takt vorhanden? Reset auf dem inaktiven Pegel (bei nRST: High)? Meldet sich die Debug-Schnittstelle? Danach flashen.</div>
-</div>
-<div class="stop"><b>Rauchentwicklung ist ein Diagnosewerkzeug, aber ein teures.</b> Wer ohne Strombegrenzung einschaltet, verliert bei einem Bestückungsfehler oft die ganze Baugruppe — und mit ihr die Information, welcher Fehler ursprünglich vorlag.</div>
+<h2>Nach dem Löten ansehen</h2>
+<Tab min={400} kopf={["Prüfen", "Womit", "Wonach"]} zeilen={[
+  ["Polung", "Lupe", "Dioden, Elkos, Tantal, Chips. Häufigster Fehler"],
+  ["Lötbrücken", "Mikroskop", "Zwischen feinen Beinchen und am Rand von QFN"],
+  ["Kalte Lötstellen", "Mikroskop", 'Lot sitzt als Kugel auf, statt flach anzuliegen. <a href="loeten-referenz.html#fehler">Lötfehler erkennen</a>'],
+  ["Aufgerichtete Teile", "Auge", "Kleine Teile stehen hochkant (Grabstein), Chips liegen schief"],
+  ["Durchgang", "Multimeter", "Masse und Versorgung an jedem passenden Pin"],
+]} />
 
-<h2>Fehlersuche auf einer neuen Platine</h2>
-<div class="tbl-wrap"><table style="min-width:920px">
-<thead><tr><th data-s="text">Symptom</th><th>Wahrscheinliche Ursachen</th><th>Vorgehen</th></tr></thead>
-<tbody>
-<tr><td><b>Sofortiger Kurzschluss</b></td><td>Lötbrücke, verpolter Elko, falsch bestücktes Bauteil, Kupferrest am Rand</td><td>Widerstand Versorgung–Masse messen, Baugruppen auftrennen, Wärmebild bei kleiner Spannung</td></tr>
-<tr><td><b>Regler liefert keine Spannung</b></td><td>Enable-Pin offen, fehlender Kondensator, falsche Rückkopplungswiderstände, Baustein verdreht</td><td>Eingangsspannung prüfen, Enable messen, mit der Referenzschaltung im Datenblatt vergleichen</td></tr>
-<tr><td><b>Controller meldet sich nicht</b></td><td>Kein Takt, Reset hängt, Boot-Pins falsch, Versorgungspin nicht angeschlossen, SWD-Pins umkonfiguriert</td><td>Alle Versorgungspins messen, Reset-Pegel prüfen, Quarz am Oszilloskop ansehen</td></tr>
-<tr><td><b>Funktioniert nur manchmal</b></td><td>Kalte Lötstelle, Haarriss, fehlender Pull-Widerstand, Versorgungseinbruch</td><td>Vorsichtig biegen und dabei messen, Versorgung im Betrieb am Oszilloskop beobachten</td></tr>
-<tr><td><b>Bus antwortet nicht</b></td><td>Adressfehler, fehlende Pull-ups, SPI-Modus falsch, Leitungen vertauscht</td><td>Logikanalysator anschließen → <a href="elektronik-grundlagen.html#protokolle">Bussysteme</a></td></tr>
-<tr><td><b>Störungen im Analogteil</b></td><td>Schaltregler-Einkopplung, Masseschleife, fehlende Abblockung</td><td>Spektrum ansehen: Spitzen bei der Schaltfrequenz zeigen die Quelle → <a href="#layout">Layout-Regeln</a></td></tr>
-</tbody>
-</table></div>
-
-<h2>Nacharbeit und zweite Runde</h2>
-<div class="gb">
-  <div class="gb-col good"><h4>Erlaubte Korrekturen am Prototyp</h4><ul>
-    <li><b>Fädeldraht:</b> lackisolierter Draht 0,1–0,2 mm, mit Heißkleber oder Lack gegen Abreißen fixieren</li>
-    <li><b>Leiterbahn auftrennen:</b> zweimal mit dem Skalpell einritzen, Stück abheben, mit dem Durchgangsprüfer kontrollieren</li>
-    <li><b>Bauteil huckepack:</b> zusätzlicher Widerstand oder Kondensator direkt auf ein bestehendes Bauteil — sieht schlecht aus, ist für einen Prototyp in Ordnung</li>
-    <li><b>Jede Änderung sofort in den Schaltplan</b> eintragen, mit Foto</li>
-  </ul></div>
-  <div class="gb-col bad"><h4>Was die zweite Runde ruiniert</h4><ul>
-    <li>Änderungen nur auf der Platine, nicht im Projekt — die nächste Fertigung übernimmt den alten Fehler</li>
-    <li>Korrekturen einzeln über Wochen ins Layout tragen: dabei geht etwas verloren</li>
-    <li>Keine sichtbare Versionsnummer auf der Platine — zwei Stände werden sicher verwechselt</li>
-    <li>Den Prototyp wegwerfen, statt ihn beschriftet als Referenz zu behalten</li>
-    <li>Nur Fehler sammeln: auch notieren, was zu eng saß, welcher Prüfpunkt fehlte, welches Bauteil nicht lieferbar war</li>
-  </ul></div>
-</div>
-
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li>IPC-A-610 — Abnahmekriterien für elektronische Baugruppen; die Bildreferenz für gute und schlechte Lötstellen.</li>
-    <li>IPC-7711/7721 — Nacharbeit und Reparatur von Leiterplatten (Fädeldrähte, Padreparatur).</li>
-    <li>IPC/JEDEC J-STD-020 — Reflow-Profil und zulässige Höchsttemperaturen für Bauteile; IPC J-STD-005 für die Korngrößen der Lotpaste.</li>
-    <li>Löttechnik, Profile und Fehlerbilder: <a href="loeten-referenz.html#smd">Löten → SMD</a> und <a href="loeten-referenz.html#fehler">Fehler &amp; Regeln</a>.</li>
-    <li>Messgerätebedienung und systematische Fehlersuche: <a href="messen-fehlersuche.html#fehlersuche">Fehlersuche</a>.</li>
-  </ul>
-</div>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>IPC/JEDEC J-STD-020 (Profil und Höchstwerte), IPC J-STD-005 (Lotpaste), IPC-7525 (Schablonen)</li>
+<li>IPC-A-610 (gute und schlechte Lötstellen)</li>
+</ul></div>

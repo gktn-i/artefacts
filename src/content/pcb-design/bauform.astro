@@ -1,87 +1,55 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, punkt, mass } from "../../lib/schaltzeichen.mjs";
+/* Bauformen im gleichen Maßstab: 14 px je mm */
+const M = 14;
+const teil = (x, y, l, b) => flaeche("roh", x, y, l * M, b * M, 1) + flaeche("sof", x, y, l * M * 0.2, b * M) + flaeche("sof", x + l * M * 0.8, y, l * M * 0.2, b * M);
 ---
+<div class="kurz"><b>Von Hand löten: 0805 und SOIC.</b> Mit Schablone und Lotpaste geht 0603, mit Heißluft auch QFN. BGA und 0201 kann nur die Maschine. Das entscheidest du beim Bauteilkauf, nicht erst beim Löten.</div>
 
-<div class="kurz"><b>Die Bauform entscheidet, ob man die Platine selbst bestücken kann.</b> 0805 und SOIC gehen mit Lötkolben und ruhiger Hand; 0402 und QFN brauchen Schablone, Lotpaste und Heißluft oder Reflow. Diese Entscheidung fällt beim Bauteilkauf, nicht beim Löten.</div>
+<h2>Widerstände und Kondensatoren</h2>
+<Schaltung breite={360} hoehe={250} titel="Bauformen im gleichen Maßstab: 2512 ist 6,3 mal 3,2 Millimeter groß, 1206 3,2 mal 1,6, 0805 2,0 mal 1,25, 0603 1,6 mal 0,8, 0402 1,0 mal 0,5 und 0201 0,6 mal 0,3" teile={[
+  teil(20, 20, 6.3, 3.2), wort(64, 84, "2512", "m"), wort(64, 101, "6,3 × 3,2", "m", "l"),
+  teil(155, 42, 3.2, 1.6), wort(177, 84, "1206", "m"), wort(177, 101, "3,2 × 1,6", "m", "l"),
+  teil(270, 47, 2, 1.25), wort(284, 84, "0805", "m"), wort(284, 101, "2,0 × 1,25", "m", "l"),
+  teil(53, 145, 1.6, 0.8), wort(64, 176, "0603", "m"), wort(64, 193, "1,6 × 0,8", "m", "l"),
+  teil(170, 149, 1, 0.5), wort(177, 176, "0402", "m"), wort(177, 193, "1,0 × 0,5", "m", "l"),
+  teil(280, 152, 0.6, 0.3), wort(284, 176, "0201", "m"), wort(284, 193, "0,6 × 0,3", "m", "l"),
+  mass(110, 250, 220, "10 mm"),
+]}>Alle im gleichen Maßstab, Maße in mm. Die Namen kommen aus dem Zollmaß: 0805 heißt 0,08 × 0,05 Zoll.</Schaltung>
+<Tab min={440} kopf={["Bauform", "Leistung", "Von Hand", "Gut für"]} zeilen={[
+  ["2512", "1 W", "sehr gut", "Leistung, Strommessung (Shunt)"],
+  ["1206", "0,25 W", "sehr gut", "Höhere Spannung"],
+  ["0805", "0,125 W", "gut", "Prototypen"],
+  ["0603", "0,1 W", "machbar", "Standard in fertigen Geräten"],
+  ["0402", "0,063 W", "schwierig, Mikroskop", "Wenig Platz, Abblockkondensatoren"],
+  ["0201 und kleiner", "0,05 W", "nein", "Maschine"],
+]} />
 
-<h2>Passive Bauformen</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th data-s="text">Bauform</th><th>Maße (mm)</th><th>Belastbarkeit</th><th>Handlötbar</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>2512</b></td><td>6,3 × 3,2</td><td>1 W</td><td>sehr gut</td><td>Leistungswiderstände, Shunts</td></tr>
-<tr><td><b>1206</b></td><td>3,2 × 1,6</td><td>0,25 W</td><td>sehr gut</td><td>Höhere Spannungsfestigkeit als kleinere Bauformen</td></tr>
-<tr><td><b>0805</b></td><td>2,0 × 1,25</td><td>0,125 W</td><td>gut</td><td>Der Einstiegskompromiss; für Prototypen ideal</td></tr>
-<tr><td><b>0603</b></td><td>1,6 × 0,8</td><td>0,1 W</td><td>machbar</td><td>Der heutige Standard in Serienprodukten</td></tr>
-<tr><td><b>0402</b></td><td>1,0 × 0,5</td><td>0,063 W</td><td>schwierig</td><td>Nur mit Mikroskop und Pinzette; sehr enge Toleranzen</td></tr>
-<tr><td><b>0201 und kleiner</b></td><td>0,6 × 0,3</td><td>0,05 W</td><td>nein</td><td>Nur maschinell</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Praxisregel:</b> 0805 für Handbestückung, 0603 sobald eine Schablone im Spiel ist; 0402 nur bei echtem Platzmangel. Ausnahme Abblockkondensatoren: kleinere Bauform = weniger Eigeninduktivität, elektrisch besser.</div>
+<h2>Chips und Transistoren</h2>
+<Schaltung breite={360} hoehe={150} titel="Seitenansicht: SOIC mit seitlichen Beinchen, QFN mit Flächen unter dem Gehäuse und Kühlfläche in der Mitte, BGA mit Lotkugeln" teile={[
+  linie("grl", "M10 86H350"),
+  flaeche("roh", 35, 50, 60, 24, 2), linie("sol", "M35 62h-8v20h-10M95 62h8v20h10"), wort(65, 110, "SOIC, TSSOP,", "m"), wort(65, 128, "LQFP", "m"),
+  flaeche("roh", 150, 56, 64, 24, 2), flaeche("sof", 150, 79, 10, 5), flaeche("sof", 204, 79, 10, 5), flaeche("sof", 168, 79, 28, 5), wort(182, 110, "QFN, DFN", "m"),
+  flaeche("roh", 262, 50, 70, 24, 2), ...[270, 283, 297, 311, 324].map((x) => punkt("sof", x, 79, 5)), wort(297, 110, "BGA", "m"),
+  wort(65, 34, "Beinchen außen", "m", "l"), wort(182, 34, "Flächen unten", "m", "l"), wort(297, 34, "Kugeln unten", "m", "l"),
+]}>Was du nicht siehst, kannst du nicht mit dem Kolben löten und nicht mit dem Auge prüfen.</Schaltung>
+<Tab min={480} kopf={["Gehäuse", "Beinabstand", "Von Hand", "Typisch"]} zeilen={[
+  ["SOT-23", "0,95 mm", "gut", "Transistoren, kleine Regler, 3 bis 6 Pins"],
+  ["SOIC", "1,27 mm", "sehr gut", "Operationsverstärker, Logik, Speicher"],
+  ["TSSOP", "0,65 mm", "gut", "Wie SOIC, kleiner"],
+  ["LQFP", "0,5 bis 0,8 mm", "machbar mit Flussmittel und Litze", "Mikrocontroller, 32 bis 208 Pins"],
+  ["QFN, DFN", "0,4 bis 0,65 mm", "nur Heißluft oder Reflow", "Regler, Funk, 6 bis 68 Pins"],
+  ["BGA", "0,4 bis 1,0 mm", "nein", "Große Prozessoren. Braucht Reflow und meist vier Lagen"],
+  ["TO-220, TO-263 (D²PAK)", "2,54 mm", "sehr gut", "Leistungsteile mit Kühlfahne"],
+  ["SOD-123, SMA, SMB", "zwei Anschlüsse", "gut", "Dioden, in dieser Reihenfolge belastbarer"],
+]} />
+<div class="warn"><b>QFN hat unten eine Kühlfläche, meist an Masse.</b> Sie braucht mehrere Vias, sonst überhitzt der Chip. Die Paste darauf in kleine Felder teilen, etwa 50 bis 70 % der Fläche. Sonst schwimmt der Chip beim Löten auf.</div>
 
-<h2>Halbleitergehäuse</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th data-s="text">Gehäuse</th><th>Pins</th><th>Rastermaß</th><th>Handlötbar</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>SOT-23</b></td><td>3–6</td><td>0,95 mm</td><td>gut</td><td>Transistoren, kleine Regler, Referenzen</td></tr>
-<tr><td><b>SOIC / SO</b></td><td>8–28</td><td>1,27 mm</td><td>sehr gut</td><td>Operationsverstärker, Logik, Speicher. Die gutmütigste SMD-Bauform</td></tr>
-<tr><td><b>TSSOP</b></td><td>8–56</td><td>0,65 mm</td><td>gut</td><td>Kompakter Nachfolger von SOIC</td></tr>
-<tr><td><b>LQFP</b></td><td>32–208</td><td>0,5–0,8 mm</td><td>machbar</td><td>Der Standard bei Mikrocontrollern. Mit Flussmittel und Abziehlitze gut beherrschbar</td></tr>
-<tr><td><b>QFN / DFN</b></td><td>6–68</td><td>0,4–0,65 mm</td><td>nur mit Heißluft oder Reflow</td><td>Keine sichtbaren Beinchen, Kühlpad unter dem Gehäuse. Kompakt und elektrisch gut, aber nicht nacharbeitbar ohne Werkzeug</td></tr>
-<tr><td><b>BGA</b></td><td>36–2000+</td><td>0,4–1,0 mm</td><td>nein</td><td>Braucht Reflow, meist vier Lagen und Vias-in-Pad. Nacharbeit nur mit Reballing</td></tr>
-<tr><td><b>TO-220 / TO-263 (D²PAK)</b></td><td>3</td><td>—</td><td>sehr gut</td><td>Leistungshalbleiter, mit Kühlfahne</td></tr>
-<tr><td><b>SOD-123 / SMA / SMB</b></td><td>2</td><td>—</td><td>gut</td><td>Dioden in aufsteigender Belastbarkeit</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Das Kühlpad unter QFN- und DFN-Gehäusen ist meist elektrisch mit Masse verbunden</b> — und thermisch zwingend anzubinden. Ohne mehrere Vias unter dem Pad überhitzt der Baustein bei Nennlast. Gleichzeitig darf die Pastenmaske über dem Pad nicht vollflächig sein, sonst schwimmt das Bauteil beim Reflow auf. Übliche Lösung: mehrere kleinere Öffnungen mit etwa 50–70 % Flächendeckung.</div>
-
-<h2>Footprints prüfen</h2>
-<div class="steps">
-  <div class="step"><h4>Maßzeichnung im Datenblatt aufschlagen</h4>Nicht die Beispielabbildung, sondern die bemaßte Zeichnung mit den Toleranzen.</div>
-  <div class="step"><h4>Pad-Abstände nachmessen</h4>Im Footprinteditor mit dem Messwerkzeug. Rastermaß und Gesamtbreite vergleichen.</div>
-  <div class="step"><h4>Pin 1 identifizieren</h4>Der häufigste teure Fehler. Die Markierung im Bestückungsdruck muss mit der im Datenblatt übereinstimmen — und beide mit der Realität am Bauteil.</div>
-  <div class="step"><h4>Pad-Größe beurteilen</h4>IPC-7351 unterscheidet drei Dichteklassen: Most (viel Platz, gut lötbar), Nominal, Least (dicht gepackt). Für Handbestückung die großzügigere Variante wählen.</div>
-  <div class="step"><h4>Bestückungsdruck prüfen</h4>Umriss außerhalb der Pads, Pin-1-Markierung sichtbar, Bezeichner lesbar und nach dem Bestücken nicht verdeckt.</div>
-  <div class="step"><h4>3D-Ansicht kontrollieren</h4>Ragt das Bauteil über den Platinenrand? Kollidiert es mit einem Nachbarn oder dem Gehäuse? Die Prüfung dauert Sekunden.</div>
-</div>
-
-<h2>Durchsteckmontage — wann sie noch sinnvoll ist</h2>
-<div class="gb">
-  <div class="gb-col good"><h4>Weiterhin sinnvoll bei</h4><ul>
-    <li>Steckverbindern, die mechanisch belastet werden</li>
-    <li>Bauteilen, die Zug- oder Steckkräfte aufnehmen</li>
-    <li>Großen Elkos und Übertragern</li>
-    <li>Prototypen mit häufigem Bauteiltausch</li>
-    <li>Alles, was auf einem Steckbrett vorprobiert wird</li>
-  </ul></div>
-  <div class="gb-col bad"><h4>Nachteile</h4><ul>
-    <li>Längere Anschlussbeine bedeuten mehr Induktivität — bei HF unbrauchbar</li>
-    <li>Bohrungen unterbrechen Masseflächen auf allen Lagen</li>
-    <li>Teurer in der maschinellen Fertigung</li>
-    <li>Beidseitige Bestückung praktisch ausgeschlossen</li>
-  </ul></div>
-</div>
-
-<h2>Steckverbinder auswählen</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th>Typ</th><th>Raster</th><th>Strom</th><th>Einsatz</th></tr></thead>
-<tbody>
-<tr><td><b>Stiftleiste 2,54 mm</b></td><td>2,54 mm</td><td>bis 3 A</td><td>Prototypen, Erweiterungen, Jumper. Nicht rüttelfest ohne Verriegelung</td></tr>
-<tr><td><b>JST-XH / -PH</b></td><td>2,5 / 2,0 mm</td><td>2–3 A</td><td>Verriegelt, verpolsicher; der Standard für interne Verbindungen</td></tr>
-<tr><td><b>Molex Micro-Fit</b></td><td>3,0 mm</td><td>bis 8,5 A</td><td>Leistungsverbindungen, verriegelt</td></tr>
-<tr><td><b>Schraubklemme</b></td><td>3,5 / 5,08 mm</td><td>bis 16 A</td><td>Feldverdrahtung, Anschluss durch den Anwender</td></tr>
-<tr><td><b>Federkraftklemme</b></td><td>3,5 / 5,0 mm</td><td>bis 10 A</td><td>Werkzeuglos, rüttelfest — im Feld die bessere Wahl</td></tr>
-<tr><td><b>FFC/FPC</b></td><td>0,5 / 1,0 mm</td><td>&lt; 0,5 A</td><td>Displays, Kameras. Sehr flach, aber empfindlich</td></tr>
-<tr><td><b>USB-C</b></td><td>—</td><td>bis 5 A</td><td>Mechanisch stark belastet — Typen mit Durchsteck-Verankerung wählen</td></tr>
-</tbody>
-</table></div>
-<p class="note"><b>Verpolsicherheit einplanen:</b> Was sich falsch stecken lässt, wird falsch gesteckt. Codierte Gehäuse, je Funktion eine andere Polzahl, Verpolschutz in der Schaltung.</p>
-
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li>IPC-7351B — Generic Requirements for Surface Mount Design and Land Pattern Standard, mit den drei Dichteklassen.</li>
-    <li>IPC-7093 — Design and Assembly Process Implementation for Bottom Termination Components (QFN, DFN).</li>
-    <li>JEDEC-Gehäusekennungen (MO-Serie) — die verbindlichen Maßangaben, auf die Datenblätter verweisen.</li>
-    <li>Löttechnik zu den einzelnen Bauformen: <a href="loeten-referenz.html#smd">Löten → SMD löten</a> und <a href="loeten-referenz.html#bauteile">Bauteile</a>.</li>
-  </ul>
-</div>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>IPC-7093 (QFN und DFN), JEDEC MO-Serie (Gehäusemaße)</li>
+<li>Löten: <a href="loeten-referenz.html#smd">SMD löten</a> und <a href="loeten-referenz.html#bauteile">Bauteile löten</a></li>
+</ul></div>

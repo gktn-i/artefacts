@@ -1,0 +1,26 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, punkt, mass } from "../../lib/schaltzeichen.mjs";
+---
+<div class="kurz"><b>Vergleiche drei Dinge mit dem Datenblatt: Abstand der Beinchen, Breite über alles und Pin 1.</b> Das dauert fünf Minuten je Bauteil und verhindert den häufigsten teuren Fehler. Auch mitgelieferte Footprints prüfen.</div>
+
+<Schaltung breite={340} hoehe={230} titel="Draufsicht eines Chips mit acht Pins: Pin 1 mit Punkt markiert, Maß e ist der Abstand zweier Beinchen, Maß E die Gesamtbreite über die Beinchen" teile={[
+  flaeche("roh", 120, 40, 100, 130, 4), punkt("accf", 136, 56, 5),
+  ...[0, 1, 2, 3].map((i) => flaeche("so", 88, 48 + i * 32, 32, 18, 2) + flaeche("so", 220, 48 + i * 32, 32, 18, 2)),
+  wort(80, 62, "1", "e"), wort(80, 158, "4", "e"), wort(262, 158, "5"), wort(262, 62, "8"),
+  linie("wt", "M40 57h14M40 89h14M47 57v32"), wort(36, 78, "e", "e"), mass(88, 252, 192, "E"), wort(170, 24, "Blick von oben", "m", "l"),
+]}>Pin 1 sitzt am Punkt, gezählt wird gegen den Uhrzeigersinn.</Schaltung>
+<div class="steps">
+<div class="step"><h4>Maßzeichnung im Datenblatt öffnen</h4>Die mit Maßen und Toleranzen, nicht das Bild vorn.</div>
+<div class="step"><h4>Beinabstand und Breite nachmessen</h4>Im Footprint-Editor mit dem Messwerkzeug.</div>
+<div class="step"><h4>Pin 1 vergleichen</h4>Datenblatt, Aufdruck auf der Platine und echtes Bauteil. Achte darauf, ob die Zeichnung von oben oder unten zeigt.</div>
+<div class="step"><h4>Große Lötflächen wählen</h4>IPC-7351 kennt drei Größen: Most, Nominal, Least. Für Handlöten „Most“.</div>
+<div class="step"><h4>Aufdruck und 3D-Ansicht ansehen</h4>Umriss neben den Lötflächen, Kürzel nach dem Bestücken lesbar, nichts stößt an.</div>
+</div>
+<div class="tip"><b>Sicher gehen:</b> Layout im Maßstab 1:1 ausdrucken und das echte Bauteil darauflegen.</div>
+
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>IPC-7351B (Lötflächen für SMD), JEDEC MO-Serie (Gehäusemaße)</li>
+</ul></div>

@@ -1,105 +1,51 @@
 ---
 import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, kasten, sicherung, schalter, text, leitung } from "../../lib/schaltzeichen.mjs";
+/* Abgang vom Verteiler: Sicherung, Kabel, Verbraucher */
+const abgang = (y, a, mm, name) => linie("aR", `M168 ${y}H182M232 ${y}H282`) + sicherung(182, y, "r") + text(207, y - 13, a, "m") + text(258, y + 20, mm, "m", true) + kasten(282, y - 20, 78, 40, name);
 ---
+<div class="kurz"><b>Die Sicherung sitzt direkt am Pluspol der Quelle, höchstens etwa 20 cm davor.</b> 12 V sind im Trockenen für dich ungefährlich, fürs Kabel nicht: Ein Akku liefert im Kurzschluss Hunderte bis Tausende Ampere. Für dieselbe Leistung fließt zwanzigmal so viel Strom wie bei 230 V.</div>
 
-<div class="kurz"><b>12 V sind für dich in trockener Umgebung ungefährlich, für Kabel nicht.</b> Für dieselbe Leistung fließt zwanzigmal so viel Strom wie bei 230 V. Ein Akku liefert im Kurzschluss Hunderte bis Tausende Ampere. Deshalb: Sicherung direkt an die Quelle, Kabel dick genug.</div>
+<h2>So wird abgesichert</h2>
+<Schaltung breite={370} hoehe={270} titel="12-Volt-Anlage: Akku, Hauptsicherung am Pluspol, Schalter, Verteiler mit einer Sicherung je Abgang, gemeinsame Minusleitung zurück" teile={[
+  kasten(6, 60, 60, 80, "Akku", "12 V"), wort(54, 78, "+", "m"), wort(54, 134, "−", "m"), linie("aR", "M36 60V40H50"), sicherung(50, 40, "r"), linie("aR", "M100 40H104"), schalter(104, 40, "r"), linie("aR", "M154 40H160"),
+  flaeche("sf", 158, 20, 12, 190, 3), abgang(40, "10 A", "1,5", "Pumpe 8 A"), abgang(110, "5 A", "0,75", "LED 3 A"), abgang(180, "3 A", "0,5", "USB 2 A"),
+  linie("aS", "M36 140V240H368V40H360M368 110H360M368 180H360"), wort(66, 20, "Hauptsicherung", "m"), wort(122, 66, "Schalter", "m"), wort(205, 258, "Minus: gemeinsame Schiene", "m"),
+]}>Zahlen unter dem Kabel: Querschnitt in mm². Jeder Abgang hat eine eigene Sicherung.</Schaltung>
+<ul>
+<li><b>Größe:</b> 1,25- bis 1,5-mal der Betriebsstrom, aber nie mehr, als das dünnste Kabel dahinter trägt. <a href="#querschnitt">Kabel berechnen</a></li>
+<li><b>Für Gleichstrom:</b> DC und die Spannung müssen auf der Sicherung stehen.</li>
+<li><b>Große Lithium-Akkus</b> brauchen Sicherungen mit hohem Schaltvermögen, etwa Klasse T. Normale können den Kurzschluss nicht sicher trennen.</li>
+</ul>
 
 <h2>Welche Spannung</h2>
-<div class="tbl-wrap"><table style="min-width:560px">
-<thead><tr><th data-s="num">Spannung</th><th>Typisch für</th></tr></thead>
-<tbody>
-<tr><td><b>5 V</b></td><td>USB, Mikrocontroller, Sensoren</td></tr>
-<tr><td><b>12 V</b></td><td>LED-Streifen, Auto, Wohnmobil, Pumpen</td></tr>
-<tr><td><b>24 V</b></td><td>Steuerungen, 3D-Drucker, lange LED-Strecken. Halber Strom gegenüber 12 V</td></tr>
-<tr><td><b>48 V</b></td><td>E-Bike, Batteriespeicher, PoE. Geladen fast 60 V, braucht Berührungsschutz</td></tr>
-</tbody>
-</table></div>
+<Balken titel="Strom für 120 W, also wie dick das Kabel sein muss" werte={[
+  { n: "5 V: USB, Mikrocontroller", v: 24, t: "24 A", f: "rot" },
+  { n: "12 V: Auto, LED, Pumpen", v: 10, t: "10 A", f: "sonne" },
+  { n: "24 V: Steuerung, 3D-Drucker", v: 5, t: "5 A", f: "gruen" },
+  { n: "48 V: E-Bike, Speicher, PoE", v: 2.5, t: "2,5 A", f: "gruen" },
+]} hinweis="Für lange Wege lieber 24 V. 48-V-Akkus haben voll fast 60 V, dort Kontakte gegen Berühren schützen." />
 
-<h2>Netzteil</h2>
+<h2>Netzteil wählen</h2>
 <ul>
-  <li><b>Geprüft kaufen:</b> mit Prüfzeichen (GS, VDE, ENEC) und von einem Händler in der EU. Billige Netzteile sparen an der Trennung zu 230 V.</li>
-  <li><b>20 bis 30 % Reserve</b> über der Summe aller Verbraucher.</li>
-  <li><b>Konstantspannung</b> für LED-Streifen und Elektronik, Konstantstrom nur für einzelne Power-LEDs.</li>
-  <li><b>Offene Einbaunetzteile</b> mit 230-V-Schraubklemmen nur im geschlossenen Gehäuse. Einfacher: Stecker- oder Hutschienennetzteil.</li>
+<li><b>20 bis 30 % mehr Leistung</b> als alle Verbraucher zusammen.</li>
+<li><b>Geprüft kaufen:</b> GS, VDE oder ENEC, Händler in der EU. Billige Netzteile sparen an der Trennung zu 230 V, das ist lebensgefährlich.</li>
+<li><b>Konstantspannung</b> für LED-Streifen und Elektronik, Konstantstrom nur für einzelne Leistungs-LEDs.</li>
+<li><b>Steckernetzteil bevorzugen.</b> Netzteile mit offenen 230-V-Klemmen gehören in ein geschlossenes Gehäuse.</li>
 </ul>
-
-<h2>Sicherungen richtig setzen</h2>
-<svg class="dg l" viewBox="0 0 680 226" role="img" aria-label="12-Volt-System: Akku, Hauptsicherung direkt am Pluspol, Hauptschalter, Sicherungsverteiler mit einer Sicherung je Abgang, passend zum jeweiligen Querschnitt, Minus auf einer gemeinsamen Schiene">
-  <rect class="box" x="20" y="66" width="90" height="90" rx="6" style="stroke:var(--text)" />
-  <text class="lblb" x="65" y="108" text-anchor="middle">Akku</text>
-  <text class="lbl" x="65" y="124" text-anchor="middle">12 V</text>
-  <text class="lbad" x="98" y="84" text-anchor="middle">+</text>
-  <text class="lbl" x="98" y="146" text-anchor="middle">−</text>
-  <path class="aR" d="M110,80 H140 M170,80 H200 M240,80 H280" />
-  <rect class="badz" x="140" y="70" width="30" height="20" rx="3" /><path class="w" d="M140,80 H170" />
-  <circle class="f" cx="204" cy="80" r="3" /><path class="w" d="M204,80 L234,66" /><circle class="f" cx="240" cy="80" r="3" />
-  <text class="lbad" x="155" y="58" text-anchor="middle">Hauptsicherung</text>
-  <text class="lbl" x="155" y="108" text-anchor="middle">direkt am</text>
-  <text class="lbl" x="155" y="120" text-anchor="middle">Pluspol</text>
-  <text class="lbl" x="220" y="108" text-anchor="middle">Schalter</text>
-  <rect class="sf" x="280" y="34" width="22" height="150" rx="3" />
-  <text class="lsm" x="291" y="28" text-anchor="middle">Verteiler</text>
-  <path class="aR" d="M302,50 H330 M360,50 H560 M302,105 H330 M360,105 H560 M302,160 H330 M360,160 H560" />
-  <rect class="badz" x="330" y="42" width="30" height="16" rx="3" /><path class="w" d="M330,50 H360" />
-  <rect class="badz" x="330" y="97" width="30" height="16" rx="3" /><path class="w" d="M330,105 H360" />
-  <rect class="badz" x="330" y="152" width="30" height="16" rx="3" /><path class="w" d="M330,160 H360" />
-  <text class="lbl" x="460" y="42" text-anchor="middle">1,5 mm² · Sicherung 10 A</text>
-  <text class="lbl" x="460" y="97" text-anchor="middle">0,75 mm² · Sicherung 5 A</text>
-  <text class="lbl" x="460" y="152" text-anchor="middle">0,5 mm² · Sicherung 3 A</text>
-  <rect class="box" x="560" y="36" width="90" height="28" rx="4" /><text class="lbl" x="605" y="54" text-anchor="middle">Pumpe 8 A</text>
-  <rect class="box" x="560" y="91" width="90" height="28" rx="4" /><text class="lbl" x="605" y="109" text-anchor="middle">LED 3 A</text>
-  <rect class="box" x="560" y="146" width="90" height="28" rx="4" /><text class="lbl" x="605" y="164" text-anchor="middle">USB 2 A</text>
-  <path class="aS" d="M110,142 H124 V212 H666 V50 H650 M666,105 H650 M666,160 H650" />
-  <text class="lbl" x="400" y="206" text-anchor="middle">Minus: gemeinsame Schiene oder Masse</text>
-</svg>
-<ul class="chk">
-  <li><b>Hauptsicherung direkt am Pluspol,</b> höchstens etwa 20 cm Kabel davor.</li>
-  <li><b>Jeder Abgang eine eigene Sicherung,</b> passend zum dünnsten Kabel dahinter.</li>
-  <li><b>Wert:</b> etwa 1,25 bis 1,5 × Betriebsstrom, aber nie mehr, als das Kabel trägt.</li>
-  <li><b>Für Gleichstrom gemacht:</b> DC muss auf der Sicherung stehen. Große Lithium-Akkus brauchen Sicherungen mit hohem Schaltvermögen.</li>
-</ul>
-
-<h2>Akkus</h2>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Typ</th><th>Worauf achten</th></tr></thead>
-<tbody>
-<tr><td><b>Blei, AGM</b> 12 V</td><td>Nicht tief entladen. Beim Laden entsteht Knallgas: lüften</td></tr>
-<tr><td><b>LiFePO4</b> 12,8 V</td><td>Sehr hohe Kurzschlussströme. Mit BMS, unter 0 °C nicht laden</td></tr>
-<tr><td><b>Li-Ion, LiPo</b> 3,7 V je Zelle</td><td>Brandgefahr. Nie beschädigt oder aufgebläht laden, nicht unbeaufsichtigt</td></tr>
-</tbody>
-</table></div>
-<div class="steps">
-  <div class="step"><h4>Ringe und Uhr ab</h4>Isoliertes Werkzeug, Kappe auf den Pol, an dem du nicht arbeitest.</div>
-  <div class="step"><h4>Minus zuerst ab, zuletzt dran</h4>Im Auto ist die Karosserie Minus. So gibt ein abrutschender Schlüssel am Pluspol keinen Kurzschluss.</div>
-  <div class="step"><h4>Ladegerät passend zum Akku</h4>Blei, LiFePO4 und Li-Ion brauchen verschiedene Ladegeräte.</div>
-</div>
 
 <h2>LED-Streifen</h2>
-<svg class="dg l" viewBox="0 0 660 150" role="img" aria-label="Zwei LED-Streifen: einseitig eingespeist wird der Streifen zum Ende hin dunkler, beidseitig eingespeist bleibt er gleichmäßig hell">
-  <defs>
-    <linearGradient id="et-led-fade" x1="0" x2="1" y1="0" y2="0">
-      <stop offset="0" style="stop-color:var(--mid);stop-opacity:1" />
-      <stop offset="1" style="stop-color:var(--mid);stop-opacity:.2" />
-    </linearGradient>
-  </defs>
-  <rect class="box" x="10" y="24" width="60" height="32" rx="4" style="stroke:var(--text)" /><text class="lsm" x="40" y="44" text-anchor="middle">12 V</text>
-  <path class="aR" d="M70,34 H90" /><path class="aS" d="M70,46 H90" />
-  <rect x="90" y="30" width="520" height="20" rx="3" style="fill:url(#et-led-fade);stroke:var(--mid-border)" />
-  <text class="lmid" x="90" y="72">einseitig eingespeist: hinten dunkler</text>
-  <rect class="box" x="10" y="94" width="60" height="32" rx="4" style="stroke:var(--text)" /><text class="lsm" x="40" y="114" text-anchor="middle">12 V</text>
-  <path class="aR" d="M70,104 H90 M80,104 V86 H626 V104 H610" /><path class="aS" d="M70,116 H90 M76,116 V136 H634 V116 H610" />
-  <rect x="90" y="100" width="520" height="20" rx="3" style="fill:var(--mid);fill-opacity:.9;stroke:var(--mid-border)" />
-  <text class="lok" x="350" y="148" text-anchor="middle">beidseitig eingespeist: gleichmäßig hell</text>
-</svg>
+<Schaltung breite={360} hoehe={210} titel="LED-Streifen einseitig angeschlossen wird hinten dunkler. Von beiden Enden angeschlossen bleibt er gleich hell" teile={[
+  '<defs><linearGradient id="et-led-fade" x1="0" x2="1"><stop offset="0" style="stop-color:var(--sonne)"/><stop offset="1" style="stop-color:var(--sonne);stop-opacity:.15"/></linearGradient></defs>',
+  flaeche("roh", 5, 20, 50, 36, 4), wort(30, 43, "12 V", "m"), linie("aR", "M55 30H75"), linie("aS", "M55 46H75"), '<rect x="75" y="26" width="265" height="24" rx="3" style="fill:url(#et-led-fade);stroke:var(--sonne)"/>', wort(208, 72, "eine Seite: hinten dunkler", "m"),
+  flaeche("roh", 5, 120, 50, 36, 4), wort(30, 143, "12 V", "m"), linie("aR", "M55 130H75M65 130V106H352V130H340"), linie("aS", "M55 146H75M65 146V172H352V146H340"), flaeche("sof", 75, 126, 265, 24, 3), wort(208, 196, "beide Seiten: gleich hell", "m"),
+]} />
 <ul>
-  <li><b>12 V höchstens etwa 5 m</b> je Einspeisung, 24 V etwa 10 m. Länger: von beiden Enden einspeisen.</li>
-  <li><b>Ab etwa 10 W/m</b> auf ein Aluprofil kleben, sonst altern die LEDs schnell.</li>
-  <li><b>Dimmen</b> mit PWM-Dimmer auf der 12-V-Seite oder mit dimmbarem Netzteil.</li>
+<li><b>Je Einspeisung</b> bei 12 V höchstens etwa 5 m, bei 24 V etwa 10 m.</li>
+<li><b>Ab etwa 10 W je Meter</b> auf ein Aluprofil kleben, sonst altern die LEDs schnell.</li>
+<li><b>Dimmen</b> mit PWM-Dimmer auf der 12-V-Seite oder mit dimmbarem Netzteil.</li>
 </ul>
-
-<h2>Auto und Solar</h2>
-<ul>
-  <li><b>Auto:</b> Massepunkte blank und fest, Kabel durch Bleche nur mit Tülle, große Verbraucher über Relais mit eigener Sicherung.</li>
-  <li><b>Wechselrichter:</b> Der Ausgang ist echte Netzspannung. Gleiche Regeln wie im Haus und nie mit dem Hausnetz verbinden.</li>
-  <li><b>Solarmodul:</b> Erst Akku an den Laderegler, dann das Modul. Bei Kälte steigt die Modulspannung: Reserve beim Laderegler. MC4-Stecker nie unter Last trennen.</li>
-</ul>
+<p>Akku anschließen, Auto und Solar: <a href="#akku">Akkus, Auto, Solar</a>.</p>

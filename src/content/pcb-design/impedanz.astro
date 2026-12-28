@@ -1,0 +1,53 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Regler from "../../components/Regler.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, wort } from "../../lib/schaltzeichen.mjs";
+const schnitt = [
+  '<rect class="gr" data-r="h" x="20" y="36" width="320" height="8"/>', '<rect class="erf" data-r="w" x="168" y="30" width="24" height="6"/>',
+  '<g data-r="masse" transform="translate(0 8)"><rect class="erf" x="20" y="36" width="320" height="6"/><text x="20" y="60" style="font-size:14px">Massefläche</text></g>',
+];
+---
+<div class="kurz"><b>50 Ω ergeben sich bei 0,4 mm Bahnbreite und 0,2 mm Abstand zur Masse.</b> Das passt auf vier Lagen. Auf einer 1,6-mm-Platine mit zwei Lagen müsste die Bahn fast 3 mm breit sein. Impedanz ist der Widerstand, den ein schnelles Signal unterwegs spürt. Sie soll überall gleich sein.</div>
+
+<h2>Wie breit die Bahn sein muss</h2>
+<Regler rechner="impedanz" titel="Bahn auf der Außenlage über Masse" felder={[
+  { k: "w", label: "Bahnbreite", min: 0.1, max: 4, step: 0.05, wert: 0.4, einheit: "mm" },
+  { k: "h", label: "Abstand zur Masse", min: 0.1, max: 1.6, step: 0.1, wert: 0.2, einheit: "mm" },
+]}>
+<Schaltung breite={360} hoehe={130} titel="Schnitt: Leiterbahn oben, darunter Platinenmaterial, darunter die Massefläche. Breite und Abstand ändern sich mit den Reglern" teile={[
+  ...schnitt, wort(20, 22, "Leiterbahn von vorn gesehen"),
+]} />
+</Regler>
+<p>Genau wird es mit dem Rechner in KiCad oder der Impedanzkontrolle beim Fertiger.</p>
+
+<h2>Welche Verbindung was braucht</h2>
+<Tab min={400} kopf={["Verbindung", "Ziel", "Dazu"]} zeilen={[
+  ["USB 2.0", "90 Ω im Paar", "Längen auf etwa 1,25 mm gleich"],
+  ["Ethernet", "100 Ω im Paar", "Vier Paare bei Gigabit, Übertrager nötig"],
+  ["HDMI, DisplayPort", "100 Ω im Paar", "Längen im Paar und zwischen den Paaren gleich"],
+  ["LVDS", "100 Ω im Paar", "Abschluss am Empfänger"],
+  ["CAN", "120 Ω im Paar", "Abschluss an beiden Enden"],
+  ["Antenne, Funk", "50 Ω", "Masse durchgehend darunter, viele Vias am Rand"],
+  ["DDR-Speicher", "40 bis 60 Ω", "Vorgabe des Chipherstellers"],
+]} />
+
+<h2>Paare verlegen (USB, Ethernet, CAN)</h2>
+<Schaltung breite={360} hoehe={130} titel="Zwei Leitungen laufen mit gleichem Abstand nebeneinander. Die innere Bahn der Kurve bekommt direkt dahinter eine kleine Schlangenlinie, damit beide gleich lang sind" teile={[
+  linie("acc", "M20 30H150L200 80H340"), linie("wal", "M20 44H144L166 66V66L194 94H210c5 0 5 14 10 14s5-14 10-14 5 14 10 14 5-14 10-14H340"),
+  wort(20, 20, "Abstand bleibt gleich"), wort(226, 126, "Länge ausgleichen"),
+]} />
+<ul>
+<li><b>Eng und mit gleichem Abstand</b> führen, beide Leitungen gleich viele Vias.</li>
+<li><b>Gleich lang,</b> bei sehr schnellen Paaren wie HDMI auf 0,1 bis 0,15 mm. Den Ausgleich dort machen, wo der Unterschied entsteht.</li>
+<li><b>Masse darunter ohne Schlitz.</b> Beim Lagenwechsel Massevias daneben.</li>
+<li><b>Abstand zu anderen Bahnen:</b> dreimal so viel wie zur Massefläche darunter.</li>
+<li><b>Keine Abzweige.</b> Schutzdioden gegen statische Entladung direkt in den Weg legen.</li>
+</ul>
+
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>Regler: Formel von Hammerstad für eine Bahn über Masse, Kupferdicke vernachlässigt</li>
+<li>Texas Instruments SCAA082, Layoutkapitel im Datenblatt des jeweiligen Bausteins</li>
+</ul></div>

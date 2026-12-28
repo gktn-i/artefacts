@@ -1,57 +1,46 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, spitze } from "../../lib/schaltzeichen.mjs";
+/* Zeitachse: 0 bis 6 Wochen, 55 px je Woche ab x = 15 */
+const w = (n) => 15 + n * 55;
 ---
+<div class="kurz"><b>Fünf eigene Platinen kosten oft unter 10 € und sind nach 7 bis 14 Tagen da.</b> Plane trotzdem vier bis sechs Wochen ein: Der erste Entwurf braucht fast immer eine zweite Runde.</div>
 
-<div class="kurz"><b>Der Weg vom Schaltplan zur bestückten Platine ist heute in wenigen Tagen und für zweistellige Eurobeträge machbar.</b> Was ihn scheitern lässt, sind selten die Werkzeuge — es sind vergessene Fußabdrücke, falsche Bauformen und ein Layout, das erst beim Einschalten auffällt.</div>
+<Schaltung breite={360} hoehe={210} titel="Zeitplan über sechs Wochen: zwei Wochen Fertigung und Versand, eine Woche aufbauen und testen, eine halbe Woche korrigieren, zwei Wochen zweite Fertigung" teile={[
+  flaeche("accs", w(0), 28, 110, 26, 5), wort(w(0), 20, "Fertigung und Versand"),
+  flaeche("so", w(2), 68, 55, 26, 5), wort(w(3) + 8, 86, "Aufbauen, testen"),
+  flaeche("so", w(3), 104, 27, 26, 5), wort(w(3.5) + 8, 122, "Korrigieren"),
+  flaeche("accs", w(3.5), 140, 110, 26, 5), wort(w(3.5) - 8, 158, "Zweite Fertigung", "e"),
+  linie("w", `M15 180H345` + [0, 1, 2, 3, 4, 5, 6].map((n) => `M${w(n)} 176v8`).join("")),
+  ...[0, 2, 4, 6].map((n) => wort(w(n), 202, n === 0 ? "0" : n === 6 ? "6" : String(n), "m", "l")), wort(w(5), 202, "Wochen", "m", "l"),
+]}>Beispiel ab der ersten Bestellung, mit normaler Fertigung. Express kostet das Zwei- bis Vierfache und spart meist nur zwei bis drei Tage.</Schaltung>
 
-<h2>Der Ablauf</h2>
+<h2>Was es kostet</h2>
+<Balken titel="Typisch für 5 Stück, 100 × 100 mm, ohne Versand" werte={[
+  { n: "2 Lagen", v: 10, t: "2 bis 10 €" },
+  { n: "4 Lagen", v: 30, t: "10 bis 30 €" },
+  { n: "Schablone für Lotpaste", v: 20, t: "5 bis 20 €" },
+  { n: "Eine Seite bestücken lassen", v: 100, t: "30 bis 100 €" },
+]} hinweis="Beim Bestücken kommen die Bauteile dazu. Teuer ist dort das Einrichten je Bauteiltyp, nicht die Stückzahl. Der Versand kostet oft mehr als die Platinen." />
+
+<h2>Von der Idee zur Platine</h2>
 <div class="steps">
-  <div class="step"><h4>Anforderungen festhalten</h4>Versorgungsspannungen, Ströme, Schnittstellen, Umgebungsbedingungen, mechanische Randbedingungen. Eine halbe Seite reicht — aber sie muss vor dem ersten Bauteil stehen.</div>
-  <div class="step"><h4>Blockschaltbild</h4>Welche Baugruppen gibt es, was fließt zwischen ihnen? Erst danach die Bauteile auswählen.</div>
-  <div class="step"><h4>Bauteile auswählen und Verfügbarkeit prüfen</h4><b>Vor</b> dem Zeichnen. Ein Bauteil, das erst in 40 Wochen lieferbar ist, macht das schönste Layout wertlos.</div>
-  <div class="step"><h4>Schaltplan zeichnen</h4>Lesbar gegliedert, mit Werten, Toleranzen und Bauformen. Der Schaltplan ist die Dokumentation, die man in fünf Jahren noch versteht.</div>
-  <div class="step"><h4>Elektrische Regelprüfung (ERC)</h4>Unverbundene Pins, doppelte Bezeichner, Ausgänge gegeneinander — der Prüflauf findet in Sekunden, was sonst Stunden kostet.</div>
-  <div class="step"><h4>Footprints zuordnen und prüfen</h4>Jedes Bauteil gegen das Datenblatt kontrollieren. Der häufigste teure Fehler ist ein falscher oder gespiegelter Fußabdruck.</div>
-  <div class="step"><h4>Platzieren</h4>Nach Funktionsgruppen und Signalfluss. Das Platzieren entscheidet über 80 % der Layoutqualität, das Routen nur über den Rest.</div>
-  <div class="step"><h4>Routen</h4>Erst Versorgung und kritische Signale, dann der Rest. Massefläche durchgehend halten.</div>
-  <div class="step"><h4>Entwurfsregelprüfung (DRC)</h4>Gegen die Fertigungsvorgaben des gewählten Herstellers, nicht gegen die Voreinstellung.</div>
-  <div class="step"><h4>Fertigungsdaten erzeugen und bestellen</h4>Gerber oder das native Format des Herstellers, Bohrdaten, Bestückungsdaten, Stückliste.</div>
-  <div class="step"><h4>Bestücken, prüfen, in Betrieb nehmen</h4>Mit Strombegrenzung, Baugruppe für Baugruppe.</div>
+<div class="step"><h4>Aufschreiben, was sie können muss</h4>Spannungen, Ströme, Anschlüsse, Größe, Umgebung. Eine halbe Seite reicht. Dazu Kästen und Pfeile: Was hängt womit zusammen?</div>
+<div class="step"><h4>Bauteile wählen und Lager prüfen</h4>Vor dem Zeichnen. Ein Chip mit 40 Wochen Lieferzeit macht das Layout wertlos.</div>
+<div class="step"><h4>Schaltplan zeichnen</h4>Mit Werten und Bauformen, danach die elektrische Prüfung (ERC) ohne Meldung. <a href="#schaltplan">Schaltplan zeichnen</a></div>
+<div class="step"><h4>Footprints prüfen</h4>Der Footprint ist das Muster aus Lötflächen für ein Bauteil. Falsch oder gespiegelt ist er der häufigste teure Fehler. <a href="#footprint">Footprint prüfen</a></div>
+<div class="step"><h4>Platzieren, dann verbinden</h4>Gutes Platzieren ist der größte Teil der Arbeit. <a href="#layout">Reihenfolge im Layout</a></div>
+<div class="step"><h4>Regeln prüfen und bestellen</h4>Die Prüfung (DRC) mit den Grenzen deines Fertigers laufen lassen. <a href="#fertigung">Daten und Bestellung</a></div>
+<div class="step"><h4>Bestücken und vorsichtig einschalten</h4>Mit Strombegrenzung, ein Teil nach dem anderen. <a href="#inbetriebnahme">Erstes Einschalten</a></div>
 </div>
+<div class="tip"><b>Die zweite Runde sparen:</b> Prüfpunkte, unbestückte Reserveplätze und Trennstellen einplanen. Damit rettest du viele Fehler ohne neue Platine.</div>
 
-<h2>Wo was steht</h2>
-<div class="map">
-  <a href="#kicad"><div class="mt"><span class="i">🧿</span>KiCad 10</div><div class="md">Aufbau, Projektstruktur, Bibliotheken, die wichtigsten Werkzeuge.</div></a>
-  <a href="#schaltplan"><div class="mt"><span class="i">📐</span>Schaltplan</div><div class="md">Gliederung, Bezeichner, Netzlabels, ERC, typische Fehler.</div></a>
-  <a href="#bauform"><div class="mt"><span class="i">📦</span>Bauformen</div><div class="md">SMD-Größen, Gehäuse, Footprints prüfen, Handbestückbarkeit.</div></a>
-  <a href="#stackup"><div class="mt"><span class="i">🥞</span>Lagenaufbau</div><div class="md">Zwei, vier oder sechs Lagen; Material, Kupferdicke, Kosten.</div></a>
-  <a href="#leiterbahn"><div class="mt"><span class="i">📏</span>Leiterbahnbreite</div><div class="md">Strombelastbarkeit nach IPC-2221 und IPC-2152, mit Rechner.</div></a>
-  <a href="#layout"><div class="mt"><span class="i">🗺️</span>Layout-Regeln</div><div class="md">Masseführung, Abblockung, Abstände, Wärme, mechanische Randbedingungen.</div></a>
-  <a href="#signal"><div class="mt"><span class="i">📶</span>Signalintegrität</div><div class="md">Wellenwiderstand, Terminierung, Längenausgleich, differentielle Paare.</div></a>
-  <a href="#fertigung"><div class="mt"><span class="i">🏭</span>Fertigung</div><div class="md">Gerber, Bohrdaten, Oberflächen, DFM, Bestellablauf.</div></a>
-  <a href="#bestueckung"><div class="mt"><span class="i">🔬</span>Bestückung</div><div class="md">Von Hand oder maschinell, Erstinbetriebnahme, Fehlersuche.</div></a>
-</div>
-
-<h2>Was eine Platine kostet</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th>Variante</th><th>Größenordnung</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>2 Lagen, 100 × 100 mm, 5 Stück</b></td><td>2–10 €</td><td>Standard-Sammelfertigung; Versand ist oft teurer als die Platinen</td></tr>
-<tr><td><b>4 Lagen, 100 × 100 mm, 5 Stück</b></td><td>10–30 €</td><td>Der Aufpreis ist so gering, dass sich vier Lagen fast immer lohnen</td></tr>
-<tr><td><b>Bestückung einseitig, 5 Stück</b></td><td>30–100 € plus Bauteile</td><td>Einrichtekosten je Bauteiltyp dominieren bei kleinen Stückzahlen</td></tr>
-<tr><td><b>Schablone für Lotpaste</b></td><td>5–20 €</td><td>Lohnt ab drei Platinen, wenn selbst mit Heißluft oder Heizplatte bestückt wird</td></tr>
-<tr><td><b>Expressfertigung</b></td><td>Faktor 2–4</td><td>Selten nötig — der Zeitgewinn liegt meist bei zwei bis drei Tagen</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Realistische Planung:</b> Standardfertigung 7–14 Tage bis zur Lieferung; mit der zweiten Runde, die praktisch jeder erste Entwurf braucht, vier bis sechs Wochen bis zur funktionierenden Baugruppe. Deshalb Prüfpunkte, Reservebauteile und Trennstellen einplanen.</div>
-
-<div class="srcs">
-  <div class="sh">Grundlage dieses Moduls</div>
-  <ul>
-    <li><a href="https://docs.kicad.org/">KiCad Dokumentation</a> — Handbücher zu Schaltplan, Layout und den Rechnerwerkzeugen, auch auf Deutsch.</li>
-    <li>IPC-2221B (Generic Standard on Printed Board Design) und IPC-2152 (Standard for Determining Current Carrying Capacity).</li>
-    <li>Henry W. Ott, <i>Electromagnetic Compatibility Engineering</i>, Kapitel zu Leiterplattenlayout.</li>
-    <li>Rick Hartley, Vorträge zu Masseführung und Rückstrompfaden — frei auf YouTube, für Layoutfragen die klarste verfügbare Darstellung.</li>
-    <li>Löten und Nacharbeit im Detail: <a href="loeten-referenz.html">Löten</a>.</li>
-  </ul>
-</div>
+<div class="srcs"><div class="sh">Zum Weiterlesen</div><ul>
+<li><a href="https://docs.kicad.org/">KiCad-Handbücher</a>, auch auf Deutsch</li>
+<li>IPC-2221B (Entwurf von Leiterplatten) und IPC-2152 (Strombelastbarkeit)</li>
+<li>Henry W. Ott, <i>Electromagnetic Compatibility Engineering</i>, und die Vorträge von Rick Hartley zur Masseführung</li>
+</ul></div>

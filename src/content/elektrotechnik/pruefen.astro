@@ -1,83 +1,57 @@
 ---
 import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, spitze, kasten, batterie, kreis, lampe, knoten, text } from "../../lib/schaltzeichen.mjs";
+const feld = (k, x, y, b, z, kl = "") => flaeche(k, x, y, b, 24 + z.length * 18, 8) + z.map((t, i) => wort(x + b / 2, y + 25 + i * 18, t, "m", i ? "" : kl)).join("");
+const pfeil = (x, y1, y2) => linie("acc", `M${x} ${y1}V${y2 - 9}`) + spitze(x, y2, "u");
 ---
+<div class="kurz"><b>Fliegt der FI: alle Stecker ziehen, alle Sicherungen dahinter aus, FI ein, dann einzeln wieder einschalten.</b> Was ihn auslöst, ist der Fehler. Nie dreimal hintereinander einschalten und nie stärker absichern.</div>
 
-<div class="kurz"><b>Die Schutzeinrichtung hat recht.</b> Fliegt der FI oder die Sicherung, gibt es einen Grund. Nicht dreimal einschalten, nicht größer absichern, sondern den Fehler eingrenzen.</div>
+<h2>FI löst aus: so findest du es</h2>
+<Schaltung breite={370} hoehe={420} titel="Ablauf: Alles ausstecken und alle Sicherungen aus, FI einschalten. Fliegt er sofort, Fachbetrieb. Hält er, Sicherungen einzeln ein. Fliegt er dabei, liegt der Fehler in diesem Stromkreis. Hält alles, Geräte einzeln einstecken, bis das defekte gefunden ist" teile={[
+  feld("box", 60, 6, 250, ["Alle Stecker ziehen,", "alle Sicherungen hinter dem FI aus"]), pfeil(95, 66, 90),
+  feld("box", 10, 90, 170, ["FI einschalten"]), linie("acc", "M180 111h33"), spitze(222, 111), feld("badz", 222, 82, 143, ["fliegt: Fachbetrieb"], "lbad"),
+  pfeil(95, 132, 172), wort(104, 157, "hält", "l", "lok"),
+  feld("box", 10, 172, 170, ["Sicherungen", "einzeln einschalten"]), linie("acc", "M180 202h33"), spitze(222, 202), feld("badz", 222, 172, 143, ["fliegt bei einer", "Kreis aus lassen,", "Fachbetrieb"], "lbad"),
+  pfeil(95, 232, 276), wort(104, 260, "alle halten", "l", "lok"),
+  feld("box", 10, 276, 170, ["Geräte", "einzeln einstecken"]), pfeil(95, 336, 366), feld("badz", 10, 366, 170, ["fliegt: Gerät defekt"], "lbad"), wort(196, 384, "An anderer Steckdose"), wort(196, 402, "gegenprüfen"),
+]}>Fliegt der FI schon ohne Sicherungen, berühren sich oft N und PE: Die Sicherungen trennen nur L. Löst das Gerät auch an einem anderen Stromkreis aus, ist es defekt. Löst es nur hier aus, liegt es an der Anlage: Sicherung aus lassen, Fachbetrieb.</Schaltung>
 
-<h2>Vor dem ersten Einschalten</h2>
-<p>Für eigene Projekte und Geräte, ohne Spannung, mit dem Multimeter.</p>
+<h2>Was der Fehler verrät</h2>
+<Tab min={440} kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
+  ["Sicherung fliegt sofort, mit Knall", "Kurzschluss: Gerät defekt, Kabel eingeklemmt oder angebohrt", "Alles ausstecken. Fliegt sie weiter: Fachbetrieb"],
+  ["Sicherung fliegt nach Minuten", "Zu viele Geräte an einem Stromkreis", '<a href="#hausnetz">Leistung zusammenrechnen</a>, verteilen'],
+  ["FI fliegt beim Einschalten eines Geräts", "Gerät mit Isolationsfehler, oft der Heizstab", "Gerät nicht mehr benutzen"],
+  ["FI fliegt bei Regen oder Frost", "Wasser in Außensteckdose oder Außenleuchte", "Stromkreis aus, trocknen und prüfen lassen"],
+  ["FI fliegt nach eigener Arbeit", "N und PE vertauscht oder verbunden", "Abschalten, Klemmen prüfen"],
+  ["Stecker oder Steckdose warm, braun", "Lose Klemme", "Nicht mehr benutzen, Fachbetrieb"],
+  ["Kribbeln am Metallgehäuse", "Schutzleiter fehlt oder Isolationsfehler", "Sofort Sicherung aus, Gerät und Steckdose prüfen lassen"],
+  ["Mehrere Steckdosen tot, Sicherung drin", "Lose Klemme, oft in der letzten Steckdose, die noch geht", "Stromkreis aus, Fachbetrieb"],
+  ["LED glimmt, obwohl aus", "Schalter trennt N statt L, beleuchteter Schalter oder lange Leitung", "Messen lassen, ob L getrennt wird"],
+  ["12 V bricht unter Last ein", '<a href="#querschnitt">Kabel zu dünn</a> oder schlechte Masse', "Spannungsfall messen, siehe unten"],
+]} />
+
+<h2>Eigenes Projekt: vor dem ersten Einschalten</h2>
+<p>Ohne Spannung, mit dem Multimeter:</p>
 <ul class="chk">
-  <li><b>Hinsehen:</b> jede Ader ganz in der Klemme, kein blankes Kupfer, keine abstehenden Drähte.</li>
-  <li><b>Zupftest</b> an jeder Ader.</li>
-  <li><b>Kein Kurzschluss:</b> zwischen Plus und Minus bzw. L und N nicht nahe 0 Ω.</li>
-  <li><b>Schutzleiter:</b> Durchgang zu jedem Metallteil, kein Durchgang von L oder N zu PE.</li>
-  <li><b>Polarität</b> vor dem Anstecken messen.</li>
-  <li><b>Erster Start begrenzt:</b> Labornetzteil mit niedriger Strombegrenzung oder kleine Sicherung.</li>
-  <li><b>Nach zehn Minuten:</b> Klemmen und Kabel anfassen. Handwarm ist normal, heiß ist ein Fehler.</li>
+<li><b>Hinsehen:</b> jede Ader ganz in der Klemme, kein blankes Kupfer, keine abstehenden Drähte.</li>
+<li><b>Ziehen</b> an jeder Ader.</li>
+<li><b>Kein Kurzschluss</b> zwischen Plus und Minus oder L und N, der Wert ist nicht nahe 0 Ω.</li>
+<li><b>Schutzleiter</b> hat Durchgang zu jedem Metallteil, L und N haben keinen zu PE.</li>
+<li><b>Polung</b> vor dem Anstecken messen.</li>
+<li><b>Erster Start</b> mit Labornetzteil und niedriger Strombegrenzung oder mit kleiner Sicherung.</li>
+<li><b>Nach zehn Minuten</b> abschalten und Klemmen fühlen. Handwarm ist in Ordnung, heiß ist ein Fehler. Bei 230 V vorher den Stecker ziehen.</li>
 </ul>
-<p class="note">In der Hausinstallation funktioniert die Messung gegen PE so nicht, weil N und PE im Verteiler verbunden sind. Dort misst der Fachbetrieb mit 500 V.</p>
+<p>An der Hausinstallation geht die Messung gegen PE so nicht, weil N und PE im Verteiler verbunden sind. Dort misst der Fachbetrieb die Isolation mit 500 V.</p>
 
-<h2>Wenn der FI auslöst</h2>
-<svg class="dg l" viewBox="0 0 680 250" role="img" aria-label="Ablauf, wenn der FI auslöst: alle Stecker ziehen, alle Leitungsschutzschalter dahinter aus, FI ein. Fliegt er sofort, liegt der Fehler vor den Leitungsschutzschaltern. Sonst Leitungsschutzschalter einzeln einschalten: Löst er bei einem aus, liegt der Fehler in diesem Stromkreis. Hält alles, Geräte einzeln einstecken, bis das defekte gefunden ist.">
-  <rect class="badz" x="10" y="20" width="110" height="46" rx="8" />
-  <text class="lbad" x="65" y="47" text-anchor="middle">FI löst aus</text>
-  <rect class="box" x="146" y="20" width="200" height="46" rx="8" />
-  <text class="lbl" x="246" y="39" text-anchor="middle">Alle Stecker ziehen,</text>
-  <text class="lbl" x="246" y="53" text-anchor="middle">alle LS dahinter aus</text>
-  <rect class="box" x="372" y="20" width="110" height="46" rx="8" />
-  <text class="lbl" x="427" y="47" text-anchor="middle">FI einschalten</text>
-  <rect class="box" x="508" y="20" width="162" height="46" rx="8" />
-  <text class="lbl" x="589" y="39" text-anchor="middle">hält: LS einzeln</text>
-  <text class="lbl" x="589" y="53" text-anchor="middle">einschalten</text>
-  <path class="acc" d="M120,43 H140 M346,43 H366 M482,43 H502" />
-  <path class="accf" d="M146,43 l-7,-4 v8 z M372,43 l-7,-4 v8 z M508,43 l-7,-4 v8 z" />
-  <path class="acc" d="M427,66 V84 H246 V96 M560,66 V84 H448 V96 M630,66 V96 M448,152 V180 M605,152 V180" />
-  <path class="accf" d="M246,102 l-4,-7 h8 z M448,102 l-4,-7 h8 z M630,102 l-4,-7 h8 z M448,186 l-4,-7 h8 z M605,186 l-4,-7 h8 z" />
-  <rect class="badz" x="146" y="102" width="200" height="50" rx="8" />
-  <text class="lbad" x="246" y="122" text-anchor="middle">fliegt sofort: Fachbetrieb</text>
-  <text class="lbl" x="246" y="138" text-anchor="middle">Fehler vor den LS oder am N</text>
-  <rect class="badz" x="372" y="102" width="152" height="50" rx="8" />
-  <text class="lbad" x="448" y="122" text-anchor="middle">fliegt bei LS x</text>
-  <text class="lbl" x="448" y="138" text-anchor="middle">Fehler in Kreis x</text>
-  <rect class="okz" x="540" y="102" width="130" height="50" rx="8" />
-  <text class="lok" x="605" y="122" text-anchor="middle">alle LS halten:</text>
-  <text class="lbl" x="605" y="138" text-anchor="middle">Geräte einzeln rein</text>
-  <rect class="midz" x="300" y="186" width="224" height="50" rx="8" />
-  <text class="lmid" x="412" y="206" text-anchor="middle">LS x aus lassen, Fachbetrieb</text>
-  <text class="lbl" x="412" y="222" text-anchor="middle">Leitung oder festes Gerät</text>
-  <rect class="badz" x="540" y="186" width="130" height="50" rx="8" />
-  <text class="lbad" x="605" y="206" text-anchor="middle">fliegt bei Gerät y</text>
-  <text class="lbl" x="605" y="222" text-anchor="middle">woanders gegentesten</text>
-</svg>
-<p class="note">Löst ein Gerät den FI aus, an einem anderen Stromkreis gegenprüfen. Fliegt er dort auch, ist das Gerät defekt. Fliegt er nur an diesem Stromkreis, liegt der Fehler eher in der Anlage: LS aus lassen, Fachbetrieb.</p>
-
-<h2>Was auslöst und warum</h2>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Was</th><th>Wann</th><th>Meist</th></tr></thead>
-<tbody>
-<tr><td><b>Sicherung</b></td><td>sofort, mit Knall</td><td>Kurzschluss: Gerät defekt, Kabel eingeklemmt oder angebohrt</td></tr>
-<tr><td><b>Sicherung</b></td><td>nach Minuten</td><td>Überlast: zu viele Geräte an einem Stromkreis</td></tr>
-<tr><td><b>FI</b></td><td>beim Einschalten eines Geräts</td><td>Gerät mit Isolationsfehler, oft der Heizstab</td></tr>
-<tr><td><b>FI</b></td><td>bei Regen oder Frost</td><td>Feuchte in Außensteckdose oder Außenleuchte</td></tr>
-<tr><td><b>FI</b></td><td>nach eigener Arbeit</td><td>N und PE vertauscht oder verbunden</td></tr>
-</tbody>
-</table></div>
-
-<h2>Symptome</h2>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Symptom</th><th>Was tun</th></tr></thead>
-<tbody>
-<tr><td><b>Steckdose oder Stecker warm, braun</b></td><td>Lose Klemme. Nicht mehr benutzen, Fachbetrieb</td></tr>
-<tr><td><b>Kribbeln an einem Metallgehäuse</b></td><td>Sofort vom Netz, Gerät und Steckdose prüfen lassen</td></tr>
-<tr><td><b>Mehrere Steckdosen tot, Sicherung drin</b></td><td>Lose Klemme in der letzten Steckdose, die noch geht</td></tr>
-<tr><td><b>LED glimmt, obwohl aus</b></td><td>Prüfen, ob der Schalter L trennt. Sonst beleuchteter Schalter oder Einkopplung</td></tr>
-<tr><td><b>12 V bricht unter Last ein</b></td><td>Kabel zu dünn oder schlechte Masse. Spannungsfall messen</td></tr>
-</tbody>
-</table></div>
-
-<h2>Spannungsfall messen</h2>
+<h2>Spannungsfall bei 12 V messen</h2>
+<Schaltung breite={360} hoehe={210} titel="Messgerät liegt parallel zur Plusleitung: eine Spitze am Pluspol des Akkus, die andere am Plusanschluss der Lampe, während die Lampe leuchtet" teile={[
+  linie("aR", "M60 80V60H300V80"), linie("aS", "M60 130V170H300V130"), batterie(60, 80, "u"), lampe(300, 80, "u"), knoten(90, 60), knoten(270, 60), linie("w", "M90 60V24H155M205 24H270V60"), kreis(155, 24, "r", "V"),
+  wort(180, 82, "Plusleitung", "m"), wort(180, 162, "Minusleitung", "m"), wort(80, 110, "Akku"), wort(278, 110, "Lampe an", "e"), wort(222, 16, "zeigt den Verlust"),
+]} />
 <div class="steps">
-  <div class="step"><h4>Verbraucher einschalten</h4>Schlechte Verbindungen zeigen sich nur, wenn Strom fließt.</div>
-  <div class="step"><h4>Plus- und Minusleitung einzeln messen</h4>Multimeter von Pol der Quelle zu Anschluss des Verbrauchers. Was es anzeigt, geht im Kabel verloren.</div>
-  <div class="step"><h4>Eingrenzen</h4>Über jede Sicherung, jeden Stecker, jede Klemme. Mehr als etwa 0,2 V über einer Verbindung ist zu viel.</div>
+<div class="step"><h4>Verbraucher einschalten</h4>Schlechte Stellen zeigen sich nur, wenn Strom fließt.</div>
+<div class="step"><h4>Plusleitung, dann Minusleitung messen</h4>Von Pol zu Anschluss. Was das Messgerät zeigt, geht im Kabel verloren.</div>
+<div class="step"><h4>Eingrenzen</h4>Über jede Sicherung, jeden Stecker, jede Klemme messen. Mehr als etwa 0,2 V an einer Stelle ist zu viel.</div>
 </div>
