@@ -89,7 +89,7 @@ allen Seiten des Hubs und in der Suchpalette (Startansicht und als Treffer
 vom Typ *aufgabe*, gefunden über `k`-Stichwörter). Man muss nicht mehr wissen,
 in welchem Modul etwas liegt. Der Build prüft jeden Link gegen Modul und
 Abschnitt.
-Hubs: ⚡ Elektronik · 🔧 Werkstatt & 3D-Druck · 🤖 Robotik & Drohnen · 🪵 Holz · 🍳 Küche & Messer · 📡 Funk · 🖥️ Homelab & Foto · 🌲 Draußen & Garten · 🧲 Physik & Alltag · 📖 Nachschlagen.
+Hubs: ⚡ Elektronik · 🔧 Werkstatt & 3D-Druck · 🤖 Robotik & Drohnen · 🪵 Holz · 🍳 Küche & Messer · 📡 Funk · 🖥️ Homelab · 📷 Foto · 🌲 Draußen & Garten · 🧲 Physik & Alltag · 📖 Nachschlagen.
 Zusammen 42 Module mit 383 Abschnitten.
 
 **Handbuch, kein Lernpfad.** Man schlägt nach, man arbeitet nichts der Reihe nach
