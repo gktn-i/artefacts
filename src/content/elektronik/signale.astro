@@ -70,7 +70,7 @@
 <div class="kurz"><b>Die 1/10-Regel:</b> Der Teiler funktioniert nur, wenn der angeschlossene Verbraucher <b>mindestens zehnmal hochohmiger</b> ist als R2. Sonst liegt er parallel zu R2 und die Ausgangsspannung bricht ein. Deshalb ist ein Spannungsteiler zum <b>Messen und Signale anpassen</b> gedacht — <b>nie</b> als Ersatz für einen Spannungsregler zur Stromversorgung.</div>
 
 <h3>RC-Glied: Zeit, Filter, Grenzfrequenz</h3>
-<p>Widerstand plus Kondensator ergeben ein Zeitverhalten — die Ladekurve und τ = R × C stehen im Tab <a href="#grundlagen">Basics</a>. Dieselbe Schaltung heißt je nach Blickwinkel „Verzögerung" oder „Filter":</p>
+<p>Widerstand plus Kondensator ergeben ein Zeitverhalten — die Ladekurve und τ = R × C stehen im Abschnitt <a href="#grundlagen">Basics</a>. Dieselbe Schaltung heißt je nach Blickwinkel „Verzögerung" oder „Filter":</p>
 <div class="grid">
 <div class="card"><div class="ct">Zeitkonstante τ</div><div class="cd">Die Verzögerung nutzen: nach <b>5 τ</b> ist der Kondensator praktisch voll.</div><p><span class="formula">τ = R × C</span></p><ul><li>10 kΩ × 10 µF = <b>0,1 s</b></li><li>Reset-Verzögerung, Einschaltverzögerung, Entprellung</li></ul></div>
 <div class="card"><div class="ct">Tiefpass</div><div class="cd">R in Reihe, C nach Masse. Lässt <b>langsame</b> Signale durch, bügelt schnelle Störungen weg.</div><p><span class="formula">f<sub>g</sub> = 1 / (2 π R C)</span></p><ul><li>Sensor-Glättung, Störfilter vor dem ADC</li><li>Aus PWM wird eine Gleichspannung</li></ul></div>
@@ -119,7 +119,7 @@
 </table></div>
 <div class="kurz"><b>Rechenbeispiel NPN:</b> Last zieht 200 mA, Stromverstärkung sicher angenommen 20 → Basisstrom 10 mA. Bei 5 V Pin: <span class="formula">(5 − 0,7) / 0,01 = 430 Ω</span> → <b>390 Ω</b> nehmen. Zu großer Widerstand = Transistor schaltet nicht ganz durch und wird heiß.</div>
 <div class="warn"><b>Der häufigste MOSFET-Fehler:</b> Ein Standard-Typ (z. B. IRF540N) braucht <b>10 V</b> am Gate, um voll durchzusteuern — an 3,3 V oder 5 V vom Mikrocontroller leitet er nur teilweise und wird glühend heiß. Für den MCU-Pin einen <b>Logic-Level-Typ</b> nehmen (AO3400, IRLZ44N, IRLB8721), erkennbar daran, dass R<sub>DS(on)</sub> bei V<sub>GS</sub> = 2,5 V oder 4,5 V spezifiziert ist.</div>
-<div class="warn"><b>Low-Side heißt: der Transistor sitzt zwischen Last und Masse.</b> Das ist die einfache, richtige Variante. Sitzt er zwischen Plus und Last (High-Side), braucht ein N-Kanal-MOSFET eine Gate-Spannung <b>über</b> der Versorgung — dafür gibt es P-Kanal-Typen oder Treiber-ICs, abgewogen im Tab <a href="#leistung">Leistung &amp; PWM</a>. Beim Aufbau immer prüfen: <b>Masse von Steuerung und Last muss verbunden sein.</b></div>
+<div class="warn"><b>Low-Side heißt: der Transistor sitzt zwischen Last und Masse.</b> Das ist die einfache, richtige Variante. Sitzt er zwischen Plus und Last (High-Side), braucht ein N-Kanal-MOSFET eine Gate-Spannung <b>über</b> der Versorgung — dafür gibt es P-Kanal-Typen oder Treiber-ICs, abgewogen im Abschnitt <a href="#leistung">Leistung &amp; PWM</a>. Beim Aufbau immer prüfen: <b>Masse von Steuerung und Last muss verbunden sein.</b></div>
 
 <h3>Induktive Lasten: Freilaufdiode</h3>
 <p>Eine Spule (Relais, Motor, Magnetventil) will ihren Strom weiterfließen lassen. Beim Abschalten erzeugt sie deshalb eine <b>Spannungsspitze mit umgekehrter Polarität</b> von mehreren hundert Volt — die tötet den Transistor.</p>

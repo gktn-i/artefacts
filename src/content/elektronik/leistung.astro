@@ -24,7 +24,7 @@
 <p class="note">Faustregel für die Frequenzwahl: so niedrig wie möglich (weniger Schaltverluste, weniger Störstrahlung), aber hoch genug, dass die Last die einzelnen Pulse nicht mehr auflöst — und außerhalb des Hörbereichs, wenn eine Spule im Spiel ist.</p>
 
 <h2>Der Schalter: MOSFET</h2>
-<p>PWM braucht etwas, das schnell und verlustarm schaltet — das ist praktisch immer ein <b>MOSFET</b>, gesteuert durch eine Spannung am Gate. Was er ist und wie er beschaltet wird (Gate-Widerstand, Pull-down, Logic-Level-Typ, bipolar vs. MOSFET), steht im Tab <a class="goto" href="#signale">Signale &amp; Schaltungstechnik</a> — hier zählt nur die Leistungsseite:</p>
+<p>PWM braucht etwas, das schnell und verlustarm schaltet — das ist praktisch immer ein <b>MOSFET</b>, gesteuert durch eine Spannung am Gate. Was er ist und wie er beschaltet wird (Gate-Widerstand, Pull-down, Logic-Level-Typ, bipolar vs. MOSFET), steht im Abschnitt <a class="goto" href="#signale">Signale &amp; Schaltungstechnik</a> — hier zählt nur die Leistungsseite:</p>
 <div class="card">
 <div class="rule"><span class="ico">⚡</span><div><b>Gate-Ladung Q<sub>g</sub>:</b> Das Gate ist isoliert und wirkt wie ein kleiner Kondensator, der bei jedem Umschalten geladen und entladen werden muss. Q<sub>g</sub> bestimmt, wie viel Strom der Treiber liefern muss und wie hoch die Schaltverluste sind.</div></div>
 <div class="rule"><span class="ico">🔥</span><div><b>Wärme kommt aus zwei Quellen:</b> Durchlassverluste <span class="formula">P = I² × R<sub>DS(on)</sub></span> und Schaltverluste, die mit der Frequenz steigen. Wird ein MOSFET bei niedriger Frequenz heiß, ist es fast immer der Durchlasswiderstand — also zu wenig Gate-Spannung.</div></div>
@@ -53,7 +53,7 @@
 <h2>Halbbrücke, H-Brücke und Totzeit</h2>
 <div class="grid2">
 <div class="card"><h3>Halbbrücke</h3><p>Ein High-Side- und ein Low-Side-MOSFET übereinander. Ihr Verbindungspunkt heißt <b>Schaltknoten</b> und wird abwechselnd auf Plus und auf Masse gelegt. Das ist der Grundbaustein <b>jedes</b> Abwärtswandlers und jeder Motorbrücke.</p></div>
-<div class="card"><h3>H-Brücke (Vollbrücke)</h3><p>Zwei Halbbrücken nebeneinander, die Last hängt dazwischen. Damit lässt sich die Stromrichtung <b>umkehren</b> → Motor vorwärts und rückwärts. Details und fertige Treiber im Tab <a href="bauteile-module.html#module">Module</a>.</p></div>
+<div class="card"><h3>H-Brücke (Vollbrücke)</h3><p>Zwei Halbbrücken nebeneinander, die Last hängt dazwischen. Damit lässt sich die Stromrichtung <b>umkehren</b> → Motor vorwärts und rückwärts. Details und fertige Treiber im Abschnitt <a href="bauteile-module.html#module">Module</a>.</p></div>
 </div>
 <div class="danger-box"><p style="margin:0"><b>Shoot-Through — der Klassiker, der Brücken killt:</b> Wären beide MOSFETs gleichzeitig leitend, läge die Versorgung direkt auf Masse. Der Kurzschlussstrom zerstört beide innerhalb von Mikrosekunden. Deshalb schaltet der Treiber den einen erst <b>aus</b> und wartet eine <b>Totzeit (Dead Time)</b> von typisch 10–100 ns, bevor der andere <b>ein</b>schaltet. Diese Totzeit ist keine Feinheit, sondern überlebenswichtig — beim Selbstbau nie zwei Gates aus einem Signal ableiten, ohne sie zu verriegeln.</p></div>
 <div class="card">
@@ -85,7 +85,7 @@
 <p style="margin-bottom:0">Das „+2" steht für die Nebenspannungen (SoC, Speichercontroller). Achtung beim Marketing: manche Boards verdoppeln nur die MOSFETs pro Phase und zählen das als eigene Phase.</p>
 </div>
 
-<p class="note">Jeder VRM-Fehlermodus hat ein eigenes Messbild — die Messbilder der VRM-Fehler stehen im Tab <a href="messen-fehlersuche.html#fehlersuche">Fehlersuche</a>.</p>
+<p class="note">Jeder VRM-Fehlermodus hat ein eigenes Messbild — die Messbilder der VRM-Fehler stehen im Abschnitt <a href="messen-fehlersuche.html#fehlersuche">Fehlersuche</a>.</p>
 
 <h2>Wandler-Typen im Vergleich</h2>
 <div class="tbl-wrap"><table style="min-width:900px">

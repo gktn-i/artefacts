@@ -2,12 +2,70 @@
 import "../_mecha.css";
 ---
 
-<div class="part mx-elektronik">
-<div class="kurz"><div><b>Alles zur Fehlersuche an einer Baugruppe an einem Ort.</b> Erst die Reihenfolge, in der man sich durchmisst, dann die einzelnen Handgriffe, dann die Sollwerte auf der bestückten Platine — und zum Schluss die Rezepte fürs tote Gerät. Roter Faden: ein Vergleichswert ist mehr wert als jede Tabelle.</div></div>
+<div class="part mx-mecha">
+<div class="kurz"><b>Suchraum halbieren, messen statt vermuten, immer nur eine Sache ändern.</b> Oben steht das allgemeine Vorgehen mit den häufigsten Fehlerbildern, darunter das Durchmessen einer Baugruppe mit Methoden, Richtwerten und Rezepten für das tote Gerät. Werkzeuge für Firmware wie SWD und RTT stehen unter <a href="embedded-firmware.html#debug">Embedded, Debuggen</a>.</div>
 
+<h2>Systematisch suchen</h2>
+<div class="steps">
+  <div class="step"><h4>1 · Beobachtung sauber formulieren</h4>„Geht nicht“ ist keine Beobachtung. „Die LED bleibt dunkel, obwohl am Pin 3,3 V anliegen“ ist eine.</div>
+  <div class="step"><h4>2 · Reproduzieren</h4>Immer oder nur manchmal, unter welchen Bedingungen? Ein Fehler, der sich nicht auslösen lässt, lässt sich nicht finden — ihn zuverlässig zu provozieren ist die erste Aufgabe.</div>
+  <div class="step"><h4>3 · Suchraum halbieren</h4>Funktioniert die erste Hälfte der Kette, liegt es in der zweiten. Bei zwanzig Verdächtigen findet man den richtigen in fünf Schritten statt in zwanzig.</div>
+  <div class="step"><h4>4 · Messen, nicht vermuten</h4>Jede Vermutung mit einer Messung prüfen, bevor etwas geändert wird.</div>
+  <div class="step"><h4>5 · Eine Sache auf einmal ändern</h4>Zwei gleichzeitige Änderungen machen das Ergebnis wertlos. Nach jeder Änderung das Ergebnis notieren.</div>
+  <div class="step"><h4>6 · Ursache verstehen, nicht nur beheben</h4>Ein Fehler, der „auf einmal weg“ ist, kommt zurück. Wer nicht erklären kann, warum es jetzt geht, hat ihn nicht gefunden.</div>
+  <div class="step"><h4>7 · Aufschreiben</h4>Symptom, Ursache, Lösung — beim nächsten Gerät spart das Stunden.</div>
+</div>
+
+<h2>Die Fragen, die am schnellsten weiterhelfen</h2>
+<div class="tbl-wrap"><table style="min-width:880px">
+<thead><tr><th data-s="text">Frage</th><th>Warum sie hilft</th></tr></thead>
+<tbody>
+<tr><td><b>Hat es je funktioniert?</b></td><td>Wenn ja: Was hat sich seitdem geändert? Wenn nein: kein Fehler, sondern ein Entwurfsproblem</td></tr>
+<tr><td><b>Was habe ich zuletzt geändert?</b></td><td>Überraschend oft die Ursache. Versionsverwaltung macht die Frage beantwortbar</td></tr>
+<tr><td><b>Funktioniert ein zweites Exemplar?</b></td><td>Trennt Bauteildefekt von Entwurfsfehler</td></tr>
+<tr><td><b>Was ist das Einfachste, das es sein könnte?</b></td><td>Vor der komplizierten Erklärung die banale prüfen: Steckverbinder, Masse, Versorgung, Kabelbruch</td></tr>
+<tr><td><b>Hardware oder Software?</b></td><td>Ein Ausgang, den man von Hand setzt, beantwortet das in Sekunden</td></tr>
+<tr><td><b>Misst mein Messgerät das Problem oder erzeugt es das Problem?</b></td><td>Tastkopfkapazität, Masseschleife, Bürdewiderstand — das Messgerät verändert die Schaltung</td></tr>
+<tr><td><b>Stimmt meine Annahme über das Bauteil?</b></td><td>Ins Datenblatt sehen. Sehr viele Fehler beruhen auf einer Erinnerung statt auf einer Angabe → <a href="bauteile-module.html#datenblatt">Datenblatt lesen</a></td></tr>
+</tbody>
+</table></div>
+
+<h2>Fehlerbilder und wo man zuerst sucht</h2>
+<div class="tbl-wrap"><table style="min-width:940px">
+<thead><tr><th data-s="text">Symptom</th><th>Häufigste Ursachen</th><th>Erster Griff</th></tr></thead>
+<tbody>
+<tr><td><b>Gar nichts passiert</b></td><td>Versorgung fehlt, Reset hängt, falsches Programm geflasht</td><td>Spannung an den Versorgungspins des ICs messen — nicht am Netzteil</td></tr>
+<tr><td><b>Funktioniert nur manchmal</b></td><td>Kalte Lötstelle, Wackelkontakt, fehlender Pull-Widerstand, Wettlauf in der Software</td><td>Vorsichtig auf die Platine drücken und dabei messen; in Software alles verlangsamen</td></tr>
+<tr><td><b>Funktioniert nur mit Tastkopf dran</b></td><td>Der Tastkopf bedämpft eine Schwingung oder liefert eine Masseverbindung</td><td>Terminierung und Masseführung prüfen — es gibt ein echtes Problem</td></tr>
+<tr><td><b>Werte springen</b></td><td>Masseproblem, fehlende Abblockung, Störeinkopplung, ADC-Quelle zu hochohmig</td><td>Eingang kurzschließen: bleibt das Springen, kommt es aus der Elektronik</td></tr>
+<tr><td><b>Läuft, stürzt nach Stunden ab</b></td><td>Speicherleck, Stacküberlauf, Zählerüberlauf, Wärmeproblem</td><td>Reset-Ursache auslesen, Stack-Füllstand messen, Laufzeit bis zum Absturz protokollieren</td></tr>
+<tr><td><b>Bus antwortet nicht</b></td><td>Adresse falsch, Pull-ups fehlen, Modus falsch, Leitungen vertauscht, keine gemeinsame Masse</td><td>Logikanalysator anschließen → <a href="elektronik-grundlagen.html#protokolle">Bussysteme</a></td></tr>
+<tr><td><b>Motor läuft rau oder heiß</b></td><td>Strom zu hoch eingestellt, PWM im hörbaren Bereich, Resonanz, Schwergängigkeit</td><td>Motor abkoppeln und im Leerlauf laufen lassen → <a href="regelung-antriebe.html#treiber">Motortreiber</a></td></tr>
+<tr><td><b>Regelung schwingt</b></td><td>K_p zu groß, Totzeit unterschätzt, Messrauschen über den D-Anteil</td><td>Schwingungsperiode messen — sie verrät, welcher Anteil zu stark ist → <a href="regelung-antriebe.html#pid">PID</a></td></tr>
+<tr><td><b>Nach dem Umzug auf die Platine geht es nicht mehr</b></td><td>Masseführung, Abblockung, Rückstrompfad</td><td>Versorgungsspannung am IC mit dem Oszilloskop ansehen → <a href="leiterplatte-kicad.html#layout">Layout-Regeln</a></td></tr>
+</tbody>
+</table></div>
+
+<h2>Werkzeuge und was sie beantworten</h2>
+<div class="tbl-wrap"><table style="min-width:880px">
+<thead><tr><th data-s="text">Werkzeug</th><th>Beantwortet</th></tr></thead>
+<tbody>
+<tr><td><b>Multimeter</b></td><td>Liegt Spannung an, ist die Verbindung durchgängig, gibt es einen Kurzschluss? Die Hälfte aller Fragen — und immer der erste Griff</td></tr>
+<tr><td><b>Labornetzteil mit Strombegrenzung</b></td><td>Stromaufnahme in Echtzeit. Ein Sprung beim Aktivieren einer Funktion lokalisiert den Fehler sofort</td></tr>
+<tr><td><b>Logikanalysator</b></td><td>Was wirklich auf dem Bus liegt; dekodiert I²C, SPI, UART, CAN</td></tr>
+<tr><td><b>Oszilloskop</b></td><td>Alles Zeitliche: Flanken, Rippel, Störimpulse, Timing, Schwingungen — das Einzige, was zwischen zwei Messwerten sichtbar macht</td></tr>
+<tr><td><b>GPIO-Pin am Oszilloskop</b></td><td>Laufzeit, Häufigkeit und Verschachtelung von Funktionen und Interrupts. Zwei Zeilen Code, enorme Aussagekraft</td></tr>
+<tr><td><b>Wärmebild oder Finger</b></td><td>Ein zu heißes Bauteil zeigt den Fehler direkt an; bei kleiner Spannung mit Strombegrenzung gefahrlos</td></tr>
+<tr><td><b>Debugger und Diagnoseausgabe</b></td><td>Breakpoints, Speicher, Live-Variablen, Fault-Register — und für alles zu Schnelle die protokollierte Ausgabe mit Zeitstempel → <a href="embedded-firmware.html#debug">Embedded → Debuggen</a></td></tr>
+</tbody>
+</table></div>
+
+</div>
+
+<div class="part mx-elektronik">
 <p>Alle Diodenmodus- und Widerstandsmessungen gelten <b>stromlos</b>: Akku ab, Netzteil ab, Elkos entladen. Die <b>schwarze</b> Spitze steckt in COM und ist der <b>Bezugspunkt</b> — bei Messungen gegen Masse kommt sie an GND und bleibt dort, mit der <b>roten</b> wird angetastet. Nur bei „je eine Spitze" (Durchgang) ist die Reihenfolge egal.</p>
 
-<h2>Vorgehen: die Messreihenfolge</h2>
+<h2>Baugruppe durchmessen: die Reihenfolge</h2>
 <p>Immer von der Quelle Richtung Verbraucher. Wer mitten im Board anfängt, misst Folgefehler und sucht am Ende ein Bauteil, das nur deshalb tot aussieht, weil ihm die Versorgung fehlt.</p>
 <div class="tbl-wrap"><table style="min-width:940px">
 <thead><tr><th>#</th><th>Schritt</th><th>Modus</th><th>Erwartung</th><th>Wenn es abweicht</th></tr></thead>
@@ -63,7 +121,7 @@ import "../_mecha.css";
 </tbody>
 </table></div>
 
-<h2>Methoden</h2>
+<h2>Messmethoden</h2>
 
 <h3>Warum der Diodentest der bessere Fehlersucher ist</h3>
 <p>Ω-Modus und Diodentest schicken beide einen kleinen Strom durch das Bauteil — aber mit <b>unterschiedlicher Spannung</b>. Genau das macht den Unterschied:</p>
@@ -112,7 +170,7 @@ import "../_mecha.css";
 <div class="card"><ul>
 <li><b>SMD-Grabber / IC-Hook-Klemmen:</b> Federklemmen mit winzigem Haken, die sich an einem einzelnen Pin oder Bauteilbein <b>festkrallen</b>. Damit klemmst du die schwarze Leitung an einen GND-Punkt — die bleibt dort, und du hast eine Hand frei fürs Antasten. Wichtigstes Zubehör für SMD.</li>
 <li><b>Feine Nadel-Prüfspitzen:</b> spitze, gehärtete Nadeln (oder aufsteckbare Nadeladapter), treffen einzelne Pins, ohne den Nachbarn zu berühren. Manche haben eine Feder („Backprobe"), die sicher aufsetzt.</li>
-<li><b>Lupe / Mikroskop:</b> ab 0603/feinem Pitch ohne Vergrößerung kaum machbar — zeigt dir, welchen Pin die Spitze wirklich berührt. Setup und Teile: <a href="loeten-referenz.html#mikroskop">Löten-Referenz → Mikroskop</a>.</li>
+<li><b>Lupe / Mikroskop:</b> ab 0603/feinem Pitch ohne Vergrößerung kaum machbar — zeigt dir, welchen Pin die Spitze wirklich berührt. Setup und Teile: <a href="loeten-referenz.html#mikroskop">Löten → Mikroskop</a>.</li>
 <li><b>Dritte Hand / PCB-Halter:</b> hält die Platine ruhig — beim Antasten mit einer Hand ist eine wackelnde Platine die häufigste Ursache für Abrutscher und Kurzschlüsse.</li>
 </ul>
 <p style="margin-bottom:0">Praxis-Tipp: nicht den winzigen Pin selbst treffen, sondern das nahe <b>Via / Testpunkt (TP) / Bauteil-Ende</b> — dort ist mehr Platz. Sanft aufsetzen, nicht kratzen.</p></div>
@@ -146,7 +204,7 @@ import "../_mecha.css";
 <tr><td><b>Sektionieren</b></td><td>Ferritperlen, 0-Ω-Brücken und Sicherungen der Reihe nach auslöten und die Rail dabei beobachten</td><td>Trennt die Rail in Abschnitte, bis der Kurzschluss verschwindet — dann liegt er im zuletzt getrennten Zweig</td></tr>
 </tbody>
 </table></div>
-<div class="danger-box"><b>Strombegrenzung ist Pflicht.</b> Eine kurzgeschlossene Rail ohne Limit anzufahren zerstört das, was du gerade suchst — oft samt Leiterbahn. Erst das Limit einstellen (Ausgang kurzschließen, Limit einregeln), dann anschließen. Vorgehen im Tab <a href="#netzteil">Labornetzteil</a>.</div>
+<div class="danger-box"><b>Strombegrenzung ist Pflicht.</b> Eine kurzgeschlossene Rail ohne Limit anzufahren zerstört das, was du gerade suchst — oft samt Leiterbahn. Erst das Limit einstellen (Ausgang kurzschließen, Limit einregeln), dann anschließen. Vorgehen im Abschnitt <a href="#netzteil">Labornetzteil</a>.</div>
 
 <h3>Vergleichsmessungen — was wirklich zuverlässig ist</h3>
 <p>Statt einen Messwert gegen eine allgemeine Tabelle zu halten, hält man ihn gegen einen zweiten Messwert, der unter denselben Bedingungen entstanden ist. Nach Aussagekraft sortiert:</p>
@@ -175,7 +233,7 @@ import "../_mecha.css";
 <tr><td>Alles misst plausibel, aber keine Ausgangsspannung</td><td>V⎓ am Enable/PGOOD-Pin des Controllers</td><td>kein Freigabesignal</td><td>Der Controller wird gar nicht erst gestartet — Fehler liegt vor dem VRM</td></tr>
 </tbody>
 </table></div>
-<p class="note">Vorgehen und Grundlagen dazu im Tab <a href="#dmm-tisch">Tischmultimeter</a> — insbesondere die Milliohm-Methode zum Einkreisen und der Abschnitt zum Diodentest. Alle Phasen liegen parallel: eine einzelne durchlegierte Phase zieht die ganze Rail auf 0 Ω, deshalb misst man <b>Phase für Phase</b> und vergleicht.</p>
+<p class="note">Vorgehen und Grundlagen dazu im Abschnitt <a href="#dmm-tisch">Tischmultimeter</a> — insbesondere die Milliohm-Methode zum Einkreisen und der Abschnitt zum Diodentest. Alle Phasen liegen parallel: eine einzelne durchlegierte Phase zieht die ganze Rail auf 0 Ω, deshalb misst man <b>Phase für Phase</b> und vergleicht.</p>
 
 <h3>Grenzen des Multimeters</h3>
 <div class="card">
@@ -184,7 +242,7 @@ import "../_mecha.css";
 </div>
 
 <h2>Richtwerte</h2>
-<p>Werte für Bauteile, die <b>eingelötet</b> sind — deshalb weichen sie teils von den Einzelbauteil-Werten in der <a href="#messen">Referenztabelle im Tab Messen &amp; Werte</a> ab. Der Diodenmodus ist hier der Standardmodus, weil er noch unterscheidet, wo der Ω-Modus längst 0 anzeigt.</p>
+<p>Werte für Bauteile, die <b>eingelötet</b> sind — deshalb weichen sie teils von den Einzelbauteil-Werten in der <a href="#messen">Referenztabelle im Abschnitt Messen &amp; Werte</a> ab. Der Diodenmodus ist hier der Standardmodus, weil er noch unterscheidet, wo der Ω-Modus längst 0 anzeigt.</p>
 <div class="tbl-wrap"><table style="min-width:960px">
 <thead><tr><th>Bauteil</th><th>Messmodus</th><th>Typischer Wert</th><th>Verdächtiger Wert</th><th>Bemerkung</th></tr></thead>
 <tbody>
@@ -304,63 +362,6 @@ import "../_mecha.css";
 </div>
 
 <div class="part mx-mecha">
-<div class="kurz"><b>Debuggen bringt den größten Zeitgewinn und wird am wenigsten unterrichtet.</b> Der Kern ist simpel: Suchraum halbieren, messen statt vermuten, immer nur eine Sache auf einmal ändern. Firmware-Werkzeuge dazu — Fault-Register, SWD, RTT — stehen unter <a href="embedded-firmware.html#debug">Embedded → Debuggen &amp; Messen</a>.</div>
-
-<h2>Das Vorgehen</h2>
-<div class="steps">
-  <div class="step"><h4>1 · Beobachtung sauber formulieren</h4>„Geht nicht“ ist keine Beobachtung. „Die LED bleibt dunkel, obwohl am Pin 3,3 V anliegen“ ist eine.</div>
-  <div class="step"><h4>2 · Reproduzieren</h4>Immer oder nur manchmal, unter welchen Bedingungen? Ein Fehler, der sich nicht auslösen lässt, lässt sich nicht finden — ihn zuverlässig zu provozieren ist die erste Aufgabe.</div>
-  <div class="step"><h4>3 · Suchraum halbieren</h4>Funktioniert die erste Hälfte der Kette, liegt es in der zweiten. Bei zwanzig Verdächtigen findet man den richtigen in fünf Schritten statt in zwanzig.</div>
-  <div class="step"><h4>4 · Messen, nicht vermuten</h4>Jede Vermutung mit einer Messung prüfen, bevor etwas geändert wird.</div>
-  <div class="step"><h4>5 · Eine Sache auf einmal ändern</h4>Zwei gleichzeitige Änderungen machen das Ergebnis wertlos. Nach jeder Änderung das Ergebnis notieren.</div>
-  <div class="step"><h4>6 · Ursache verstehen, nicht nur beheben</h4>Ein Fehler, der „auf einmal weg“ ist, kommt zurück. Wer nicht erklären kann, warum es jetzt geht, hat ihn nicht gefunden.</div>
-  <div class="step"><h4>7 · Aufschreiben</h4>Symptom, Ursache, Lösung — beim nächsten Gerät spart das Stunden.</div>
-</div>
-
-<h2>Die Fragen, die am schnellsten weiterhelfen</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th data-s="text">Frage</th><th>Warum sie hilft</th></tr></thead>
-<tbody>
-<tr><td><b>Hat es je funktioniert?</b></td><td>Wenn ja: Was hat sich seitdem geändert? Wenn nein: kein Fehler, sondern ein Entwurfsproblem</td></tr>
-<tr><td><b>Was habe ich zuletzt geändert?</b></td><td>Überraschend oft die Ursache. Versionsverwaltung macht die Frage beantwortbar</td></tr>
-<tr><td><b>Funktioniert ein zweites Exemplar?</b></td><td>Trennt Bauteildefekt von Entwurfsfehler</td></tr>
-<tr><td><b>Was ist das Einfachste, das es sein könnte?</b></td><td>Vor der komplizierten Erklärung die banale prüfen: Steckverbinder, Masse, Versorgung, Kabelbruch</td></tr>
-<tr><td><b>Hardware oder Software?</b></td><td>Ein Ausgang, den man von Hand setzt, beantwortet das in Sekunden</td></tr>
-<tr><td><b>Misst mein Messgerät das Problem oder erzeugt es das Problem?</b></td><td>Tastkopfkapazität, Masseschleife, Bürdewiderstand — das Messgerät verändert die Schaltung</td></tr>
-<tr><td><b>Stimmt meine Annahme über das Bauteil?</b></td><td>Ins Datenblatt sehen. Sehr viele Fehler beruhen auf einer Erinnerung statt auf einer Angabe → <a href="bauteile-module.html#datenblatt">Datenblatt lesen</a></td></tr>
-</tbody>
-</table></div>
-
-<h2>Fehlerbilder und wo man zuerst sucht</h2>
-<div class="tbl-wrap"><table style="min-width:940px">
-<thead><tr><th data-s="text">Symptom</th><th>Häufigste Ursachen</th><th>Erster Griff</th></tr></thead>
-<tbody>
-<tr><td><b>Gar nichts passiert</b></td><td>Versorgung fehlt, Reset hängt, falsches Programm geflasht</td><td>Spannung an den Versorgungspins des ICs messen — nicht am Netzteil</td></tr>
-<tr><td><b>Funktioniert nur manchmal</b></td><td>Kalte Lötstelle, Wackelkontakt, fehlender Pull-Widerstand, Wettlauf in der Software</td><td>Vorsichtig auf die Platine drücken und dabei messen; in Software alles verlangsamen</td></tr>
-<tr><td><b>Funktioniert nur mit Tastkopf dran</b></td><td>Der Tastkopf bedämpft eine Schwingung oder liefert eine Masseverbindung</td><td>Terminierung und Masseführung prüfen — es gibt ein echtes Problem</td></tr>
-<tr><td><b>Werte springen</b></td><td>Masseproblem, fehlende Abblockung, Störeinkopplung, ADC-Quelle zu hochohmig</td><td>Eingang kurzschließen: bleibt das Springen, kommt es aus der Elektronik</td></tr>
-<tr><td><b>Läuft, stürzt nach Stunden ab</b></td><td>Speicherleck, Stacküberlauf, Zählerüberlauf, Wärmeproblem</td><td>Reset-Ursache auslesen, Stack-Füllstand messen, Laufzeit bis zum Absturz protokollieren</td></tr>
-<tr><td><b>Bus antwortet nicht</b></td><td>Adresse falsch, Pull-ups fehlen, Modus falsch, Leitungen vertauscht, keine gemeinsame Masse</td><td>Logikanalysator anschließen → <a href="elektronik-grundlagen.html#protokolle">Bussysteme</a></td></tr>
-<tr><td><b>Motor läuft rau oder heiß</b></td><td>Strom zu hoch eingestellt, PWM im hörbaren Bereich, Resonanz, Schwergängigkeit</td><td>Motor abkoppeln und im Leerlauf laufen lassen → <a href="regelung-antriebe.html#treiber">Motortreiber</a></td></tr>
-<tr><td><b>Regelung schwingt</b></td><td>K_p zu groß, Totzeit unterschätzt, Messrauschen über den D-Anteil</td><td>Schwingungsperiode messen — sie verrät, welcher Anteil zu stark ist → <a href="regelung-antriebe.html#pid">PID</a></td></tr>
-<tr><td><b>Nach dem Umzug auf die Platine geht es nicht mehr</b></td><td>Masseführung, Abblockung, Rückstrompfad</td><td>Versorgungsspannung am IC mit dem Oszilloskop ansehen → <a href="leiterplatte-kicad.html#layout">Layout-Regeln</a></td></tr>
-</tbody>
-</table></div>
-
-<h2>Werkzeuge und was sie beantworten</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th data-s="text">Werkzeug</th><th>Beantwortet</th></tr></thead>
-<tbody>
-<tr><td><b>Multimeter</b></td><td>Liegt Spannung an, ist die Verbindung durchgängig, gibt es einen Kurzschluss? Die Hälfte aller Fragen — und immer der erste Griff</td></tr>
-<tr><td><b>Labornetzteil mit Strombegrenzung</b></td><td>Stromaufnahme in Echtzeit. Ein Sprung beim Aktivieren einer Funktion lokalisiert den Fehler sofort</td></tr>
-<tr><td><b>Logikanalysator</b></td><td>Was wirklich auf dem Bus liegt; dekodiert I²C, SPI, UART, CAN</td></tr>
-<tr><td><b>Oszilloskop</b></td><td>Alles Zeitliche: Flanken, Rippel, Störimpulse, Timing, Schwingungen — das Einzige, was zwischen zwei Messwerten sichtbar macht</td></tr>
-<tr><td><b>GPIO-Pin am Oszilloskop</b></td><td>Laufzeit, Häufigkeit und Verschachtelung von Funktionen und Interrupts. Zwei Zeilen Code, enorme Aussagekraft</td></tr>
-<tr><td><b>Wärmebild oder Finger</b></td><td>Ein zu heißes Bauteil zeigt den Fehler direkt an; bei kleiner Spannung mit Strombegrenzung gefahrlos</td></tr>
-<tr><td><b>Debugger und Diagnoseausgabe</b></td><td>Breakpoints, Speicher, Live-Variablen, Fault-Register — und für alles zu Schnelle die protokollierte Ausgabe mit Zeitstempel → <a href="embedded-firmware.html#debug">Embedded → Debuggen</a></td></tr>
-</tbody>
-</table></div>
-
 <h2>Wenn nichts mehr hilft</h2>
 <div class="steps">
   <div class="step"><h4>Jemandem erklären</h4>Das Problem laut und vollständig erklären, auch einer fachfremden Person. Die Lösung fällt beim Formulieren erstaunlich oft von selbst auf.</div>
@@ -377,7 +378,6 @@ import "../_mecha.css";
     <li>David Agans, <i>Debugging: The Nine Indispensable Rules for Finding Even the Most Elusive Software and Hardware Problems</i> — kurz, praxisnah, hardwarenah.</li>
     <li>Bob Pease, <i>Troubleshooting Analog Circuits</i> — der Klassiker zur analogen Fehlersuche.</li>
     <li><a href="https://interrupt.memfault.com/">Interrupt (Memfault)</a> — Artikel zu Fault-Analyse und Diagnose im Feld.</li>
-    <li>Fehlerbilder an Baugruppen: <a href="#fehlersuche">Elektronik 101 → Fehlersuche</a> und <a href="loeten-referenz.html#fehler">Löten → Fehler &amp; Regeln</a>.</li>
   </ul>
 </div>
 </div>

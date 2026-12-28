@@ -1,7 +1,7 @@
 # Artefakte
 
-Nachschlagewerke für Werkstatt, Mechatronik, Küche, Holzwerken, Homelab,
-Fotografie, Messer und Funk — <https://bib.gktn.dev>.
+Ein Handbuch zum Nachschlagen: Elektronik, Werkstatt, Robotik, Holz, Küche und
+Messer, Funk, Homelab und Foto. <https://bib.gktn.dev>
 
 Gebaut mit [Astro](https://astro.build), Volltextsuche über [Pagefind](https://pagefind.app).
 Jeder Push auf `main` baut und deployt automatisch (GitHub Actions → Pages).
@@ -49,13 +49,17 @@ Alle Tokens liegen in `src/styles/app.css`.
 
 ```
 src/data/registry.json     EINZIGE Datenquelle: Hubs → Bereiche → Module → Abschnitte
-                           (inkl. groups für die Abschnitts-Navigation, alias für
-                           alte Anker, related für Quervernetzung, tasks je Hub
+                           (inkl. groups für die Abschnitts-Navigation, alias und
+                           moved für alte Anker, style und scripts für Design und
+                           Verhalten, related für Quervernetzung, tasks je Hub
                            für den Schnellzugriff nach Aufgabe)
+src/data/redirects.json    Weiterleitungen aufgelöster Dateien: alte Adresse → neue,
+                           je Anker (map) mit Rückfallziel (to)
 src/content/<modul>/       Inhalte: eine .astro-Datei pro Abschnitt
                            + optional _style.css (modulspezifisches, gescopetes CSS)
 src/pages/index.astro      Startseite (Schaltpult)
 src/pages/[slug].astro     Hub-Panels + Modulseiten (URL bleibt <name>.html)
+src/pages/[umzug].astro    baut aus redirects.json die Weiterleitungsseiten
 src/pages/404.astro        404-Seite in der Shell
 src/layouts/Base.astro     Werkbank-Shell (Rail + Topbar + Inhalt), Schriften, Meta
 src/components/            Rail, Topbar, HubTiles, SectionBody (Überschriften-Anker),
@@ -73,27 +77,34 @@ Drei Ebenen: **Übersicht → Hub → Modul** — aber alle drei sind jederzeit 
 die Rail erreichbar.
 
 **Schnellzugriff nach Aufgabe.** Ein Hub kann in der Registry `tasks` tragen:
-Aufgaben wie *Projekt starten*, *Bauteil finden*, *Vorgehen nachschlagen*,
-*Rechnen*, *Begriff klären*, *Lernen* — jede mit Direktlinks auf die passenden
+Aufgaben wie *Bauteil finden*, *Vorgehen nachschlagen*, *Rechnen* oder
+*Begriff klären*, jede mit Direktlinks auf die passenden
 Abschnitte quer durch die Module (auch in andere Hubs). Sie erscheinen als
 Karten oben im Hub-Panel (`#t-<id>`), als aufklappbarer Block in der Rail auf
 allen Seiten des Hubs und in der Suchpalette (Startansicht und als Treffer
 vom Typ *aufgabe*, gefunden über `k`-Stichwörter). Man muss nicht mehr wissen,
 in welchem Modul etwas liegt. Der Build prüft jeden Link gegen Modul und
-Abschnitt. Bisher nutzen das der Mechatronik-Hub und der Holzwerken-Hub (Holzarbeiten, Handarbeit, Tischlerregeln).
-Hubs: 🔧 Werkstatt · ⚙️ Mechatronik · 🍳 Küche · 🪵 Holzwerken · 🖥️ Homelab ·
-📷 Foto & Video · 🔪 Messer · 📡 Funk — zusammen 30 Module mit 350 Abschnitten.
+Abschnitt.
+Hubs: ⚡ Elektronik · 🔧 Werkstatt & 3D-Druck · 🤖 Robotik & Drohnen · 🪵 Holz · 🍳 Küche & Messer · 📡 Funk · 🖥️ Homelab & Foto · 📖 Nachschlagen.
+Zusammen 34 Module mit 323 Abschnitten.
 
-Module werden bewusst breit geschnitten: ein Thema, ein Modul. Wo früher
-Technische Mechanik, Maschinenelemente, Werkstoffkunde und Konstruktion
-nebeneinander standen, gibt es heute *Mechanik & Konstruktion* mit vier
-Abschnittsgruppen. `public/*.html` enthält Weiterleitungs-Stubs, damit die
-URLs der aufgelösten Module weiter funktionieren — inklusive Anker.
+**Handbuch, kein Lernpfad.** Man schlägt nach, man arbeitet nichts der Reihe nach
+ab. Keine Stufenpläne, keine Lesereihenfolgen. Jedes Thema steht an genau einer
+Stelle, andere Module verlinken dorthin. Drei Dinge gibt es deshalb nur einmal:
+das Glossar (`glossar`), den Bauteil-Katalog (`bauteile`) und die Quellen
+(`quellen`). Neue Begriffe und Quellen kommen dort dazu, nicht in ein eigenes
+Glossar je Modul.
+
+**Alte Adressen bleiben gültig.** Zieht etwas um, gibt es drei Stufen: `alias`
+(neuer Anker im selben Modul), `moved` (Abschnitt liegt jetzt in einem anderen
+Modul, das alte Modul gibt es noch) und `src/data/redirects.json` (die ganze Datei
+ist aufgelöst).
 
 ## Wie ein Modul funktioniert
 
 - **Registry-Eintrag** bestimmt Name, Hub, Abschnitte (`sections`), Gruppen
-  (`groups`), Anker-Aliase (`alias`) und Quervernetzung (`related`).
+  (`groups`), Anker-Aliase (`alias`, `moved`), Design (`style`), Skripte
+  (`scripts`) und Quervernetzung (`related`).
 - **Ein Abschnitt = eine Datei** unter `src/content/<id>/<hash>.astro`. Der Build
   bricht ab, wenn Registry und Dateien auseinanderlaufen.
 - **Shell liefert:** Rail mit Abschnitts-Navigation, Überschriften-Subnav mit
@@ -106,26 +117,24 @@ URLs der aufgelösten Module weiter funktionieren — inklusive Anker.
   `SectionBody` beim Build mit Links auf alle `h3.section-label` des Abschnitts
   (Kurzform vor „ · “). Im Einsatz in den Küchen-Basics.
 - **Modul-Verhalten** (Rechner, sortierbare Tabellen, Filter, Faltabschnitte) liegt in
-  `public/assets/mod-<id>.js` und wird über die `PAGE_SCRIPTS`-Map in
-  `src/pages/[slug].astro` eingebunden.
+  `public/assets/mod-<id>.js` und wird über `scripts` in der Registry eingebunden,
+  auch mehrere je Modul.
 - **Modul-Design:** `_style.css` im Content-Ordner, alles unter `.mx-<id>` gescoped —
   kollidiert mit nichts. Kleine Module kommen ganz ohne aus (Content-System in app.css).
-- **Gemeinsame Stylesheets über Modulgrenzen hinweg** sind möglich: `[slug].astro`
-  hängt bei Bedarf eine zweite Klasse an den Content-Container (`mx-sys` für die
-  Küche, `mx-mecha` für den Mechatronik-Hub, die Technik-Module der Werkstatt und
-  den Holzwerken-Hub, siehe `MECHA_MODULES`). Das Stylesheet liegt einmal als
-  `src/content/_mecha.css` und wird von jedem `_style.css` nur importiert; ein
-  Modul kann darüber hinaus eigene Regeln ergänzen (so macht es `dremel` für seine Drehzahlskala).
+- **Gemeinsame Stylesheets über Modulgrenzen hinweg:** `style` in der Registry
+  setzt die Klassen des Containers (`mx-mecha` für Technik, `mx-elektronik`,
+  `mx-holz`, `mx-messer`, `mx-sys`). Die Stylesheets liegen einmal in
+  `src/content/_mecha.css`, `_elektronik.css`, `_holz.css`, `_messer.css` und
+  `_kuechenmesser.css`, jeder Abschnitt importiert, was er braucht.
+  Mischt ein Modul Abschnitte mit verschiedenem Design, steht `style` am Abschnitt
+  statt am Modul. Innerhalb eines Abschnitts trennt `<div class="part mx-…">`.
 - **Ein Skript für viele Module:** `public/assets/mod-mecha.js` bedient alle
-  Mechatronik-Module, die Technik-Module der Werkstatt, den Messer-Hub und den
-  Holzwerken-Hub — Faltabschnitte, sortierbare Tabellen, Katalog-, Glossar- und
+  Module im Technik-, Holz- und Messer-Design: Faltabschnitte, sortierbare Tabellen, Katalog-, Glossar- und
   Projektfilter, die Rechner (darunter der § 42a-Check, der
   Schärfwinkel-Rechner und der Querschnitt- und Spannungsfall-Rechner der
-  Elektrotechnik) und die PID-Simulation sowie die LoRa-Rechner des
-  Funk-Hubs (Airtime, Antennenlänge).
+  Elektrotechnik) und die PID-Simulation sowie die LoRa-Rechner im
+  Bereich Funk (Airtime, Antennenlänge).
   Jeder Baustein prüft zuerst, ob seine Elemente vorkommen.
-  Ein Modul kann mehrere Skripte laden (`PAGE_SCRIPTS` nimmt auch ein Array,
-  so kombiniert *3D-Druck* das Technik-Skript mit seinem Simulator).
 - **Eignungstabellen für Vergleiche:** `src/components/Profiles.astro` rendert
   eine Tabelle mit einer Zeile je Kandidat: Punkte je Kriterium (1–5, höher =
   besser, Spalten sortierbar) und die drei Spalten *Stark / Schwach / Nimm es
@@ -139,7 +148,7 @@ URLs der aufgelösten Module weiter funktionieren — inklusive Anker.
   server-gerendert und im JS nur gefiltert und sortiert. Nur so landen sie im
   Pagefind-Index und funktionieren ohne JavaScript.
 
-Neues Modul: Registry-Eintrag + Content-Ordner. Rail, Verzeichnis, Hub-Panel,
+Neues Modul: Registry-Eintrag (mit `style` und `scripts`) + Content-Ordner. Rail, Verzeichnis, Hub-Panel,
 Brotkrumen, Suche und Verwandt-Links ziehen automatisch nach.
 
 ## Arbeiten
