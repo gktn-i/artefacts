@@ -12,7 +12,7 @@
 :root[data-hbx-theme=dark]{color-scheme:dark;--grund:#15191e;--flaeche:#1f242b;--flaeche2:#2b323a;--tinte:#eceff2;--leise:#a6afba;--linie:#323a43;--rand-stark:#77818d;
   --marker:#5f5106;--auf-marker:#fff6c9;--t:#93b9ff;--h:#6d9ff5;--on:#0d1726}
 *{box-sizing:border-box}
-html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+html{scroll-padding:72px 0 calc(var(--leiste) + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--grund);color:var(--tinte);font:400 17px/1.5 var(--schrift);overflow-x:clip;padding-bottom:calc(var(--leiste) + env(safe-area-inset-bottom))}
 h1,h2,h3,p,dl,dd,ul,ol{margin:0;padding:0}ul{list-style:none}
 button,input,select{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
@@ -78,7 +78,9 @@ h1{font-size:31px;font-weight:750;letter-spacing:-.025em;line-height:1.1;text-wr
 .ansicht [aria-pressed=true]{background:var(--fa);color:#fff}
 html:not(.no-js) .bereich[data-zeigt=themen] .s-szenarien,html:not(.no-js) .bereich[data-zeigt=szenarien] .s-themen{display:none}
 .faelle .tzeile{min-height:62px}.faelle .innen ul{columns:1}
-.faelle .innen a span{display:block}.faelle .innen a small{display:block;font-size:15.5px;color:var(--t);text-decoration:underline;text-underline-offset:3px}
+.faelle .innen ul{margin:0;padding:0 34px 4px 0}
+.faelle .innen li{position:relative;padding:5px 0 5px 18px;line-height:1.4}.faelle .innen li::before{content:"";position:absolute;left:2px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--h)}
+.faelle .innen .mehr{display:inline-flex;align-items:center;min-height:46px;margin:0 0 10px;padding:0 0 0 18px;font-size:15.5px;color:var(--t);text-decoration:underline;text-underline-offset:3px}
 
 /* Seite */
 .artikel{padding-top:4px}
@@ -138,7 +140,7 @@ dialog::backdrop{background:rgb(12 16 22/.45)}
 @media(max-width:760px) and (min-width:620px){.bereiche a{font-size:15.5px}}
 /* Desktop: Leiste wandert nach oben, Abschnitte stehen links */
 @media(min-width:960px){
-  body{padding-bottom:0}.leiste{display:none}
+  html{scroll-padding-bottom:0}body{padding-bottom:0}.leiste{display:none}
   .kopf{padding:0 max(20px,50vw - 520px);min-height:72px;gap:6px}
   body:not(.a-start) .marke{display:block}.marke{padding-left:0;margin-right:auto}.zurueck{display:none}
   .kopfsuche{display:flex;align-items:center;gap:10px;min-height:46px;width:300px;padding:0 14px;border-radius:var(--r);background:var(--flaeche);color:var(--leise);cursor:text;margin-right:8px}

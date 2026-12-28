@@ -14,6 +14,6 @@ export const GET: APIRoute = () =>
       s: m.sections.map((s) => [s.h, s.t, "", worte[`${m.file}#${s.h}`] || ""]),
     }))),
     /* [Titel, Stichwörter, Sätze, Adresse, Bereich, Name] */
-    faelle: bereiche.flatMap((h) => h.faelle.map((f) => [f.t, f.k, f.schritte.map((s) => s.text).join(" "), `${h.file}#fall-${f.id}`, h.id, h.name])),
+    faelle: bereiche.flatMap((h) => h.faelle.map((f) => [f.t, f.k, f.saetze.join(" "), `${h.file}#fall-${f.id}`, h.id, h.name])),
     rechner: [],
   }), { headers: { "Content-Type": "application/json; charset=utf-8" } });

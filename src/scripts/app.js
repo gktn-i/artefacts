@@ -36,7 +36,9 @@ function klappe(l, auf, sofort) {
   gsap.killTweensOf(i);
   if (auf) {
     gsap.set(i, { visibility: "visible" });
-    gsap.to(i, { height: "auto", duration: 0.32 * t, ease: "power3.out" });
+    /* Klappt es unten hinter der Leiste auf, rückt es gerade so weit hoch, dass alles zu sehen ist */
+    gsap.to(i, { height: "auto", duration: 0.32 * t, ease: "power3.out",
+      onComplete: () => sofort || l.scrollIntoView({ block: "nearest", behavior: t ? "smooth" : "auto" }) });
   } else gsap.to(i, { height: 0, duration: 0.24 * t, ease: "power2.inOut", onComplete: () => gsap.set(i, { visibility: "hidden" }) });
 }
 const listen = $$(".themen").map((u) => [...u.children]), alle = listen.flat();

@@ -98,7 +98,10 @@ const seite = mod && JSON.stringify({
             {hub.faelle.map((f) => (
               <li data-m={`fall-${f.id}`}>
                 <button class="zeile tzeile" aria-expanded="false" aria-controls={`i-fall-${f.id}`}><span><b>{f.t}</b></span><Ic n="ab" /></button>
-                <div class="innen" id={`i-fall-${f.id}`}><ul>{f.schritte.map((s) => <li><a href={s.href}><span>{s.text}</span><small>{s.seite}</small></a></li>)}</ul></div>
+                <div class="innen" id={`i-fall-${f.id}`}>
+                  <ul>{f.saetze.map((s) => <li>{s}</li>)}</ul>
+                  <a class="mehr" href={f.mehr.href}>Mehr dazu: {f.mehr.name}</a>
+                </div>
               </li>
             ))}
           </ul>

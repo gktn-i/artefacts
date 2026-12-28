@@ -67,23 +67,22 @@ for (const hub of hubs) {
   }));
 }
 
-/* Szenarien je Hub: eine Lage aus dem Alltag, zwei bis vier kurze Sätze, jeder
-   mit Link auf die Seite, auf der es genau steht. Hier wird der Abschnitt
-   geprüft, nach dem Build auch die Überschrift (src/build/suche.mjs). */
+/* Szenarien je Hub: eine Lage aus dem Alltag und die Antwort in zwei bis vier
+   kurzen Sätzen, die für sich stehen. Neben jedem Satz steht die Seite, die ihn
+   belegt. Sie wird geprüft, aber nicht verlinkt. Zu sehen ist nur der eine Link `mehr`. */
 for (const id of Object.keys(szenarien)) if (!hubById(id)) throw new Error(`faelle.json: Bereich "${id}" existiert nicht`);
 for (const hub of hubs) {
   const da = new Set();
   hub.faelle = (szenarien[hub.id] || []).map((f) => {
     if (da.has(f.id)) throw new Error(`faelle.json: ${hub.id}/${f.id} gibt es doppelt`);
     da.add(f.id);
-    return {
-      ...f,
-      schritte: f.s.map(([text, ziel]) => {
-        const [m, h = ""] = (ziel || "").split("#");
-        const mod = byId.get(m), sec = mod?.sections.find((s) => s.h === h.split("--")[0]);
-        if (!sec) throw new Error(`faelle.json: ${hub.id}/${f.id} → "${ziel}" existiert nicht`);
-        return { text, href: `${mod.file}#${h}`, seite: sec.t === "Überblick" ? mod.name : sec.t };
-      }),
+    const seite = (ziel) => {
+      const [m, h] = (ziel || "").split("#");
+      const mod = byId.get(m), sec = mod?.sections.find((s) => s.h === h);
+      if (!sec) throw new Error(`faelle.json: ${hub.id}/${f.id} → "${ziel}" existiert nicht`);
+      return { href: `${mod.file}#${h}`, name: sec.t === "Überblick" ? mod.name : sec.t };
     };
+    for (const [, beleg] of f.s) seite(beleg);
+    return { ...f, saetze: f.s.map(([text]) => text), mehr: seite(f.mehr) };
   });
 }
