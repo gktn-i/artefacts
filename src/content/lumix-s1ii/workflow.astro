@@ -1,43 +1,23 @@
-<div class="kurz"><b>Der Workflow entscheidet mehr als der Modus.</b> V-Log + Real Time LUT nur als <b>Preview</b> = maximale Freiheit in der Post. LUT <b>einbacken</b> = fertiger Look ohne Grade. Beides ist legitim — nur vorher entscheiden, nicht hinterher ärgern.</div>
+---
+import "../_schaubild.css";
+---
 
-<h2>Die Workflow-Weichen</h2>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th>Weiche</th><th>Option A</th><th>Option B</th><th>Entscheidungshilfe</th></tr></thead>
-<tbody>
-<tr><td><b>Look</b></td><td>V-Log + LUT als Preview</td><td>LUT einbacken / HLG</td><td>Wird gegradet? → A. Muss es sofort raus? → B</td></tr>
-<tr><td><b>HLG vs. V-Log</b></td><td>HLG = direktes HDR-Delivery</td><td>V-Log = maximaler Spielraum</td><td>HLG braucht keinen Grade, V-Log immer</td></tr>
-<tr><td><b>Schnittmaterial</b></td><td>HEVC + Proxy/HW-Decode</td><td>ALL-I oder ProRes nativ</td><td>Schwacher Rechner oder lange Projekte → B</td></tr>
-<tr><td><b>Karten</b></td><td>Backup (doppelt)</td><td>Relay (nacheinander)</td><td>Unwiederholbar → Backup. Drehtag-Länge → Relay</td></tr>
-<tr><td><b>Ton</b></td><td>intern / 3,5 mm</td><td>XLR2 mit 32-bit Float</td><td>Sobald Sprache wichtig ist → B, Pegeln entfällt</td></tr>
-</tbody>
-</table></div>
+<div class="kurz"><b>Wird das Material farblich bearbeitet, nimm V-Log und zeig den Look nur im Sucher.</b> Muss es sofort raus, nimm HLG oder backe den Look mit ein. Danach lässt er sich nicht mehr entfernen.</div>
 
-<h2>Praxis-Bausteine</h2>
-<div class="grid">
-<div class="card"><div class="ct">HEVC schneiden</div><ul><li>Hardware-Decode aktivieren (Apple Silicon / aktuelle GPU) oder Proxies nutzen</li><li>Kamera-Proxy gleich mit aufnehmen spart das Rendern</li></ul></div>
-<div class="card"><div class="ct">Real Time LUT</div><ul><li>Eigene LUTs per LUMIX Lab auf die Kamera</li><li>Als Preview: V-Log bleibt im File, LUT nur im Sucher</li><li>Eingebacken: Look ist final — für Schnellabgaben</li></ul></div>
-<div class="card"><div class="ct">ND bei Tag</div><ul><li>Base 640 + 1/100 ist hell: sonnig ~6–7 Stops ND</li><li>Variabel-ND als Alltagslösung, Feststärken fürs Set</li></ul></div>
-<div class="card"><div class="ct">Reframe-Ordnung</div><ul><li>Open-Gate-Takes in der Timeline als 3:2-Quelle ablegen</li><li>Je Zielformat eine eigene Sequenz (16:9 / 9:16 / 1:1)</li><li>Erst Bild-Look, dann Formate ableiten</li></ul></div>
+<h2>Vom Dreh zum fertigen Video</h2>
+<figure><svg class="dg k" viewBox="0 0 340 254" role="img" aria-label="Ablauf: Karte, zwei Kopien, Proxy, Schnitt, Grundkorrektur, Look, Formate">
+{[["Karte", 8, 14], ["2 Kopien", 122, 14], ["Proxys", 236, 14], ["Schnitt", 236, 104], ["V-Log zu 709", 122, 104], ["Look", 8, 104], ["Formate", 8, 194]].map(([t, x, y]) => <g><rect class="wa" x={x} y={y} width="96" height="46" rx="6" /><text class="mi" x={Number(x) + 48} y={Number(y) + 28}>{t}</text></g>)}
+<path class="w" d="M106,37 H118 M220,37 H232 M284,62 V100 M234,127 H222 M120,127 H108 M56,152 V190"/><path class="w" d="M114,33 L119,37 L114,41 M228,33 L233,37 L228,41 M280,96 L284,102 L288,96 M226,123 L221,127 L226,131 M112,123 L107,127 L112,131 M52,186 L56,192 L60,186"/>
+<text x="118" y="214" class="l">16:9, 9:16, 1:1 als</text><text x="118" y="232" class="l">eigene Sequenzen</text></svg>
+<figcaption>Erst die Umwandlung von V-Log nach Rec. 709, dann der eigene Look. Formate ganz zum Schluss.</figcaption></figure>
+<ul>
+  <li><b>Kopieren:</b> ein Ordner je Karte, Name Datum_Projekt_Kamera. Karten erst leeren, wenn zwei geprüfte Kopien liegen.</li>
+  <li><b>Proxys:</b> gleich in der Kamera mitlaufen lassen oder im Schnittprogramm erzeugen.</li>
+  <li><b>Eigene Looks:</b> LUT mit der App LUMIX Lab auf die Kamera laden.</li>
+</ul>
+
+<h2>Vor dem Dreh prüfen</h2>
+<div class="grid2">
+  <div class="card"><h4>Einpacken</h4><ul><li>Karten, leer und passend zum Format</li><li>Akkus geladen, Powerbank</li><li>ND Filter für das erwartete Licht</li><li>Mikrofon mit Kabel, Kopfhörer</li></ul></div>
+  <div class="card"><h4>Einstellen</h4><ul><li>Uhrzeit stimmt</li><li>Zweite Karte auf Sichern oder Fortsetzen</li><li>V-Log, Vorschau-Look, Zebra 42 und 78</li><li>Stabilisierung passend, Testaufnahme mit Ton</li></ul></div>
 </div>
-
-<h2>Checkliste vor dem Dreh</h2>
-<div class="steps">
-<div class="step"><b>Karten:</b> richtige Typen dabei (CFexpress für ProRes/RAW?), formatiert, Dual-Card-Modus gesetzt.</div>
-<div class="step"><b>Strom:</b> Akkus voll, Powerbank/USB-PD fürs lange Set eingepackt.</div>
-<div class="step"><b>Modusliste:</b> Frame-Limit-Filter aktiv — nur die eigenen Presets sichtbar. C-Slots stimmen noch.</div>
-<div class="step"><b>Profil:</b> V-Log oder HLG gewählt, Real Time LUT als Preview geladen, Zebra 42 + ~78 gesetzt.</div>
-<div class="step"><b>ND-Plan:</b> Licht der Location überschlagen, passende ND-Stufen eingepackt.</div>
-<div class="step"><b>Audio:</b> Mikrofonweg getestet, bei XLR2 die 32-bit-Float-Spur aktiv.</div>
-<div class="step"><b>Stabi:</b> IBIS-Modus zur Aufgabe (Boost statisch / E-Stabi Crop geprüft), Gimbal balanciert.</div>
-<div class="step"><b>Uhr &amp; Timecode:</b> Uhrzeit korrekt (Dateisortierung!), bei Mehrkamera TC gesynct.</div>
-</div>
-
-<h2>Nach dem Dreh</h2>
-<div class="steps">
-<div class="step"><b>Ingest mit Struktur:</b> je Karte ein Ordner <code>Datum_Projekt_Kamera</code>, Kopie verifizieren (Checksumme), erst dann Karten formatieren.</div>
-<div class="step"><b>Backup-Regel 3-2-1:</b> drei Kopien, zwei Medien, eine außer Haus — Rohmaterial ist unwiederholbar.</div>
-<div class="step"><b>Proxies anlegen</b> (falls nicht in der Kamera passiert), dann erst die Timeline bauen.</div>
-<div class="step"><b>V-Log entwickeln:</b> zuerst die offizielle V-Log→709-LUT als Basis, dann kreativ graden — nicht andersherum.</div>
-<div class="step"><b>Karten erst formatieren,</b> wenn das Projekt gesichert oder abgenommen ist.</div>
-</div>
-<div class="note">Belichtungszahlen und Zebra-Werte stehen im Abschnitt <a class="goto" href="#belichtung">ISO, V-Log &amp; Shutter</a> · Karten- und Stromfragen im Abschnitt <a class="goto" href="#medien">Karten, Audio &amp; Output</a>.</div>

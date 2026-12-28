@@ -1,26 +1,53 @@
-<h2>Wartungsroutinen</h2>
-<div class="tbl-wrap">
-<table>
-<tr><th>Rhythmus</th><th>Aufgaben</th><th>Aufwand</th></tr>
-<tr><td><b>Täglich (automatisch)</b></td><td>Backups laufen; Monitoring prüft Dienste; Alerts kommen aufs Handy – du machst: nichts, solange alles grün ist</td><td>0 min</td></tr>
-<tr><td><b>Wöchentlich</b></td><td>Dashboard/Alerts überfliegen; Backup-Reports grün?; Speicherstand (<code>df -h</code>); OS-Updates einspielen</td><td>10–15 min</td></tr>
-<tr><td><b>Monatlich</b></td><td>Container-Updates (mit Snapshot davor); SMART-Werte checken; Restore-Stichprobe (1 Datei zurückholen); <code>docker image prune</code></td><td>30–60 min</td></tr>
-<tr><td><b>Halbjährlich</b></td><td>Restore-Ernstfallprobe (kompletten Dienst wiederherstellen); Zugänge/Dienste aufräumen; offene Ports prüfen; Staub entfernen; Doku aktualisieren</td><td>1–2 h</td></tr>
-</table>
-</div>
+---
+import "../_homelab.css";
+import Tab from "../../components/Tab.astro";
+import Werte from "../../components/Werte.astro";
+---
+<div class="kurz"><b>Rechne mit etwa einer bis zwei Stunden im Monat.</b> Backups und Überwachung laufen von allein. Du schaust nur kurz nach, spielst Updates ein und testest das Zurückholen.</div>
 
-<h2>Dokumentation führen</h2>
-<div class="grid">
-<div class="card"><div class="ct">Was dokumentieren</div><ul><li>IP-Plan, Hostnames, Portliste</li><li>Welcher Dienst, wo liegen die Daten, wie wird gesichert</li><li>Besonderheiten/Workarounds („Warum ist X so eingestellt?“)</li><li>Restore-Anleitung: „Server tot – was tun?“ Schritt für Schritt</li></ul></div>
-<div class="card"><div class="ct">Wo dokumentieren</div><ul><li>Zugangsdaten: <b>nur</b> im Passwortmanager</li><li>Compose/Configs: Git-Repo (ohne Secrets)</li><li>Notizen: Markdown-Ordner, Wiki oder Notiz-App – Hauptsache <b>außerhalb</b> des Servers verfügbar</li></ul></div>
-<div class="card"><div class="ct">Benachrichtigungen</div><ul><li>Ein Kanal für alles: <b>ntfy</b> (selbst gehostet) oder Gotify/Telegram/E-Mail</li><li>Anschließen: Uptime Kuma, Backup-Jobs, smartd, fail2ban</li><li>Regel: Fehler müssen dich <b>erreichen</b>, nicht in Logs versauern</li></ul></div>
-</div>
+<h2>Zeitaufwand</h2>
+<Werte werte={[
+  { n: "Täglich", v: "0 min", h: "läuft von allein" },
+  { n: "Wöchentlich", v: "10 min", h: "Meldungen, Updates" },
+  { n: "Monatlich", v: "45 min", h: "Dienste, Platten, Test" },
+  { n: "Halbjährlich", v: "1 bis 2 h", h: "Aufräumen, Ernstfall üben" },
+]} />
 
-<h2>Grundsätze für ruhigen Betrieb</h2>
+<h2>Was wann dran ist</h2>
+<h3>Jede Woche</h3>
+<ul class="check">
+<li>Sind alle Backups durchgelaufen?</li>
+<li>Ist genug Platz frei? <code>df -h</code></li>
+<li>System aktualisieren: <code>sudo apt update &amp;&amp; sudo apt upgrade</code></li>
+</ul>
+<h3>Jeden Monat</h3>
+<ul class="check">
+<li>Schnappschuss machen, dann Dienste <a href="#sicherheit">aktualisieren</a></li>
+<li>Eine Datei aus dem Backup zurückholen und öffnen</li>
+<li>Warnwerte der Platten ansehen, siehe <a href="server-praxis.html#monitoring">Überwachung</a></li>
+<li>Alte Images löschen: <code>docker image prune -a</code></li>
+</ul>
+<h3>Jedes halbe Jahr</h3>
+<ul class="check">
+<li>Einen ganzen Dienst aus dem Backup neu aufbauen</li>
+<li>Offene Ports, Benutzer und Dienste durchgehen, Unnötiges entfernen</li>
+<li>Staub entfernen, Lüfter anhören</li>
+<li>Notizen auf den neuesten Stand bringen</li>
+</ul>
+
+<h2>Was du aufschreiben solltest</h2>
+<Tab kopf={["Was", "Wohin"]} zeilen={[
+  ["Passwörter und Schlüssel", "Nur in den Passwortmanager"],
+  ["Compose-Dateien und Einstellungen", "Git, ohne Passwörter"],
+  ["Adressen, Ports, wo welche Daten liegen", "Notiz-App oder Ordner, erreichbar auch wenn der Server aus ist"],
+  ["Warum etwas ungewöhnlich eingestellt ist", "Direkt als Kommentar in die Datei"],
+  ["Was im Ernstfall zu tun ist", '<a href="server-praxis.html#notfall">Notfallblatt</a> auf Papier'],
+]} />
+
+<h2>So bleibt es ruhig</h2>
 <ul>
-<li><b>Boring is good:</b> ein stabiler Dienst ist mehr wert als drei halbfertige</li>
-<li><b>Änderungsfenster:</b> nichts Wichtiges freitags abends oder vor dem Urlaub updaten</li>
-<li><b>Vor jeder Änderung:</b> Snapshot/Backup → ändern → testen → dokumentieren</li>
-<li><b>Familie bedenken:</b> wenn andere die Dienste nutzen, Ausfälle kommunizieren und Kritisches (DNS!) redundant auslegen oder Fallback konfigurieren</li>
-<li><b>Kapazität im Blick:</b> Platten &lt; 80 %, RAM-Auslastung beobachten, bevor es eng wird planen</li>
+<li><b>Nichts vor dem Urlaub ändern.</b> Auch nicht am Freitagabend</li>
+<li><b>Ein Kanal für alle Meldungen,</b> etwa ntfy. Nur melden, worauf du reagieren musst</li>
+<li><b>An die anderen denken:</b> Hängt die ganze Familie am DNS-Server, braucht er einen Ersatz</li>
+<li><b>Früh aufrüsten:</b> Ab 80 % voller Platte neue bestellen, nicht erst bei 100 %</li>
 </ul>

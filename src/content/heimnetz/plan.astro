@@ -1,0 +1,76 @@
+---
+import "./_style.css";
+---
+<div class="kurz"><b>Ein Heimnetz besteht aus drei Aufgaben: ins Internet bringen, verteilen, funken.</b> In der FritzBox stecken alle drei in einem Gehäuse. Wer erweitert, zieht sie auseinander. Der IP-Plan sorgt dafür, dass du jedes Gerät wiederfindest.</div>
+
+<h2>Wer macht was</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 280" role="img" aria-label="Aufbau eines Heimnetzes: Internet, Router, Switch, daran Access Point, Server, PC und Kamera">
+  <path class="w" d="M180 48V62M180 112V126M180 176V190M92 190H268M92 190V200M268 190V200M20 190H92M20 190V244H26M340 190H268M340 190V244H334" />
+  <rect class="box" x="110" y="4" width="140" height="44" rx="8" /><text class="lblb" x="180" y="31" text-anchor="middle">Internet</text>
+  <rect class="accs" x="90" y="62" width="180" height="50" rx="8" /><text class="lblb" x="180" y="84" text-anchor="middle">Router</text><text class="lbl" x="180" y="103" text-anchor="middle">Tür nach draußen</text>
+  <rect class="accs" x="90" y="126" width="180" height="50" rx="8" /><text class="lblb" x="180" y="148" text-anchor="middle">Switch</text><text class="lbl" x="180" y="167" text-anchor="middle">Verteiler für Kabel</text>
+  <rect class="box" x="30" y="200" width="144" height="34" rx="8" /><text class="lblb" x="102" y="222" text-anchor="middle">Access Point</text>
+  <rect class="box" x="186" y="200" width="144" height="34" rx="8" /><text class="lblb" x="258" y="222" text-anchor="middle">Server</text>
+  <rect class="box" x="30" y="240" width="144" height="34" rx="8" /><text class="lblb" x="102" y="262" text-anchor="middle">PC, TV</text>
+  <rect class="box" x="186" y="240" width="144" height="34" rx="8" /><text class="lblb" x="258" y="262" text-anchor="middle">Kamera</text>
+</svg>
+<figcaption>Alles, was sich nicht bewegt, gehört ans Kabel. Das macht das WLAN frei für Handy und Laptop.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table>
+<thead><tr><th>Gerät</th><th>Aufgabe</th><th>Woran du erkennst, dass du ein eigenes brauchst</th></tr></thead>
+<tbody>
+<tr><td>Router</td><td>Verbindet dein Netz mit dem Internet, verteilt Adressen, blockt Anfragen von außen</td><td>Du willst getrennte Netze (VLAN) oder feinere Firewall-Regeln</td></tr>
+<tr><td>Switch</td><td>Macht aus einem Netzwerkanschluss viele</td><td>Die LAN-Buchsen am Router sind voll</td></tr>
+<tr><td>Access Point</td><td>Spannt das WLAN auf</td><td>Ein Raum hat schlechten Empfang und dort liegt ein Kabel oder lässt sich eins legen</td></tr>
+<tr><td>Modem</td><td>Übersetzt DSL, Kabel oder Glasfaser</td><td>Meist im Router oder vom Anbieter gestellt</td></tr>
+</tbody></table></div>
+
+<h2>Der IP-Plan</h2>
+<p>Teile dein Netz in feste Zonen ein. Dann verrät schon die letzte Zahl, was für ein Gerät es ist. Beispiel für ein normales Netz <code>192.168.178.0/24</code>:</p>
+<figure>
+<svg class="dg m" viewBox="0 0 360 246" role="img" aria-label="Adresszonen: 1 bis 9 Netzwerk, 10 bis 49 Server, 50 bis 99 feste Geräte, 100 bis 199 automatisch, 200 bis 254 frei">
+  <text class="lbla" x="4" y="18">192.168.178.___</text>
+  <rect class="accs" x="4" y="30" width="110" height="36" rx="6" /><text class="lblb" x="59" y="53" text-anchor="middle">1 bis 9</text><text class="lbl" x="128" y="53">Router, Switch, WLAN</text>
+  <rect class="accs" x="4" y="72" width="110" height="36" rx="6" /><text class="lblb" x="59" y="95" text-anchor="middle">10 bis 49</text><text class="lbl" x="128" y="95">Server, NAS</text>
+  <rect class="accs" x="4" y="114" width="110" height="36" rx="6" /><text class="lblb" x="59" y="137" text-anchor="middle">50 bis 99</text><text class="lbl" x="128" y="137">Drucker, TV, Kamera</text>
+  <rect class="box" x="4" y="156" width="110" height="36" rx="6" /><text class="lblb" x="59" y="179" text-anchor="middle">100 bis 199</text><text class="lbl" x="128" y="179">Handys, Laptops, Gäste</text>
+  <rect class="box" x="4" y="198" width="110" height="36" rx="6" /><text class="lblb" x="59" y="221" text-anchor="middle">200 bis 254</text><text class="lbl" x="128" y="221">frei als Reserve</text>
+</svg>
+<figcaption>Farbig heißt: Adresse bleibt immer gleich. Weiß vergibt der Router automatisch.</figcaption>
+</figure>
+<div class="tip"><b>So bleibt eine Adresse fest:</b> Im Router beim Gerät „immer die gleiche IP-Adresse zuweisen“ anhaken (DHCP-Reservierung). Am Gerät selbst nichts einstellen. Nach einer Neuinstallation stimmt die Adresse dann immer noch.</div>
+<p><b>Aufschreiben:</b> Name, Adresse, MAC-Adresse, Standort. Eine Tabelle reicht. Wichtig ist, dass du sie auch lesen kannst, wenn der Server aus ist.</p>
+
+<h2>Adressbereiche für zuhause</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Bereich</th><th>Schreibweise</th><th>Typisch für</th></tr></thead>
+<tbody>
+<tr><td>192.168.0.0 bis 192.168.255.255</td><td><code>192.168.0.0/16</code></td><td>Heimrouter. FritzBox: 192.168.178.x</td></tr>
+<tr><td>10.0.0.0 bis 10.255.255.255</td><td><code>10.0.0.0/8</code></td><td>Eigene Netze mit VLANs, gut merkbar: 10.0.20.x ist VLAN 20</td></tr>
+<tr><td>172.16.0.0 bis 172.31.255.255</td><td><code>172.16.0.0/12</code></td><td>Docker nimmt sich von hier seine internen Netze</td></tr>
+<tr><td>100.64.0.0 bis 100.127.255.255</td><td><code>100.64.0.0/10</code></td><td>Tailscale, außerdem CGNAT beim Anbieter</td></tr>
+<tr><td>fd00:: …</td><td><code>fd00::/8</code></td><td>Private IPv6-Adressen</td></tr>
+</tbody></table></div>
+<div class="warn"><b>VPN-Falle:</b> Haben dein Heimnetz und das Netz, in dem du gerade bist, denselben Bereich (oft 192.168.1.x), findet dein Laptop den Server über WireGuard nicht. Wer neu anfängt, nimmt etwas Ungewöhnliches wie <code>10.27.0.0/24</code>.</div>
+
+<h2>Subnetz-Rechner</h2>
+<p>Die Zahl nach dem Schrägstrich sagt, wie groß das Netz ist. Kleinere Zahl heißt größeres Netz. Für zuhause passt fast immer <code>/24</code>.</p>
+<div class="calc" data-hl="subnetz">
+  <h4>Welche Adressen gehören dazu?</h4>
+  <div class="row">
+    <div><label for="sn-ip">Adresse</label><input id="sn-ip" type="text" inputmode="decimal" data-k="ip" value="192.168.178.42" style="width:170px" /></div>
+    <div><label for="sn-pre">Größe (/)</label><input id="sn-pre" type="number" data-k="pre" value="24" min="8" max="30" /></div>
+  </div>
+  <div class="out" data-out aria-live="polite">Netz 192.168.178.0/24 mit 254 nutzbaren Adressen</div>
+  <div class="hint" data-hint>Erste Adresse 192.168.178.1, letzte 192.168.178.254, Maske 255.255.255.0</div>
+</div>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Größe</th><th>Maske</th><th>Nutzbare Adressen</th><th>Wofür</th></tr></thead>
+<tbody>
+<tr><td>/30</td><td class="numcell">255.255.255.252</td><td class="numcell">2</td><td>Verbindung zwischen zwei Routern</td></tr>
+<tr><td>/27</td><td class="numcell">255.255.255.224</td><td class="numcell">30</td><td>Kleines Sondernetz</td></tr>
+<tr><td>/24</td><td class="numcell">255.255.255.0</td><td class="numcell">254</td><td>Standard für jedes Heimnetz und jedes VLAN</td></tr>
+<tr><td>/22</td><td class="numcell">255.255.252.0</td><td class="numcell">1022</td><td>Sehr viele Geräte, zuhause unnötig</td></tr>
+</tbody></table></div>

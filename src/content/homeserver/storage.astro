@@ -1,42 +1,67 @@
-<h2>Platten richtig wählen</h2>
-<div class="grid">
-<div class="card"><div class="ct">SSD (NVMe/SATA)</div><div class="cd">Für OS, Container, Datenbanken, Fotos-Cache.</div><ul><li>Schnell, lautlos, sparsam</li><li>Für Dauerbetrieb: auf TBW-Wert achten</li><li>Proxmox/ZFS schreibt viel → billige QLC-SSDs meiden</li></ul></div>
-<div class="card"><div class="ct">HDD (3,5&quot;)</div><div class="cd">Für Massendaten: Medien, Backups, Archiv.</div><ul><li><b>NAS-Serien</b> nehmen: WD Red Plus, Seagate IronWolf, Toshiba N300</li><li><b>CMR statt SMR</b> – SMR-Platten sind Gift für RAID/ZFS</li><li>Vor Einsatz Langtest: <code>smartctl -t long</code></li></ul></div>
-<div class="card"><div class="ct">Aufteilung (bewährt)</div><div class="cd">Trennung von System und Daten.</div><ul><li>NVMe: OS + Docker + AppData</li><li>HDDs: Medien, Dateien, Fotos-Originale</li><li>Externe/2. Platte: Backups</li></ul></div>
-</div>
+---
+import "../_homelab.css";
+import Tab from "../../components/Tab.astro";
+const R = [
+  { t: "Einzelplatte", s: "keine darf ausfallen", d: "D" },
+  { t: "Spiegel (RAID 1)", s: "1 darf ausfallen", d: "DS" },
+  { t: "RAID 5, RAIDZ1", s: "1 darf ausfallen", d: "DDS" },
+  { t: "RAID 6, RAIDZ2", s: "2 dürfen ausfallen", d: "DDSS" },
+];
+---
+<div class="kurz"><b>System und Dienste auf eine SSD, große Daten auf Festplatten, Backups auf ein anderes Gerät.</b> Zwei Festplatten als Spiegel reichen den meisten. RAID hält den Betrieb am Laufen, ersetzt aber kein Backup.</div>
 
-<h2>Dateisysteme</h2>
-<div class="tbl-wrap">
-<table>
-<tr><th>Dateisystem</th><th>Snapshots</th><th>Checksummen (Bitrot-Schutz)</th><th>RAID integriert</th><th>Wofür</th></tr>
-<tr><td><b>ext4</b></td><td>–</td><td>–</td><td>– (mdadm separat)</td><td>Einfach &amp; robust; Standard für Einzelplatten und OS</td></tr>
-<tr><td><b>ZFS</b></td><td>✓</td><td>✓</td><td>✓ (Mirror/RAIDZ)</td><td>Datenintegrität, Pools, Replikation; Proxmox &amp; TrueNAS nativ</td></tr>
-<tr><td><b>Btrfs</b></td><td>✓</td><td>✓</td><td>teilweise (RAID5/6 unreif)</td><td>Snapshots auf Einzelplatten/Mirror; Synology nutzt es</td></tr>
-<tr><td><b>XFS</b></td><td>–</td><td>–</td><td>–</td><td>Große Dateien/Medien, Unraid-Standard</td></tr>
-</table>
-</div>
+<h2>Was gehört wohin?</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 190" role="img" aria-label="SSD für System, Docker und Datenbanken. Festplatten für Fotos, Filme und Dateien. Beides wird auf ein anderes Gerät gesichert">
+  <rect class="accs" x="4" y="6" width="168" height="76" rx="8" /><text class="lblb" x="16" y="27">SSD: schnell</text><text class="lbl" x="16" y="47">System, Docker,</text><text class="lbl" x="16" y="64">Datenbanken</text>
+  <rect class="accs" x="188" y="6" width="168" height="76" rx="8" /><text class="lblb" x="200" y="27">Festplatte: groß</text><text class="lbl" x="200" y="47">Fotos, Filme,</text><text class="lbl" x="200" y="64">Dateien</text>
+  <path class="w" d="M88 86v30M83 110l5 7 5-7M272 86v30M267 110l5 7 5-7" />
+  <rect class="box" x="4" y="122" width="352" height="58" rx="8" /><text class="lblb" x="180" y="146" text-anchor="middle">Backup auf einem anderen Gerät</text><text class="lbl" x="180" y="166" text-anchor="middle">USB-Platte, zweites NAS oder Cloud</text>
+</svg>
+</figure>
 
-<h2>RAID-Level Überblick</h2>
-<div class="tbl-wrap">
-<table>
-<tr><th>Level</th><th>Platten min.</th><th>Nutzbare Kapazität</th><th>Verkraftet Ausfall</th><th>Hinweis</th></tr>
-<tr><td><b>Keins (Einzelplatte)</b></td><td>1</td><td>100 %</td><td>0</td><td>Völlig ok, wenn Backup existiert</td></tr>
-<tr><td><b>RAID 0</b> (Stripe)</td><td>2</td><td>100 %</td><td><span class="b b-rot">0 – eine weg, alles weg</span></td><td>Für Homeserver praktisch nie sinnvoll</td></tr>
-<tr><td><b>RAID 1 / ZFS Mirror</b></td><td>2</td><td>50 %</td><td>1</td><td>Einfach, schnell wiederhergestellt – Standard-Tipp</td></tr>
-<tr><td><b>RAID 5 / RAIDZ1</b></td><td>3</td><td>(n−1)/n</td><td>1</td><td>Bei großen Platten (&gt;8 TB) riskant beim Rebuild</td></tr>
-<tr><td><b>RAID 6 / RAIDZ2</b></td><td>4</td><td>(n−2)/n</td><td>2</td><td>Guter Kompromiss bei 4+ großen Platten</td></tr>
-<tr><td><b>RAID 10</b></td><td>4</td><td>50 %</td><td>1 je Mirror</td><td>Schnell, teuer in Kapazität</td></tr>
-<tr><td><b>Unraid Parity</b></td><td>2</td><td>n−1 (bzw. n−2)</td><td>1–2</td><td>Gemischte Plattengrößen möglich, Platten einzeln lesbar</td></tr>
-</table>
-</div>
+<h2>Platten kaufen</h2>
+<Tab kopf={["Platte", "Achte auf", "Meide"]} zeilen={[
+  ["SSD", "Hohen TBW-Wert, also wie viel sie im Leben schreiben darf", "Billige QLC-SSDs unter Proxmox und ZFS, dort wird viel geschrieben"],
+  ["Festplatte", "NAS-Serien mit CMR, etwa WD Red Plus, Seagate IronWolf, Toshiba N300", "SMR-Platten im RAID. Der Wiederaufbau dauert extrem lange und bricht oft ab"],
+]} />
+<p>Neue Platte zuerst prüfen: <code>sudo smartctl -t long /dev/sdX</code>. Das dauert je nach Größe viele Stunden, das Ergebnis zeigt <code>sudo smartctl -a /dev/sdX</code>.</p>
 
-<div class="warn"><b>RAID ist kein Backup.</b> RAID hält den Betrieb bei Plattenausfall am Laufen – mehr nicht. Gegen versehentliches Löschen, Ransomware, Softwarefehler, Überspannung, Feuer und Diebstahl hilft <b>nur ein Backup</b> (siehe Tab „Backup“).</div>
+<h2>RAID in Bildern</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 236" role="img" aria-label="Einzelplatte: keine Reserve. Spiegel: eine Platte Daten, eine Reserve. RAID 5: zwei Daten, eine Reserve. RAID 6: zwei Daten, zwei Reserve">
+  {R.map((r, i) => (
+    <g>
+      <text class="lblb" x="4" y={22 + i * 52}>{r.t}</text><text class="lbl" x="4" y={39 + i * 52}>{r.s}</text>
+      {[...r.d].map((c, k) => <g><rect class={c === "D" ? "accs" : "box"} x={190 + k * 42} y={6 + i * 52} width="36" height="40" rx="5" /><text class="lblb" x={208 + k * 42} y={31 + i * 52} text-anchor="middle">{c}</text></g>)}
+    </g>
+  ))}
+  <text class="lbl" x="4" y="228">D = Daten, S = Sicherheit</text>
+</svg>
+</figure>
+<Tab kopf={["Bauform", "Nutzbar", "Für wen"]} zeilen={[
+  ["Einzelplatte", "100 %", "Völlig in Ordnung, wenn es ein Backup gibt"],
+  ['Spiegel <span class="b ok">Tipp</span>', "50 %", "Zwei Platten, einfach, schnell wiederhergestellt"],
+  ["RAID 5, RAIDZ1", "alle Platten minus eine", "Drei bis vier kleinere Platten. Über 8 TB je Platte ist der Wiederaufbau riskant"],
+  ["RAID 6, RAIDZ2", "alle Platten minus zwei", "Viele oder große Platten"],
+  ["Unraid mit Parität", "alle minus eine oder zwei", "Verschieden große Platten, jede bleibt einzeln lesbar"],
+  ["RAID 0", "100 %", '<span class="b bad">nicht nehmen</span> Fällt eine Platte aus, ist alles weg'],
+]} />
+<p>Platz ausrechnen, Pool anlegen, Platte tauschen: <a href="server-praxis.html#zfs">ZFS</a>.</p>
+<div class="stop"><b>Dagegen hilft RAID nicht:</b> versehentlich löschen, Verschlüsselungstrojaner, Softwarefehler, Überspannung, Feuer, Diebstahl. Dagegen hilft nur ein <a href="#backup">Backup</a>.</div>
 
-<h2>Laufende Pflege</h2>
+<h2>Welches Dateisystem?</h2>
+<Tab kopf={["Dateisystem", "Schnappschüsse", "Erkennt kaputte Daten", "Nimm es für"]} zeilen={[
+  ["ext4", "nein", "nein", "Systemplatte und einzelne Platten. Einfach und robust"],
+  ["ZFS", "ja", "ja, repariert bei Spiegelung selbst", "Wichtige Daten auf mehreren Platten"],
+  ["Btrfs", "ja", "ja, repariert bei Spiegelung selbst", "Einzelplatte oder Spiegel. RAID 5 und 6 gelten als unfertig"],
+  ["XFS", "nein", "nein", "Große Dateien, üblich bei Unraid"],
+]} />
+
+<h2>Platten gesund halten</h2>
 <ul>
-<li><b>SMART überwachen:</b> <code>smartd</code> oder Scrutiny (Web-UI); auf <i>Reallocated Sectors</i>, <i>Pending Sectors</i>, Temperatur achten</li>
-<li><b>ZFS/Btrfs Scrub:</b> monatlich automatisch laufen lassen – findet stille Datenfehler</li>
-<li><b>Füllstand:</b> Pools unter 80–85 % halten (Performance + ZFS-Gesundheit)</li>
-<li><b>Plattenausfall-Plan:</b> Ersatzplatte-Modell notieren; bei RAID: defekte Platte identifizieren (Seriennummer!), tauschen, Rebuild abwarten, erst dann entwarnen</li>
-<li><b>Neue Platten testen</b> bevor Daten drauf gehen: SMART-Langtest + einmal vollschreiben (z. B. <code>badblocks</code>)</li>
+<li><b>Warnwerte beobachten:</b> Steigen „Reallocated“ oder „Pending Sectors“, bald tauschen. Mehr unter <a href="server-praxis.html#monitoring">Überwachung</a></li>
+<li><b>Einmal im Monat alles prüfen lassen:</b> bei ZFS und Btrfs heißt das Scrub</li>
+<li><b>Nicht über 80 bis 85 % füllen:</b> danach wird ZFS spürbar langsamer</li>
+<li><b>Seriennummern notieren:</b> damit du im Ernstfall die richtige Platte ziehst</li>
 </ul>

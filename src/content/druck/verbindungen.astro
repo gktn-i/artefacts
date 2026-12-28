@@ -1,8 +1,10 @@
 ---
 import "./_style.css";
 import RateTable from "../../components/RateTable.astro";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
 
-/* Kennwerte r = [Halt, Lösbar, Einfach, Verzeiht, Günstig], 1–10,
+/* Kennwerte r = [Halt, Lösbar, Einfach, Verzeiht, Günstig], 1 bis 10,
    relativ zueinander und immer „mehr ist besser“. */
 const CATS = [
   { id: "gewinde", l: "Schrauben & Gewinde", c: "#3d8bf0" },
@@ -77,62 +79,69 @@ const ROWS = [
 ];
 ---
 
-<div class="kurz"><b>Fast jedes Druckteil wird irgendwann mit etwas anderem verbunden.</b> Die Frage dahinter ist immer dieselbe: Soll es wieder aufgehen, wie viel Last muss es tragen, und wie genau druckt der Drucker? Die Tabelle vergleicht {ROWS.length} Verbindungen. Grundlegende Passungen und Konstruktionsregeln stehen unter <a href="#druck3d">Konstruieren für den 3D-Druck</a>.</div>
+<div class="kurz"><b>Wird es öfter geschraubt, schmilz eine Gewindebuchse aus Messing ein.</b> Für einmal reicht eine Schraube direkt im Kunststoff. Für viel Kraft nimm eine durchgehende Schraube mit Mutter.</div>
 
-<h2>Wann was: Schnellwahl und Vergleich</h2>
-<div class="grid3">
-  <div class="card"><div class="ct">Oft geschraubt</div><div class="cd"><b>Gewindeeinsatz</b> aus Messing. Hält Dutzende Montagen, das Gewinde im Kunststoff nur wenige.</div></div>
-  <div class="card"><div class="ct">Viel Kraft</div><div class="cd"><b>Durchgangsschraube mit Mutter</b> und Scheiben, oder eine <b>eingelegte Mutter</b>. Metall trägt, der Kunststoff hält nur in Position.</div></div>
-  <div class="card"><div class="ct">Ohne Werkzeug öffnen</div><div class="cd"><b>Snap-Fit</b> für Gehäuse, <b>Bajonett</b> für Deckel, <b>Magnete</b> für Abdeckungen.</div></div>
-  <div class="card"><div class="ct">Großer Druck in Teilen</div><div class="cd"><b>Schwalbenschwanz</b> oder <b>Passstifte</b> zum Ausrichten, dann kleben: Epoxid, bei ABS Aceton.</div></div>
-  <div class="card"><div class="ct">Dauerhaft und unsichtbar</div><div class="cd"><b>Lösemittel-Kleben</b> bei ABS und ASA, <b>Reibschweißen</b> bei PLA und PETG, dann spachteln und lackieren.</div></div>
-  <div class="card"><div class="ct">Klappen und drehen</div><div class="cd"><b>Achse mit Stahlstift</b> für Last, <b>Filmscharnier</b> aus PP oder PA12, <b>Print-in-Place</b> für Spielzeug.</div></div>
+<h2>Welche Verbindung?</h2>
+
+<Wahl zeilen={[
+  { wenn: "Oft auf- und zuschrauben", dann: "Gewindebuchse", warum: "Hält Dutzende Male, Gewinde im Kunststoff nur wenige." },
+  { wenn: "Viel Kraft", dann: "Schraube mit Mutter und Scheiben", warum: "Das Metall trägt, der Kunststoff hält nur die Lage." },
+  { wenn: "Ohne Werkzeug öffnen", dann: "Schnapphaken, Bajonett oder Magnet" },
+  { wenn: "Großes Teil in Stücken", dann: "Schwalbenschwanz oder Stifte, dann kleben", warum: "Die Stifte richten es aus." },
+  { wenn: "Für immer, unsichtbar", dann: "ABS mit Aceton, sonst Epoxid und Spachtel", warum: "PLA und PETG lassen sich auch reibschweißen." },
+  { wenn: "Klappen und drehen", dann: "Stahlstift als Achse", warum: "Als dünnes Scharnier nur PP oder PA12." },
+]} />
+
+<div class="bilder">
+  <figure><svg class="dg k" viewBox="0 0 220 110" role="img" aria-label="Gewindebuchse sitzt im Kunststoff"><path class="er" d="M40,34 H92 V88 H128 V34 H180 V104 H40 Z" /><path class="so" d="M92,34 H102 V78 H92 Z M118,34 H128 V78 H118 Z" /><path class="w" d="M102,40 l5,3 l-5,3 l5,3 l-5,3 l5,3 l-5,3 l5,3 l-5,3 M118,40 l-5,3 l5,3 l-5,3 l5,3 l-5,3 l5,3 l-5,3 l5,3" style="stroke-width:1.3" /><path class="hel" d="M110,4 V26 M104,18 L110,27 L116,18" /></svg><figcaption><b>Gewindebuchse</b>Loch 0,3 bis 0,5 mm kleiner als die Buchse, ringsum 2 mm Material.</figcaption></figure>
+  <figure><svg class="dg k" viewBox="0 0 220 110" role="img" aria-label="Sechskantmutter liegt in einer Tasche"><rect class="er" x="40" y="20" width="140" height="74" rx="4" /><path class="fl0" d="M110,26 L140,41 V73 L110,88 L80,73 V41 Z" /><path class="wa" d="M110,31 L135,44 V70 L110,83 L85,70 V44 Z" /><circle class="fl0" cx="110" cy="57" r="13" /></svg><figcaption><b>Mutter in der Tasche</b>0,2 bis 0,3 mm größer als die Schlüsselweite. Billig und sehr fest.</figcaption></figure>
+  <figure><svg class="dg k" viewBox="0 0 220 110" role="img" aria-label="Schnapphaken rastet hinter einer Kante ein"><path class="er" d="M20,72 H120 L150,52 H158 V72 L150,84 H20 Z" /><path class="wa" d="M124,14 H178 V48 H164 V34 H124 Z" /><path class="grl" d="M80,60 V36 M74,44 L80,35 L86,44" /></svg><figcaption><b>Schnapphaken</b>Liegend drucken. Mindestens 5-mal so lang wie dick, Haken 0,5 bis 1 mm.</figcaption></figure>
 </div>
 
-<h3>Alle Verbindungen im Vergleich</h3>
+<h2>Alle Verbindungen im Vergleich</h2>
+
+<p>{ROWS.length} Verbindungen mit Maßen zum Zeichnen. Alle Spielmaße gelten für eine 0,4-mm-Düse, mach vorher einen Toleranztest.</p>
+
 <RateTable cats={CATS} metrics={METRICS} cols={COLS} rows={ROWS} list="Verbindungen" search="Suchen: Verbindung, Bauteil, Material …" minWidth={1180} first="Verbindung" />
-<div class="warn"><b>Spielmaße sind druckerabhängig.</b> Die Faustwerte passen für eine 0,4-mm-Düse und einen kalibrierten Drucker. Ein kurzer Toleranztest mit gestaffelten Spalten ist die beste Investition vor jedem Passteil. Schraubengrößen und Normteile stehen unter <a href="werkstoffe-konstruktion.html#normteile">Gewinde &amp; Normteile</a>.</div>
 
-<h2>Kleber nach Material</h2>
-<div class="tbl-wrap"><table style="min-width:760px">
-  <thead><tr><th data-s="text">Material</th><th>Sekundenkleber</th><th>2K-Epoxid</th><th>Lösemittel</th><th>Schweißen</th><th>Hinweis</th></tr></thead>
-  <tbody>
-    <tr><td><b>PLA</b></td><td><span class="b ok">gut</span></td><td><span class="b ok">gut</span></td><td><span class="b bad">nein</span></td><td><span class="b ok">gut</span></td><td>Reibschweißen klappt besonders gut</td></tr>
-    <tr><td><b>PETG, PCTG</b></td><td><span class="b mid">bedingt</span></td><td><span class="b ok">gut</span></td><td><span class="b bad">nein</span></td><td><span class="b ok">gut</span></td><td>CA-Naht wird spröde, für Last Epoxid</td></tr>
-    <tr><td><b>ABS, ASA</b></td><td><span class="b ok">gut</span></td><td><span class="b ok">gut</span></td><td><span class="b ok">Aceton</span></td><td><span class="b ok">gut</span></td><td>Aceton ergibt die festeste Naht</td></tr>
-    <tr><td><b>PC, PC-ABS</b></td><td><span class="b ok">gut</span></td><td><span class="b ok">gut</span></td><td><span class="b bad">nein</span></td><td><span class="b mid">bedingt</span></td><td>Flächen anschleifen</td></tr>
-    <tr><td><b>PA (Nylon), PA-CF</b></td><td><span class="b mid">bedingt</span></td><td><span class="b ok">gut</span></td><td><span class="b bad">nein</span></td><td><span class="b mid">bedingt</span></td><td>Gut anschleifen, trocken verkleben</td></tr>
-    <tr><td><b>PP, PE</b></td><td><span class="b mid">mit Primer</span></td><td><span class="b bad">schlecht</span></td><td><span class="b bad">nein</span></td><td><span class="b ok">gut</span></td><td>Schweißen oder spezieller Polyolefin-Kleber</td></tr>
-    <tr><td><b>TPU, TPE</b></td><td><span class="b mid">flexibler CA</span></td><td><span class="b bad">spröde</span></td><td><span class="b bad">nein</span></td><td><span class="b mid">bedingt</span></td><td>Flexible Kleber, sonst bricht die Naht beim Biegen</td></tr>
-  </tbody>
-</table></div>
+<h2>Welcher Kleber?</h2>
 
-<h2>Schritt für Schritt: Gewindeeinsatz setzen</h2>
+<Tab kopf={["Material", "Sekundenkleber", "Epoxid", "Besonders gut"]} zeilen={[
+  ["PLA", "gut", "gut", "Reibschweißen"],
+  ["PETG, PCTG", "wird spröde", "gut", "Epoxid"],
+  ["ABS, ASA", "gut", "gut", "Aceton: die festeste Naht"],
+  ["PC, PC-ABS", "gut", "gut", "vorher anschleifen"],
+  ["Nylon", "mäßig", "gut", "stark anschleifen, muss trocken sein"],
+  ["PP, PE", "nur mit Primer", "hält nicht", "Schweißen"],
+  ["TPU, TPE", "nur flexibler", "zu spröde", "flexibler Sekundenkleber"],
+]} />
+
+<h2>Schritt für Schritt</h2>
+
+<h3>Gewindebuchse einschmelzen</h3>
+
 <div class="steps">
-  <div class="step"><h4>Loch richtig konstruieren</h4>Durchmesser nach Datenblatt des Einsatzes, Tiefe 1 mm länger als der Einsatz. Mindestens 3 Wände oder 2 mm Material ringsum, sonst platzt die Wand.</div>
-  <div class="step"><h4>Lötkolben vorbereiten</h4>Passende Einsetzspitze für die Gewindegröße. Temperatur etwa auf Drucktemperatur des Materials, bei PLA rund 200 bis 220 °C.</div>
-  <div class="step"><h4>Einsatz gerade aufsetzen</h4>Mit der schmalen Seite nach unten lose auf das Loch legen, Spitze senkrecht einführen. Ein schiefer Start lässt sich später nicht korrigieren.</div>
-  <div class="step"><h4>Einsinken lassen, nicht drücken</h4>Nur führen, das Gewicht des Kolbens reicht. Wer drückt, drückt Material ins Gewinde und den Einsatz schief.</div>
-  <div class="step"><h4>Bündig setzen und abkühlen</h4>Kurz vor bündig die Spitze herausziehen und den Einsatz mit einer kalten, flachen Metallfläche plan drücken. Einige Sekunden halten, bis es fest ist.</div>
-  <div class="step"><h4>Prüfen</h4>Nach dem Abkühlen eine Schraube einmal komplett eindrehen. Hakt es, sitzt Kunststoff im Gewinde; Gewindebohrer kurz durchdrehen.</div>
+  <div class="step"><h4>Loch zeichnen</h4>Durchmesser aus dem Datenblatt, 1 mm tiefer als die Buchse. Ringsum 3 Wände oder 2 mm.</div>
+  <div class="step"><h4>Lötkolben aufheizen</h4>Etwa Drucktemperatur, bei PLA 200 bis 220 °C. Am besten mit Einsetzspitze.</div>
+  <div class="step"><h4>Gerade aufsetzen</h4>Schmale Seite nach unten. Schief wird später nicht mehr gerade.</div>
+  <div class="step"><h4>Einsinken lassen</h4>Nicht drücken, das Gewicht des Kolbens reicht.</div>
+  <div class="step"><h4>Glatt drücken</h4>Kurz vor bündig den Kolben weg und mit kaltem Metall plan drücken.</div>
 </div>
 
-<h2>Schritt für Schritt: große Teile verkleben</h2>
+<h3>Große Teile kleben</h3>
+
 <div class="steps">
-  <div class="step"><h4>Teilung planen</h4>Trennfläche eben und so gelegt, dass jede Hälfte in ihrer besten Orientierung ohne Support druckt. Passstifte oder Schwalbenschwanz zum Ausrichten einplanen.</div>
-  <div class="step"><h4>Trocken anpassen</h4>Erst ohne Kleber zusammenstecken. Was jetzt nicht passt, wird mit Kleber nur schlimmer.</div>
-  <div class="step"><h4>Flächen vorbereiten</h4>Mit P120 anschleifen, entstauben, mit Isopropanol entfetten. Bei PVB stattdessen Wasser mit Spülmittel.</div>
-  <div class="step"><h4>Kleber nach Material</h4>Siehe Tabelle oben. Dünn und vollflächig auftragen, ein kleiner Überschuss zeigt, dass die Fuge voll ist.</div>
-  <div class="step"><h4>Fixieren</h4>Mit Zwingen, Klebeband oder Gummibändern während der ganzen Aushärtezeit. Nicht vorzeitig belasten.</div>
-  <div class="step"><h4>Naht verschwinden lassen</h4>Überschuss abziehen, die Fuge spachteln und schleifen, wie unter <a href="#nachbearbeitung">Nachbearbeitung</a> beschrieben.</div>
+  <div class="step"><h4>Ohne Kleber zusammenstecken</h4>Was jetzt klemmt, klemmt später auch.</div>
+  <div class="step"><h4>Anschleifen und entfetten</h4>Papier P120, dann Isopropanol. Bei PVB nur Wasser mit Spülmittel.</div>
+  <div class="step"><h4>Kleber dünn auf die ganze Fläche</h4>Quillt überall etwas heraus, ist die Fuge voll.</div>
+  <div class="step"><h4>Festklemmen</h4>Bis er ganz hart ist.</div>
+  <div class="step"><h4>Naht glätten</h4>Spachteln und schleifen, siehe <a href="#nachbearbeitung">Nachbearbeitung</a>.</div>
 </div>
 
 <div class="srcs">
   <div class="sh">Quellen zu diesem Abschnitt</div>
   <ul>
-    <li>Datenblätter der Gewindeeinsatz-Hersteller zu Loch-Ø, Lochtiefe und Mindestwandstärke.</li>
-    <li><a href="https://help.prusa3d.com/">Prusa Knowledge Base</a>: Einlegen von Muttern und Magneten per Druckpause, Toleranztests.</li>
-    <li>CNC Kitchen (Stefan Hermann): Versuchsreihen zu Gewindeeinsätzen, direkten Schrauben und Reibschweißen in Druckteilen.</li>
-    <li>Klebstoffhersteller, technische Merkblätter zu Cyanacrylat, Epoxid und Polyolefin-Primern.</li>
+    <li>Datenblätter der Gewindebuchsen (zum Beispiel Ruthex, Böllhoff): Loch, Tiefe, Wandstärke.</li>
+    <li><a href="https://help.prusa3d.com/">Prusa Knowledge Base</a>: Muttern und Magnete einlegen. CNC Kitchen: Versuche zu Gewindebuchsen und Reibschweißen.</li>
   </ul>
 </div>

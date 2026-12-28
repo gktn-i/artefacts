@@ -29,7 +29,7 @@ if(best===null)best=82e6;
 // Leistung mit dem realen Strom durch den gewählten Normwert (etwas kleiner als der Wunschstrom)
 const iReal=(vs-vf)/best;
 const mw=(vs-vf)*iReal*1000;
-const ptxt=mw<=125?"ein 1/4-W-Widerstand (250 mW) reicht locker (unter halber Last)":mw<=250?"ein 1/4-W-Widerstand (250 mW) reicht, ist aber schon über die Hälfte ausgelastet — bei Dauerbetrieb 1/2 W nehmen":"über 250 mW — mindestens einen 1/2-W-Widerstand nehmen";
+const ptxt=mw<=125?"ein 1/4-W-Widerstand (250 mW) reicht locker (unter halber Last)":mw<=250?"ein 1/4-W-Widerstand (250 mW) reicht, ist aber schon über die Hälfte ausgelastet. Bei Dauerbetrieb 1/2 W nehmen":"über 250 mW, also mindestens einen 1/2-W-Widerstand nehmen";
 out.textContent=`R ≈ ${r.toFixed(0)} Ω  →  Normwert ${best} Ω (aufgerundet)`;
 note.textContent=`Realer Strom durch ${best} Ω: ${(iReal*1000).toFixed(1)} mA · Verlustleistung am Widerstand: ${mw.toFixed(0)} mW: ${ptxt}.`;
 }
@@ -209,50 +209,6 @@ function calcTB(){
     +`Bei einem MOSFET entfällt diese Rechnung: dort genügen 100 bis 220 Ω in die Gate-Leitung und 10 bis 100 kΩ vom Gate nach Masse.`;
 }
 wire(["tb-u","tb-i","tb-h"],calcTB);
-
-/* ---------- VERGLEICHSMATRIZEN ---------- */
-function rateColor(v){if(v<=3)return"var(--rate-bad)";if(v<=6)return"var(--rate-mid)";return"var(--rate-good)";}
-function renderRating(containerId,headers,rows){
-let h="<div class='tbl-wrap'><table style='min-width:700px'><thead><tr>";
-headers.forEach((hd,i)=>h+=`<th style='${i===0?"":"min-width:88px"}'>${hd}</th>`);
-h+="</tr></thead><tbody>";
-rows.forEach(r=>{
-h+=`<tr><td><b>${r.name}</b></td>`;
-r.vals.forEach(v=>{
-h+=`<td><div class='rate'><div class='rate-bar'><div class='rate-fill' style='width:${v*10}%;background:${rateColor(v)}'></div></div><span class='rate-num'>${v}</span></div></td>`;
-});
-h+="</tr>";
-});
-h+="</tbody></table></div>";
-const box=document.getElementById(containerId);if(box)box.innerHTML=h;
-}
-renderRating("motor-rating",
-["Typ","Präzision","Kraft","Tempo","Einfachheit","Langlebig","Günstig"],
-[
-{name:"Gleichstrommotor",vals:[2,4,8,9,5,9]},
-{name:"Getriebemotor",vals:[3,9,3,9,6,7]},
-{name:"Servo",vals:[7,6,5,8,6,7]},
-{name:"Schrittmotor",vals:[10,7,5,5,9,6]},
-{name:"BLDC",vals:[5,8,10,3,10,4]},
-]);
-renderRating("display-rating",
-["Typ","Schärfe","Farbe","Sparsam","Tempo","Sonnenlicht","Günstig"],
-[
-{name:"OLED",vals:[9,2,8,8,5,8]},
-{name:"TFT",vals:[7,9,4,8,4,8]},
-{name:"IPS",vals:[8,10,4,8,5,6]},
-{name:"E-Paper",vals:[7,2,10,1,10,4]},
-{name:"Zeichen-LCD",vals:[3,1,6,6,6,9]},
-]);
-renderRating("mcu-rating",
-["Board","Leistung","Funk","Einsteiger","Community","Sparsam","Günstig"],
-[
-{name:"Arduino Uno/Nano",vals:[3,1,10,10,4,7]},
-{name:"ESP32",vals:[8,10,7,9,6,8]},
-{name:"ESP8266",vals:[5,6,6,7,5,9]},
-{name:"Pico 2 (W)",vals:[7,4,8,7,8,9]},
-{name:"STM32",vals:[9,1,3,6,7,6]},
-]);
 
 (function(){
 /* ---------- Faltbare Abschnitte in langen Tabs ---------- */

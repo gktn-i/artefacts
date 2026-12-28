@@ -1,0 +1,80 @@
+---
+import "./_style.css";
+const smb = `[global]
+   server min protocol = SMB3
+   map to guest = never
+   # Für macOS: schnellere Suche, saubere Metadaten
+   vfs objects = catia fruit streams_xattr
+   fruit:metadata = stream
+
+[fotos]
+   path = /srv/fotos
+   valid users = goektan
+   read only = no
+   create mask = 0660
+   directory mask = 0770
+
+[medien]
+   path = /srv/medien
+   valid users = @familie
+   read only = yes
+   write list = goektan`.replaceAll("goektan", "anna");
+const smbcmd = `sudo apt install samba
+sudo adduser --no-create-home --shell /usr/sbin/nologin anna
+sudo smbpasswd -a anna          # eigenes Passwort für die Freigabe
+testparm                        # Einstellungen auf Fehler prüfen
+sudo systemctl restart smbd`;
+const nfs = `# /etc/exports auf dem Speicher-Server
+/srv/medien  10.0.20.10(ro,no_subtree_check)
+/srv/backup  10.0.20.10(rw,sync,no_subtree_check)
+
+# danach
+sudo exportfs -ra`;
+const fstab = `# NFS
+10.0.20.11:/srv/medien  /mnt/medien  nfs   ro,_netdev,x-systemd.automount,noatime  0 0
+
+# SMB, Zugang steht in einer eigenen Datei mit Rechten 600
+//10.0.20.11/fotos  /mnt/fotos  cifs  credentials=/root/.smb-fotos,uid=1000,gid=1000,_netdev,x-systemd.automount  0 0`;
+---
+<div class="kurz"><b>SMB für Menschen, NFS für Server.</b> Windows, Mac und Handy sprechen SMB und fragen nach Name und Passwort. NFS ist schlank und schnell, prüft aber normalerweise nur, von welcher Adresse jemand kommt.</div>
+
+<h2>Was wofür?</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Weg</th><th>Gut für</th><th>Anmeldung</th><th>Nicht gut für</th></tr></thead>
+<tbody>
+<tr><td>SMB (Samba)</td><td>PC, Mac, Handy, Fernseher, Time Machine</td><td>Benutzer und Passwort</td><td>Datenbanken von Docker-Diensten</td></tr>
+<tr><td>NFS</td><td>Linux zu Linux, Proxmox, Medien für Jellyfin</td><td>IP-Adresse</td><td>Geräte, denen du nicht traust</td></tr>
+<tr><td>iSCSI</td><td>Eine „echte“ Platte übers Netz für eine einzelne VM</td><td>optional</td><td>Mehrere Rechner gleichzeitig</td></tr>
+<tr><td>Syncthing</td><td>Ordner auf mehreren Geräten gleich halten, auch offline</td><td>Geräte-Schlüssel</td><td>Backup. Gelöschtes wird überall gelöscht</td></tr>
+<tr><td>S3</td><td>Ziel für Backup-Programme</td><td>Zugangsschlüssel</td><td>Von Hand Dateien ablegen</td></tr>
+</tbody></table></div>
+
+<h2>SMB einrichten</h2>
+<h3>Installieren und Benutzer anlegen</h3><pre><code>{smbcmd}</code></pre>
+<h3>/etc/samba/smb.conf</h3><pre><code>{smb}</code></pre>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Von</th><th>So öffnest du die Freigabe</th></tr></thead>
+<tbody>
+<tr><td>Windows</td><td>Im Explorer <code>\\10.0.20.11\fotos</code> eingeben</td></tr>
+<tr><td>macOS</td><td>Finder, Gehe zu, Mit Server verbinden: <code>smb://10.0.20.11/fotos</code></td></tr>
+<tr><td>iPhone, iPad</td><td>App „Dateien“, drei Punkte, Mit Server verbinden</td></tr>
+<tr><td>Linux</td><td>Im Dateimanager <code>smb://10.0.20.11/fotos</code></td></tr>
+</tbody></table></div>
+
+<h2>NFS einrichten</h2>
+<pre><code>{nfs}</code></pre>
+
+<h2>Beim Start automatisch einbinden</h2>
+<p>In <code>/etc/fstab</code> auf dem Rechner, der zugreift. <code>x-systemd.automount</code> bindet erst beim ersten Zugriff ein. So hängt der Start nicht, wenn der Speicher gerade aus ist.</p>
+<pre><code>{fstab}</code></pre>
+<p>Testen ohne Neustart: <code>sudo systemctl daemon-reload && sudo mount /mnt/medien</code></p>
+
+<div class="warn"><b>Häufigster Fehler mit Docker:</b> Der Container startet, bevor die Freigabe da ist, und schreibt seine Daten in den leeren Ordner darunter. Datenbanken gehören deshalb immer auf eine lokale SSD, nie auf eine Netzwerkfreigabe.</div>
+
+<h2>„Zugriff verweigert“ einkreisen</h2>
+<div class="steps">
+<div class="step"><h4>Stimmt der Benutzer?</h4><code>smbclient -L 10.0.20.11 -U anna</code> listet die Freigaben auf.</div>
+<div class="step"><h4>Darf der Benutzer auf dem Server selbst?</h4><code>sudo -u anna ls /srv/fotos</code>. Scheitert das, liegt es an den Linux-Rechten und nicht an Samba.</div>
+<div class="step"><h4>Alle Ordner darüber durchlässig?</h4><code>namei -l /srv/fotos</code> zeigt die Rechte jeder Ebene. Jede braucht mindestens „x“.</div>
+<div class="step"><h4>Bei NFS: Nummern vergleichen</h4>Es zählt die Benutzernummer, nicht der Name. <code>id</code> auf beiden Seiten vergleichen.</div>
+</div>

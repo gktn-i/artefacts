@@ -1,0 +1,89 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
+const W = { o: "#e8862e", g: "#3f9d58", b: "#3b7dd8", n: "#8a5a35" };
+const B = [["ws", W.o], ["", W.o], ["ws", W.g], ["", W.b], ["ws", W.b], ["", W.g], ["ws", W.n], ["", W.n]];
+const N = ["weiß/orange", "orange", "weiß/grün", "blau", "weiß/blau", "grün", "weiß/braun", "braun"];
+---
+<div class="kurz"><b>Kaufempfehlung in einem Satz:</b> In die Wand kommt Cat 7 Verlegekabel mit Cat 6A Dosen, zum Anschließen reichen Cat 6A Patchkabel. Damit sind 10 Gbit/s und Strom für Kameras und Access Points abgedeckt.</div>
+
+<h2>Welches Kabel wofür</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Klasse</th><th>Sicher bis</th><th>Länge</th><th>Einschätzung</th></tr></thead>
+<tbody>
+<tr><td>Cat 5e</td><td>1 Gbit/s, oft auch 2,5</td><td>100 m</td><td>Liegt es schon in der Wand, drin lassen. Es reicht fast immer.</td></tr>
+<tr><td>Cat 6</td><td>1 Gbit/s, 10 Gbit/s auf kurzer Strecke</td><td>100 m, bei 10 Gbit/s höchstens etwa 55 m</td><td>Gut für Patchkabel</td></tr>
+<tr><td>Cat 6A</td><td>10 Gbit/s</td><td>100 m</td><td>Der sinnvolle Standard für Neues</td></tr>
+<tr><td>Cat 7</td><td>10 Gbit/s</td><td>100 m</td><td>Als Verlegekabel üblich. Mit normalen RJ45-Dosen zählt die Strecke als Cat 6A.</td></tr>
+<tr><td>Cat 8</td><td>25 bis 40 Gbit/s</td><td>30 m</td><td>Rechenzentrum. Zuhause ohne Nutzen.</td></tr>
+</tbody></table></div>
+<div class="tip"><b>Verlegekabel und Patchkabel sind verschieden.</b> In der Wand liegt starrer Draht, der auf eine Dose oder ein Patchfeld aufgelegt wird. Patchkabel haben feine Litze und sind biegsam. Starren Draht nicht mit Steckern versehen und als Anschlusskabel nutzen, er bricht.</div>
+
+<h2>Farben nach T568B</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 420 262" role="img" aria-label="Belegung eines RJ45-Steckers nach T568B, Pin 1 links, Kontakte zu dir, Rastnase hinten">
+  <rect class="box" x="70" y="10" width="280" height="150" rx="10" />
+  {B.map(([ws, c], i) => (
+    <g>
+      <rect x={88 + i * 31} y="22" width="22" height="26" rx="2" fill="#d9b44a" />
+      <rect x={91 + i * 31} y="52" width="16" height="150" rx="3" fill={ws ? "#fff" : c} stroke={c} stroke-width="1.5" />
+      {ws && [0, 1, 2, 3, 4].map((k) => <rect x={91 + i * 31} y={62 + k * 28} width="16" height="13" fill={c} />)}
+      <text class="lblb" x={99 + i * 31} y="222" text-anchor="middle">{i + 1}</text>
+    </g>
+  ))}
+  <text class="lbl" x="210" y="248" text-anchor="middle">Goldkontakte zu dir, Rastnase hinten, Pin 1 links</text>
+</svg>
+</figure>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Pin</th><th>T568B (nimm das)</th><th>T568A</th></tr></thead>
+<tbody>
+{N.map((n, i) => <tr><td>{i + 1}</td><td>{n}</td><td>{["weiß/grün", "grün", "weiß/orange", "blau", "weiß/blau", "orange", "weiß/braun", "braun"][i]}</td></tr>)}
+</tbody></table></div>
+<p><b>Nur eine Regel zählt:</b> beide Enden gleich. Welche Variante du nimmst, ist dem Netz egal. A und B unterscheiden sich nur darin, dass Orange und Grün getauscht sind.</p>
+<div class="steps">
+<div class="step"><h4>Abmanteln</h4>Mantel etwa 4 cm entfernen, Schirm zurückklappen, Adern nicht einschneiden.</div>
+<div class="step"><h4>Auflegen</h4>Adern nach Farbcode in die Dose drücken. Die Paare so spät wie möglich aufdrehen, höchstens 13 mm.</div>
+<div class="step"><h4>Schirm verbinden</h4>Schirmgeflecht großflächig unter die Metallschelle.</div>
+<div class="step"><h4>Testen</h4>Erst mit Kabeltester alle 8 Adern prüfen, dann die Dose einbauen.</div>
+</div>
+
+<h2>Was heißt das in Sekunden?</h2>
+<p>So lange dauert es, 100 GB zu kopieren, also zum Beispiel eine volle Speicherkarte mit Videos. Gerechnet mit rund 94 Prozent der Nennrate.</p>
+<Balken titel="Kopierzeit für 100 GB" werte={[
+  { n: "100 Mbit/s", v: 142, t: "2 h 22 min", f: "rot" },
+  { n: "WLAN, gut (600 Mbit/s)", v: 22, t: "22 min", f: "sonne" },
+  { n: "1 Gbit/s", v: 14.2, t: "14 min" },
+  { n: "2,5 Gbit/s", v: 5.7, t: "6 min", f: "gruen" },
+  { n: "10 Gbit/s", v: 1.4, t: "1,5 min", f: "gruen" },
+]} />
+<p class="note">Eine einzelne Festplatte schafft etwa 150 bis 250 MB/s. Mehr als 2,5 Gbit/s bringt also erst mit SSDs oder mehreren Platten etwas.</p>
+<div class="warn"><b>Verbindung läuft nur mit 100 Mbit/s?</b> Fast immer ist eine der acht Adern unterbrochen. 100 Mbit/s braucht nur vier, Gigabit alle acht. Anderes Kabel probieren, dann die Dose neu auflegen.</div>
+
+<h2>PoE: Strom übers Netzwerkkabel</h2>
+<p>Ein Kabel für Daten und Strom. Ideal für Access Points an der Decke und Kameras draußen. Der Switch fragt erst ab, ob das Gerät PoE kann. Normale Geräte bekommen also keinen Strom ab.</p>
+<Tab kopf={["Name", "Switch liefert", "Am Gerät kommt an", "Reicht für"]} zeilen={[
+  ["PoE (802.3af)", "15,4 W", "12,95 W", "Kamera, Telefon, einfacher Access Point"],
+  ["PoE+ (802.3at)", "30 W", "25,5 W", "Aktuelle Access Points, schwenkbare Kameras"],
+  ["PoE++ Typ 3 (802.3bt)", "60 W", "51 W", "Schnelle Access Points mit Wi-Fi 7, kleine Switches"],
+  ["PoE++ Typ 4 (802.3bt)", "90 W", "71,3 W", "Bildschirme, Mini-PCs"],
+]} />
+<div class="calc" data-hl="poe">
+  <h4>Reicht das PoE-Budget des Switches?</h4>
+  <div class="row">
+    <div><label for="poe-b">Budget Switch (W)</label><input id="poe-b" type="number" data-k="b" value="65" min="0" /></div>
+    <div><label for="poe-k">Kameras (je 7 W)</label><input id="poe-k" type="number" data-k="k" value="3" min="0" /></div>
+    <div><label for="poe-a">Access Points (je 15 W)</label><input id="poe-a" type="number" data-k="a" value="2" min="0" /></div>
+    <div><label for="poe-s">Sonstiges (W)</label><input id="poe-s" type="number" data-k="s" value="0" min="0" /></div>
+  </div>
+  <div class="out" data-out aria-live="polite">Bedarf 51 W von 65 W: passt</div>
+  <div class="hint" data-hint>Typische Werte. Für deine Geräte zählt das Datenblatt.</div>
+</div>
+<div class="stop"><b>Vorsicht bei „passivem PoE“.</b> Billige 24-V-Adapter geben ohne Nachfrage Strom aufs Kabel und können andere Geräte zerstören. Nur für genau das Gerät benutzen, zu dem sie gehören.</div>
+
+<h2>Glasfaser und SFP+</h2>
+<div class="grid">
+<div class="card"><div class="ct">DAC-Kabel</div><div class="cd">Fertiges Kupferkabel mit SFP+-Steckern, bis etwa 5 m.</div><ul><li>Günstigster und sparsamster Weg zu 10 Gbit/s im selben Schrank</li></ul></div>
+<div class="card"><div class="ct">Glasfaser im Haus</div><div class="cd">Zwei SFP+-Module und ein Duplex-Kabel.</div><ul><li>Zwischen Gebäuden die richtige Wahl: leitet keinen Blitz weiter</li><li>Singlemode (gelb, OS2) nehmen, das bleibt zukunftssicher</li></ul></div>
+<div class="card"><div class="ct">10 Gbit/s über RJ45-Modul</div><div class="cd">Geht mit normalem Kabel.</div><ul><li>Braucht spürbar mehr Strom und wird heiß</li><li>Nur wenn das Kabel schon liegt</li></ul></div>
+</div>

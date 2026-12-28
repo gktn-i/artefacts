@@ -1,102 +1,56 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Regler from "../../components/Regler.astro";
+import Bild from "../../components/Bild.astro";
 ---
+<div class="kurz"><b>Abends 49 m, 41 m und 31 m, tagsüber 25 m und 19 m.</b> Das gilt für Kurzwelle in Mitteleuropa. Mittelwelle lohnt nur nachts, UKW geht immer.</div>
 
-<div class="kurz"><b>Fünf Bereiche, fünf verschiedene Welten.</b> Langwelle ist fast leer, aber stabil. Mittelwelle lebt nur noch nachts. Kurzwelle ist das eigentliche Weltradio und folgt der Sonne. UKW liefert den Alltag in Stereo. Das Flugfunkband ist Technik zum Zuhören, in Deutschland allerdings mit rechtlichem Haken.</div>
+<h2>Welches Band gerade offen ist</h2>
+<Regler rechner="kwuhr" titel="Uhrzeit einstellen" felder={[{ k: "stunde", label: "Ortszeit", min: 0, max: 23, wert: 20, einheit: "Uhr" }]}>
+<Bild h={222} alt="Balken über 24 Stunden: 75, 49, 41 und 31 Meter tragen vom Abend bis zum Morgen, 25, 19 und 16 Meter am Tag">
+  <g class="l"><text x="4" y="24">75 m</text><text x="4" y="50">49 m</text><text x="4" y="76">41 m</text><text x="4" y="102">31 m</text><text x="4" y="128">25 m</text><text x="4" y="154">19 m</text><text x="4" y="180">16 m</text></g>
+  <g class="waf"><rect x="70" y="12" width="75" height="16" /><rect x="307.5" y="12" width="62.5" height="16" /><rect x="70" y="38" width="100" height="16" /><rect x="282.5" y="38" width="87.5" height="16" /><rect x="70" y="64" width="100" height="16" /><rect x="282.5" y="64" width="87.5" height="16" /><rect x="70" y="90" width="112.5" height="16" /><rect x="257.5" y="90" width="112.5" height="16" /></g>
+  <g class="sof"><rect x="195" y="116" width="125" height="16" /><rect x="157.5" y="142" width="137.5" height="16" /><rect x="170" y="168" width="100" height="16" /></g>
+  <path class="wt" d="M70 192H370" /><text class="mi" x="70" y="210">0</text><text class="mi" x="145" y="210">6</text><text class="mi" x="220" y="210">12</text><text class="mi" x="295" y="210">18</text><text class="en" x="376" y="210">24</text>
+  <g data-r="jetzt" transform="translate(320 0)"><path class="hel" d="M0 4V192" /></g>
+</Bild>
+</Regler>
+<p>Merke dir: Steht die Sonne hoch, tragen die hohen Frequenzen. Ist sie weg, tragen die tiefen. Den Grund zeigt <a href="#wellen">Radiowellen</a>.</p>
 
-<h2>Die Bereiche des R108</h2>
-<div class="tbl-wrap"><table style="min-width:1040px">
-<thead><tr><th>Bereich</th><th>R108</th><th>Rundfunk offiziell</th><th>Raster</th><th>Modulation</th><th>Was man hört (Deutschland, 2026)</th></tr></thead>
-<tbody>
-<tr><td><b>LW</b> Langwelle</td><td>150–450 kHz</td><td>148,5–283,5 kHz</td><td>9 kHz</td><td>AM</td><td>Eine Handvoll Sender: Polskie Radio 225 kHz, Antena Satelor 153 kHz (Rumänien), Medi 1 171 kHz (Marokko), Algerien 252 kHz. BBC Radio 4 auf 198 kHz endet am 26. September 2026. Deutsche LW-Sender sind seit 2014/2015 aus. Dazu Funkfeuer (NDB) mit Morsekennung</td></tr>
-<tr><td><b>MW</b> Mittelwelle</td><td>520–1710 kHz (Europa: 522–1620, 9-kHz-Raster)</td><td>526,5–1606,5 kHz</td><td>9 kHz (Amerika 10 kHz)</td><td>AM</td><td>Tags fast nichts, Deutschland hat seit Ende 2015 keinen MW-Sender mehr. Nachts Sender aus Großbritannien, Spanien, Rumänien, Ungarn, Nordafrika. Ferritantenne: Radio drehen</td></tr>
-<tr><td><b>SW</b> Kurzwelle</td><td>1711–29999 kHz durchgehend</td><td>14 Meterbänder, 2,3–26,1 MHz</td><td>5 kHz</td><td>AM (Rundfunk), SSB (Amateur, nicht lesbar)</td><td>Auslandsdienste für Europa, deutschsprachige Programme aus Rumänien, China, Türkei, Taiwan; religiöse Sender; Zeitzeichen; Wetterfax; Funkamateure als Gequake</td></tr>
-<tr><td><b>FM</b> UKW</td><td>87,5–108 MHz (umschaltbar 64–108)</td><td>87,5–108 MHz</td><td>100 kHz</td><td>FM Stereo</td><td>Alle Lokal- und Landessender; Reichweite Sichtweite bis ~100 km; kein RDS, also keine Sendernamen</td></tr>
-<tr><td><b>AIR</b> Flugfunk</td><td>118–137 MHz</td><td>–</td><td>25 kHz (Kanäle 8,33 kHz)</td><td>AM</td><td>Tower, Anflug, ATIS-Wetteransagen, VOLMET. Nur in Reichweite eines Flughafens. Abhören in Deutschland nicht erlaubt, siehe <a href="#recht">Recht</a></td></tr>
-</tbody>
-</table></div>
+<h2>Die Kurzwellenbänder</h2>
+<Tab kopf={["Band", "kHz", "Beste Zeit", "Was dich erwartet"]} zeilen={[
+  ["75 m", "3900 bis 4000", "Nacht, vor allem im Winter", "Europa, auch KBS aus Korea über England"],
+  ["60 m", "4750 bis 5060", "Nacht", "Wenig, dazu das Zeitzeichen RWM auf 4996 kHz"],
+  ["49 m", "5900 bis 6200", "Abend bis Morgen", "Das einfachste Band. Viele laute Sender für Europa"],
+  ["41 m", "7200 bis 7450", "Abend bis Morgen", "Sehr voll"],
+  ["31 m", "9400 bis 9900", "Abend bis Morgen", "Das zuverlässigste Band, auch für ferne Sender"],
+  ["25 m", "11600 bis 12100", "Vormittag bis Abend", "Asien am Nachmittag"],
+  ["22 m", "13570 bis 13870", "Tag", "Klein, oft überraschend gut"],
+  ["19 m", "15100 bis 15800", "Tag", "Sendungen nach Afrika und Asien"],
+  ["16 m", "17480 bis 17900", "Tag", "Nur bei hoher Sonnenaktivität"],
+  ["13 m", "21450 bis 21850", "Mittag", "Nur bei hoher Sonnenaktivität"],
+]} />
+<p>Sender stehen immer auf einer Zahl mit 0 oder 5 am Ende. Die Bänder 120 m, 90 m, 15 m und 11 m sind bei uns fast leer.</p>
 
-<h2>Die Meterbänder der Kurzwelle</h2>
-<p>Die Rundfunkbänder heißen nach ihrer Wellenlänge. Sender stehen im 5-kHz-Raster (…x0 und …x5 kHz). Welches Band gerade trägt, entscheidet die Sonne, siehe <a href="#wellen">Radiowellen</a>:</p>
-<div class="tbl-wrap"><table style="min-width:960px">
-<thead><tr><th data-s="text">Band</th><th data-s="num">kHz</th><th>Beste Zeit (Mitteleuropa)</th><th>Charakter</th></tr></thead>
-<tbody>
-<tr><td><b>120 m</b></td><td>2300–2495</td><td>Nacht</td><td>Tropenband: Inlandssender in Afrika, Asien, Südamerika. Bei uns selten, aber ein DX-Ziel</td></tr>
-<tr><td><b>90 m</b></td><td>3200–3400</td><td>Nacht</td><td>Tropenband, wenige Sender</td></tr>
-<tr><td><b>75 m</b></td><td>3900–4000</td><td>Nacht, Winter</td><td>Europa und Asien; Überschneidung mit dem 80-m-Amateurband</td></tr>
-<tr><td><b>60 m</b></td><td>4750–5060</td><td>Nacht</td><td>Tropenband, dazu Zeitzeichen RWM auf 4996 kHz</td></tr>
-<tr><td><b>49 m</b></td><td>5900–6200</td><td>Abend, Nacht, Morgen</td><td><b>Das Einstiegsband für Europa:</b> dicht belegt, laut, viele Auslandsdienste. 6070 kHz: Channel 292 aus Bayern</td></tr>
-<tr><td><b>41 m</b></td><td>7200–7450</td><td>Abend, Nacht, Morgen</td><td>Sehr voll, direkt neben dem 40-m-Amateurband (7000–7200)</td></tr>
-<tr><td><b>31 m</b></td><td>9400–9900</td><td>Abend, Nacht, ganzjährig</td><td><b>Das zuverlässigste Band:</b> Fernost, Nahost, Amerika; auch tags im Winter etwas</td></tr>
-<tr><td><b>25 m</b></td><td>11600–12100</td><td>Nachmittag, Abend</td><td>Übergangsband zwischen Tag und Nacht, gut für Asien am Nachmittag</td></tr>
-<tr><td><b>22 m</b></td><td>13570–13870</td><td>Tag</td><td>Klein, aber oft überraschend gut</td></tr>
-<tr><td><b>19 m</b></td><td>15100–15800</td><td>Tag</td><td><b>Das Tagband:</b> Auslandsdienste nach Afrika und Asien, vormittags bis nachmittags</td></tr>
-<tr><td><b>16 m</b></td><td>17480–17900</td><td>Tag</td><td>Nur bei guter Sonnenaktivität, dann Fernempfang mit wenig Rauschen</td></tr>
-<tr><td><b>15 m</b></td><td>18900–19020</td><td>Tag</td><td>Kaum genutzt</td></tr>
-<tr><td><b>13 m</b></td><td>21450–21850</td><td>Tag, Sonnenmaximum</td><td>Nahe dem Sonnenmaximum offen, sonst tot</td></tr>
-<tr><td><b>11 m</b></td><td>25670–26100</td><td>Tag, Sonnenmaximum</td><td>Praktisch leer; darüber liegt das CB-Funkband (26,965–27,405 MHz)</td></tr>
-</tbody>
-</table></div>
+<h2>Die anderen Bereiche</h2>
+<Tab kopf={["Bereich", "Am R108", "Was du hörst"]} zeilen={[
+  ["Langwelle LW", "150 bis 450 kHz", "Fast nur noch Polen auf 225 kHz. BBC Radio 4 auf 198 kHz ist seit 27. Juni 2026 aus"],
+  ["Mittelwelle MW", "522 bis 1620 kHz", "Tags leer, nachts England, Spanien, Rumänien, Nordafrika. In Deutschland sendet seit Ende 2015 niemand mehr"],
+  ["UKW FM", "87,5 bis 108 MHz", "Alle Orts- und Landessender in Stereo"],
+  ["Flugfunk AIR", "118 bis 137 MHz", "Tower und Piloten. Zuhören ist in Deutschland verboten, siehe <a href='#recht'>Was du hören darfst</a>"],
+]} />
+<p>Bei LW und MW sitzt die Antenne im Gehäuse. Drehe das ganze Radio, bis der Sender am lautesten ist.</p>
 
-<figure>
-<svg class="dg l" viewBox="0 0 660 230" role="img" aria-label="Uhrendiagramm über 24 Stunden: Balken zeigen, wann in Mitteleuropa welche Kurzwellenbänder tragen. 49 und 41 Meter von Abend bis Morgen, 31 Meter fast ganztägig mit Schwerpunkt Nacht, 25 Meter nachmittags und abends, 19 und 16 Meter tagsüber, 13 Meter nur mittags">
-  <text class="lblb" x="20" y="22">Wann welches Band trägt (Ortszeit, grob)</text>
-  <!-- Zeitachse -->
-  <path class="w" d="M120,196 H640" />
-  <g class="lbl">
-    <text x="120" y="212" text-anchor="middle">0</text><text x="185" y="212" text-anchor="middle">3</text><text x="250" y="212" text-anchor="middle">6</text><text x="315" y="212" text-anchor="middle">9</text><text x="380" y="212" text-anchor="middle">12</text><text x="445" y="212" text-anchor="middle">15</text><text x="510" y="212" text-anchor="middle">18</text><text x="575" y="212" text-anchor="middle">21</text><text x="640" y="212" text-anchor="middle">24 h</text>
-  </g>
-  <path class="gd" d="M250,30 V196 M510,30 V196" />
-  <text class="lbl" x="250" y="228" text-anchor="middle">Sonnenaufgang</text><text class="lbl" x="510" y="228" text-anchor="middle">Sonnenuntergang</text>
-  <!-- Balken: x = 120 + h*21.67 -->
-  <g class="lbl">
-    <text x="110" y="46" text-anchor="end">49 m / 41 m</text><rect class="accf" x="120" y="36" width="152" height="12" rx="3" /><rect class="accf" x="488" y="36" width="152" height="12" rx="3" />
-    <text x="110" y="72" text-anchor="end">31 m</text><rect class="accf" x="120" y="62" width="195" height="12" rx="3" /><rect class="accs" x="315" y="62" width="130" height="12" rx="3" /><rect class="accf" x="445" y="62" width="195" height="12" rx="3" />
-    <text x="110" y="98" text-anchor="end">25 m</text><rect class="accs" x="272" y="88" width="65" height="12" rx="3" /><rect class="accf" x="337" y="88" width="217" height="12" rx="3" />
-    <text x="110" y="124" text-anchor="end">19 m / 22 m</text><rect class="accf" x="272" y="114" width="238" height="12" rx="3" />
-    <text x="110" y="150" text-anchor="end">16 m</text><rect class="accs" x="293" y="140" width="174" height="12" rx="3" />
-    <text x="110" y="176" text-anchor="end">13 m</text><rect class="accs" x="337" y="166" width="108" height="12" rx="3" />
-  </g>
-  <rect class="accf" x="400" y="14" width="12" height="8" rx="2" /><text class="lbl" x="416" y="21">zuverlässig</text>
-  <rect class="accs" x="500" y="14" width="12" height="8" rx="2" /><text class="lbl" x="516" y="21">je nach Lage</text>
-</svg>
-<figcaption>Faustregel: Frequenz folgt der Sonne. Steht sie hoch, tragen die hohen Frequenzen (kurze Bänder). Ist sie weg, tragen die tiefen. Die Dämmerung öffnet kurz alles zugleich.</figcaption>
-</figure>
-
-<h2>Was sonst noch auf den Bändern liegt</h2>
-<details class="deep"><summary>Amateurfunk, Zeitzeichen und Nutzfunk <span class="n">zum Nachschlagen, für den Empfang nicht nötig</span></summary>
-<h3>Amateurfunkbänder auf Kurzwelle</h3>
-<p>Zwischen den Rundfunkbändern liegen die Bereiche der Funkamateure. Dort wird in SSB, CW (Morsen) und Digitalbetriebsarten gearbeitet; der R108 empfängt sie, kann aber SSB nicht demodulieren. Zum Einordnen des Gequakes im Display:</p>
-<div class="tbl-wrap"><table style="min-width:760px">
-<thead><tr><th>Band</th><th>kHz</th><th>Typisch</th></tr></thead>
-<tbody>
-<tr><td>160 m</td><td>1810–2000</td><td>Nacht, Nahbereich Europa</td></tr>
-<tr><td>80 m</td><td>3500–3800</td><td>Abend und Nacht, deutsche Runden in SSB um 3600–3750</td></tr>
-<tr><td>40 m</td><td>7000–7200</td><td>Das Arbeitspferd, Europa tags, weiter nachts</td></tr>
-<tr><td>20 m</td><td>14000–14350</td><td>Weltweit tags, das DX-Band</td></tr>
-<tr><td>15 m / 10 m</td><td>21000–21450 / 28000–29700</td><td>Nur bei hoher Sonnenaktivität</td></tr>
-</tbody>
-</table></div>
-
-<h3>Zeitzeichen und Nutzfunk</h3>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th>Signal</th><th>Frequenz</th><th>Hörbar mit dem R108</th></tr></thead>
-<tbody>
-<tr><td><b>DCF77</b> (Mainflingen), Zeitzeichen für Funkuhren</td><td>77,5 kHz</td><td>Nein, unterhalb der LW-Grenze von 150 kHz</td></tr>
-<tr><td><b>RWM</b> (Moskau), Zeitzeichen</td><td>4996 · 9996 · 14996 kHz</td><td>Ja, Sekundenticks und Kennung; guter Empfangstest für die Kurzwelle</td></tr>
-<tr><td><b>BPM</b> (China), <b>WWV</b> (USA)</td><td>5000 · 10000 · 15000 kHz</td><td>Selten, WWV praktisch nie in Europa</td></tr>
-<tr><td><b>VOLMET</b>, Flugwetter in Sprache</td><td>Kurzwelle (z. B. Shannon 5505 kHz, SSB) und UKW-Flugfunkband</td><td>Kurzwelle nur mit SSB, UKW ja (rechtlich siehe <a href="#recht">Recht</a>)</td></tr>
-<tr><td><b>Wetterfax, Seefunk</b> (DWD Pinneberg 3855 · 7880 · 13882 kHz)</td><td>Kurzwelle, Datenpiepen</td><td>Hörbar als Rauschen mit Rhythmus; dekodieren nur mit Software und SSB-Empfänger</td></tr>
-<tr><td><b>Funkfeuer (NDB)</b></td><td>190–450 kHz</td><td>Ja, Dauerton mit Morsekennung, nachts über hunderte Kilometer</td></tr>
-</tbody>
-</table></div>
-</details>
-
-<div class="srcs">
-  <div class="sh">Quellen dieses Abschnitts</div>
-  <ul>
-    <li>Meterbänder und Rasterung: fading.de „Die Meterbänder auf Kurzwelle“, Wikipedia „Kurzwellenrundfunk“, ITU-Rundfunkbandplan.</li>
-    <li>Lang- und Mittelwelle: fading.de „Sender auf Lang- und Mittelwelle“, Rundfunkforum „LW/MW in Europa: Überblick und Abschaltungen“, radioeins zur Abschaltung von BBC Radio 4 auf 198 kHz am 26. September 2026, Deutschlandradio-Abschaltung der MW zum 31. Dezember 2015.</li>
-    <li>Frequenzbereiche des R-108: Herstellerangaben Sihuadon/XHDATA; Amateurfunkbänder: DARC-Bandplan; Zeitzeichen und Nutzfunk: Betreiberangaben (PTB, DWD).</li>
-  </ul>
-</div>
+<h2>Was da sonst piept und quakt</h2>
+<Tab kopf={["Du hörst", "Das ist", "Frequenz"]} zeilen={[
+  ["Ticken im Sekundentakt", "RWM, Zeitzeichen aus Moskau. Guter Test, ob das Band offen ist", "4996, 9996, 14996 kHz"],
+  ["Quaken wie Donald Duck", "Funkamateure in SSB", "3500 bis 3800, 7000 bis 7200, 14000 bis 14350 kHz"],
+  ["Rhythmisches Kratzen", "Wetterfax des Deutschen Wetterdienstes für Schiffe", "3855, 7880, 13882 kHz"],
+  ["Dauerton mit Morsezeichen", "Funkfeuer für Flugzeuge", "190 bis 450 kHz"],
+]} />
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li><a href="https://radiotoday.co.uk/2026/05/bbc-sets-june-date-for-radio-4-long-wave-closedown/">RadioToday: Ende von BBC Radio 4 auf Langwelle am 27. Juni 2026</a>.</li>
+<li>Meterbänder: ITU-Rundfunkbandplan; Bereiche des R-108: Herstellerangaben; Amateurfunk: DARC-Bandplan.</li>
+</ul></div>

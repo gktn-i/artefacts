@@ -1,0 +1,11 @@
+---
+/* Die gleich großen Felder: alle Bereiche und der Rechner. Startseite und 404. */
+import { bereiche } from "../lib/registry.mjs";
+import { bild } from "../lib/bilder.mjs";
+const felder = [...bereiche.map((h) => ({ id: h.id, name: h.name, href: h.file })), { id: "rechner", name: "Rechner", href: "rechner.html" }];
+---
+<nav class="bereiche" aria-label="Bereiche">
+  {felder.map((f) => (
+    <a href={f.href} data-b={f.id}><span set:html={f.name.replace("&", "&amp;").replace("3D-Druck", '<span class="fest">3D-Druck</span>')} /><Fragment set:html={bild(f.id)} /></a>
+  ))}
+</nav>

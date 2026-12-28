@@ -1,98 +1,60 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Werte from "../../components/Werte.astro";
+import Tab from "../../components/Tab.astro";
+import Bild from "../../components/Bild.astro";
 ---
+<div class="kurz"><b>Kurzwelle reicht um die Welt, weil sie hoch oben am Himmel zurückgeworfen wird.</b> UKW fliegt geradeaus und endet nach etwa 50 bis 150 km. Deshalb hörst du auf 6 MHz Rumänien und auf 100 MHz nur deine Region.</div>
 
-<div class="kurz"><b>Radiowellen sind Licht mit sehr großer Wellenlänge.</b> Sie breiten sich mit Lichtgeschwindigkeit aus, und ihre Länge bestimmt, was sie tun: Lange Wellen kriechen am Boden entlang, Kurzwellen spiegeln sich an der Ionosphäre einmal um die Erde, UKW und alles darüber fliegt geradeaus in den Weltraum. Deshalb hört man auf 6 MHz Rumänien und auf 100 MHz nur die eigene Stadt.</div>
+<h2>Drei Wege vom Sender zu dir</h2>
+<Bild h={250} alt="Die Bodenwelle folgt der Erde, die Raumwelle der Kurzwelle prallt an der Ionosphäre ab und überspringt eine tote Zone, UKW geht geradeaus ins All" text="Zwischen Bodenwelle und erstem Aufprall liegt eine tote Zone. Darum hörst du manchmal einen Sender in 2000 km, aber nicht den in 300 km.">
+  <path class="so" d="M0 40Q190 0 380 40V62Q190 22 0 62Z" style="stroke:none" /><text class="mi fett" x="190" y="36">Ionosphäre, 100 bis 400 km hoch</text>
+  <path class="er" d="M0 250V205Q190 150 380 205V250Z" /><path class="erl" d="M0 205Q190 150 380 205" />
+  <path class="w" d="M50 194V160M42 194l8-34 8 34" />
+  <path class="hel" d="M50 160L170 46L300 182" /><path class="hel" d="M288 178l12 5 1-13" /><text x="236" y="100">Kurzwelle</text>
+  <path class="grl" d="M56 184Q100 165 150 169" /><path class="grl" d="M140 162l11 7-10 7" /><text x="70" y="156">Lang, Mittel</text>
+  <path class="wal" d="M50 160L20 72" /><path class="wal" d="M16 84l4-13 10 9" /><text x="42" y="112">UKW</text>
+  <path class="gd" d="M160 172Q220 170 286 182" /><text class="mi" x="225" y="200">tote Zone</text><text class="mi" x="50" y="224">Sender</text><text class="mi" x="315" y="224">du</text>
+</Bild>
 
-<h2>Das Spektrum</h2>
-<div class="fbox"><span class="f">λ [m] = 300 000 / f [kHz] = 300 / f [MHz]</span><span class="l">6 MHz sind 50 m Wellenlänge, 100 MHz sind 3 m, 868 MHz sind 35 cm. Die Bandnamen der Kurzwelle (49 m, 31 m, 19 m) sind genau das: die Wellenlänge</span></div>
-<div class="tbl-wrap"><table style="min-width:1040px">
-<thead><tr><th>Bereich</th><th>Frequenz</th><th>Wellenlänge</th><th>Ausbreitung</th><th>Was dort läuft</th><th>R108</th></tr></thead>
-<tbody>
-<tr><td><b>VLF</b></td><td>3–30 kHz</td><td>100–10 km</td><td>Bodenwelle, durchdringt Wasser</td><td>U-Boot-Funk, Blitzortung</td><td>–</td></tr>
-<tr><td><b>Langwelle (LF)</b></td><td>30–300 kHz</td><td>10–1 km</td><td>Bodenwelle, tags wie nachts stabil über 1000 km</td><td>Zeitzeichen DCF77 (77,5 kHz), wenige Rundfunksender 153–252 kHz, Funknavigation</td><td>150–450 kHz</td></tr>
-<tr><td><b>Mittelwelle (MF)</b></td><td>300–3000 kHz</td><td>1000–100 m</td><td>Tags Bodenwelle bis ~300 km, nachts Raumwelle über 2000 km</td><td>Rundfunk 526,5–1606,5 kHz (Europa im 9-kHz-Raster), Seefunk, 160-m-Amateurband</td><td>520–1710 kHz</td></tr>
-<tr><td><b>Kurzwelle (HF)</b></td><td>3–30 MHz</td><td>100–10 m</td><td>Raumwelle über die Ionosphäre, weltweit, tageszeitabhängig</td><td>Auslandsrundfunk in Meterbändern, Amateurfunk, Zeitzeichen, Flug- und Seefunk über Ozeanen, Wetterfax</td><td>1711–29999 kHz</td></tr>
-<tr><td><b>UKW (VHF)</b></td><td>30–300 MHz</td><td>10–1 m</td><td>Sichtverbindung plus etwas darüber hinaus, 50–150 km</td><td>UKW-Rundfunk 87,5–108 MHz, Flugfunk 118–137 MHz (AM), DAB+ 174–230 MHz, 2-m-Amateurband</td><td>87,5–108 MHz · 118–137 MHz</td></tr>
-<tr><td><b>Dezimeterwellen (UHF)</b></td><td>300–3000 MHz</td><td>1 m–10 cm</td><td>Sichtverbindung, Reflexionen an Gebäuden</td><td>PMR446, DVB-T2, Mobilfunk, <a href="meshtastic.html">Meshtastic</a> (868 MHz), WLAN und Bluetooth (2,4 GHz)</td><td>–</td></tr>
-<tr><td><b>Zentimeterwellen (SHF)</b></td><td>3–30 GHz</td><td>10–1 cm</td><td>Sichtverbindung, Regen dämpft</td><td>WLAN 5 GHz, Satellitenfernsehen, Radar, Richtfunk</td><td>–</td></tr>
-</tbody>
-</table></div>
-
-<h2>Wie Wellen reisen</h2>
-<details class="deep"><summary>Wie die Ionosphäre die Welle zurückwirft <span class="n">Schaubild mit den Schichten</span></summary>
-<figure>
-<svg class="dg l" viewBox="0 0 660 300" role="img" aria-label="Drei Ausbreitungsarten über gekrümmter Erde: die Bodenwelle der Lang- und Mittelwelle folgt der Erdoberfläche, die Raumwelle der Kurzwelle wird an der Ionosphäre in 100 bis 400 km Höhe zurück zur Erde gebrochen und überspringt dabei eine tote Zone, UKW geht geradeaus und endet am Horizont">
-  <!-- Erde -->
-  <path class="box" d="M0,300 Q330,180 660,300 Z" />
-  <path class="w" d="M0,300 Q330,180 660,300" />
-  <text class="lbl" x="330" y="292" text-anchor="middle">Erde</text>
-  <!-- Ionosphaere -->
-  <path class="gd" d="M0,120 Q330,0 660,120" />
-  <path class="gd" d="M0,150 Q330,40 660,150" />
-  <text class="lbl" x="620" y="98" text-anchor="end">F-Schicht 200–400 km</text>
-  <text class="lbl" x="620" y="136" text-anchor="end">D-Schicht 70–90 km (nur tags)</text>
-  <!-- Sender -->
-  <path class="w" d="M120,248 V200" /><circle class="accf" cx="120" cy="196" r="5" />
-  <text class="lblb" x="120" y="270" text-anchor="middle">Sender</text>
-  <!-- Bodenwelle -->
-  <path class="good" d="M124,246 Q220,215 330,212" />
-  <text class="lbl" x="240" y="240" text-anchor="middle">Bodenwelle (LW, MW tags)</text>
-  <!-- Raumwelle -->
-  <path class="acc" d="M124,198 L330,58 L536,212" />
-  <path class="acc" d="M536,212 L620,150" style="opacity:.5;stroke-dasharray:4 4" />
-  <text class="lbla" x="330" y="48" text-anchor="middle">Raumwelle (KW): Brechung an der Ionosphäre</text>
-  <text class="lbl" x="536" y="240" text-anchor="middle">1 Sprung ≈ 1000–3500 km</text>
-  <!-- Tote Zone -->
-  <path class="badl" d="M340,222 H450" />
-  <text class="lbl" x="395" y="262" text-anchor="middle">tote Zone: zu weit für Boden-, zu nah für Raumwelle</text>
-  <!-- UKW -->
-  <path class="midl" d="M124,196 L400,176" style="stroke-dasharray:6 4" />
-  <text class="lbl" x="420" y="172" text-anchor="start">UKW: geradeaus, endet am Horizont</text>
-</svg>
-<figcaption>Die Ionosphäre ist ein durch Sonnenstrahlung ionisierter Bereich der Hochatmosphäre. Ihre F-Schicht bricht Kurzwellen zur Erde zurück und bleibt auch nachts bestehen. Die tiefere D-Schicht dämpft tags die längeren Wellen und verschwindet nach Sonnenuntergang. Daraus folgt alles, was man über Tag- und Nachtbänder wissen muss.</figcaption>
-</figure>
-</details>
-
-<h2>Tag und Nacht</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th>Zeit</th><th>Ionosphäre</th><th>Folge für den Empfang</th><th>Was hören</th></tr></thead>
-<tbody>
-<tr><td><b>Tag</b></td><td>D-Schicht stark, F-Schicht hoch ionisiert</td><td>Lange Wellen (MW, 49 m, 41 m) werden verschluckt; kurze Wellen (13–19 m) werden gebrochen und tragen weit</td><td>Kurzwelle 13 m, 16 m, 19 m, 22 m; UKW; MW nur Nahbereich</td></tr>
-<tr><td><b>Dämmerung</b> (Greyline)</td><td>D-Schicht baut sich ab, F-Schicht noch stark</td><td>Beste Stunde: fast alle Bänder offen, Signale entlang der Dämmerungslinie besonders stark</td><td>25 m, 31 m, 41 m, 49 m; erste ferne MW-Sender</td></tr>
-<tr><td><b>Nacht</b></td><td>D-Schicht verschwunden, F-Schicht schwächer, aber vorhanden</td><td>Lange Wellen kommen weit; die kurzen Bänder über 15 MHz schließen, dort bleibt Rauschen</td><td>31 m, 41 m, 49 m, 60 m, 75 m; Mittelwelle aus ganz Europa und Nordafrika</td></tr>
-<tr><td><b>Jahreszeit, Sonnenzyklus</b></td><td>Winter: längere Nächte, stabile Nachtbänder. Sonnenmaximum (zuletzt 2024/2025): hohe Bänder bis 26 MHz offen</td><td>Was heute geht, kann morgen tot sein; ein Sonnensturm legt die Kurzwelle für Stunden lahm</td><td>Funkwetter auf darc.de oder noaa.gov prüfen</td></tr>
-</tbody>
-</table></div>
-
-<h2>Modulation: AM, FM, SSB</h2>
-<div class="tbl-wrap"><table style="min-width:960px">
-<thead><tr><th>Verfahren</th><th>Prinzip</th><th>Wo</th><th>Klang und Eigenheiten</th><th>R108</th></tr></thead>
-<tbody>
-<tr><td><b>AM</b> (Amplitudenmodulation)</td><td>Die Lautstärke des Signals formt die Stärke des Trägers</td><td>LW, MW, Kurzwellenrundfunk, Flugfunk</td><td>Schmal (bis 10 kHz), störanfällig, Fading hörbar; dafür einfach und weltweit einheitlich</td><td>ja, Bandbreite 1–6 kHz wählbar</td></tr>
-<tr><td><b>FM</b> (Frequenzmodulation)</td><td>Das Signal verschiebt die Frequenz des Trägers</td><td>UKW-Rundfunk 87,5–108 MHz</td><td>Breit (150–200 kHz), rauscharm, Stereo, aber nur Sichtweite; RDS überträgt Sendernamen</td><td>ja, Stereo über Kopfhörer, kein RDS</td></tr>
-<tr><td><b>SSB</b> (Einseitenband)</td><td>AM ohne Träger und ohne zweites Seitenband: halbe Bandbreite, ein Bruchteil der Leistung</td><td>Amateurfunk, Seefunk, Flugfunk über Ozeanen, Militär</td><td>Ohne SSB-Demodulator klingt es wie Donald Duck: unverständlich</td><td>nein (D-808, PL-330 können es)</td></tr>
-<tr><td><b>Digital</b> (DAB+, DRM)</td><td>Datenstrom statt Analogsignal</td><td>DAB+ 174–230 MHz; DRM auf einigen Kurzwellen (Indien, China, Rumänien-Tests)</td><td>Klar oder gar nicht, kein Fading; braucht eigenen Empfänger</td><td>nein</td></tr>
-</tbody>
-</table></div>
-<p class="note">Warum die Bandbreite zählt: Ein AM-Sender belegt seine Trägerfrequenz plus je ein Seitenband, so breit wie der höchste Ton. Der Empfänger schneidet mit dem Bandbreitenfilter aus, was er hört. Breit heißt voller Klang und mehr Rauschen, schmal heißt dumpf und sauber. Bei zwei Sendern im 5-kHz-Abstand rettet oft erst 2 oder 3 kHz das Programm.</p>
-
-<h2>Signalstärke und Rauschen</h2>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th>Begriff</th><th>Bedeutung</th><th>Am R108</th></tr></thead>
-<tbody>
-<tr><td><b>Feldstärke (dBµ)</b></td><td>Wie stark das Signal an der Antenne ankommt, logarithmisch</td><td>Anzeige im Display; über 40 gut, unter 20 kritisch</td></tr>
-<tr><td><b>SNR (dB)</b></td><td>Abstand zwischen Signal und Rauschen. Entscheidet, ob man versteht</td><td>Zweite Zahl im Display; ab etwa 10 dB verständlich, ab 20 dB sauber</td></tr>
-<tr><td><b>Fading</b></td><td>Schwanken der Lautstärke, weil mehrere Wege der Raumwelle sich addieren und auslöschen</td><td>Normal auf Kurzwelle; schmale Bandbreite und Geduld helfen</td></tr>
-<tr><td><b>Rauschen und Störer (QRN, QRM)</b></td><td>Atmosphärisches Rauschen, Gewitter, und von Menschen gemachte Störungen (Netzteile, LED, PLC)</td><td>Standort wechseln, Störer ausschalten, Squelch nur auf Flugfunk</td></tr>
-</tbody>
-</table></div>
-
-<div class="srcs">
-  <div class="sh">Quellen dieses Abschnitts</div>
-  <ul>
-    <li>DARC-Online-Lehrgang „Wellenausbreitung“ und Funkwetterlexikon (Ionosphäre, D-, E-, F-Schicht, Greyline); ÖVSV-Wiki „Kurzwellenausbreitung“.</li>
-    <li>ITU-Frequenzbereichseinteilung (VLF bis SHF); Wellenlängenformel λ = c/f.</li>
-    <li>Handbuch Sihuadon R-108 (Anzeige von Feldstärke und SNR, Bandbreiten 1–6 kHz).</li>
-  </ul>
+<h2>Warum es nachts anders klingt</h2>
+<div class="bilder">
+<Bild h={170} b={300} alt="Am Tag schluckt eine tiefe Schicht die langen Wellen" text="<b>Tag</b>Eine tiefe Schicht, von der Sonne geladen, schluckt Mittelwelle, 49 m und 41 m. Kurze Wellen (19 m, 16 m) kommen durch und reichen weit.">
+  <circle class="sof" cx="270" cy="26" r="14" /><rect class="so" x="0" y="40" width="300" height="16" style="stroke:none" /><rect class="he" x="0" y="82" width="300" height="20" /><text class="mi" x="252" y="97">D-Schicht</text>
+  <path class="erl" d="M0 160H300" /><path class="hel" d="M20 158L60 102" /><path class="wal" d="M110 158L175 56L240 158" /><text x="42" y="142">49 m</text><text class="mi" x="175" y="142">19 m</text>
+</Bild>
+<Bild h={170} b={300} alt="In der Nacht fehlt die tiefe Schicht, lange Wellen werden oben zurückgeworfen" text="<b>Nacht</b>Die tiefe Schicht verschwindet. 49 m und Mittelwelle reichen plötzlich tausende Kilometer. Sehr kurze Wellen fliegen ins All.">
+  <rect class="so" x="0" y="40" width="300" height="16" style="stroke:none" /><path class="erl" d="M0 160H300" />
+  <path class="hel" d="M20 158L100 56L180 158" /><path class="wal" d="M210 158L270 12" /><text class="mi" x="100" y="142">49 m</text><text x="252" y="120">16 m</text>
+</Bild>
 </div>
+<p>In der Dämmerung, etwa eine Stunde lang, ist beides offen. Dann lohnt es sich besonders. Welches Band zu welcher Uhrzeit trägt, steht unter <a href="#baender">Empfangsbereiche</a>.</p>
+
+<h2>Frequenz und Wellenlänge</h2>
+<p class="fbox"><span class="f">Wellenlänge in m = 300 geteilt durch Frequenz in MHz</span><span class="l">6 MHz sind 50 m. 100 MHz sind 3 m. 868 MHz sind 35 cm.</span></p>
+<Tab kopf={["Bereich", "Frequenz", "Reicht", "Was dort läuft"]} zeilen={[
+  ["Langwelle", "30 bis 300 kHz", "Über 1000 km, Tag und Nacht", "Zeitzeichen DCF77 für Funkuhren, sehr wenige Radiosender"],
+  ["Mittelwelle", "300 bis 3000 kHz", "Tags 300 km, nachts über 2000 km", "Radiosender aus dem Ausland"],
+  ["Kurzwelle", "3 bis 30 MHz", "Weltweit, je nach Uhrzeit", "Auslandssender, Funkamateure, Seefunk"],
+  ["UKW (VHF)", "30 bis 300 MHz", "50 bis 150 km", "UKW-Radio, Flugfunk, DAB+"],
+  ["UHF", "300 bis 3000 MHz", "Sichtweite", "Handynetz, WLAN 2,4 GHz, <a href='meshtastic.html#lora'>Meshtastic</a>"],
+]} />
+<p>Eigene Werte rechnet der <a href="#rechner">Wellenlängen-Rechner</a>.</p>
+
+<h2>AM, FM und SSB</h2>
+<Tab kopf={["Verfahren", "Wie es geht", "Klang", "Kann der R108"]} zeilen={[
+  ["AM", "Die Stärke der Welle schwankt mit dem Ton", "Rauscht, reicht aber weit. Kurz-, Mittel- und Langwelle, Flugfunk", "Ja"],
+  ["FM", "Die Frequenz schwankt mit dem Ton", "Klar und in Stereo, nur UKW", "Ja"],
+  ["SSB", "AM ohne den überflüssigen Teil, spart Leistung", "Ohne passendes Gerät unverständlich", "Nein"],
+  ["Digital (DAB+, DRM)", "Daten statt Schwingung", "Klar oder gar nicht", "Nein"],
+]} />
+
+<h2>Was die Zahlen im Display sagen</h2>
+<Werte werte={[
+  { n: "Feldstärke gut", v: "über 40 dBµ", h: "unter 20 wird es schwierig" },
+  { n: "Verständlich ab", v: "10 dB SNR", h: "Abstand zum Rauschen" },
+  { n: "Sauber ab", v: "20 dB SNR" },
+]} />
+<p>Wird ein Sender im Wechsel lauter und leiser, treffen sich mehrere Wege der Welle und löschen sich kurz aus. Das heißt Fading und ist auf Kurzwelle normal.</p>
+<div class="srcs"><div class="sh">Quellen</div><ul><li>DARC-Lehrgang Wellenausbreitung und Funkwetterlexikon; Frequenzbereiche nach ITU.</li><li>Handbuch Sihuadon R-108 (Anzeige von Feldstärke und SNR).</li></ul></div>

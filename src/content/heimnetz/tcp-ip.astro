@@ -1,0 +1,78 @@
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+const K = [
+  { t: "Anwendung", x: 130, k: "", d: "Inhalt" },
+  { t: "Transport", x: 94, k: "TCP", d: "Inhalt" },
+  { t: "Vermittlung", x: 58, k: "IP", d: "TCP + Inhalt" },
+  { t: "Leitung", x: 4, k: "Ether", d: "IP + TCP + Inhalt" },
+];
+---
+<div class="kurz"><b>Daten reisen verpackt wie ein Brief im Paket im Lieferwagen.</b> Jede Schicht kümmert sich nur um ihre eigene Hülle. Deshalb läuft dieselbe Webseite über Kabel, Glasfaser und Funk, und deshalb suchst du Fehler am besten von unten nach oben.</div>
+
+<h2>Die vier Schichten</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 252" role="img" aria-label="Der Inhalt bekommt nacheinander Hüllen: TCP mit der Portnummer, IP mit der IP-Adresse, Ethernet mit der MAC-Adresse">
+  {K.map((s, i) => { const kw = s.k === "Ether" ? 54 : 36; const x0 = s.k ? s.x + kw : s.x; return (
+    <g>
+      <text class="lbl" x="4" y={14 + i * 62}>{s.t}</text>
+      {s.k && <g><rect class="accs" x={s.x} y={20 + i * 62} width={kw} height="34" rx="4" /><text class="lblb" x={s.x + kw / 2} y={42 + i * 62} text-anchor="middle">{s.k}</text></g>}
+      <rect class="box" x={x0} y={20 + i * 62} width={356 - x0} height="34" rx="4" /><text class="lbl" x={(x0 + 356) / 2} y={42 + i * 62} text-anchor="middle">{s.d}</text>
+    </g>
+  ); })}
+</svg>
+</figure>
+<Tab kopf={["Schicht", "Aufgabe", "Adresse", "Beispiele"]} zeilen={[
+  ["Anwendung (OSI 5 bis 7)", "Worum es inhaltlich geht", "Name, Pfad", "HTTP, DNS, MQTT"],
+  ["Transport (OSI 4)", "Zum richtigen Programm bringen", "Port", "TCP, UDP, QUIC"],
+  ["Vermittlung (OSI 3)", "Den Weg durch viele Netze finden", "IP-Adresse", "IPv4, IPv6, ICMP"],
+  ["Leitung (OSI 1 und 2)", "Bis zum nächsten Gerät kommen", "MAC-Adresse", "Ethernet, WLAN"],
+]} />
+
+<h2>TCP oder UDP?</h2>
+<Wahl zeilen={[
+  { wenn: "Jedes Byte muss ankommen", dann: "TCP", warum: "Webseiten, Dateien, MQTT, Modbus TCP. Fehlendes wird neu geschickt, das kostet Zeit" },
+  { wenn: "Ein alter Wert ist schlimmer als ein fehlender", dann: "UDP", warum: "Sprache, Video, Uhrzeit, schnelle Messwerte. Es wird einfach losgeschickt" },
+  { wenn: "Beides: zuverlässig und ohne Stau", dann: "QUIC", warum: "Läuft über UDP, steckt in HTTP/3. Ein verlorenes Paket hält die anderen Datenströme nicht auf" },
+]} />
+
+<h2>Adressen lesen</h2>
+<Tab kopf={["Begriff", "Beispiel", "Bedeutet"]} zeilen={[
+  ["MAC-Adresse", "<code>B8:27:EB:1A:2B:3C</code>", "Kennung des Netzwerkanschlusses, gilt nur im eigenen Netz. Handys wechseln sie im WLAN oft absichtlich"],
+  ["IPv4", "<code>192.168.1.42/24</code>", "/24 heißt: Die ersten drei Zahlen sind das Netz, die letzte ist das Gerät"],
+  ["IPv6", "<code>fd00::1/64</code>", "Beginnt mit fd: nur zuhause gültig. Beginnt mit fe80: nur bis zum nächsten Gerät"],
+  ["Gateway", "<code>192.168.1.1</code>", "Der Router. Alles, was nicht ins eigene Netz gehört, geht dorthin"],
+  ["Port", "<code>443</code>", "Das Programm auf dem Gerät. 443 ist HTTPS, 1883 MQTT, 502 Modbus TCP"],
+  ["Lokaler Name", "<code>sensor.local</code>", "Geräte finden sich per mDNS ohne Server. Geht meist nicht über VLAN-Grenzen"],
+]} />
+<p>Fehler einkreisen, Schritt für Schritt mit Befehlen: <a href="#fehler">Fehlersuche im Netz</a>. Reicht das nicht, zeigt <a href="https://www.wireshark.org/">Wireshark</a> jedes einzelne Paket.</p>
+
+<h2>Protokolle für Geräte</h2>
+<Tab kopf={["Protokoll", "Läuft über", "Stärke", "Schwäche"]} zeilen={[
+  ["MQTT", "TCP, gern mit TLS", "Schlank, viele Geräte, einer sendet und viele hören zu", "Fällt der Broker aus, steht alles"],
+  ["HTTP", "TCP", "Kann jeder, leicht zu testen", "Viel Beiwerk, Gerät muss gefragt werden"],
+  ["CoAP", "UDP", "Sehr sparsam, gut für Batterien", "Wenig verbreitet"],
+  ["Modbus TCP", "TCP, Port 502", "Sehr einfach, in der Industrie überall", "Keine Verschlüsselung, Werte ohne Beschreibung"],
+  ["OPC UA", "TCP oder MQTT", "Beschreibt sich selbst, verschlüsselt", "Zu groß für kleine Controller"],
+  ["Matter", "IPv6 über Thread, WLAN, Kabel", "Ein Standard für alle Hersteller, ohne Cloud", "Für den Verkauf ist eine Zertifizierung nötig"],
+]} />
+
+<h2>Ethernet-Varianten</h2>
+<Tab kopf={["Name", "Tempo", "Kabel und Länge", "Wo"]} zeilen={[
+  ["1000BASE-T", "1 Gbit/s", "4 Adernpaare ab Cat5e, 100 m", "Zuhause, Büro, Server"],
+  ["100BASE-TX", "100 Mbit/s", "2 Adernpaare ab Cat5, 100 m", "Maschinen, einfache Geräte"],
+  ["10BASE-T1L", "10 Mbit/s", "1 Adernpaar, bis 1000 m", "Große Anlagen"],
+  ["10BASE-T1S", "10 Mbit/s", "1 Adernpaar, 25 m, mindestens 8 Geräte an einem Strang", "Autos, Sensoren"],
+]} />
+<p><b>TSN</b> erweitert Ethernet um eine gemeinsame Uhr und feste Zeitfenster. So teilen sich Maschinensteuerung und normaler Datenverkehr ein Kabel. Strom über das Netzwerkkabel: <a href="#kabel">PoE</a>.</p>
+
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul>
+    <li>RFC 9293 (TCP), RFC 768 (UDP), RFC 8200 (IPv6), RFC 9000 (QUIC), MQTT 5.0 (OASIS).</li>
+    <li>IEEE 802.3 für Ethernet (802.3cg für 10BASE-T1S und T1L), IEEE 802.1 für TSN.</li>
+    <li><a href="https://csa-iot.org/all-solutions/matter/">Connectivity Standards Alliance</a>, Matter.</li>
+    <li><a href="https://beej.us/guide/bgnet/">Beej's Guide to Network Programming</a>, kostenlos.</li>
+  </ul>
+</div>

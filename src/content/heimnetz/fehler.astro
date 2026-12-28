@@ -1,0 +1,72 @@
+---
+import "./_style.css";
+import Balken from "../../components/Balken.astro";
+const cmds = [
+  ["Eigene Adresse", "ip a", "ipconfig"],
+  ["Weg nach draußen (Gateway)", "ip r", "route print -4"],
+  ["Gerät erreichbar?", "ping 192.168.178.1", "ping 192.168.178.1"],
+  ["Weg zum Ziel", "traceroute 1.1.1.1", "tracert 1.1.1.1"],
+  ["Name auflösen", "dig heise.de", "nslookup heise.de"],
+  ["Bestimmten DNS fragen", "dig @1.1.1.1 heise.de", "nslookup heise.de 1.1.1.1"],
+  ["Port offen?", "nc -vz 10.0.20.5 443", "Test-NetConnection 10.0.20.5 -Port 443"],
+  ["Was lauscht hier?", "ss -tulpn", "netstat -ano"],
+  ["Geräte im Netz finden", "nmap -sn 192.168.178.0/24", "arp -a"],
+  ["Tempo im LAN messen", "iperf3 -c 10.0.20.5", "iperf3 -c 10.0.20.5"],
+];
+---
+<div class="kurz"><b>„Internet geht nicht“ hat fünf mögliche Stellen. Teste sie von innen nach außen.</b> Beim ersten Test, der scheitert, hast du die Stelle gefunden. Dauert zwei Minuten und erspart das wilde Neustarten.</div>
+
+<h2>Der Fünf-Schritte-Test</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 424" role="img" aria-label="Fehlersuche: Adresse vorhanden, Router erreichbar, Internet erreichbar, Namen auflösbar, Dienst erreichbar">
+  {[
+    ["ip a", "Habe ich eine Adresse?", "Kabel, WLAN-Passwort, DHCP"],
+    ["ping Router-IP", "Antwortet der Router?", "Falsches Netz, Kabel, VLAN"],
+    ["ping 1.1.1.1", "Komme ich nach draußen?", "Anbieter-Störung, Modem"],
+    ["dig heise.de", "Klappen Namen?", "AdGuard oder Pi-hole aus"],
+    ["nc -vz IP Port", "Antwortet der Dienst?", "App aus, Firewall, Port falsch"],
+  ].map(([c, q, e], i) => (
+    <g>
+      <rect class="accs" x="4" y={4 + i * 86} width="352" height="66" rx="8" />
+      <text class="lblb" x="16" y={24 + i * 86}>{i + 1}. {q}</text>
+      <text class="lbl" x="344" y={24 + i * 86} text-anchor="end" style="font-family:var(--mono);font-size:13px">{c}</text>
+      <text class="lbl" x="16" y={54 + i * 86}><tspan class="lblb">Nein:</tspan> {e}</text>
+      {i < 4 && <path class="good" d={`M30 ${70 + i * 86}v20`} />}
+      {i < 4 && <text class="lbl" x="40" y={85 + i * 86}>ja</text>}
+    </g>
+  ))}
+</svg>
+</figure>
+
+<h2>Befehle</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Ich will wissen</th><th>Linux, macOS</th><th>Windows</th></tr></thead>
+<tbody>{cmds.map(([a, b, c]) => <tr><td>{a}</td><td><code>{b}</code></td><td><code>{c}</code></td></tr>)}</tbody>
+</table></div>
+<p class="note">Unter macOS heißt <code>ip a</code> <code>ifconfig</code>, <code>ip r</code> <code>netstat -rn</code> und <code>ss -tulpn</code> <code>lsof -i -P</code>. Für iperf3 muss auf der Gegenseite <code>iperf3 -s</code> laufen.</p>
+
+<h2>Symptom und wahrscheinlichste Ursache</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Symptom</th><th>Meistens ist es</th><th>Test</th></tr></thead>
+<tbody>
+<tr><td>Adresse beginnt mit 169.254</td><td>Kein DHCP-Server erreichbar</td><td>Kabel, VLAN-Zuordnung am Switch</td></tr>
+<tr><td>IP geht, Name nicht</td><td>DNS</td><td><code>dig @1.1.1.1 name</code> klappt, <code>dig name</code> nicht</td></tr>
+<tr><td>Ein Gerät ist mal da, mal weg</td><td>Zwei Geräte mit derselben Adresse</td><td>Gerät ausschalten, dann anpingen: antwortet noch jemand?</td></tr>
+<tr><td>Ganzes Netz bricht zusammen, alle LEDs flackern</td><td>Schleife: ein Kabel steckt doppelt im Switch</td><td>Kabel einzeln ziehen</td></tr>
+<tr><td>Nur 100 Mbit/s</td><td>Defekte Ader im Kabel</td><td><code>ethtool eth0</code>, Kabel tauschen</td></tr>
+<tr><td>Kleine Seiten laden, große hängen</td><td>MTU zu groß, oft bei VPN</td><td>WireGuard-MTU auf 1280 stellen und erneut testen</td></tr>
+<tr><td>Im WLAN langsam, am Kabel schnell</td><td>Kanal oder Entfernung</td><td>Direkt neben dem Access Point messen</td></tr>
+<tr><td>Abends alles zäh</td><td>Auslastung beim Anbieter</td><td>Per Kabel über mehrere Tage messen (Breitbandmessung der Bundesnetzagentur)</td></tr>
+<tr><td>Zuhause geht der Dienst, unterwegs nicht</td><td>VPN aus oder CGNAT</td><td>Siehe <a href="#router">Router &amp; Firewall</a></td></tr>
+</tbody></table></div>
+
+<h2>Welcher Ping ist normal?</h2>
+<Balken titel="Typische Antwortzeiten in Millisekunden" werte={[
+  { n: "Gerät am Kabel", v: 0.5, t: "unter 1 ms", f: "gruen" },
+  { n: "Gerät im WLAN", v: 5, t: "2 bis 10 ms", f: "gruen" },
+  { n: "Internet, Glasfaser", v: 8, t: "3 bis 10 ms", f: "gruen" },
+  { n: "Internet, DSL oder Kabel", v: 20, t: "10 bis 30 ms" },
+  { n: "Mobilfunk 4G/5G", v: 40, t: "20 bis 60 ms", f: "sonne" },
+  { n: "Server in den USA", v: 110, t: "90 bis 160 ms", f: "rot" },
+]} />
+<p>Wichtiger als der Durchschnitt ist die Gleichmäßigkeit. Springt der Wert zum eigenen Router zwischen 2 und 200 ms, ist das WLAN überlastet.</p>

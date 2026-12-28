@@ -1,0 +1,80 @@
+---
+import "./_style.css";
+const cmd = [
+  ["Übersicht", [["qm list", "Alle VMs"], ["pct list", "Alle LXC-Container"], ["pvesm status", "Speicher und Füllstand"], ["pveversion", "Installierte Version"]]],
+  ["Steuern", [["qm start 101", "VM starten"], ["qm shutdown 101", "VM sauber herunterfahren"], ["qm stop 101", "VM hart ausschalten, wie Stecker ziehen"], ["pct enter 110", "Shell in einem LXC, ohne Passwort"], ["qm unlock 101", "Sperre lösen, wenn eine Sicherung abgebrochen ist"]]],
+  ["Schnappschuss", [["qm snapshot 101 vor-update", "Stand merken"], ["qm rollback 101 vor-update", "Zurückspringen"], ["qm delsnapshot 101 vor-update", "Löschen, sobald alles läuft"]]],
+  ["Sichern", [["vzdump 101 --mode snapshot --storage backup --compress zstd", "VM oder LXC im Betrieb sichern"], ["qmrestore DATEI 201 --storage local-zfs", "VM unter neuer Nummer zurückholen"], ["pct restore 210 DATEI --storage local-zfs", "Dasselbe für LXC"]]],
+];
+---
+<div class="kurz"><b>Proxmox macht aus einem Rechner viele.</b> Jeder Dienst bekommt seinen eigenen kleinen Computer, den du sichern, zurücksetzen und verschieben kannst. Stand Dezember 2026 ist Version 9.3 aktuell, sie basiert auf Debian 13.</div>
+
+<h2>Aufbau, der sich bewährt hat</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 234" role="img" aria-label="Unten Hardware, darauf Proxmox, darauf eine Docker-VM, eine Home-Assistant-VM, ein DNS-Container und eine Test-VM">
+  <rect class="box" x="4" y="4" width="172" height="52" rx="8" /><text class="lblb" x="90" y="27" text-anchor="middle">VM: Docker</text><text class="lbl" x="90" y="46" text-anchor="middle">Immich, Jellyfin</text>
+  <rect class="box" x="184" y="4" width="172" height="52" rx="8" /><text class="lblb" x="270" y="27" text-anchor="middle">VM: Home Assistant</text><text class="lbl" x="270" y="46" text-anchor="middle">Zigbee-Stick per USB</text>
+  <rect class="box" x="4" y="64" width="172" height="52" rx="8" /><text class="lblb" x="90" y="87" text-anchor="middle">LXC: DNS</text><text class="lbl" x="90" y="106" text-anchor="middle">startet zuerst</text>
+  <rect class="box" x="184" y="64" width="172" height="52" rx="8" /><text class="lblb" x="270" y="87" text-anchor="middle">VM: Test</text><text class="lbl" x="270" y="106" text-anchor="middle">zum Kaputtmachen</text>
+  <rect class="accs" x="4" y="126" width="352" height="52" rx="8" /><text class="lblb" x="180" y="149" text-anchor="middle">Proxmox VE</text><text class="lbl" x="180" y="168" text-anchor="middle">hier selbst nichts installieren</text>
+  <rect class="box" x="4" y="186" width="352" height="40" rx="8" /><text class="lblb" x="180" y="211" text-anchor="middle">Hardware: Prozessor, RAM, SSD, Netz</text>
+</svg>
+</figure>
+
+<h2>VM oder LXC?</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Frage</th><th>VM</th><th>LXC</th></tr></thead>
+<tbody>
+<tr><td>Eigener Kernel</td><td>ja</td><td>nein, teilt sich den von Proxmox</td></tr>
+<tr><td>RAM-Bedarf</td><td>ab etwa 1 GB</td><td>ab etwa 128 MB</td></tr>
+<tr><td>Start</td><td>10 bis 60 Sekunden</td><td>1 bis 3 Sekunden</td></tr>
+<tr><td>Docker darin</td><td><span class="b ok">empfohlen</span></td><td><span class="b mid">geht, bricht aber gern nach Updates</span></td></tr>
+<tr><td>Im laufenden Betrieb umziehen</td><td><span class="b ok">ja</span></td><td><span class="b bad">nein, kurzer Neustart</span></td></tr>
+<tr><td>Grafikeinheit teilen</td><td>nur ganz durchreichen</td><td><span class="b ok">mehrere Container gleichzeitig</span></td></tr>
+<tr><td>Nimm es für</td><td>Docker-Host, Home Assistant, Windows, alles Heikle</td><td>DNS, kleine Einzeldienste, Jellyfin mit iGPU</td></tr>
+</tbody></table></div>
+
+<h3>Gute Einstellungen für eine Linux-VM</h3>
+<div class="flist">
+<div class="frow hd"><span>Einstellung</span><span>Wert</span><span>Warum</span></div>
+<div class="frow"><span class="fn">Maschine, BIOS</span><span class="fe">q35, OVMF (UEFI)</span><span class="fx">Aktueller Stand, nötig fürs Durchreichen von PCIe</span></div>
+<div class="frow"><span class="fn">CPU-Typ</span><span class="fe">host</span><span class="fx">Volle Leistung. Nur bei mehreren verschiedenen Servern etwas anderes wählen</span></div>
+<div class="frow"><span class="fn">Platte</span><span class="fe">VirtIO SCSI single, Discard an, IO thread an</span><span class="fx">Schnell, und gelöschter Platz wird wieder frei</span></div>
+<div class="frow"><span class="fn">Netzwerk</span><span class="fe">VirtIO, vmbr0</span><span class="fx">VLAN-Nummer hier eintragen, falls genutzt</span></div>
+<div class="frow"><span class="fn">QEMU Guest Agent</span><span class="fe">an</span><span class="fx">In der VM: <code>apt install qemu-guest-agent</code>. Zeigt die IP und sorgt für saubere Sicherungen</span></div>
+<div class="frow"><span class="fn">Start beim Booten</span><span class="fe">an, mit Reihenfolge</span><span class="fx">DNS zuerst (1), Speicher (2), Docker (3)</span></div>
+</div>
+
+<h2>Direkt nach der Installation</h2>
+<ul class="check">
+<li>Unter Updates, Repositories: Enterprise-Quelle abschalten, „No-Subscription“ hinzufügen (für privat in Ordnung)</li>
+<li>Aktualisieren und neu starten</li>
+<li>Eigenen Benutzer anlegen und Zwei-Faktor-Anmeldung einschalten, auch für root</li>
+<li>Unter Rechenzentrum, Backup: täglichen Auftrag für alle Gäste anlegen, Ziel auf einem anderen Gerät</li>
+<li>Unter Benachrichtigungen: E-Mail oder Webhook (ntfy) einrichten und testen</li>
+<li>Oberfläche auf Port 8006 nie ins Internet freigeben</li>
+</ul>
+
+<h2>Befehle für die Shell</h2>
+{cmd.map(([t, r]) => <Fragment><h3>{t}</h3><div class="tbl-wrap"><table><thead><tr><th>Befehl</th><th>Macht</th></tr></thead><tbody>{r.map(([c, d]) => <tr><td><code>{c}</code></td><td>{d}</td></tr>)}</tbody></table></div></Fragment>)}
+
+<h3>Grafikeinheit für Jellyfin nutzen</h3>
+<div class="gb">
+<div class="gb-col good"><h4>In einen LXC (einfach)</h4><ul><li>Container, Ressourcen, Hinzufügen, Gerätedurchreichung</li><li>Pfad <code>/dev/dri/renderD128</code></li><li>Als GID die Nummer der Gruppe <code>render</code> aus dem Container eintragen: <code>getent group render</code></li><li>Proxmox und andere Container können sie weiter benutzen</li></ul></div>
+<div class="gb-col"><h4>In eine VM (exklusiv)</h4><ul><li>VT-d oder AMD-Vi im BIOS einschalten</li><li>Prüfen: <code>dmesg | grep -e DMAR -e IOMMU</code></li><li>VM, Hardware, PCI-Gerät hinzufügen</li><li>Der Bildschirm am Server bleibt danach schwarz</li></ul></div>
+</div>
+
+<h2>Typische Probleme</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Problem</th><th>Ursache</th><th>Lösung</th></tr></thead>
+<tbody>
+<tr><td>VM is locked (backup)</td><td>Sicherung wurde abgebrochen</td><td>Prüfen, dass keine läuft, dann <code>qm unlock 101</code></td></tr>
+<tr><td>Speicher „local“ voll</td><td>Alte Sicherungen und ISOs auf der Systemplatte</td><td>Unter local aufräumen, Sicherungen woanders hin</td></tr>
+<tr><td>RAM-Anzeige sehr hoch</td><td>ZFS nutzt freien RAM als Zwischenspeicher</td><td>Normal. Grenze lässt sich mit <code>zfs_arc_max</code> setzen</td></tr>
+<tr><td>Netz weg nach Hardware-Umbau</td><td>Netzwerkkarte hat einen neuen Namen</td><td>An der Konsole <code>ip a</code>, Namen in <code>/etc/network/interfaces</code> anpassen, <code>ifreload -a</code></td></tr>
+<tr><td>Platz in der VM reicht nicht</td><td>Virtuelle Platte zu klein</td><td><code>qm resize 101 scsi0 +20G</code>, danach in der VM Partition (<code>growpart</code>) und Dateisystem (<code>resize2fs</code>) vergrößern</td></tr>
+</tbody></table></div>
+<div class="warn"><b>Zwei Server im Cluster?</b> Ein Cluster braucht eine Mehrheit. Fällt einer von zweien aus, blockiert der andere Änderungen. Abhilfe ist ein dritter Stimmgeber (QDevice), dafür reicht ein Raspberry Pi. Ohne Cluster geht es auch: Beide getrennt betreiben und per Backup umziehen.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li><a href="https://pve.proxmox.com/pve-docs/pve-admin-guide.html">Proxmox VE Administration Guide</a>, <a href="https://proxmox.com/en/services/training-courses/videos/proxmox-virtual-environment/whats-new-in-proxmox-ve-9-3">Neues in Version 9.3</a></li>
+</ul></div>

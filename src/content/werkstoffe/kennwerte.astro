@@ -1,73 +1,103 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Balken from "../../components/Balken.astro";
+import Tab from "../../components/Tab.astro";
 ---
 
-<div class="kurz"><b>Ein Werkstoffdatenblatt liest sich anders, wenn man weiß, was die Zahlen bedeuten und wie sie gemessen wurden.</b> Der häufigste Fehler ist, Festigkeit und Steifigkeit zu verwechseln — sie sind völlig unabhängig voneinander.</div>
+<div class="kurz"><b>Steif und fest sind zwei verschiedene Dinge.</b> Steif heißt: Es biegt sich wenig (E-Modul). Fest heißt: Es bleibt nicht verbogen und bricht nicht (Streckgrenze). Härterer Stahl ist fester, aber kein bisschen steifer.</div>
 
-<h2>Die mechanischen Kennwerte</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="text">Kennwert</th><th>Einheit</th><th>Sagt aus</th><th>Woher</th></tr></thead>
-<tbody>
-<tr><td><b>E-Modul (E)</b></td><td>N/mm²</td><td><b>Steifigkeit.</b> Elastische Verformung, Durchbiegung, Eigenfrequenz</td><td>Steigung der Geraden im Zugversuch</td></tr>
-<tr><td><b>Streckgrenze (R_p0,2 / R_eH)</b></td><td>N/mm²</td><td><b>Festigkeit.</b> Ab hier bleibt Verformung zurück — die Grenze, gegen die man auslegt</td><td>Zugversuch, 0,2 % bleibende Dehnung</td></tr>
-<tr><td><b>Zugfestigkeit (R_m)</b></td><td>N/mm²</td><td>Höchstwert vor dem Einschnüren; als Auslegungsgrenze ungeeignet, aber Basis vieler Faustformeln</td><td>Zugversuch, Maximum</td></tr>
-<tr><td><b>Bruchdehnung (A)</b></td><td>%</td><td><b>Zähigkeit.</b> Über 10 % kündigt sich Versagen an, unter 5 % bricht es schlagartig</td><td>Zugversuch, Reststreckung</td></tr>
-<tr><td><b>Kerbschlagarbeit (KV)</b></td><td>J</td><td>Zähigkeit unter Stoß, besonders bei tiefer Temperatur</td><td>Charpy-Pendelschlagversuch</td></tr>
-<tr><td><b>Härte (HB, HV, HRC)</b></td><td>—</td><td>Widerstand gegen Eindringen; korreliert grob mit Verschleißfestigkeit und R_m</td><td>Brinell, Vickers, Rockwell</td></tr>
-<tr><td><b>Dichte (ρ)</b></td><td>g/cm³</td><td>Für Leichtbau die Bezugsgröße der spezifischen Kennwerte</td><td>—</td></tr>
-<tr><td><b>Ausdehnungskoeffizient (α)</b></td><td>10⁻⁶/K</td><td>Dehnung bei Erwärmung; bei Mischbau zählt die Differenz</td><td>Dilatometer</td></tr>
-<tr><td><b>Wärmeleitfähigkeit (λ)</b></td><td>W/(m·K)</td><td>Kühlkörper, Heizelemente, alles Thermische</td><td>—</td></tr>
-</tbody>
-</table></div>
+<h2>Was im Zugversuch passiert</h2>
 
-<div class="stop"><b>Steifigkeit ≠ Festigkeit.</b> Ein Federstahl mit R_p0,2 = 1400 N/mm² ist viermal so fest wie Baustahl — aber exakt genauso steif (E = 210 000 N/mm²). Er hält mehr aus, bevor er bleibend verformt, biegt sich unter derselben Last aber genau gleich weit durch. Wer eine „steifere“ Achse will, braucht mehr Querschnitt oder eine bessere Form, nicht besseren Stahl.</div>
+<figure>
+<svg class="dg k" viewBox="0 0 360 220" role="img" aria-label="Spannung über Dehnung: Baustahl dehnt sich weit, gehärteter Stahl reißt früh, Kunststoff ist weich">
+  <path class="w" d="M34,12 V184 H350" />
+  <path class="wal" d="M34,184 L48,112 L66,112 C120,62 220,62 292,92" style="stroke-width:3" />
+  <path class="hel" d="M34,184 L63,34 L76,26" style="stroke-width:3" />
+  <path class="grl" d="M34,184 C60,160 80,156 130,158 S260,160 330,156" style="stroke-width:3" />
+  <circle class="waf" cx="48" cy="112" r="5" /><circle class="waf" cx="190" cy="70" r="5" />
+  <path class="badl" d="M286,86 l12,12 M298,86 l-12,12 M70,20 l12,12 M82,20 l-12,12" />
+  <text x="90" y="30">gehärteter Stahl, reißt plötzlich</text>
+  <text x="150" y="56">Zugfestigkeit</text>
+  <text x="72" y="130">Streckgrenze</text>
+  <text x="246" y="112">Baustahl</text>
+  <text x="246" y="150">Kunststoff</text>
+  <text class="l" x="40" y="204">Dehnung →</text><text class="l" x="12" y="176" transform="rotate(-90 22 176)">Spannung →</text>
+</svg>
+<figcaption>Eine Probe wird auseinandergezogen, bis sie reißt. <b>Je steiler die Linie am Anfang, desto steifer.</b> Beide Stähle starten gleich steil. Nicht maßstäblich.</figcaption>
+</figure>
 
-<h2>Härteskalen umrechnen</h2>
-<p>Die Skalen sind nicht exakt ineinander umrechenbar, aber die Zuordnung nach DIN EN ISO 18265 ist für die Praxis brauchbar. Faustformel für un- und niedriglegierte Stähle: <span class="formula">R_m ≈ 3,3 · HB</span>.</p>
-<div class="tbl-wrap"><table style="min-width:680px">
-<thead><tr><th data-s="num">HRC</th><th data-s="num">HV</th><th data-s="num">HB</th><th data-s="num">R_m ≈ [N/mm²]</th><th>Typisch</th></tr></thead>
-<tbody>
-<tr><td>—</td><td>120</td><td>114</td><td>385</td><td>S235 Baustahl, weichgeglüht</td></tr>
-<tr><td>20</td><td>240</td><td>228</td><td>770</td><td>Vergütungsstahl C45V</td></tr>
-<tr><td>30</td><td>302</td><td>287</td><td>970</td><td>42CrMo4 vergütet</td></tr>
-<tr><td>40</td><td>392</td><td>371</td><td>1 250</td><td>Werkzeugstahl, angelassen</td></tr>
-<tr><td>50</td><td>513</td><td>—</td><td>1 740</td><td>Einsatzgehärtete Randschicht</td></tr>
-<tr><td>60</td><td>697</td><td>—</td><td>—</td><td>Wälzlagerstahl 100Cr6, HSS-Fräser</td></tr>
-<tr><td>65+</td><td>&gt; 800</td><td>—</td><td>—</td><td>Hartmetall, Keramik</td></tr>
-</tbody>
-</table></div>
+<Tab kopf={["Kennwert", "Was er dir sagt", "Wofür du ihn brauchst"]} zeilen={[
+  ["E-Modul E, in N/mm²", "Wie steif ist das Material?", "Durchbiegung, Schwingung"],
+  ["Streckgrenze Rp0,2 oder ReH, in N/mm²", "Ab wann bleibt es verbogen?", "<b>Damit legst du Bauteile aus.</b>"],
+  ["Zugfestigkeit Rm, in N/mm²", "Wann reißt es?", "Vergleich, nicht zum Auslegen"],
+  ["Bruchdehnung A, in %", "Warnt es vor dem Bruch?", "Über 10 % zäh, unter 5 % spröde"],
+  ["Kerbschlagarbeit KV, in Joule", "Hält es einen Schlag aus, auch bei Kälte?", "Stoßbelastete Teile"],
+  ["Härte HB, HV, HRC", "Wie schwer drückt sich etwas ein?", "Verschleiß, Schneiden"],
+  ["Wärmedehnung α", "Wie viel wächst es bei Wärme?", "Mischbau: Es zählt der Unterschied."],
+  ["Wärmeleitung λ, in W/(m·K)", "Wie gut fließt Wärme durch?", "Kühlkörper, Isolierung"],
+]} />
 
-<h2>Was Datenblätter verschweigen</h2>
+<h2>Steifigkeit im Vergleich</h2>
+
+<Balken titel="E-Modul in N/mm²" log hinweis="Logarithmisch. Innerhalb einer Metallfamilie fast immer gleich, egal welche Legierung." werte={[
+  { n: "Stahl", v: 210000, t: "210 000", f: "wasser" },
+  { n: "Gusseisen, grau", v: 110000, t: "110 000", f: "wasser" },
+  { n: "Titan", v: 110000, t: "110 000", f: "wasser" },
+  { n: "Aluminium", v: 70000, t: "70 000", f: "wasser" },
+  { n: "Fichte, längs", v: 11000, t: "11 000", f: "gruen" },
+  { n: "PLA", v: 3500, t: "3 500", f: "warm" },
+  { n: "POM", v: 2800, t: "2 800", f: "warm" },
+  { n: "PE-HD", v: 1000, t: "1 000", f: "warm" },
+  { n: "TPU 95A", v: 30, t: "30", f: "warm" },
+]} />
+
+<div class="warn"><b>Etwas biegt sich zu stark? Besserer Stahl hilft nicht.</b> Federstahl hält etwa sechsmal so viel aus wie Baustahl, biegt sich unter derselben Last aber genau gleich weit. Mach das Teil höher oder stütze es besser ab.</div>
+
+<h2>Härte umrechnen</h2>
+
+<p>Die Skalen messen verschieden, eine Umrechnung ist nur ungefähr. Faustregel für einfachen Stahl: <b>Rm ≈ 3,3 × HB.</b></p>
+
+<Tab kopf={["HRC", "HV", "Rm in N/mm²", "Zum Beispiel"]} zeilen={[
+  ["zu weich für HRC", "120", "385", "Baustahl S235"],
+  ["20", "240", "770", "C45 vergütet"],
+  ["30", "302", "970", "42CrMo4 vergütet"],
+  ["40", "392", "1 250", "Werkzeugstahl, angelassen"],
+  ["50", "513", "1 740", "gehärtete Randschicht"],
+  ["60", "697", "nicht sinnvoll", "Kugellager, HSS-Fräser"],
+  ["über 65", "über 800", "nicht sinnvoll", "Hartmetall, Keramik"],
+]} />
+
+<h2>Datenblätter richtig lesen</h2>
+
 <div class="gb">
-  <div class="gb-col bad"><h4>Vorsicht bei</h4>
+  <div class="gb-col good"><h4>Darauf kannst du bauen</h4>
     <ul>
-      <li><b>Kunststoff-Zugfestigkeiten:</b> gemessen bei 23 °C, kurzzeitig, an spritzgegossener Normprobe. Ein gedrucktes Teil bei 50 °C unter Dauerlast erreicht oft weniger als ein Drittel davon</li>
-      <li><b>Werten „bis zu“:</b> meist der Bestwert einer Legierungsgruppe im optimalen Zustand</li>
-      <li><b>Fehlender Prüfnorm:</b> ISO- und ASTM-Prüfungen liefern für Kunststoffe unterschiedliche Zahlen</li>
-      <li><b>Kriechen:</b> Kunststoffe verformen sich unter konstanter Last monatelang weiter — steht selten im Datenblatt</li>
-      <li><b>Dickenabhängigkeit:</b> dicke Querschnitte härten schlechter durch und haben niedrigere Kennwerte</li>
+      <li>E-Modul und Dichte von Metallen</li>
+      <li>Genormte Werkstoffe mit Werkstoffnummer: Die Mindestwerte sind garantiert.</li>
+      <li>Werte mit Prüfnorm, Temperatur und Probenform</li>
+      <li>Zeugnis 3.1 nach EN 10204: Es wurde genau diese Lieferung geprüft.</li>
     </ul>
   </div>
-  <div class="gb-col good"><h4>Verlässlich</h4>
+  <div class="gb-col bad"><h4>Hier genau hinschauen</h4>
     <ul>
-      <li><b>E-Modul von Metallen</b> — praktisch unabhängig von Legierung und Wärmebehandlung</li>
-      <li><b>Dichte</b> — ändert sich kaum</li>
-      <li><b>Genormte Werkstoffe mit Werkstoffnummer</b> — Mindestwerte der Norm sind garantiert</li>
-      <li><b>Werte mit Prüfnorm, Temperatur und Probengeometrie</b></li>
-      <li><b>Abnahmeprüfzeugnis 3.1</b> nach EN 10204 — misst das konkrete Los, nicht den Katalogwert</li>
+      <li>„Bis zu“: der beste Wert unter besten Bedingungen</li>
+      <li>Kunststoff: gemessen bei 23 °C, kurz belastet, gespritzte Probe. Ein Druckteil bei 50 °C und Dauerlast schafft oft weniger als ein Drittel.</li>
+      <li>Kriechen: Kunststoff gibt unter Dauerlast monatelang weiter nach. Steht selten im Datenblatt.</li>
+      <li>Dicke Teile: Sie härten schlechter durch und haben niedrigere Werte.</li>
     </ul>
   </div>
 </div>
 
-<div class="tip"><b>Für Leichtbau zählen spezifische Kennwerte</b> wie E/ρ — und bei freier Wandstärke E^(1/3)/ρ. Die Systematik nach Ashby samt Zahlenbeispielen steht unter <a href="#auswahl">Werkstoffwahl &amp; Tabellen</a>.</div>
+<p>Zahlen zum Vergleichen stehen in der <a href="#auswahl">Werkstofftabelle</a>.</p>
 
 <div class="srcs">
   <div class="sh">Quellen zu diesem Abschnitt</div>
   <ul>
-    <li>DIN EN ISO 6892-1 — Zugversuch an metallischen Werkstoffen; Definition von R_p0,2, R_m und A.</li>
-    <li>DIN EN ISO 148-1 — Kerbschlagbiegeversuch nach Charpy.</li>
-    <li>DIN EN ISO 18265 — Umwertung von Härtewerten; Grundlage der Umrechnungstabelle.</li>
-    <li>DIN EN 10204 — Arten von Prüfbescheinigungen (2.1, 2.2, 3.1, 3.2).</li>
-    <li>Michael F. Ashby, <i>Materials Selection in Mechanical Design</i> — spezifische Kennzahlen und Werkstoffdiagramme.</li>
+    <li>DIN EN ISO 6892-1: Zugversuch an Metallen, mit Definition von Rp0,2, Rm und A.</li>
+    <li>DIN EN ISO 148-1: Kerbschlagbiegeversuch nach Charpy.</li>
+    <li>DIN EN ISO 18265: Umwertung von Härtewerten, Grundlage der Tabelle.</li>
+    <li>DIN EN 10204: Arten von Prüfbescheinigungen.</li>
+    <li>Michael F. Ashby: Materials Selection in Mechanical Design.</li>
   </ul>
 </div>

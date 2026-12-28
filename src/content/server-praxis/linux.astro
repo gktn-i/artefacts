@@ -1,0 +1,66 @@
+---
+import "./_style.css";
+const G = [
+  ["Sich umsehen", [
+    ["pwd", "Wo bin ich?"], ["ls -lah", "Was liegt hier? Mit Größe und Rechten"], ["cd /opt/stacks", "In einen Ordner wechseln"],
+    ["less datei.log", "Datei lesen. Mit / suchen, mit q beenden"], ["tail -f datei.log", "Mitlesen, während neue Zeilen kommen"],
+    ["grep -ri fehler /var/log", "Text in allen Dateien eines Ordners suchen"], ["find / -name '*.conf' 2>/dev/null", "Datei nach Namen suchen"]]],
+  ["Dateien bewegen", [
+    ["cp -a alt neu", "Kopieren, Rechte und Datum bleiben"], ["mv alt neu", "Verschieben oder umbenennen"], ["mkdir -p a/b/c", "Ordner anlegen, auch verschachtelt"],
+    ["rsync -avhn quelle/ ziel/", "Abgleich nur anzeigen (Probelauf)"], ["rsync -avh quelle/ ziel/", "Abgleich wirklich ausführen"], ["nano datei", "Bearbeiten. Speichern Strg+O, beenden Strg+X"]]],
+  ["System und Dienste", [
+    ["sudo apt update && sudo apt full-upgrade", "Alles aktualisieren"], ["systemctl status ssh", "Läuft der Dienst?"], ["sudo systemctl restart ssh", "Dienst neu starten"],
+    ["sudo systemctl enable --now NAME", "Jetzt und bei jedem Start ausführen"], ["journalctl -u ssh -e", "Meldungen eines Dienstes, neueste unten"], ["journalctl -p err -b", "Alle Fehler seit dem letzten Start"], ["sudo reboot", "Neustart"]]],
+  ["Was ist los?", [
+    ["htop", "Prozessor, Speicher, Prozesse live"], ["free -h", "Arbeitsspeicher. Wichtig ist „available“"], ["df -h", "Wie voll sind die Platten?"],
+    ["ncdu /", "Was frisst den Platz? Zum Durchklicken"], ["sensors", "Temperaturen"], ["lsblk", "Welche Platten gibt es?"], ["sudo dmesg -T | tail -50", "Letzte Meldungen des Kernels, etwa zu USB oder Platten"]]],
+  ["Lange Aufgaben", [
+    ["tmux new -s kopie", "Sitzung starten, die weiterläuft, wenn die Verbindung abbricht"], ["Strg+B, dann D", "Sitzung verlassen, ohne sie zu beenden"], ["tmux attach -t kopie", "Wieder hinein"]]],
+];
+---
+<div class="kurz"><b>Mit rund 30 Befehlen kommst du auf einem Server fast überall durch.</b> Weißt du nicht weiter: <code>befehl --help</code> zeigt die Optionen, die Tabulator-Taste vervollständigt Namen, Strg+R sucht in alten Befehlen, Strg+C bricht ab.</div>
+
+{G.map(([t, rows]) => <Fragment><h2>{t}</h2><div class="tbl-wrap"><table><thead><tr><th>Befehl</th><th>Macht</th></tr></thead><tbody>{rows.map(([c, d]) => <tr><td><code>{c}</code></td><td>{d}</td></tr>)}</tbody></table></div></Fragment>)}
+
+<h2>Rechte verstehen</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 228" role="img" aria-label="rwx r-x r--: Besitzer darf alles, Gruppe darf lesen und ausführen, andere nur lesen, als Zahl 754">
+  <rect class="accs" x="4" y="4" width="352" height="54" rx="8" /><text class="lblb" x="18" y="38" style="font:600 20px var(--mono)">rwx</text><text class="lblb" x="78" y="27">Besitzer</text><text class="lbl" x="78" y="46">lesen, schreiben, ausführen</text><text class="lblb" x="342" y="38" text-anchor="end" style="font-size:20px">7</text>
+  <rect class="box" x="4" y="66" width="352" height="54" rx="8" /><text class="lblb" x="18" y="100" style="font:600 20px var(--mono)">r-x</text><text class="lblb" x="78" y="89">Gruppe</text><text class="lbl" x="78" y="108">lesen, ausführen</text><text class="lblb" x="342" y="100" text-anchor="end" style="font-size:20px">5</text>
+  <rect class="box" x="4" y="128" width="352" height="54" rx="8" /><text class="lblb" x="18" y="162" style="font:600 20px var(--mono)">r--</text><text class="lblb" x="78" y="151">alle anderen</text><text class="lbl" x="78" y="170">nur lesen</text><text class="lblb" x="342" y="162" text-anchor="end" style="font-size:20px">4</text>
+  <text class="lbl" x="180" y="214" text-anchor="middle">r = 4, w = 2, x = 1. Zusammen: chmod 754</text>
+</svg>
+</figure>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Wert</th><th>Bedeutung</th><th>Typisch für</th></tr></thead>
+<tbody>
+<tr><td>600</td><td>Nur Besitzer liest und schreibt</td><td>SSH-Schlüssel, <code>.env</code> mit Passwörtern</td></tr>
+<tr><td>644</td><td>Besitzer schreibt, alle lesen</td><td>Normale Dateien</td></tr>
+<tr><td>755</td><td>Besitzer alles, andere lesen und öffnen</td><td>Ordner, Skripte</td></tr>
+<tr><td>777</td><td>Jeder darf alles</td><td><span class="b bad">nie</span> Versteckt nur das eigentliche Problem: den falschen Besitzer</td></tr>
+</tbody></table></div>
+<p>Besitzer ändern: <code>sudo chown -R 1000:1000 ordner</code>. Die eigene Nummer zeigt <code>id</code>.</p>
+
+<h2>Wo liegt was?</h2>
+<div class="flist">
+<div class="frow hd"><span>Ordner</span><span>Inhalt</span><span>Sichern?</span></div>
+<div class="frow"><span class="fn">/etc</span><span class="fe">Einstellungen</span><span class="fx">Ja, klein und wertvoll</span></div>
+<div class="frow"><span class="fn">/opt, /srv</span><span class="fe">Eigene Dienste und Daten</span><span class="fx">Ja, hier liegen deine Compose-Ordner</span></div>
+<div class="frow"><span class="fn">/home</span><span class="fe">Dateien der Benutzer</span><span class="fx">Ja</span></div>
+<div class="frow"><span class="fn">/var/lib/docker</span><span class="fe">Images, Container, Volumes</span><span class="fx">Nur Volumes, wenn du welche benutzt</span></div>
+<div class="frow"><span class="fn">/var/log</span><span class="fe">Protokolle</span><span class="fx">Nein</span></div>
+<div class="frow"><span class="fn">/proc, /sys, /dev</span><span class="fe">Fenster in den Kernel</span><span class="fx">Nein, keine echten Dateien</span></div>
+</div>
+
+<h2>Etwas regelmäßig ausführen</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Eintrag in <code>crontab -e</code></th><th>Läuft</th></tr></thead>
+<tbody>
+<tr><td><code>30 3 * * *</code></td><td>Jeden Tag um 3:30 Uhr</td></tr>
+<tr><td><code>0 4 * * 0</code></td><td>Sonntags um 4 Uhr</td></tr>
+<tr><td><code>*/15 * * * *</code></td><td>Alle 15 Minuten</td></tr>
+<tr><td><code>0 5 1 * *</code></td><td>Am Ersten des Monats um 5 Uhr</td></tr>
+</tbody></table></div>
+<p>Reihenfolge der Felder: Minute, Stunde, Tag, Monat, Wochentag. Für wichtige Aufgaben ist ein systemd-Timer besser: Er holt verpasste Läufe nach und schreibt ins Protokoll. Ein Beispiel steht unter <a href="#sicherung">Backup mit Restic</a>.</p>
+
+<div class="stop"><b>Drei Befehle, vor denen du kurz innehältst:</b> <code>rm -rf</code> löscht ohne Papierkorb. <code>dd</code> und <code>mkfs</code> überschreiben ganze Platten. Vorher immer mit <code>lsblk</code> prüfen, ob es wirklich die richtige ist.</div>
