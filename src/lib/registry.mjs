@@ -3,10 +3,15 @@
    Die Daten liegen in src/data/registry.json — hier nur die Sichten darauf.
    ========================================================================== */
 import raw from "../data/registry.json";
+import kurz from "../data/kurz.json";
 
 /* Klonen, bevor Rückverweise (mod.hub, mod.area) entstehen — der Endpoint
    serialisiert dasselbe JSON-Modul und darf keine Zyklen sehen. */
 export const hubs = structuredClone(raw).hubs;
+
+/* Titel für die Oberfläche: „Start & Ablauf“ heißt überall „Überblick“,
+   Gedankenstriche in Titeln werden zu Kommas. */
+const titel = (t) => (/^(Start\b|Überblick)/.test(t) ? "Überblick" : t).replace(/\s+[–—]\s+/g, ", ");
 
 /* Flache Modulliste; jedes Modul kennt Hub und Bereich. */
 export const modules = [];
@@ -15,39 +20,38 @@ for (const hub of hubs) {
     for (const mod of area.modules) {
       mod.hub = hub;
       mod.area = area;
+      mod.name = titel(mod.name);
+      /* Eine Zeile unter dem Themennamen. Fehlt sie, tun es die Stichwörter. */
+      mod.kurz = kurz[mod.id] || (mod.tags || []).slice(0, 4).join(", ");
+      for (const s of mod.sections) s.t = titel(s.t);
       modules.push(mod);
     }
   }
   hub.modules = hub.areas.flatMap((a) => a.modules);
-  hub.sectionCount = hub.modules.reduce((n, m) => n + m.sections.length, 0);
-  hub.updated = hub.modules.map((m) => m.updated).sort().at(-1);
 }
 
-export const sectionCount = modules.reduce((n, m) => n + m.sections.length, 0);
+/* Reihenfolge in der Oberfläche: alphabetisch, Nachschlagen zuletzt. Kein
+   Bereich steht vorn, weil er wichtiger wäre. */
+export const bereiche = [...hubs].sort((a, b) =>
+  (a.id === "nachschlagen") - (b.id === "nachschlagen") || a.name.localeCompare(b.name, "de"));
 
 /* „Werkstatt, Mechatronik … und Funk" — für Texte, die alle Hubs aufzählen,
    damit ein neuer Hub dort nicht vergessen wird. */
-export const hubNames = hubs.map((h) => h.name).join(", ").replace(/, ([^,]*)$/, " und $1");
-export const lastUpdated = modules.map((m) => m.updated).sort().at(-1);
+export const hubNames = bereiche.map((h) => h.name).join(", ").replace(/, ([^,]*)$/, " und $1");
 
 const byId = new Map(modules.map((m) => [m.id, m]));
 export const moduleById = (id) => byId.get(id) || null;
 export const hubById = (id) => hubs.find((h) => h.id === id) || null;
 
-/* related ist einseitig gepflegt — hier symmetrisch aufgelöst. */
-const relSets = new Map(modules.map((m) => [m.id, new Set(m.related || [])]));
+/* Verweise auf verwandte Module müssen stimmen. */
 for (const m of modules) {
   for (const r of m.related || []) {
     if (!byId.has(r)) throw new Error(`registry: related "${r}" in "${m.id}" existiert nicht`);
-    relSets.get(r).add(m.id);
   }
 }
-export const relatedOf = (id) =>
-  [...(relSets.get(id) || [])].map((r) => byId.get(r)).filter(Boolean);
 
-/* Schnellzugriff: ein Hub kann `tasks` tragen — Aufgaben („Projekt starten",
-   „Bauteil finden" …), die quer durch die Module auf die passenden Abschnitte
-   zeigen. Jeder Link {m, h, t?} wird hier gegen die Registry geprüft und zu
+/* Ein Hub kann `tasks` tragen: Aufgaben („Bauteil finden“ …) mit Stichwörtern
+   und Links auf die passenden Abschnitte. Die Suche nutzt sie als Synonyme. Jeder Link {m, h, t?} wird hier gegen die Registry geprüft und zu
    {href, label, mod, cross} aufgelöst; ein Tippfehler bricht den Build. */
 for (const hub of hubs) {
   hub.tasks = (hub.tasks || []).map((task) => ({
@@ -61,8 +65,3 @@ for (const hub of hubs) {
     }),
   }));
 }
-
-export const fmtDate = (s) => {
-  const p = (s || "").split("-");
-  return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : s || "";
-};

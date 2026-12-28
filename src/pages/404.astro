@@ -1,56 +1,30 @@
 ---
-/* ============================================================================
-   404 — GitHub Pages liefert diese Seite für jede unbekannte Adresse aus.
-   Statt einer Sackgasse steht man in der Werkbank: Rail, Suche, Hubs. Aus
-   der verlorenen Adresse wird ein Suchvorschlag (/holzarbeit-alt.html →
-   „holzarbeit alt“), der die Palette gleich damit öffnet.
-   ========================================================================== */
+/* GitHub Pages liefert diese Seite für jede unbekannte Adresse aus. Aus der
+   verlorenen Adresse wird ein Suchvorschlag (/holzarbeit-alt.html sucht nach
+   „holzarbeit alt“). */
 import Base from "../layouts/Base.astro";
-import HubTiles from "../components/HubTiles.astro";
+import Felder from "../components/Felder.astro";
+import Ic from "../components/Ic.astro";
 ---
-
-<Base title="Nicht gefunden · Artefakte" description="Diese Seite gibt es in den Artefakten nicht (mehr)." notFound>
-  <div class="dash">
-    <h1>Diese Seite gibt es hier nicht (mehr).</h1>
-    <p class="lead">
-      Vielleicht wurde sie umbenannt oder ist in einem größeren Modul aufgegangen. Die Suche kennt jeden Abschnitt
-      und den kompletten Volltext, links liegt die ganze Bibliothek.
-    </p>
-
-    <button class="cmdbar" type="button" id="nfSearch" data-pal>
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
-      </svg>
-      <span class="t">Alles durchsuchen — Module, Abschnitte, Volltext …</span>
-      <kbd>⌘K</kbd>
-    </button>
-
-    <div class="rowlabel">
-      <h2>Hubs</h2>
-      <span class="ln"></span>
+<Base title="Nicht gefunden | bib" description="Diese Seite gibt es hier nicht (mehr)." art="fehler" notFound>
+  <div class="breit">
+    <div class="leersuche">
+      <h1>Diese Seite gibt es nicht (mehr)</h1>
+      <p>Vielleicht heißt sie jetzt anders. Die Suche kennt jede Seite.</p>
+      <button class="suchfeld" id="nf" data-tu="suche" aria-haspopup="dialog"><Ic n="suche" /><span>Was suchst du?</span></button>
     </div>
-    <HubTiles />
+    <Felder />
   </div>
-
   <script is:inline>
     (function () {
-      /* <base href="/"> würde #content auf die Startseite umbiegen. */
-      var skip = document.querySelector(".skip");
-      if (skip) skip.href = location.pathname + location.search + "#content";
-      var q = location.pathname.split("/").pop() || "";
+      /* <base href="/"> würde #ansicht auf die Startseite umbiegen. */
+      document.querySelector(".sprung").href = location.pathname + location.search + "#ansicht";
+      var q = location.pathname.split("/").pop() || "", b = document.getElementById("nf");
       try { q = decodeURIComponent(q); } catch (e) {}
-      q = q
-        .replace(/\.html?$/, "")
-        .replace(/[-_.]+/g, " ")
-        .trim();
-      var b = document.getElementById("nfSearch");
-      if (!q || !b) return;
-      b.querySelector(".t").textContent = "Nach „" + q + "“ suchen …";
-      b.addEventListener("click", function (e) {
-        if (!window.PAL) return;
-        e.stopPropagation();
-        window.PAL.open(q);
-      });
+      q = q.replace(/\.html?$/, "").replace(/[-_.]+/g, " ").trim();
+      if (!q) return;
+      b.dataset.q = q;
+      b.querySelector("span").textContent = "Nach „" + q + "“ suchen";
     })();
   </script>
 </Base>
