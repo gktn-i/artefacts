@@ -1,0 +1,82 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Werte from "../../components/Werte.astro";
+import Wahl from "../../components/Wahl.astro";
+/* Kapazitätsbereiche, logarithmisch: 1 pF bei x = 92, 21 px je Zehnerschritt */
+const x = (f) => 92 + (Math.log10(f) + 12) * 21;
+const arten = [["C0G", 1e-12, 1e-8, "accs"], ["X7R, X5R", 1e-10, 4.7e-5, "accs"], ["Folie", 1e-9, 1e-5, "gr"], ["Tantal", 1e-7, 4.7e-4, "so"], ["Elko", 4.7e-7, 1e-1, "so"]];
+---
+<div class="kurz"><b>Bedrahteter Elko: heller Streifen und kurzes Bein sind Minus.</b> Beim Tantal ist es umgekehrt, dort zeigt der Strich Plus. Keramik und Folie haben keine Polung.</div>
+
+<h2>Welche Seite ist Plus</h2>
+<div class="bilder">
+<figure>
+<svg class="dg k" viewBox="0 0 240 190" role="img" aria-label="Elko stehend: heller Streifen auf der Minusseite, kurzes Bein ist Minus, langes Bein ist Plus">
+  <rect class="fl0" x="70" y="14" width="90" height="104" rx="6" /><rect class="roh" x="130" y="14" width="30" height="104" rx="4" />
+  <path class="w" d="M138 40h14M138 66h14M138 92h14" /><rect class="roh" style="fill:none" x="70" y="14" width="90" height="104" rx="6" />
+  <text class="mi" x="100" y="58" style="font-size:14px">470 µF</text><text class="mi" x="100" y="78" style="font-size:14px">25 V</text>
+  <path class="w" d="M92 118v52M138 118v32" />
+  <text class="en" x="82" y="164" style="font-size:15px;font-weight:650">+ lang</text><text x="148" y="148" style="font-size:15px;font-weight:650">− kurz</text>
+  <text x="168" y="62" style="font-size:14px">Streifen</text><text x="168" y="80" style="font-size:14px">= Minus</text>
+</svg>
+<figcaption><b>Elko mit Beinen</b>Die Spannung auf der Dose ist die Grenze, nicht der Betriebswert.</figcaption>
+</figure>
+<figure>
+<svg class="dg k" viewBox="0 0 240 190" role="img" aria-label="SMD-Elko von oben: dunkles Segment ist Minus. Tantal: Strich ist Plus">
+  <circle class="roh" cx="62" cy="58" r="40" /><path class="f" d="M36.300 27.360A40 40 0 0 0 36.300 88.640z" />
+  <text x="112" y="44" style="font-size:14px">SMD-Elko:</text><text x="112" y="62" style="font-size:14px">dunkle Seite</text><text x="112" y="80" style="font-size:14px;font-weight:650">= Minus</text>
+  <rect class="so" x="20" y="122" width="84" height="46" rx="3" /><rect class="f" x="24" y="122" width="12" height="46" />
+  <text class="mi" x="70" y="142" style="font-size:14px">107</text><text class="mi" x="70" y="160" style="font-size:14px">16V</text>
+  <text x="112" y="140" style="font-size:14px">Tantal: Strich</text><text x="112" y="158" style="font-size:14px;font-weight:650">= Plus</text>
+</svg>
+<figcaption><b>SMD von oben</b>107 heißt 10 und 7 Nullen in pF, also 100 µF.</figcaption>
+</figure>
+</div>
+<div class="stop"><b>Falsch gepolte Elkos platzen, Tantals können brennen.</b> Vor dem ersten Einschalten jede Polung prüfen, dabei nicht über die Platine beugen.</div>
+
+<h2>Zahl auf dem Kondensator</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 120" role="img" aria-label="Keramikkondensator mit Aufdruck 104: 10 und vier Nullen in Pikofarad ergibt 100 Nanofarad">
+  <ellipse class="so" cx="60" cy="44" rx="42" ry="34" /><path class="w" d="M42 74v40M78 74v40" />
+  <text class="mi" x="60" y="51" style="font-size:20px;font-weight:650">104</text>
+  <path class="wt" d="M108 44h22M125 39l6 5-6 5" />
+  <text x="140" y="34" style="font-size:15px">10 und 4 Nullen in pF</text><text x="140" y="56" style="font-size:15px">= 100.000 pF</text><text x="140" y="80" style="font-size:16px;font-weight:650">= 100 nF = 0,1 µF</text>
+</svg>
+</figure>
+<Werte werte={[
+  { n: "Aufdruck 220", v: "22 pF", h: "Quarz" },
+  { n: "Aufdruck 102", v: "1 nF", h: "Filter" },
+  { n: "Aufdruck 103", v: "10 nF", h: "Filter, Störungen" },
+  { n: "Aufdruck 223", v: "22 nF", h: "Filter" },
+  { n: "Aufdruck 104", v: "100 nF", h: "Neben jedem Chip" },
+  { n: "Aufdruck 105", v: "1 µF", h: "Regler" },
+  { n: "Aufdruck 106", v: "10 µF", h: "Regler, Puffer" },
+  { n: "Aufdruck 4n7", v: "4,7 nF", h: "Buchstabe steht für das Komma" },
+]} />
+<p>Ein Buchstabe danach ist die Toleranz: J ±5 %, K ±10 %, M ±20 %. SMD-Keramik trägt meist gar keinen Aufdruck, dann hilft nur Auslöten und Messen.</p>
+
+<h2>Welcher Typ passt</h2>
+<Wahl zeilen={[
+  { wenn: "Direkt am Chip gegen Störungen", dann: "100 nF Keramik X7R, 50 V" },
+  { wenn: "Motor, LED-Streifen, Netzteilausgang", dann: "Elko 470 bis 1000 µF, dazu 100 nF Keramik" },
+  { wenn: "Genauer Filter, Quarz", dann: "Keramik C0G (NP0)", warum: "Bleibt bei Wärme und Spannung stabil" },
+  { wenn: "Audio, Funkenlöscher", dann: "Folie" },
+  { wenn: "Entstören an 230 V", dann: "Folie mit Aufdruck X2 oder Y2", warum: "Andere Typen können dort brennen" },
+  { wenn: "Viel Kapazität auf wenig Platz", dann: "Polymer statt Tantal", warum: "Verträgt Überspannung besser" },
+]} />
+<figure>
+<svg class="dg k" viewBox="0 0 360 210" role="img" aria-label="Übliche Kapazitäten: C0G 1 Pikofarad bis 10 Nanofarad, X7R 100 Pikofarad bis 47 Mikrofarad, Folie 1 Nanofarad bis 10 Mikrofarad, Tantal 0,1 bis 470 Mikrofarad, Elko 0,47 Mikrofarad bis 100 Millifarad">
+{[["1 pF", 1e-12], ["1 nF", 1e-9], ["1 µF", 1e-6], ["1 mF", 1e-3]].map(([t, f]) => <g><path class="gd" d={`M${x(f)} 6v172`} /><text class="l mi" x={x(f)} y="198" style="font-size:14px">{t}</text></g>)}
+{arten.map(([n, von, bis, k], i) => <g><text x="0" y={26 + i * 34} style="font-size:14px">{n}</text><rect class={k} x={x(von)} y={10 + i * 34} width={x(bis) - x(von)} height="22" rx="4" /></g>)}
+</svg>
+<figcaption>Übliche Werte zum Kaufen. Jeder Strich ist das Tausendfache.</figcaption>
+</figure>
+
+<h2>Wie viel Volt er aushalten muss</h2>
+<ul>
+<li><b>Elko:</b> gut ein Viertel Reserve. An 12 V einen 16- oder 25-V-Typ, an 24 V einen 35-V-Typ.</li>
+<li><b>Tantal:</b> doppelte Spannung, sonst Brandgefahr.</li>
+<li><b>Keramik X7R und X5R:</b> doppelte Spannung oder mehr. Unter Gleichspannung verlieren sie Kapazität, kleine Bauformen 50 bis 80 %. Ein 10-µF-Typ kann bei seiner Nennspannung unter 3 µF liegen. Die Kurve heißt „DC Bias“.</li>
+<li><b>Lebensdauer von Elkos:</b> „105 °C, 2000 h“ gilt bei voller Hitze. Je 10 °C kühler hält er etwa doppelt so lange.</li>
+</ul>

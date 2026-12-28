@@ -1,0 +1,74 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { text, kasten } from "../../lib/schaltzeichen.mjs";
+/* Ziffer aus sieben Balken a bis g */
+const balken = { a: [4, 40, "h16"], g: [4, 62, "h16"], d: [4, 84, "h16"], f: [0, 44, "v14"], b: [24, 44, "v14"], e: [0, 66, "v14"], c: [24, 66, "v14"] };
+const ziffer = (x, an) => [...an].map((s) => `M${x + balken[s][0]} ${balken[s][1]}${balken[s][2]}`).join("");
+---
+<div class="kurz"><b>Für Messwerte reicht ein OLED mit 0,96 Zoll.</b> Farbe zeigt ein TFT mit IPS. Mit Akku über Monate nimmst du E-Paper.</div>
+
+<h2>Welches Display passt</h2>
+<Wahl zeilen={[
+  { wenn: "Werte, Status, kleines Menü", dann: "OLED SSD1306, 0,96 Zoll", warum: "Vier Kabel, scharf, sparsam" },
+  { wenn: "Bilder, Kurven, Farbe", dann: "TFT mit IPS (ST7789)", warum: "Einfache TFT ohne IPS verblassen von der Seite" },
+  { wenn: "Akku oder Solar, Bild wechselt selten", dann: "E-Paper", warum: "Hält das Bild ohne Strom, auch in der Sonne lesbar" },
+  { wenn: "Runde Anzeige, Tacho", dann: "GC9A01, 1,28 Zoll rund", warum: "240 × 240 Punkte" },
+  { wenn: "Nur Text, billig", dann: "LCD 1602 oder 2004 mit I²C-Adapter" },
+  { wenn: "Nur Zahlen, aus der Ferne lesbar", dann: "7-Segment mit TM1637" },
+  { wenn: "Lauftext, Lichteffekte", dann: "LED-Matrix MAX7219 oder WS2812" },
+  { wenn: "Touch-Bedienung mit wenig Programm", dann: "Nextion", warum: "Hat einen eigenen Prozessor, teurer" },
+  { wenn: "Ganze Bedienoberfläche, Browser", dann: "Raspberry Pi mit HDMI- oder DSI-Display" },
+]} />
+<div class="bilder">
+<figure><svg class="dg k" viewBox="0 0 240 120" role="img" aria-label="OLED: helle Schrift auf Schwarz">
+  <rect class="roh" x="40" y="8" width="160" height="104" rx="6" /><rect class="f" x="50" y="26" width="140" height="72" rx="2" />
+  <text x="60" y="58" style="font-size:24px;font-weight:650;fill:var(--surface)">21,5 °C</text><text x="60" y="84" style="font-size:15px;fill:var(--surface)">45 % Feuchte</text>
+</svg><figcaption><b>OLED</b>Jeder Punkt leuchtet selbst. Standbilder brennen mit der Zeit ein.</figcaption></figure>
+<figure><svg class="dg k" viewBox="0 0 240 120" role="img" aria-label="E-Paper: schwarze Schrift auf Papier">
+  <rect class="roh" x="40" y="8" width="160" height="104" rx="6" /><rect class="er" x="50" y="18" width="140" height="84" />
+  <text x="60" y="48" style="font-size:17px;font-weight:650">Montag</text><text x="60" y="72" style="font-size:15px">10:00 Zahnarzt</text><text x="60" y="92" style="font-size:15px">17:30 Training</text>
+</svg><figcaption><b>E-Paper</b>Wechsel dauert Sekunden und flackert. Kein Video.</figcaption></figure>
+<figure><svg class="dg k" viewBox="0 0 240 120" role="img" aria-label="7-Segment-Anzeige zeigt vier Ziffern mit Doppelpunkt">
+  <rect class="roh" x="26" y="16" width="188" height="90" rx="6" />
+  <path class="hel" style="stroke-width:5" d={ziffer(44, "bc") + ziffer(84, "abged") + ziffer(134, "abgcd") + ziffer(174, "abcdef")} /><circle class="hef" cx="121" cy="52" r="3.500" /><circle class="hef" cx="121" cy="72" r="3.500" />
+</svg><figcaption><b>7-Segment</b>Größte Ziffern fürs Geld, kaum Text.</figcaption></figure>
+</div>
+
+<h2>So wird es angeschlossen</h2>
+<Schaltung breite={360} hoehe={250} titel="I²C-Display mit vier Leitungen neben SPI-Display mit acht Leitungen" teile={[
+  kasten(20, 34, 130, 116, ""), text(85, 22, "I²C: 4 Leitungen", "m"),
+  ...["VCC", "GND", "SDA", "SCL"].map((t, i) => text(36, 60 + i * 25, t) + `<path class="${i < 2 ? "w" : "acc"}" d="M80 ${55 + i * 25}h50"/>`),
+  kasten(200, 34, 140, 208, ""), text(270, 22, "SPI: 8 Leitungen", "m"),
+  ...["VCC", "GND", "SCK", "MOSI", "CS", "DC", "RST", "BL"].map((t, i) => text(214, 60 + i * 24, t) + `<path class="${i < 2 ? "w" : "acc"}" d="M264 ${55 + i * 24}h56"/>`),
+]}>I²C spart Pins und reicht für kleine Displays. SPI ist viel schneller und nötig für Farbe. DC unterscheidet Befehl und Bild, BL ist die Beleuchtung.</Schaltung>
+<ul>
+<li><b>OLED SSD1306, SH1106:</b> I²C. Adresse 0x3C, selten 0x3D. SH1106 braucht einen eigenen Treiber.</li>
+<li><b>LCD 1602, 2004:</b> I²C. Adresse 0x27 oder 0x3F. Kontrast am Trimmer hinten.</li>
+<li><b>TFT ST7735, ST7789, ILI9341:</b> SPI. 3,3-V-Pegel. Stift SDA ist hier MOSI.</li>
+<li><b>Rund GC9A01:</b> SPI. Wie TFT.</li>
+<li><b>E-Paper:</b> SPI und BUSY. Warten, bis BUSY fertig meldet.</li>
+<li><b>TM1637:</b> 2 Leitungen CLK, DIO. Kein I²C, eigene Bibliothek.</li>
+<li><b>MAX7219-Matrix:</b> DIN, CLK, CS. Mehrere hintereinander: DOUT an DIN. Will 5-V-Pegel.</li>
+<li><b>WS2812-Matrix:</b> 1 Datenleitung. Bis 60 mA je LED. 300 bis 470 Ω in die Datenleitung, 1000 µF am Eingang.</li>
+<li><b>Nextion:</b> TX, RX. Gekreuzt verbinden. Oberfläche entsteht am PC.</li>
+</ul>
+
+<h2>Touch</h2>
+<Wahl zeilen={[
+  { wenn: "Mit Handschuh, Stift oder Fingernagel", dann: "Resistiv", warum: "Reagiert auf Druck, ein Finger, günstig. Chip meist XPT2046" },
+  { wenn: "Wischen und Zoomen wie am Handy", dann: "Kapazitiv", warum: "Reagiert auf Haut, mehrere Finger. Chip FT6236 oder GT911" },
+]} />
+
+<h2>Bild fehlt oder flackert</h2>
+<Tab min={520} kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
+  ["LCD leuchtet, zeigt aber nichts", "Kontrast falsch", "Trimmer hinten langsam drehen"],
+  ["OLED bleibt schwarz", "Falsche Adresse oder VCC und GND vertauscht", "I²C-Scanner laufen lassen, Stiftreihenfolge lesen"],
+  ["OLED-Bild um 2 Punkte verschoben", "SH1106 statt SSD1306", "Anderen Treiber in der Bibliothek wählen"],
+  ["TFT nur weiß", "DC, RST oder CS falsch, falscher Treiber", "Pins in der Bibliothek prüfen"],
+  ["Flackern, Neustarts", "Versorgung zu schwach", "Eigene 5 V, dicke Kabel, Elko"],
+  ["Farben vertauscht", "Rot und Blau gedreht", "RGB und BGR umstellen"],
+]} />

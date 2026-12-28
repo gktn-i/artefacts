@@ -1,0 +1,76 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+/* Gehäuse von vorn: namen = drei Beine von links nach rechts */
+const to92 = [["BC547, BC337, BC557", "C B E"], ["2N3904, 2N3906", "E B C"], ["2N7000", "S G D"], ["BS170", "D G S"]];
+---
+<div class="kurz"><b>Die Beine sind je Typ anders belegt, also immer das Datenblatt prüfen.</b> Häufig gilt: SOT-23 mit dem Einzelbein oben ist links Gate oder Basis. TO-220 von vorn ist Gate, Drain, Source.</div>
+
+<h2>Welches Bein ist was</h2>
+<div class="bilder">
+<figure>
+<svg class="dg k" viewBox="0 0 240 190" role="img" aria-label="TO-92 von vorn mit flacher Seite zu dir, Beine 1, 2, 3 von links nach rechts">
+  <path class="fl0" d="M70 14h100v76H70z" /><path class="roh" style="fill:none" d="M70 14h100v76H70z" />
+  <text class="mi" x="120" y="48" style="font-size:15px">BC547</text><text class="mi" x="120" y="70" style="font-size:14px">flache Seite</text>
+  <path class="w" d="M90 90v56M120 90v56M150 90v56" />
+  <text class="mi" x="90" y="168" style="font-size:16px;font-weight:650">1</text><text class="mi" x="120" y="168" style="font-size:16px;font-weight:650">2</text><text class="mi" x="150" y="168" style="font-size:16px;font-weight:650">3</text>
+</svg>
+<figcaption><b>TO-92</b>Flache Seite mit Schrift zu dir, Beine nach unten.</figcaption>
+</figure>
+<figure>
+<svg class="dg k" viewBox="0 0 240 190" role="img" aria-label="SOT-23 von oben: unten links Gate oder Basis, unten rechts Source oder Emitter, oben Drain oder Kollektor">
+  <rect class="fl0" x="70" y="58" width="100" height="58" rx="4" /><rect class="roh" style="fill:none" x="70" y="58" width="100" height="58" rx="4" />
+  <path class="roh" d="M110 34h20v24h-20zM78 116h20v24H78zM142 116h20v24h-20z" />
+  <text class="mi" x="120" y="93" style="font-size:15px">A09T</text>
+  <text class="mi" x="120" y="24" style="font-size:14px">3 Drain / Kollektor</text>
+  <text class="mi" x="66" y="160" style="font-size:14px">1 Gate</text><text class="mi" x="66" y="178" style="font-size:14px">Basis</text>
+  <text class="mi" x="174" y="160" style="font-size:14px">2 Source</text><text class="mi" x="174" y="178" style="font-size:14px">Emitter</text>
+</svg>
+<figcaption><b>SOT-23 von oben</b>Gilt für AO3400, BSS138, MMBT3904, BC847. Seltene Typen weichen ab.</figcaption>
+</figure>
+<figure>
+<svg class="dg k" viewBox="0 0 240 230" role="img" aria-label="TO-220 von vorn: links Gate, Mitte Drain, rechts Source, Metallfahne ist mit Drain verbunden">
+  <path class="roh" d="M72 10h96v42H72z" /><circle class="roh" cx="120" cy="30" r="9" />
+  <path class="fl0" d="M72 52h96v66H72z" /><path class="roh" style="fill:none" d="M72 52h96v66H72z" />
+  <text class="mi" x="120" y="90" style="font-size:15px">IRLB8721</text>
+  <path class="w" d="M88 118v58M120 118v58M152 118v58" />
+  <text class="mi" x="78" y="196" style="font-size:14px">Gate</text><text class="mi" x="120" y="196" style="font-size:14px">Drain</text><text class="mi" x="168" y="196" style="font-size:14px">Source</text>
+  <text class="mi" x="120" y="218" style="font-size:14px">TIP120: B, C, E</text>
+</svg>
+<figcaption><b>TO-220 von vorn</b>Die Metallfahne ist mit dem mittleren Bein verbunden und führt Spannung.</figcaption>
+</figure>
+</div>
+<p>TO-92 von vorn, Beine 1, 2, 3:</p>
+<ul>{to92.map(([t, b]) => <li><b>{t}:</b> {b.split(" ").join(", ")}</li>)}</ul>
+<p>B Basis, C Kollektor, E Emitter. G Gate, D Drain, S Source. <b>2N2222</b> im TO-92 gibt es in beiden Reihenfolgen (PN2222A: E, B, C, P2N2222A: C, B, E).</p>
+
+<h2>Welcher Typ passt</h2>
+<Wahl zeilen={[
+  { wenn: "Bis 100 mA: LED, Summer, Relais", dann: "BC547 oder BC337", warum: 'Immer mit <a href="elektronik-grundlagen.html#lasten">Basiswiderstand</a>' },
+  { wenn: "Bis etwa 2 A an 3,3 V", dann: "MOSFET AO3400A" },
+  { wenn: "Mehrere Ampere an 5 V", dann: "MOSFET IRLB8721 oder IRLZ44N" },
+  { wenn: "Plus schalten statt Masse", dann: "P-Kanal-MOSFET AO3401A oder PNP BC557", warum: "Ist die Spannung höher als am Pin, gehört ein kleiner NPN davor" },
+  { wenn: "Pegel zwischen 3,3 V und 5 V", dann: "BSS138" },
+]} />
+<ul>
+<li><b>BC547 / BC557:</b> NPN / PNP, TO-92, 45 V, 100 mA.</li>
+<li><b>BC337 / BC327:</b> NPN / PNP, TO-92, 45 V, 800 mA.</li>
+<li><b>2N3904 / 2N3906:</b> NPN / PNP, TO-92, 40 V, 200 mA.</li>
+<li><b>TIP120:</b> NPN Darlington, TO-220, 60 V, 5 A, verliert 1 bis 2 V.</li>
+<li><b>2N7000:</b> N-MOSFET, TO-92, 60 V, 200 mA, besser ab 4,5 V am Gate.</li>
+<li><b>AO3400A:</b> N-MOSFET, SOT-23, 30 V, 5,7 A, 48 mΩ ab 2,5 V.</li>
+<li><b>AO3401A:</b> P-MOSFET, SOT-23, −30 V, −4 A.</li>
+<li><b>IRLZ44N:</b> N-MOSFET, TO-220, 55 V, 47 A bei guter Kühlung, für 5 V.</li>
+<li><b>IRF540N:</b> N-MOSFET, TO-220, 100 V, braucht 10 V am Gate.</li>
+</ul>
+<div class="warn"><b>Die Ampere im Datenblatt gelten nur gekühlt.</b> Ohne Kühlkörper verträgt ein TO-220 etwa 1 bis 2 W Wärme, ein SOT-23 rund 0,5 W. Wärme = Strom × Strom × R<sub>DS(on)</sub>.</div>
+
+<h2>Unbekannten Transistor bestimmen</h2>
+<div class="steps">
+<div class="step"><h4>Aufdruck suchen</h4>Typ und „datasheet“ eingeben. Kleine SMD tragen nur einen Code: A09T ist oft ein AO3400A, 1AM ein MMBT3904.</div>
+<div class="step"><h4>Diodentest von jedem Bein zu jedem</h4>Beim NPN zeigt die rote Spitze an der <b>Basis</b> zu beiden anderen etwa 0,6 V. Beim PNP die schwarze.</div>
+<div class="step"><h4>Etwas höherer Wert ist der Emitter</h4>Der Unterschied beträgt nur wenige Millivolt.</div>
+<div class="step"><h4>MOSFET</h4>Nur zwischen Source und Drain ist eine Diode messbar. Das Gate zeigt zu nichts Verbindung.</div>
+</div>
+<p>Ein <a href="messen-fehlersuche.html#lcrp1">Komponententester</a> erledigt das in einer Sekunde.</p>
