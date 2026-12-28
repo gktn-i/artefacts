@@ -1,8 +1,11 @@
 ---
 import "./_style.css";
+import Balken from "../../components/Balken.astro";
 import RateTable from "../../components/RateTable.astro";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
 
-/* Kennwerte r = [Genau, Detail, Einfach, Groß, Günstig], 1–10,
+/* Kennwerte r = [Genau, Detail, Einfach, Groß, Günstig], 1 bis 10,
    relativ zueinander und immer „mehr ist besser“. */
 const CATS = [
   { id: "foto", l: "Foto & Handy", c: "#2fb57a" },
@@ -60,67 +63,80 @@ const ROWS = [
 ];
 ---
 
-<div class="kurz"><b>Ein Scan ist kein fertiges Modell, sondern eine Vorlage.</b> Für Freiformen wie Figuren, Körper oder Fundstücke ist er unschlagbar; für Teile mit Bohrungen und Passflächen ist der Messschieber oft schneller und genauer. Die Tabelle vergleicht {ROWS.length} Verfahren vom Handy bis zum Industrie-CT.</div>
+<div class="kurz"><b>Teile mit Löchern und geraden Flächen misst du besser mit dem Messschieber und zeichnest sie neu.</b> Scannen lohnt sich für freie Formen wie Figuren, Griffe oder Körper. Ein Scan ist immer nur eine Vorlage.</div>
 
-<h2>Wann was: Schnellwahl und Vergleich</h2>
-<div class="grid3">
-  <div class="card"><div class="ct">Ersatzteil mit Passflächen</div><div class="cd"><b>Messen und im CAD nachkonstruieren.</b> Ein Scan hilft nur als Referenz für die Form drumherum.</div></div>
-  <div class="card"><div class="ct">Figur, Statue, Fundstück</div><div class="cd"><b>Photogrammetrie</b> mit Kamera und Drehteller, oder ein <b>Streifenlicht-Scanner</b> für schnelle, maßhaltige Ergebnisse.</div></div>
-  <div class="card"><div class="ct">Kleine Teile, viele Details</div><div class="cd"><b>Streifenlicht mit Drehteller.</b> Bis etwa 25 cm unschlagbar in Detail und Bedienung.</div></div>
-  <div class="card"><div class="ct">Körper und Ergonomie</div><div class="cd"><b>Streifenlicht-Handscanner</b> für Orthesen, Griffe, Helme. Die Person muss still halten können.</div></div>
-  <div class="card"><div class="ct">Autoteil, groß und glänzend</div><div class="cd"><b>Laserlinien-Scanner</b> mit Referenzmarkern, sonst Streifenlicht mit Scanspray.</div></div>
-  <div class="card"><div class="ct">Raum oder Einbau</div><div class="cd"><b>Handy-LiDAR</b> für die groben Maße, kritische Stellen mit dem Maßband nachmessen.</div></div>
-</div>
+<h2>Womit scannen?</h2>
 
-<h3>Alle Verfahren im Vergleich</h3>
-<RateTable cats={CATS} metrics={METRICS} cols={COLS} rows={ROWS} list="Verfahren" search="Suchen: Verfahren, Objekt, Eigenschaft …" minWidth={1260} first="Verfahren" />
-<div class="warn"><b>Genauigkeit ist nicht gleich Auflösung.</b> Die Werte sind typische Bereiche unter guten Bedingungen. Hersteller nennen oft die Punktauflösung oder die Genauigkeit eines einzelnen Bilds; über ein großes Objekt summieren sich die Fehler. Vergleichbare Angaben folgen der Richtlinie VDI/VDE 2634.</div>
+<Wahl zeilen={[
+  { wenn: "Ersatzteil, das passen muss", dann: "Messschieber und CAD", warum: "Der Scan hilft höchstens für die Form drumherum." },
+  { wenn: "Figur oder Fundstück, kostenlos", dann: "Fotos mit dem Handy", warum: "50 bis 200 Bilder rundherum." },
+  { wenn: "Kleines Teil mit feinen Details", dann: "Streifenlicht mit Drehteller", warum: "Bis etwa 25 cm." },
+  { wenn: "Körper, Griff, Helm", dann: "Streifenlicht-Handscanner", warum: "Die Person muss still halten." },
+  { wenn: "Großes glänzendes Teil", dann: "Laserscanner mit Markern", warum: "Oder Scanspray und Streifenlicht." },
+  { wenn: "Raum oder Nische", dann: "Handy mit LiDAR", warum: "Nur grob. Wichtige Maße nachmessen." },
+]} />
 
-<h2>Schritt für Schritt: vom Objekt zum Druck</h2>
+<Balken titel="So weit liegt der Scan daneben" log hinweis="In mm unter guten Bedingungen, gezeigt ist der größere Wert." werte={[
+  { n: "Messschieber", v: 0.1, t: "0,02 bis 0,1 mm", f: "gruen" },
+  { n: "Laser-Handscanner", v: 0.05, t: "0,02 bis 0,05 mm", f: "wasser" },
+  { n: "Streifenlicht, Drehteller", v: 0.05, t: "0,02 bis 0,05 mm", f: "wasser" },
+  { n: "Streifenlicht, Hand", v: 0.1, t: "0,05 bis 0,1 mm", f: "wasser" },
+  { n: "Kamera und Drehteller", v: 0.5, t: "0,1 bis 0,5 mm", f: "sonne" },
+  { n: "Fotos mit dem Handy", v: 2, t: "0,5 bis 2 mm", f: "warm" },
+  { n: "Handy mit LiDAR", v: 10, t: "Zentimeter", f: "rot" },
+]} />
+
+<h2>Vom Objekt zum Druck</h2>
+
+<figure>
+<svg class="dg k" viewBox="0 0 360 200" role="img" aria-label="Fotos rund um das Objekt auf zwei Höhen, benachbarte Bilder überlappen sich">
+  <ellipse class="w" cx="180" cy="108" rx="140" ry="62" style="fill:none;stroke-width:1.3;stroke-dasharray:4 4" /><ellipse class="w" cx="180" cy="52" rx="84" ry="30" style="fill:none;stroke-width:1.3;stroke-dasharray:4 4" />
+  <path class="so" d="M162,132 L168,92 Q160,70 180,66 Q200,70 192,92 L198,132 Z" />
+  <g class="wa"><rect x="32" y="98" width="20" height="15" rx="3" /><rect x="308" y="98" width="20" height="15" rx="3" /><rect x="92" y="150" width="20" height="15" rx="3" /><rect x="170" y="162" width="20" height="15" rx="3" /><rect x="248" y="150" width="20" height="15" rx="3" /><rect x="88" y="44" width="18" height="13" rx="3" /><rect x="254" y="44" width="18" height="13" rx="3" /><rect x="171" y="16" width="18" height="13" rx="3" /></g>
+  <text class="mi" x="180" y="194">zwei Kreise, jedes Bild überlappt zu 60 bis 80 %</text>
+</svg>
+</figure>
+
 <div class="steps">
-  <div class="step"><h4>Brauche ich überhaupt einen Scan?</h4>Bohrungen, Passflächen und ebene Flächen werden gemessen, Freiformen gescannt. Oft ist die Kombination am besten: Scan als Hintergrund im CAD, Funktionsflächen sauber neu gezeichnet.</div>
-  <div class="step"><h4>Objekt vorbereiten</h4>Sauber und matt machen. Glänzende, schwarze oder durchsichtige Flächen mit Scanspray einsprühen; sublimierende Sprays verschwinden nach einigen Stunden von selbst. Für Handscanner Referenzmarker auf und um das Objekt kleben.</div>
-  <div class="step"><h4>Licht und Umgebung</h4>Diffuses, gleichmäßiges Licht ohne harte Schatten und ohne direkte Sonne. Das Objekt steht auf einem Drehteller oder vor einem strukturierten Hintergrund und bewegt sich nicht.</div>
-  <div class="step"><h4>Aufnehmen</h4>Bei Photogrammetrie 50 bis 200 Fotos mit 60 bis 80 % Überlappung, feste Belichtung, kein Zoom. Bei Scannern im Arbeitsabstand bleiben, langsam führen, Unterseite in einem zweiten Durchgang und später zusammenfügen.</div>
-  <div class="step"><h4>Netz bereinigen</h4>Ausreißer und Untergrund löschen, Löcher schließen, das Netz wasserdicht machen und die Polygonzahl reduzieren. Ein druckbares Netz braucht keine 10 Millionen Dreiecke.</div>
-  <div class="step"><h4>Maßstab und Ausrichtung prüfen</h4>Ein bekanntes Maß am Objekt messen und mit dem Netz vergleichen, besonders nach Photogrammetrie. Achsen ausrichten, eine Standfläche plan schneiden.</div>
-  <div class="step"><h4>Nachkonstruieren oder direkt drucken</h4>Deko und Figuren direkt aus dem Netz slicen. Für Funktionsteile Ebenen, Zylinder und Bohrungen im CAD an den Scan anlegen und sauber neu modellieren.</div>
-  <div class="step"><h4>Probe drucken</h4>Kritische Passstellen erst als dünnen Ausschnitt drucken und anhalten. Das kostet zehn Minuten statt eines ganzen Fehldrucks.</div>
+  <div class="step"><h4>Objekt matt machen</h4>Sauber wischen. Glänzendes, Schwarzes und Durchsichtiges mit Scanspray. Viele Sprays verschwinden nach Stunden von selbst.</div>
+  <div class="step"><h4>Gleichmäßiges Licht</h4>Keine Sonne, keine harten Schatten. Nichts darf sich bewegen.</div>
+  <div class="step"><h4>Aufnehmen</h4>Fotos ohne Zoom mit fester Belichtung. Die Unterseite in einem zweiten Durchgang.</div>
+  <div class="step"><h4>Netz aufräumen</h4>Tisch und Fransen löschen, Löcher schließen, Dreiecke reduzieren.</div>
+  <div class="step"><h4>Größe prüfen</h4>Ein Maß am Original messen und vergleichen. Fotos kennen keine echte Größe.</div>
+  <div class="step"><h4>Neu zeichnen oder direkt drucken</h4>Figuren direkt. Bei Technik Löcher und Flächen im CAD sauber neu zeichnen.</div>
+  <div class="step"><h4>Passstelle zuerst drucken</h4>Nur eine dünne Scheibe zum Anhalten.</div>
 </div>
 
 <h2>Schwierige Oberflächen</h2>
-<div class="tbl-wrap"><table style="min-width:680px">
-  <thead><tr><th>Oberfläche</th><th>Warum es scheitert</th><th>Was hilft</th></tr></thead>
-  <tbody>
-    <tr><td><b>Glänzend, Chrom</b></td><td>Spiegelt das Muster weg oder zurück</td><td>Scanspray, Laserlinien, Kreuzpolarisation bei Fotos</td></tr>
-    <tr><td><b>Schwarz, dunkel</b></td><td>Schluckt das Licht, zu wenig Signal</td><td>Scanspray, Belichtung hoch, Laser statt Streifenlicht</td></tr>
-    <tr><td><b>Durchsichtig</b></td><td>Licht geht hindurch, keine Oberfläche erkennbar</td><td>Nur mit Scanspray</td></tr>
-    <tr><td><b>Einfarbig glatt</b></td><td>Keine Merkmale zum Ausrichten der Bilder</td><td>Marker kleben, Muster aufsprühen, Drehteller mit Struktur</td></tr>
-    <tr><td><b>Haare, Fell, Stoff</b></td><td>Zu fein und bewegt sich</td><td>Mit Mütze oder Haarnetz scannen, Form später modellieren</td></tr>
-    <tr><td><b>Dünne Kanten</b></td><td>Werden vom Netz verschluckt oder durchlöchert</td><td>Nachkonstruieren, Scan nur als Referenz</td></tr>
-  </tbody>
-</table></div>
 
-<h2>Software</h2>
-<div class="tbl-wrap"><table style="min-width:680px">
-  <thead><tr><th>Programm</th><th>Wofür</th><th>Hinweis</th></tr></thead>
-  <tbody>
-    <tr><td><b>Meshroom</b></td><td>Photogrammetrie</td><td>Frei und quelloffen, läuft am besten mit NVIDIA-Grafikkarte</td></tr>
-    <tr><td><b>RealityScan</b></td><td>Photogrammetrie, Desktop und App</td><td>Früher RealityCapture, für die meisten Privatnutzer kostenlos</td></tr>
-    <tr><td><b>Polycam, Scaniverse</b></td><td>Handy-Scan, LiDAR, Splatting</td><td>Schnell für erste Versuche, Exportformate prüfen</td></tr>
-    <tr><td><b>Software des Scanners</b></td><td>Aufnahme, Zusammenfügen, Export</td><td>Liegt jedem Streifenlicht- und Laserscanner bei</td></tr>
-    <tr><td><b>MeshLab, Blender</b></td><td>Netz bereinigen, reduzieren, reparieren</td><td>Beide frei; Blender bringt eine 3D-Print-Toolbox mit</td></tr>
-    <tr><td><b>Fusion, FreeCAD</b></td><td>Nachkonstruieren am Netz</td><td>Netz als Referenz einfügen, Flächen und Körper daran anlegen</td></tr>
-  </tbody>
-</table></div>
-<div class="tip"><b>Rechte beachten:</b> Gekaufte Figuren für den Eigenbedarf zu scannen ist meist unproblematisch, Weitergeben und Verkaufen der Scans nicht. Menschen nur mit Einwilligung scannen, ein Körperscan ist ein personenbezogenes Datum.</div>
+<Tab kopf={["Oberfläche", "Problem", "Das hilft"]} zeilen={[
+  ["Glänzend, Chrom", "Spiegelt", "Scanspray, Laser"],
+  ["Schwarz", "Schluckt das Licht", "Scanspray, länger belichten, Laser"],
+  ["Durchsichtig", "Licht geht hindurch", "nur Scanspray"],
+  ["Einfarbig glatt", "Nichts zum Ausrichten", "Marker kleben, gemusterte Unterlage"],
+  ["Haare, Fell", "Zu fein, bewegt sich", "Mütze auf, später modellieren"],
+  ["Dünne Kanten", "Verschwinden im Netz", "Neu zeichnen"],
+]} />
+
+<h2>Programme und alle Verfahren</h2>
+
+<Tab kopf={["Programm", "Wofür", "Gut zu wissen"]} zeilen={[
+  ["Meshroom", "Modell aus Fotos", "Kostenlos, am besten mit NVIDIA-Karte"],
+  ["RealityScan", "Modell aus Fotos", "PC und Handy, für Privat meist kostenlos"],
+  ["Polycam, Scaniverse", "Handy-Scan", "Vorher prüfen, welche Dateien es ausgibt"],
+  ["MeshLab, Blender", "Netz reparieren", "Kostenlos"],
+  ["FreeCAD, Fusion", "Neu zeichnen", "Scan als Vorlage einfügen"],
+]} />
+
+<div class="tip"><b>Rechte beachten:</b> Gekaufte Figuren für dich zu scannen ist meist kein Problem, Weitergeben schon. Menschen nur mit ihrer Zustimmung scannen.</div>
+
+<RateTable cats={CATS} metrics={METRICS} cols={COLS} rows={ROWS} list="Verfahren" search="Suchen: Verfahren, Objekt, Eigenschaft …" minWidth={1260} first="Verfahren" />
 
 <div class="srcs">
   <div class="sh">Quellen zu diesem Abschnitt</div>
   <ul>
-    <li>VDI/VDE 2634: Optische 3D-Messsysteme, Abnahme und Überwachung. Grundlage für vergleichbare Genauigkeitsangaben.</li>
-    <li><a href="https://alicevision.org/">AliceVision / Meshroom</a> und <a href="https://www.meshlab.net/">MeshLab</a>: Dokumentation zu Aufnahme und Netzbearbeitung.</li>
-    <li><a href="https://blog.prusa3d.com/">Prusa Blog</a>: Photogrammetrie mit Handy und Kamera für den 3D-Druck.</li>
-    <li>Datenblätter von Streifenlicht- und Laserscannern der Einsteiger- und Profiklasse zu Genauigkeit und Arbeitsbereich.</li>
+    <li>VDI/VDE 2634: Prüfung optischer 3D-Messsysteme.</li>
+    <li><a href="https://alicevision.org/">Meshroom</a>, <a href="https://www.meshlab.net/">MeshLab</a>, <a href="https://blog.prusa3d.com/">Prusa Blog</a>: Aufnahme und Netz.</li>
+    <li>Datenblätter von Einsteiger- und Profiscannern.</li>
   </ul>
 </div>
