@@ -1,174 +1,73 @@
 ---
 import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Regler from "../../components/Regler.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, punkt } from "../../lib/schaltzeichen.mjs";
+const schritt = (y, k, a, b) => flaeche(k, 10, y, 130, 40, 6) + (b ? wort(75, y + 18, a, "m") + wort(75, y + 34, b, "m", "l") : wort(75, y + 25, a, "m"));
+/* Ein Gerät im Sicherungskasten: Gehäuse, Hebel, Text oben, Name unten */
+const modul = (x, y, b, t, name = "", k = "box") => flaeche(k, x, y, b - 3, 62, 3) + flaeche("sf", x + b / 2 - 7, y + 26, 11, 24, 2) + wort(x + b / 2 - 1, y + 18, t, "m") + wort(x + b / 2 - 1, y + 79, name, "m", "l");
+const balken = ["so", "he", "wa"].map((k, i) => `<rect class="${k}" data-r="${"abc"[i]}" x="${[10, 117, 214][i]}" y="40" width="${[107, 97, 0][i]}" height="34"/>`).join("");
 ---
+<div class="kurz"><b>Alle Steckdosen an einer Sicherung B16 tragen zusammen 3680 W.</b> Jeder Stromkreis hat eine eigene Sicherung (LS), mehrere Stromkreise hängen hinter einem FI. Die Sicherung schützt die Leitung, der FI schützt dich.</div>
 
-<div class="kurz"><b>Jeder Stromkreis hat eine eigene Sicherung, mehrere Stromkreise hängen gemeinsam hinter einem FI.</b> Ins Haus kommen drei Außenleiter und ein kombinierter Neutral- und Schutzleiter. Im Zählerschrank wird er in N und PE aufgeteilt, danach bleiben beide immer getrennt.</div>
+<Regler rechner="steckdosen" titel="Passt das an einen Stromkreis?" felder={[
+  { k: "a", label: "Gerät 1, etwa Wasserkocher", min: 0, max: 3000, step: 100, wert: 2200, einheit: "W" },
+  { k: "b", label: "Gerät 2, etwa Heizlüfter", min: 0, max: 2400, step: 100, wert: 2000, einheit: "W" },
+  { k: "c", label: "Alles andere", min: 0, max: 1600, step: 100, wert: 0, einheit: "W" },
+]}>
+<Schaltung breite={360} hoehe={100} titel="Balken mit der Leistung der Geräte und der Grenze bei 3680 Watt" teile={[
+  flaeche("fl0", 10, 40, 340, 34), balken, linie("badl", "M189 26V84"), wort(189, 20, "3680 W, B16", "m"), wort(10, 95, "0", "l", "l"), wort(350, 95, "7000 W", "e", "l"),
+]} />
+</Regler>
+<ul>
+<li><b>Mehrfachsteckdose:</b> meist zusammen 3500 W, egal wie viele Plätze. Nie zwei hintereinander.</li>
+<li><b>Kabeltrommel:</b> aufgerollt nur etwa 1000 W, abgerollt 3500 W. Immer ganz abrollen.</li>
+<li><b>Stundenlang Volllast</b> verträgt eine Steckdose schlecht. E-Auto regelmäßig an die Wallbox.</li>
+</ul>
+<div class="stop"><b>Stecker oder Steckdose warm oder braun?</b> Dann sitzt eine Klemme locker. Nicht mehr benutzen, Fachbetrieb rufen. Und nie eine stärkere Sicherung einsetzen: Dann wird die Leitung zur Heizung.</div>
 
-<h2>Vom Hausanschluss zur Steckdose</h2>
-<svg class="dg l" viewBox="0 0 680 196" role="img" aria-label="Weg des Stroms vom Hausanschlusskasten über Zähler, Hauptschalter, FI und Leitungsschutzschalter zur Steckdose. Vier Leiter bis zur Aufteilung des PEN, danach fünf, zur Steckdose drei.">
-  <rect class="badz" x="10" y="14" width="92" height="46" rx="6" />
-  <text class="lblb" x="56" y="34" text-anchor="middle">Hausanschluss</text>
-  <text class="lsm" x="56" y="50" text-anchor="middle">Netzbetreiber</text>
-  <rect class="box" x="122" y="14" width="74" height="46" rx="6" />
-  <text class="lblb" x="159" y="42" text-anchor="middle">Zähler</text>
-  <rect class="box" x="216" y="14" width="92" height="46" rx="6" />
-  <text class="lblb" x="262" y="34" text-anchor="middle">Hauptschalter</text>
-  <text class="lsm" x="262" y="50" text-anchor="middle">SLS</text>
-  <rect class="zn" x="328" y="14" width="80" height="46" rx="6" />
-  <text class="lblb" x="368" y="34" text-anchor="middle">FI</text>
-  <text class="lsm" x="368" y="50" text-anchor="middle">30 mA</text>
-  <rect class="box" x="428" y="14" width="70" height="46" rx="6" />
-  <text class="lblb" x="463" y="34" text-anchor="middle">LS</text>
-  <text class="lsm" x="463" y="50" text-anchor="middle">B16</text>
-  <rect class="box" x="518" y="14" width="66" height="46" rx="6" />
-  <text class="lblb" x="551" y="42" text-anchor="middle">Leitung</text>
-  <rect class="box" x="604" y="14" width="70" height="46" rx="6" />
-  <text class="lblb" x="639" y="42" text-anchor="middle">Steckdose</text>
-  <path class="wt" d="M102,37 H122 M196,37 H216 M308,37 H328 M408,37 H428 M498,37 H518 M584,37 H604" />
-  <path class="aL" d="M40,84 H600" />
-  <path class="aS" d="M40,94 H470" />
-  <path class="aGr" d="M40,104 H470" />
-  <path class="aG" d="M40,114 H222" /><path class="aY" d="M40,114 H222" />
-  <path class="aN" d="M222,114 H600" />
-  <path class="aG" d="M222,114 V144 M222,124 H600" /><path class="aY" d="M222,124 H600 M222,114 V144" />
-  <circle class="f" cx="222" cy="114" r="3" />
-  <text class="lbl" x="34" y="88" text-anchor="end">L1</text>
-  <text class="lbl" x="34" y="98" text-anchor="end">L2</text>
-  <text class="lbl" x="34" y="108" text-anchor="end">L3</text>
-  <text class="lbl" x="34" y="118" text-anchor="end">PEN</text>
-  <text class="lbl" x="606" y="88">L</text>
-  <text class="lbl" x="606" y="118">N</text>
-  <text class="lbl" x="606" y="130">PE</text>
-  <rect class="sf" x="170" y="144" width="104" height="18" rx="4" />
-  <text class="lsm" x="222" y="157" text-anchor="middle">Erdungsschiene</text>
-  <text class="lbl" x="125" y="184" text-anchor="middle">4 Leiter: L1, L2, L3, PEN</text>
-  <text class="lbl" x="346" y="184" text-anchor="middle">5 Leiter nach der Aufteilung</text>
-  <text class="lbl" x="560" y="184" text-anchor="middle">3 Leiter: L, N, PE</text>
-</svg>
-
-<h2>Der Sicherungskasten von vorne</h2>
-<svg class="dg l" viewBox="0 0 680 224" role="img" aria-label="Beispiel eines Sicherungskastens mit Hauptschalter, Überspannungsschutz, zwei FI-Schaltern, Leitungsschutzschaltern mit Beschriftung, dreipoligem Herdanschluss und Reserveplätzen">
-  <rect class="sf" x="10" y="10" width="660" height="204" rx="10" />
-  <path class="wt" d="M20,58 H660 M20,152 H420" style="stroke-dasharray:2 3" />
-  <rect class="box" x="30" y="30" width="84" height="56" rx="3" /><rect class="sf" x="67" y="54" width="10" height="16" rx="2" />
-  <text class="lsm" x="72" y="44" text-anchor="middle">Hauptschalter</text>
-  <rect class="box" x="120" y="30" width="84" height="56" rx="3" /><rect class="sf" x="157" y="54" width="10" height="16" rx="2" />
-  <text class="lsm" x="162" y="44" text-anchor="middle">Überspannung</text>
-  <rect class="zn" x="210" y="30" width="84" height="56" rx="3" /><rect class="sf" x="247" y="54" width="10" height="16" rx="2" />
-  <text class="lbla" x="252" y="44" text-anchor="middle">FI 30 mA</text>
-  <text class="lsm" x="252" y="82" text-anchor="middle">T = Test</text>
-  <rect class="box" x="300" y="30" width="28" height="56" rx="3" /><rect class="sf" x="309" y="54" width="10" height="16" rx="2" />
-  <rect class="box" x="330" y="30" width="28" height="56" rx="3" /><rect class="sf" x="339" y="54" width="10" height="16" rx="2" />
-  <rect class="box" x="360" y="30" width="28" height="56" rx="3" /><rect class="sf" x="369" y="54" width="10" height="16" rx="2" />
-  <rect class="box" x="390" y="30" width="28" height="56" rx="3" /><rect class="sf" x="399" y="54" width="10" height="16" rx="2" />
-  <rect class="box" x="420" y="30" width="28" height="56" rx="3" /><rect class="sf" x="429" y="54" width="10" height="16" rx="2" />
-  <text class="lsm" x="314" y="44" text-anchor="middle">B16</text>
-  <text class="lsm" x="344" y="44" text-anchor="middle">B16</text>
-  <text class="lsm" x="374" y="44" text-anchor="middle">B16</text>
-  <text class="lsm" x="404" y="44" text-anchor="middle">B10</text>
-  <text class="lsm" x="434" y="44" text-anchor="middle">B16</text>
-  <rect class="box" x="470" y="30" width="28" height="56" rx="3" /><rect class="sf" x="479" y="54" width="10" height="16" rx="2" />
-  <rect class="box" x="500" y="30" width="28" height="56" rx="3" /><rect class="sf" x="509" y="54" width="10" height="16" rx="2" />
-  <rect class="box" x="530" y="30" width="28" height="56" rx="3" /><rect class="sf" x="539" y="54" width="10" height="16" rx="2" />
-  <path class="w" d="M479,62 H549" />
-  <text class="lsm" x="484" y="44" text-anchor="middle">B16</text>
-  <text class="lsm" x="514" y="44" text-anchor="middle">B16</text>
-  <text class="lsm" x="544" y="44" text-anchor="middle">B16</text>
-  <rect class="box" x="580" y="30" width="28" height="56" rx="3" style="stroke-dasharray:3 3" />
-  <rect class="box" x="610" y="30" width="28" height="56" rx="3" style="stroke-dasharray:3 3" />
-  <rect class="box" x="30" y="92" width="610" height="16" rx="2" />
-  <text class="lsm" x="314" y="103" text-anchor="middle">Kü 1</text>
-  <text class="lsm" x="344" y="103" text-anchor="middle">Kü 2</text>
-  <text class="lsm" x="374" y="103" text-anchor="middle">Bad</text>
-  <text class="lsm" x="404" y="103" text-anchor="middle">Licht</text>
-  <text class="lsm" x="434" y="103" text-anchor="middle">Wohn</text>
-  <text class="lsm" x="514" y="103" text-anchor="middle">Herd, 3-polig</text>
-  <text class="lsm" x="609" y="103" text-anchor="middle">Reserve</text>
-  <rect class="zn" x="30" y="124" width="84" height="56" rx="3" /><rect class="sf" x="67" y="148" width="10" height="16" rx="2" />
-  <text class="lbla" x="72" y="138" text-anchor="middle">FI 30 mA</text>
-  <text class="lsm" x="72" y="176" text-anchor="middle">T = Test</text>
-  <rect class="box" x="120" y="124" width="28" height="56" rx="3" /><rect class="sf" x="129" y="148" width="10" height="16" rx="2" />
-  <rect class="box" x="150" y="124" width="28" height="56" rx="3" /><rect class="sf" x="159" y="148" width="10" height="16" rx="2" />
-  <rect class="box" x="180" y="124" width="28" height="56" rx="3" /><rect class="sf" x="189" y="148" width="10" height="16" rx="2" />
-  <rect class="box" x="210" y="124" width="28" height="56" rx="3" /><rect class="sf" x="219" y="148" width="10" height="16" rx="2" />
-  <rect class="box" x="240" y="124" width="28" height="56" rx="3" /><rect class="sf" x="249" y="148" width="10" height="16" rx="2" />
-  <rect class="box" x="270" y="124" width="28" height="56" rx="3" /><rect class="sf" x="279" y="148" width="10" height="16" rx="2" />
-  <text class="lsm" x="134" y="138" text-anchor="middle">B16</text>
-  <text class="lsm" x="164" y="138" text-anchor="middle">B16</text>
-  <text class="lsm" x="194" y="138" text-anchor="middle">B16</text>
-  <text class="lsm" x="224" y="138" text-anchor="middle">B16</text>
-  <text class="lsm" x="254" y="138" text-anchor="middle">B10</text>
-  <text class="lsm" x="284" y="138" text-anchor="middle">B16</text>
-  <rect class="box" x="320" y="124" width="28" height="56" rx="3" style="stroke-dasharray:3 3" />
-  <rect class="box" x="350" y="124" width="28" height="56" rx="3" style="stroke-dasharray:3 3" />
-  <rect class="box" x="380" y="124" width="28" height="56" rx="3" style="stroke-dasharray:3 3" />
-  <rect class="box" x="30" y="186" width="610" height="16" rx="2" />
-  <text class="lsm" x="134" y="197" text-anchor="middle">Wasch</text>
-  <text class="lsm" x="164" y="197" text-anchor="middle">Spül</text>
-  <text class="lsm" x="194" y="197" text-anchor="middle">Kind</text>
-  <text class="lsm" x="224" y="197" text-anchor="middle">Schl.</text>
-  <text class="lsm" x="254" y="197" text-anchor="middle">Flur</text>
-  <text class="lsm" x="284" y="197" text-anchor="middle">Außen</text>
-  <text class="lsm" x="364" y="197" text-anchor="middle">Reserve</text>
-  <text class="lbl" x="440" y="146">Zwei FI teilen die Stromkreise:</text>
-  <text class="lbl" x="440" y="160">löst einer aus, bleibt in jedem</text>
-  <text class="lbl" x="440" y="174">Raum etwas Strom übrig.</text>
-</svg>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Im Kasten</th><th>Was es tut</th></tr></thead>
-<tbody>
-<tr><td><b>Hauptschalter</b></td><td>Schaltet die Wohnung ab. Die Klemmen davor bleiben unter Spannung</td></tr>
-<tr><td><b>FI-Schalter (RCD), 30 mA</b></td><td>Schützt Menschen. In neuen Anlagen Pflicht für Steckdosen und Licht in Wohnungen. Taste T regelmäßig drücken</td></tr>
-<tr><td><b>Sicherung (LS), z. B. B16</b></td><td>Schützt die Leitung eines Stromkreises vor Überlast und Kurzschluss</td></tr>
-<tr><td><b>Überspannungsschutz</b></td><td>Leitet Blitz- und Schaltspitzen ab. In Neubauten in der Regel vorgeschrieben</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Stromkreise suchen und beschriften</b> darf jeder: Radio in die Steckdose, eine Sicherung nach der anderen aus, notieren, was ausgeht. Auf den Streifen im Verteiler schreiben und ein Foto aufs Handy.</div>
+<h2>Der Sicherungskasten von vorn</h2>
+<Schaltung breite={370} hoehe={320} titel="Beispiel: oben Hauptschalter und Überspannungsschutz, darunter zwei Reihen mit je einem FI und den Sicherungen dahinter, der Herd hat drei Sicherungen" teile={[
+  flaeche("sf", 4, 4, 362, 312, 10),
+  modul(14, 14, 110, "Hauptschalter"), modul(126, 14, 130, "Überspannung"),
+  modul(14, 112, 60, "FI 1", "30 mA", "zn"), modul(76, 112, 40, "B16", "Kü 1"), modul(116, 112, 40, "B16", "Kü 2"), modul(156, 112, 40, "B16", "Bad"), modul(196, 112, 40, "B10", "Licht"), modul(236, 112, 40, "B16"), modul(276, 112, 40, "B16", "Herd"), modul(316, 112, 40, "B16"), linie("w", "M255 150h80"),
+  modul(14, 212, 60, "FI 2", "30 mA", "zn"), modul(76, 212, 46, "B16", "Wasch"), modul(122, 212, 46, "B16", "Spül"), modul(168, 212, 46, "B16", "Kind"), modul(214, 212, 46, "B10", "Flur"), modul(260, 212, 46, "B16", "Außen"), modul(306, 212, 46, "", "frei"),
+]}>Zwei FI teilen die Wohnung auf. Löst einer aus, bleibt woanders Licht.</Schaltung>
+<Tab min={440} kopf={["Im Kasten", "Was es tut"]} zeilen={[
+  ["Hauptschalter", "Schaltet die Wohnung ab. Die Klemmen davor bleiben unter Spannung"],
+  ["FI (RCD), 30 mA", "Schützt Menschen. In neuen Anlagen Pflicht für Steckdosen und Licht in Wohnungen"],
+  ["Sicherung (LS)", "Schützt die Leitung eines Stromkreises vor Kurzschluss und Überlast"],
+  ["Überspannungsschutz", "Fängt Spitzen durch Blitz und Schalten ab. In neuen Wohngebäuden Pflicht"],
+]} />
+<p><b>Welche Sicherung gehört wozu?</b> Radio in die Steckdose, eine Sicherung nach der anderen ausschalten, aufschreiben. Beschriften darf jeder. Foto aufs Handy.</p>
 
 <h2>Aderfarben</h2>
-<div class="tbl-wrap"><table style="min-width:560px">
-<thead><tr><th>Farbe</th><th>Leiter</th></tr></thead>
-<tbody>
-<tr><td><span class="adn"><span class="ad l"></span>braun</span></td><td>L, Außenleiter, führt Spannung</td></tr>
-<tr><td><span class="adn"><span class="ad s"></span>schwarz</span> <span class="adn"><span class="ad gr"></span>grau</span></td><td>weitere Außenleiter oder Schaltdraht zur Lampe. In älteren Leitungen ist schwarz der normale Außenleiter</td></tr>
-<tr><td><span class="adn"><span class="ad n"></span>blau</span></td><td>N, Neutralleiter, führt den Strom zurück</td></tr>
-<tr><td><span class="adn"><span class="ad pe"></span>grün-gelb</span></td><td>PE, Schutzleiter. Nur dafür, nie für etwas anderes</td></tr>
-</tbody>
-</table></div>
-<div class="stop"><b>Altbau:</b> Vor 1965 war der Schutzleiter <b>rot</b> und der Neutralleiter <b>grau</b>, oft zugleich als Schutzleiter benutzt. Farben sind ein Hinweis, entscheiden tut die Messung.</div>
+<Tab min={420} kopf={["Farbe", "Leiter"]} zeilen={[
+  ['<span class="adn"><span class="ad l"></span>braun</span>', "L, Außenleiter, führt Spannung"],
+  ['<span class="adn"><span class="ad s"></span>schwarz</span> <span class="adn"><span class="ad gr"></span>grau</span>', "Weitere Außenleiter oder geschalteter Draht zur Lampe. In älteren Leitungen ist Schwarz der normale L"],
+  ['<span class="adn"><span class="ad n"></span>blau</span>', "N, Neutralleiter, führt den Strom zurück"],
+  ['<span class="adn"><span class="ad pe"></span>grün-gelb</span>', "PE, Schutzleiter. Nur dafür, nie für etwas anderes"],
+]} />
+<div class="warn"><b>Altbau, etwa vor 1965:</b> Da war der Schutzleiter <b>rot</b> und der Neutralleiter <b>grau</b>, oft diente Grau zugleich als Schutzleiter. Die Farbe ist nur ein Hinweis, entscheiden tut die <a href="#sicherheit">Messung</a>.</div>
 
-<h2>Wie viel an eine Steckdose passt</h2>
-<p>Ein Stromkreis mit B16 trägt 16 A × 230 V = <b>3680 W</b>, für alle Steckdosen daran zusammen.</p>
-<svg class="dg l" viewBox="0 0 660 128" role="img" aria-label="Wasserkocher mit 2200 Watt und Heizlüfter mit 2000 Watt auf einem Stromkreis überschreiten die 3680 Watt einer 16-Ampere-Sicherung">
-  <rect class="okz" x="20" y="24" width="237" height="30" />
-  <rect class="midz" x="257" y="24" width="215" height="30" />
-  <rect class="badz" x="415" y="24" width="57" height="30" style="fill:color-mix(in srgb,var(--bad) 30%,var(--surface))" />
-  <text class="lok" x="138" y="43" text-anchor="middle">Wasserkocher 2200 W</text>
-  <text class="lmid" x="342" y="43" text-anchor="middle">Heizlüfter 2000 W</text>
-  <path class="badl" d="M415,14 V70" />
-  <text class="lbad" x="421" y="12">3680 W = B16</text>
-  <path class="wt" d="M20,62 V70 M127,62 V70 M235,62 V70 M342,62 V70 M450,62 V70 M557,62 V70" />
-  <text class="lbl" x="20" y="84" text-anchor="middle">0</text>
-  <text class="lbl" x="127" y="84" text-anchor="middle">1000 W</text>
-  <text class="lbl" x="235" y="84" text-anchor="middle">2000 W</text>
-  <text class="lbl" x="342" y="84" text-anchor="middle">3000 W</text>
-  <text class="lbl" x="450" y="84" text-anchor="middle">4000 W</text>
-  <text class="lbl" x="557" y="84" text-anchor="middle">5000 W</text>
-  <text class="lbl" x="20" y="108">Zusammen 4200 W = 18,3 A, nur 14 % zu viel. Der LS löst womöglich erst nach</text>
-  <text class="lbl" x="20" y="122">über einer Stunde oder gar nicht aus. Lasten selbst auf mehrere Stromkreise verteilen.</text>
-</svg>
-<div class="grid2">
-  <div class="card"><div class="ct">Mehrfachsteckdose</div><div class="cd">Meist für 3500 W gebaut, egal wie viele Plätze. Nie zwei hintereinanderstecken.</div></div>
-  <div class="card"><div class="ct">Kabeltrommel</div><div class="cd">Aufgerollt etwa 1000 W, abgerollt 3500 W. Bei Last immer ganz abrollen.</div></div>
-  <div class="card"><div class="ct">Dauerlast</div><div class="cd">Schuko ist für 16 A gebaut, aber nicht für stundenlange Volllast. E-Auto regelmäßig an die Wallbox, nicht an die Steckdose.</div></div>
-  <div class="card"><div class="ct">Warm ist ein Warnsignal</div><div class="cd">Warmer Stecker, warme Steckdose, braune Verfärbung: lose Klemme. Nicht mehr benutzen, prüfen lassen.</div></div>
-</div>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Eigener Stromkreis für</th><th>Üblich</th></tr></thead>
-<tbody>
-<tr><td><b>Licht, Steckdosen je Raum</b></td><td>1,5 mm², B16, hinter FI</td></tr>
-<tr><td><b>Küche Arbeitsplatte, Waschmaschine, Trockner, Spülmaschine</b></td><td>2,5 mm², B16, je Gerät ein Kreis</td></tr>
-<tr><td><b>Herd, Kochfeld</b></td><td>Drehstrom, 5 × 2,5 mm², 3 × B16, Fachbetrieb</td></tr>
-<tr><td><b>Außen, Garten, Garage, Bad</b></td><td>2,5 mm², B16, immer hinter FI 30 mA</td></tr>
-</tbody>
-</table></div>
+<h2>Eigener Stromkreis für</h2>
+<Tab min={420} kopf={["Verbraucher", "Üblich"]} zeilen={[
+  ["Licht und Steckdosen je Raum", "1,5 mm², B16, hinter FI"],
+  ["Waschmaschine, Trockner, Spülmaschine, Arbeitsplatte", "2,5 mm², B16, je Gerät ein eigener Kreis"],
+  ["Herd, Kochfeld", "Drehstrom, 5 × 2,5 mm², 3 × B16, Fachbetrieb"],
+  ["Bad, Garten, Garage", "2,5 mm², B16, immer hinter FI 30 mA"],
+]} />
+
+<h2>Vom Hausanschluss zur Steckdose</h2>
+<Schaltung breite={370} hoehe={358} titel="Weg des Stroms: Hausanschluss, Zähler, Hauptschalter, FI, Sicherung, Steckdose. Bis zur Aufteilung vier Leiter, danach fünf, zur Steckdose drei" teile={[
+  schritt(10, "badz", "Hausanschluss"), schritt(68, "badz", "Zähler"), schritt(126, "box", "Hauptschalter", "SLS"), schritt(184, "zn", "FI", "30 mA"), schritt(242, "box", "Sicherung", "B16"), schritt(300, "okz", "Steckdose"),
+  linie("wt", "M75 50v18M75 108v18M75 166v18M75 224v18M75 282v18"),
+  linie("aL", "M170 24V334"), linie("aS", "M184 24V262"), linie("aGr", "M198 24V262"), linie("aG", "M212 24V117H226V334"), linie("aY", "M212 24V117H226V334"), linie("aN", "M212 117V334"), punkt("f", 212, 117, 4),
+  wort(170, 16, "L1"), wort(196, 16, "L3"), wort(217, 16, "PEN"), wort(164, 350, "L", "l", "l"), wort(206, 350, "N", "l", "l"), wort(221, 350, "PE", "l", "l"),
+  wort(240, 60, "4 Leiter"), wort(240, 122, "hier geteilt in N, PE"), wort(240, 200, "5 Leiter"), wort(240, 322, "3 Leiter"),
+]}>Übliches Netz (TN-C-S). Nach der Aufteilung dürfen sich N und PE nie wieder berühren. In manchen Gegenden kommt der Schutzleiter vom eigenen Erder (TT-Netz).</Schaltung>
+
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>DIN VDE 0100-410 (FI), DIN VDE 0100-443 und -534 (Überspannung), DIN 18015-1 (Wohngebäude)</li>
+</ul></div>

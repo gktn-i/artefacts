@@ -1,82 +1,66 @@
 ---
 import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, spitze, lampe, batterie, punkt, kasten, knoten } from "../../lib/schaltzeichen.mjs";
+/* Kleines Bild: L und N kommen von links, rechts sitzt das Gerät */
+const netz = [wort(8, 45, "L"), wort(8, 125, "N"), linie("aL", "M24 40H230"), linie("aN", "M24 120H230")];
 ---
+<div class="kurz"><b>Strom = Leistung geteilt durch Spannung.</b> Ein Heizlüfter mit 2000 W zieht an 230 V rund 8,7 A. Mit dieser Rechnung wählst du Sicherung, Kabel und Netzteil.</div>
 
-<div class="kurz"><b>Vier Größen reichen für die Praxis:</b> Spannung U in Volt, Strom I in Ampere, Widerstand R in Ohm, Leistung P in Watt. Zwei Formeln verbinden sie: U = R · I und P = U · I.</div>
-
-<h2>Der Stromkreis</h2>
-<svg class="dg m" viewBox="0 0 480 170" role="img" aria-label="Einfacher Stromkreis: Batterie mit 12 Volt, Strom von 2 Ampere, Lampe mit 6 Ohm, Leistung 24 Watt">
-  <path class="aR" d="M60,74 V30 H400 V70" />
-  <path class="aS" d="M400,100 V140 H60 V84" />
-  <path class="w" d="M42,74 H78 M50,84 H70" />
-  <text class="lbad" x="82" y="70">+</text>
-  <circle class="w" cx="400" cy="85" r="15" /><path class="w" d="M389,74 L411,96 M411,74 L389,96" />
-  <path class="accf" d="M240,30 l-10,-6 v12 z" />
-  <text class="lbla" x="90" y="92">U = 12 V</text>
-  <text class="lbla" x="232" y="20" text-anchor="middle">I = 2 A</text>
-  <text class="lbla" x="424" y="82">R = 6 Ω</text>
-  <text class="lbl" x="424" y="98">P = 24 W</text>
-  <text class="lbl" x="60" y="164">12 V = 6 Ω · 2 A   und   24 W = 12 V · 2 A</text>
-</svg>
-<div class="tbl-wrap"><table style="min-width:640px">
-<thead><tr><th>Größe</th><th>Einheit</th><th>Bild mit Wasser</th><th>Beispiel</th></tr></thead>
-<tbody>
-<tr><td><b>Spannung U</b></td><td>Volt (V)</td><td>Druck in der Leitung</td><td>Steckdose 230 V, Autobatterie 12 V</td></tr>
-<tr><td><b>Strom I</b></td><td>Ampere (A)</td><td>Wie viel Wasser fließt</td><td>Wasserkocher 9 A, LED 0,02 A</td></tr>
-<tr><td><b>Widerstand R</b></td><td>Ohm (Ω)</td><td>Engstelle im Rohr</td><td>Dünnes Kabel hat mehr als dickes</td></tr>
-<tr><td><b>Leistung P</b></td><td>Watt (W)</td><td>Wie viel Arbeit pro Sekunde</td><td>Heizlüfter 2000 W, Handyladegerät 20 W</td></tr>
-</tbody>
-</table></div>
 <div class="calc" data-calc="ohm">
-  <h4>Ohm-Rechner: zwei Werte eintragen</h4>
+  <h4>Zwei Werte eintragen, der Rest kommt von selbst</h4>
   <div class="row">
-    <div><label>U in V</label><input data-k="u" type="number" step="any" placeholder="230" /></div>
-    <div><label>I in A</label><input data-k="i" type="number" step="any" /></div>
-    <div><label>R in Ω</label><input data-k="r" type="number" step="any" /></div>
-    <div><label>P in W</label><input data-k="p" type="number" step="any" placeholder="2000" /></div>
+    <div><label>Leistung P in W</label><input data-k="p" type="number" step="any" placeholder="2000" /></div>
+    <div><label>Spannung U in V</label><input data-k="u" type="number" step="any" placeholder="230" /></div>
+    <div><label>Strom I in A</label><input data-k="i" type="number" step="any" /></div>
+    <div><label>Widerstand R in Ω</label><input data-k="r" type="number" step="any" /></div>
   </div>
   <div class="out" data-out></div>
   <div class="hint" data-hint hidden></div>
 </div>
+<Tab min={400} kopf={["Gerät", "Rechnung", "Strom"]} zeilen={[
+  ["Heizlüfter an 230 V", "2000 W / 230 V", "8,7 A"],
+  ["Kühlbox an 12 V", "60 W / 12 V", "5 A"],
+  ["Mikrocontroller an 5 V", "2,5 W / 5 V", "0,5 A"],
+]} />
+<p>Kleine Spannung heißt großer Strom. Darum brauchen 12-V-Anlagen dicke Kabel.</p>
 
-<h2>Watt in Ampere</h2>
-<p>Die wichtigste Rechnung im Alltag: <b>Strom = Leistung ÷ Spannung.</b> Die Leistung steht auf dem Typenschild.</p>
-<div class="tbl-wrap"><table style="min-width:560px">
-<thead><tr><th>Gerät</th><th>Rechnung</th><th>Strom</th></tr></thead>
-<tbody>
-<tr><td><b>Heizlüfter an 230 V</b></td><td>2000 W ÷ 230 V</td><td>8,7 A</td></tr>
-<tr><td><b>Kühlbox an 12 V</b></td><td>60 W ÷ 12 V</td><td>5 A</td></tr>
-<tr><td><b>Mikrocontroller an 5 V</b></td><td>2,5 W ÷ 5 V</td><td>0,5 A</td></tr>
-</tbody>
-</table></div>
-<p class="note">Gleiche Leistung bei kleiner Spannung heißt großer Strom. Deshalb brauchen 12-V-Anlagen dicke Kabel.</p>
+<h2>Spannung, Strom, Widerstand, Leistung</h2>
+<Schaltung breite={340} hoehe={190} titel="Stromkreis: Batterie mit 12 Volt, Strom 2 Ampere, Lampe mit 6 Ohm, Leistung 24 Watt" teile={[
+  linie("aR", "M70 65V30H250V65"), linie("aS", "M250 115V150H70V115"), batterie(70, 65), lampe(250, 65, "u"), spitze(170, 30, "r", "accf"),
+  wort(92, 60, "+"), wort(92, 95, "U = 12 V"), wort(165, 18, "I = 2 A", "m"), wort(276, 86, "R = 6 Ω"), wort(276, 104, "P = 24 W"),
+  wort(160, 178, "12 V = 6 Ω × 2 A, 24 W = 12 V × 2 A", "m", "l"),
+]} />
+<Tab min={440} kopf={["Größe", "Wie bei Wasser", "Beispiel"]} zeilen={[
+  ["Spannung U, Volt (V)", "Druck in der Leitung", "Steckdose 230 V, Autobatterie 12 V"],
+  ["Strom I, Ampere (A)", "Wie viel gerade fließt", "Wasserkocher 9 A, LED 0,02 A"],
+  ["Widerstand R, Ohm (Ω)", "Engstelle im Rohr", "Dünnes Kabel hat mehr als dickes"],
+  ["Leistung P, Watt (W)", "Arbeit je Sekunde", "Heizlüfter 2000 W, Ladegerät 20 W"],
+]} />
 
-<h2>Reihe und parallel</h2>
-<div class="gb">
-  <div class="gb-col"><h4>In Reihe</h4><ul>
-    <li>Ein Weg, derselbe Strom durch alles</li>
-    <li>Spannungen addieren sich: zwei 12-V-Akkus ergeben 24 V</li>
-    <li>Fällt ein Teil aus, ist alles aus</li>
-  </ul></div>
-  <div class="gb-col"><h4>Parallel</h4><ul>
-    <li>Alle hängen an derselben Spannung</li>
-    <li>Ströme addieren sich: So hängen alle Steckdosen im Haus</li>
-    <li>Fällt ein Teil aus, laufen die anderen weiter</li>
-  </ul></div>
+<h2>In Reihe oder parallel</h2>
+<div class="bilder">
+<Schaltung breite={300} hoehe={130} titel="Zwei Lampen in Reihe: ein einziger Weg für den Strom" teile={[
+  linie("aR", "M20 60H60"), lampe(60, 60, "r"), linie("w", "M110 60H160"), lampe(160, 60, "r"), linie("aS", "M210 60H280"), wort(20, 48, "+"), wort(272, 48, "−"), wort(85, 104, "6 V", "m"), wort(185, 104, "6 V", "m"),
+]}><b>Reihe</b>Ein Weg, überall derselbe Strom. Die Spannung teilt sich auf. Zwei Akkus mit 12 V ergeben 24 V. Fällt ein Teil aus, ist alles aus.</Schaltung>
+<Schaltung breite={300} hoehe={130} titel="Zwei Lampen parallel: Beide liegen direkt an derselben Spannung" teile={[
+  linie("aR", "M20 25H220M120 25v15M220 25v15"), linie("aS", "M20 105H220M120 90v15M220 90v15"), knoten(120, 25), knoten(120, 105), lampe(120, 40, "u"), lampe(220, 40, "u"), wort(20, 18, "+"), wort(20, 98, "−"), wort(146, 70, "12 V"), wort(246, 70, "12 V"),
+]}><b>Parallel</b>Alle haben dieselbe Spannung, die Ströme addieren sich. So hängen die Steckdosen im Haus.</Schaltung>
 </div>
 
-<h2>Gleich- und Wechselstrom</h2>
-<div class="grid2">
-  <div class="card"><div class="ct">Gleichstrom (DC)</div><div class="cd">Fließt immer in eine Richtung, es gibt Plus und Minus. Akkus, Batterien, Netzteil-Ausgänge, Auto. Verpolen kann Elektronik zerstören.</div></div>
-  <div class="card"><div class="ct">Wechselstrom (AC)</div><div class="cd">Das Netz: 230 V, die Richtung wechselt 50-mal pro Sekunde. Die Spitze liegt bei 325 V. Drehstrom sind drei solche Leiter, zwischen zwei davon liegen 400 V, für Herd, Durchlauferhitzer und Wallbox.</div></div>
-</div>
+<h2>Gleichstrom und Wechselstrom</h2>
+<ul>
+<li><b>Gleichstrom (DC):</b> fließt in eine Richtung, hat Plus und Minus. Akku, Auto, Netzteil. Falsch herum angeschlossen geht Elektronik kaputt.</li>
+<li><b>Wechselstrom (AC):</b> 230 V aus der Steckdose, wechselt 50-mal pro Sekunde hin und her. Die Spitze liegt bei 325 V.</li>
+<li><b>Drehstrom:</b> drei Außenleiter, zwischen zweien davon liegen 400 V. Für Herd, Durchlauferhitzer, Wallbox.</li>
+</ul>
 
 <h2>Kurzschluss, Überlast, Fehlerstrom</h2>
-<p>Drei Fehler, drei Schutzgeräte. Wer das auseinanderhalten kann, versteht jeden Sicherungskasten.</p>
-<div class="grid3">
-  <div class="card"><div class="ct">Kurzschluss</div><div class="cd">L trifft N direkt, ohne Verbraucher dazwischen. Hunderte Ampere, Funken. Die Sicherung (LS) schaltet sofort ab.</div></div>
-  <div class="card"><div class="ct">Überlast</div><div class="cd">Zu viele Geräte an einem Stromkreis. Die Leitung wird langsam warm. Die Sicherung schaltet nach Minuten ab, bei knapper Überlast viel später.</div></div>
-  <div class="card"><div class="ct">Fehlerstrom</div><div class="cd">Strom fließt nicht zurück über N, sondern über den Schutzleiter oder einen Menschen zur Erde. Der FI-Schalter merkt schon 30 mA und schaltet in Sekundenbruchteilen ab.</div></div>
+<div class="bilder">
+<Schaltung breite={300} hoehe={150} titel="Kurzschluss: L und N berühren sich vor dem Gerät" teile={[...netz, kasten(230, 40, 60, 80, "Gerät"), linie("hel", "M140 40l-10 30 20 8-12 42"), wort(156, 84, "viele 100 A")]}><b>Kurzschluss</b>L berührt N. Es knallt, die Sicherung schaltet sofort ab.</Schaltung>
+<Schaltung breite={300} hoehe={150} titel="Überlast: Drei Geräte hängen an einem Stromkreis" teile={[...netz, linie("aL", "M110 40v20M185 40v20"), linie("aN", "M110 100v20M185 100v20"), kasten(80, 60, 60, 40, "2000 W"), kasten(155, 60, 60, 40, "2200 W"), kasten(230, 40, 60, 80, "800 W")]}><b>Überlast</b>Zu viele Geräte. Die Leitung wird warm, die Sicherung schaltet nach Minuten ab oder viel später.</Schaltung>
+<Schaltung breite={300} hoehe={150} titel="Fehlerstrom: Strom fließt vom Gehäuse über einen Menschen zur Erde statt zurück über N" teile={[wort(8, 45, "L"), wort(8, 105, "N"), linie("aL", "M24 40H120"), linie("aN", "M24 100H120"), kasten(120, 30, 70, 80, "Gerät"), punkt("roh", 242, 40, 10), linie("w", "M242 50v44l-10 40M242 94l10 40M242 62l-50 6"), linie("hel", "M196 74l34-4v56"), linie("hef", "M230 136l-6-12h12z"), linie("w", "M205 138h75"),
+]}><b>Fehlerstrom</b>Strom fließt über dich oder den Schutzleiter zur Erde. Der FI merkt schon 30 mA und schaltet in Sekundenbruchteilen ab.</Schaltung>
 </div>
-
-<p class="note">Wer tiefer einsteigen will: Netzwerke, Felder, Wechselstromrechnung und Schaltvorgänge stehen im Modul <a href="elektronik-theorie.html">Elektronik-Theorie</a>.</p>
+<p>Mehr rechnen: <a href="elektronik-theorie.html">Elektronik-Theorie</a>.</p>

@@ -1,0 +1,38 @@
+---
+import "./_style.css";
+import Schaltung from "../../components/Schaltung.astro";
+import Tab from "../../components/Tab.astro";
+import { linie, flaeche, wort, punkt, lampe } from "../../lib/schaltzeichen.mjs";
+const kl = (y) => flaeche("roh", 125, y - 14, 46, 28, 4) + flaeche("accs", 131, y - 10, 34, 8, 2);
+---
+<div class="kurz"><b>Sicherung aus, sichern, messen. Dann gleiche Farben verbinden: Braun oder Schwarz an L, Blau an N, Grün-Gelb an das Erdungszeichen.</b> Mach vorher ein Foto. Passt etwas nicht dazu, etwa andere Farben oder verschmorte Klemmen: Fachbetrieb.</div>
+
+<h2>Lampe anschließen</h2>
+<Schaltung breite={370} hoehe={230} titel="Aus der Decke kommen Braun, Blau und Grün-Gelb. Jede Ader geht über eine Hebelklemme zur Leuchte: Braun und Blau zum Leuchtmittel, Grün-Gelb ans Metallgehäuse" teile={[
+  linie("aL", "M14 60H125"), linie("aN", "M14 120H125"), linie("aG", "M14 185H125"), linie("aY", "M14 185H125"),
+  flaeche("box", 215, 26, 148, 184, 12), linie("aL", "M171 60H285V72"), linie("aN", "M171 120H240V140H285V122"), linie("aG", "M171 185H310"), linie("aY", "M171 185H310"), punkt("f", 312, 185, 5), lampe(285, 72, "u"),
+  kl(60), kl(120), kl(185), wort(14, 20, "Aus der Decke"), wort(14, 48, "L, braun"), wort(14, 108, "N, blau"), wort(14, 173, "PE"), wort(148, 226, "Hebelklemmen", "m"), wort(290, 20, "Leuchte", "m"), wort(306, 168, "Gehäuse", "m"),
+]}>Im Altbau ist L aus der Decke oft schwarz.</Schaltung>
+<div class="steps">
+<div class="step"><h4>Abschalten und messen</h4>Nach den <a href="#sicherheit">fünf Regeln</a>, alle Adern gegeneinander. Der Lichtschalter allein reicht nicht.</div>
+<div class="step"><h4>Leuchte zuerst aufhängen</h4>Haken oder Platte mit passendem Dübel. Das Gewicht hängt nie an den Adern.</div>
+<div class="step"><h4>Je Farbe eine Klemme</h4>Danach an jeder Ader ziehen. Hat die Leuchte kein Erdungszeichen, kommt Grün-Gelb allein in eine eigene Klemme.</div>
+<div class="step"><h4>Klemmen in die Abdeckung</h4>Kein blankes Kupfer, nichts eingeklemmt.</div>
+<div class="step"><h4>Einschalten und testen</h4>Licht wieder aus: An der Fassung darf keine Spannung mehr gegen PE anliegen. Sonst schaltet der Schalter N statt L, dann Fachbetrieb.</div>
+</div>
+<div class="warn"><b>Metallgehäuse und kein Grün-Gelb in der Decke?</b> Dann nur eine Leuchte der Schutzklasse II nehmen, mit zwei Quadraten ineinander als Zeichen. Sie braucht keinen Schutzleiter.</div>
+
+<h2>Defekte Steckdose tauschen</h2>
+<Schaltung breite={360} hoehe={200} titel="Steckdose von hinten: L und N an den äußeren Klemmen, Schutzleiter in der Mitte. In jeder Klemme sitzen zwei Adern, eine führt weiter zur nächsten Steckdose" teile={[
+  flaeche("roh", 110, 30, 140, 140, 14), flaeche("sf", 122, 84, 28, 34, 4), flaeche("sf", 210, 84, 28, 34, 4), flaeche("sf", 164, 42, 32, 26, 4), wort(136, 134, "L", "m"), wort(224, 134, "N", "m"), wort(180, 88, "PE", "m"),
+  linie("aL", "M10 90H136M136 108H70V190"), linie("aN", "M350 90H224M224 108H290V190"), linie("aG", "M10 40H168M192 40H350"), linie("aY", "M10 40H168M192 40H350"),
+  wort(180, 155, "von hinten", "m", "l"), wort(78, 188, "weiter zur nächsten"),
+]}>Nur gegen eine gleiche an derselben Stelle. Zwei Adern je Klemme sind normal, sie versorgen die nächste Dose.</Schaltung>
+<div class="steps">
+<div class="step"><h4>Fünf Regeln</h4>Auch die Adern messen, die weitergehen.</div>
+<div class="step"><h4>Foto, dann abklemmen</h4>Isolierung brüchig, Kupfer schwarz oder zu kurz: aufhören, Fachbetrieb.</div>
+<div class="step"><h4>Neue genauso anschließen</h4>Abisolieren nach der Lehre auf der Rückseite, an jeder Ader ziehen, fest einschrauben.</div>
+<div class="step"><h4>Messen</h4>Siehe Tabelle. Danach die Testtaste am FI drücken.</div>
+</div>
+<Tab min={320} kopf={["Messung", "Soll"]} zeilen={[["L gegen N", "230 V"], ["L gegen PE", "230 V"], ["N gegen PE", "fast 0 V"]]} />
+<p>Fliegt der FI, sobald ein Gerät läuft, sind meist N und PE vertauscht. Sofort wieder abschalten.</p>

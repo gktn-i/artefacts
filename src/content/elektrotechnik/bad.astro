@@ -1,0 +1,40 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, punkt } from "../../lib/schaltzeichen.mjs";
+---
+<div class="kurz"><b>Im Bad: Steckdosen und Schalter erst ab 60 cm neben Wanne oder Dusche, alles hinter FI 30 mA.</b> Draußen: Steckdosen mindestens IP44 mit FI, Erdkabel 60 cm tief.</div>
+
+<h2>Bereiche im Bad</h2>
+<Schaltung breite={376} hoehe={270} titel="Badewanne von der Seite. Bereich 0 ist das Innere der Wanne. Bereich 1 liegt darüber bis 2,25 Meter. Bereich 2 geht 60 Zentimeter weiter zur Seite. Danach sind Steckdosen erlaubt" teile={['<g transform="translate(6 0)">',
+  flaeche("okz", 55, 28, 310, 202), flaeche("midz", 55, 28, 194, 202), flaeche("badz", 55, 28, 140, 202), flaeche("he", 55, 180, 140, 50),
+  linie("w", "M55 10V230H365"), linie("w", "M55 180V230H195V180"), linie("wt", "M48 28v202M44 28h8M44 230h8"), wort(42, 125, "2,25 m", "e"),
+  wort(125, 210, "Bereich 0", "m", "lbad"), wort(125, 100, "Bereich 1", "m", "lbad"), wort(222, 80, "Ber. 2", "m", "lmid"), wort(308, 80, "außerhalb", "m", "lok"), wort(308, 98, "Steckdose ok", "m", "lok"),
+  flaeche("roh", 300, 190, 16, 16, 2), punkt("f", 308, 198, 3), linie("wt", "M195 240v10M249 240v10M195 245h54"), wort(222, 266, "60 cm", "m"), wort(125, 252, "Wanne", "m"), '</g>',
+]} />
+<Tab min={440} kopf={["Bereich", "Was hinein darf"]} zeilen={[
+  ["0: in der Wanne", "Nur Geräte, die dafür gebaut sind, höchstens 12 V Wechselstrom oder 30 V Gleichstrom"],
+  ["1: über der Wanne bis 2,25 m", "Fest angeschlossene, dafür zugelassene Geräte wie Leuchte oder Lüfter, mindestens IPX4. Keine Steckdose, kein Schalter"],
+  ["2: weitere 60 cm", "Leuchten mit mindestens IPX4. Keine Steckdose, außer spezieller Rasiersteckdose"],
+  ["Außerhalb", "Normale Steckdosen und Schalter, hinter FI 30 mA"],
+]} />
+<p><b>Bodengleiche Dusche ohne Wanne:</b> Bereich 1 reicht 1,20 m rund um den Brauseanschluss.</p>
+<div class="stop"><b>Kein Gerät mit Netzstecker an Wanne oder Dusche.</b> Handy am Ladekabel, Föhn und Heizlüfter können in der Wanne tödlich sein. Installationen im Bad macht der Fachbetrieb.</div>
+
+<h2>Kabel im Garten</h2>
+<Schaltung breite={360} hoehe={250} titel="Schnitt durch einen Graben: Erdkabel in 60 Zentimeter Tiefe im Sand, darüber ein Warnband. Unter Einfahrten 80 Zentimeter" teile={[
+  flaeche("er", 10, 34, 340, 206), flaeche("fl0", 110, 34, 110, 190), flaeche("so", 110, 130, 110, 80), linie("w", "M10 34H350"), punkt("f", 165, 170, 9),
+  linie("badl", "M118 92H212"), wort(102, 97, "Warnband", "e"), wort(102, 175, "Sandbett", "e"), wort(102, 193, "10 cm", "e", "l"), wort(165, 155, "NYY-J", "m"),
+  linie("wt", "M240 34V170M235 34h10M235 170h10"), wort(250, 108, "60 cm"), wort(250, 200, "80 cm unter"), wort(250, 218, "Einfahrt, Weg"), wort(10, 24, "Oberfläche"),
+]} />
+<ul>
+<li><b>Erdkabel NYY-J,</b> im Schutzrohr ist es später tauschbar.</li>
+<li><b>Außensteckdose:</b> mindestens IP44 mit Deckel, hinter FI 30 mA, am besten von innen abschaltbar.</li>
+<li><b>Durch die Hauswand</b> wasser- und gasdicht abgedichtet.</li>
+<li><b>Verlängerung draußen:</b> H07RN-F, Stecker und Kupplung nicht im Gras oder in der Pfütze.</li>
+<li><b>Schutzarten</b> wie IP44 und IP65: <a href="#projekte">Gehäuse wählen</a>.</li>
+</ul>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>DIN VDE 0100-701 (Bad), DIN VDE 0100-737 (im Freien), DIN VDE 0100-520 (Leitungen)</li>
+</ul></div>

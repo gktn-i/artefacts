@@ -1,35 +1,34 @@
 ---
 import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Werte from "../../components/Werte.astro";
 ---
+<div class="kurz"><b>Watt durch Volt ist Ampere. An eine Sicherung B16 passen 3680 W. Der FI löst spätestens bei 30 mA aus.</b> Hier stehen die Zahlen und Regeln, die du am häufigsten brauchst, als Richtwerte.</div>
 
-<p class="lede">Die Zahlen, die man im Kopf haben sollte. Richtwerte zum Planen und Prüfen.</p>
+<Werte werte={[
+  { n: "FI", v: "30 mA", h: "schützt Menschen" },
+  { n: "B16", v: "3680 W", h: "alle Steckdosen des Stromkreises zusammen" },
+  { n: "Hebelklemme", v: "11 mm", h: "abisolieren (WAGO 221 bis 4 mm²)" },
+  { n: "Steckdose", v: "30 cm", h: "über dem Boden" },
+  { n: "Lichtschalter", v: "105 cm", h: "über dem Boden" },
+  { n: "Über der Arbeitsplatte", v: "115 cm", h: "über dem Boden" },
+]} />
 
-<div class="kpis">
-  <div class="kpi"><div class="k">FI</div><div class="v">30 mA</div><div class="s">schützt Menschen</div></div>
-  <div class="kpi"><div class="k">B16</div><div class="v">3680 W</div><div class="s">für alle Steckdosen des Stromkreises zusammen</div></div>
-  <div class="kpi"><div class="k">Hebelklemme</div><div class="v">11 mm</div><div class="s">abisolieren</div></div>
-  <div class="kpi"><div class="k">Höhen</div><div class="v">30 · 105 · 115</div><div class="s">cm: Steckdose, Schalter, über Arbeitsplatte</div></div>
-</div>
-
-<h2>Die wichtigsten Zahlen</h2>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Regel</th><th>Wert</th></tr></thead>
-<tbody>
-<tr><td><b>Strom aus Leistung</b></td><td>Watt ÷ Volt. 2000 W an 230 V sind 8,7 A</td></tr>
-<tr><td><b>1,5 mm² im Haus</b></td><td>B16, in Dämmung B13 oder B10</td></tr>
-<tr><td><b>2,5 mm² im Haus</b></td><td>B16</td></tr>
-<tr><td><b>Verlängerung</b></td><td>bis 25 m 1,5 mm², länger 2,5 mm². Draußen H07RN-F</td></tr>
-<tr><td><b>Kabeltrommel</b></td><td>aufgerollt etwa 1000 W, abgerollt 3500 W</td></tr>
-<tr><td><b>Spannungsfall</b></td><td>im Haus höchstens 3 %</td></tr>
-<tr><td><b>Sicherung bei 12 V</b></td><td>1,25 bis 1,5 × Betriebsstrom, direkt am Pluspol</td></tr>
-<tr><td><b>LED-Streifen</b></td><td>12 V bis 5 m, 24 V bis 10 m je Einspeisung</td></tr>
-<tr><td><b>Netzteil</b></td><td>20 bis 30 % Reserve</td></tr>
-<tr><td><b>Leitungen in der Wand</b></td><td>15 bis 45 cm unter der Decke und über dem Boden, 10 bis 30 cm neben Türen, Fenstern, Ecken</td></tr>
-<tr><td><b>Bad</b></td><td>Bereich 1 bis 2,25 m hoch, Bereich 2 weitere 60 cm. Alles hinter FI</td></tr>
-<tr><td><b>Erdkabel</b></td><td>NYY-J, 60 cm tief, unter Einfahrten 80 cm</td></tr>
-<tr><td><b>Berührbar ohne Schutz</b></td><td>bis 25 V AC / 60 V DC, trocken</td></tr>
-</tbody>
-</table></div>
+<h2>Kabel, Sicherung, Maße</h2>
+<Tab min={420} kopf={["Was", "Wert"]} zeilen={[
+  ["1,5 mm² im Haus", "B16, in Dämmung B13 oder B10"],
+  ["2,5 mm² im Haus", "B16"],
+  ["Verlängerung", "Bis 25 m 1,5 mm², länger 2,5 mm². Draußen H07RN-F"],
+  ["Kabeltrommel", "Aufgerollt etwa 1000 W, abgerollt 3500 W"],
+  ["Spannungsfall", "Im Haus höchstens 3 %"],
+  ["Sicherung bei 12 V", "1,25 bis 1,5 × Betriebsstrom, direkt am Pluspol"],
+  ["LED-Streifen", "Je Einspeisung 5 m bei 12 V, 10 m bei 24 V"],
+  ["Netzteil", "20 bis 30 % Reserve"],
+  ["Leitungen in der Wand", "15 bis 45 cm unter der Decke und über dem Boden, 10 bis 30 cm neben Tür, Fenster, Ecke"],
+  ["Bad", "Bereich 1 bis 2,25 m hoch, Bereich 2 weitere 60 cm. Alles hinter FI"],
+  ["Erdkabel", "NYY-J, 60 cm tief, unter Einfahrten 80 cm"],
+  ["Berührbar ohne Schutz", "Bis 25 V Wechselstrom oder 60 V Gleichstrom, nur trocken"],
+]} />
 
 <h2>Aderfarben</h2>
 <div class="pills">
@@ -38,35 +37,28 @@ import "./_style.css";
   <span class="adn"><span class="ad gr"></span>L grau</span>
   <span class="adn"><span class="ad n"></span>N blau</span>
   <span class="adn"><span class="ad pe"></span>PE grün-gelb</span>
-  <span class="adn"><span class="ad r"></span>DC Plus rot</span>
+  <span class="adn"><span class="ad r"></span>Plus rot</span>
 </div>
-<p class="note">Altbau vor 1965: Schutzleiter rot, Neutralleiter grau. Immer messen.</p>
+<p>Altbau vor etwa 1965: Schutzleiter rot, Neutralleiter grau. Immer messen.</p>
 
-<h2>Werkzeug für den Anfang</h2>
-<ul class="chk">
-  <li><b>Zweipoliger Spannungsprüfer</b>, das wichtigste Werkzeug</li>
-  <li><b>Multimeter CAT III</b> mit Durchgangsprüfer</li>
-  <li><b>VDE-Schraubendreher</b>, isoliert bis 1000 V</li>
-  <li><b>Abisolierzange und Mantelabisolierer</b></li>
-  <li><b>Aderendhülsenzange und Crimpzange</b></li>
-  <li><b>Leitungssucher</b> vor jedem Bohren</li>
-  <li><b>Hebelklemmen, Aderendhülsen, Schrumpfschlauch</b></li>
+<h2>Grundregeln</h2>
+<ul>
+<li><b>Abschalten, sichern, messen.</b> Auch für „nur kurz“. <a href="#sicherheit">Fünf Sicherheitsregeln</a></li>
+<li><b>Die Sicherung schützt die Leitung, der FI schützt dich.</b> Schon 50 mA können töten.</li>
+<li><b>Nie stärker absichern.</b> Fliegt die Sicherung, gibt es einen Grund.</li>
+<li><b>Grün-Gelb ist nur Schutzleiter.</b> Nie anders benutzen, nie abschneiden.</li>
+<li><b>An jeder Klemme ziehen.</b> Litze unter Schrauben nur mit Aderendhülse.</li>
+<li><b>Verbindungen gehören in Dosen,</b> die zugänglich bleiben.</li>
+<li><b>Aufschreiben:</b> Stromkreise beschriften, Leitungen vor dem Verputzen fotografieren.</li>
 </ul>
 
-<h2>Checklisten</h2>
+<h2>Checkliste und Werkzeug</h2>
 <div class="gb">
-  <div class="gb-col"><h4>Vor der Arbeit</h4><ul class="chk">
-    <li>Stromkreis bestimmt, nicht geraten</li>
-    <li>Abgeschaltet und gegen Einschalten gesichert</li>
-    <li>Prüfer an bekannter Spannung getestet</li>
-    <li>Alle Adern gegeneinander gemessen</li>
-    <li>Foto vom Ist-Zustand</li>
-  </ul></div>
-  <div class="gb-col"><h4>Nach der Arbeit</h4><ul class="chk">
-    <li>Zupftest an jeder Ader</li>
-    <li>Kein Kupfer sichtbar, alle Drähte drin</li>
-    <li>Schutzleiter angeschlossen</li>
-    <li>Abdeckungen zu, dann einschalten</li>
-    <li>Gemessen, FI-Prüftaste gedrückt, beschriftet</li>
-  </ul></div>
+<div class="gb-col"><h4>Vor der Arbeit</h4><ul class="chk">
+<li>Stromkreis gefunden, nicht geraten</li><li>Aus und gegen Einschalten gesichert</li><li>Prüfer an bekannter Spannung getestet</li><li>Alle Adern gegeneinander gemessen</li><li>Foto gemacht</li>
+</ul></div>
+<div class="gb-col"><h4>Nach der Arbeit</h4><ul class="chk">
+<li>An jeder Ader gezogen</li><li>Kein Kupfer sichtbar</li><li>Schutzleiter angeschlossen</li><li>Abdeckung zu, dann einschalten</li><li>Gemessen, FI-Taste gedrückt, beschriftet</li>
+</ul></div>
 </div>
+<p><b>Werkzeug für den Anfang:</b> zweipoliger Spannungsprüfer (das wichtigste), Multimeter CAT III mit Durchgangsprüfer, VDE-Schraubendreher bis 1000 V, Abisolierzange, Mantelabisolierer, Aderendhülsen- und Crimpzange, Leitungssucher, dazu Hebelklemmen, Aderendhülsen und Schrumpfschlauch.</p>

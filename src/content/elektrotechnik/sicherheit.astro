@@ -1,118 +1,66 @@
 ---
 import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, punkt } from "../../lib/schaltzeichen.mjs";
+/* Körperstrom logarithmisch: 0,1 mA bis 100 A auf 15 bis 345 */
+const X = (ma) => Math.round(15 + (Math.log10(ma) + 1) * 55);
+const L = "M24 40H330", N = "M24 80H330", P = "M24 120H330";
+const probe = (x, y1, y2, t) => punkt("accf", x, y1, 5) + punkt("accf", x, y2, 5) + linie("acc", `M${x} ${y1}V${y2}`) + wort(x, 152, t, "m");
 ---
-
-<div class="kurz"><b>Gefährlich ist der Strom durch den Körper.</b> Ab 10 mA kannst du nicht mehr loslassen, ab 50 mA kann das Herz ins Flimmern geraten. An 230 V reicht dafür ein Bruchteil einer Sekunde. Nasse Haut macht es viel schlimmer.</div>
+<div class="kurz"><b>Abschalten, gegen Einschalten sichern, mit zweipoligem Spannungsprüfer messen. Erst dann anfassen.</b> An 230 V reicht ein Bruchteil einer Sekunde: Ab 10 mA kannst du nicht mehr loslassen, ab etwa 50 mA kann das Herz flimmern. Nasse Haut macht es viel schlimmer.</div>
 
 <h2>Die fünf Sicherheitsregeln</h2>
-<p>Vor jeder Arbeit an einer elektrischen Anlage, genau in dieser Reihenfolge (DIN VDE 0105-100).</p>
-<svg class="dg l" viewBox="0 0 680 128" role="img" aria-label="Die fünf Sicherheitsregeln als Kette: Freischalten, gegen Wiedereinschalten sichern, Spannungsfreiheit feststellen, erden und kurzschließen, benachbarte Teile abdecken">
-  <rect class="box" x="10" y="6" width="124" height="116" rx="9" />
-  <rect class="box" x="142" y="6" width="124" height="116" rx="9" />
-  <rect class="zn" x="274" y="6" width="124" height="116" rx="9" />
-  <rect class="box" x="406" y="6" width="124" height="116" rx="9" style="stroke-dasharray:4 3" />
-  <rect class="box" x="538" y="6" width="124" height="116" rx="9" />
-  <circle class="accs" cx="30" cy="27" r="11" /><text class="lbla" x="30" y="31" text-anchor="middle">1</text>
-  <circle class="accs" cx="162" cy="27" r="11" /><text class="lbla" x="162" y="31" text-anchor="middle">2</text>
-  <circle class="accs" cx="294" cy="27" r="11" /><text class="lbla" x="294" y="31" text-anchor="middle">3</text>
-  <circle class="accs" cx="426" cy="27" r="11" /><text class="lbla" x="426" y="31" text-anchor="middle">4</text>
-  <circle class="accs" cx="558" cy="27" r="11" /><text class="lbla" x="558" y="31" text-anchor="middle">5</text>
-  <text class="lblb" x="72" y="60" text-anchor="middle">Freischalten</text>
-  <text class="lbl" x="72" y="88" text-anchor="middle">LS oder FI aus,</text>
-  <text class="lbl" x="72" y="102" text-anchor="middle">Stecker ziehen</text>
-  <text class="lblb" x="204" y="56" text-anchor="middle">Gegen Wieder-</text>
-  <text class="lblb" x="204" y="70" text-anchor="middle">einschalten sichern</text>
-  <text class="lbl" x="204" y="88" text-anchor="middle">Sperre, Schild,</text>
-  <text class="lbl" x="204" y="102" text-anchor="middle">Sicherung mitnehmen</text>
-  <text class="lblb" x="336" y="56" text-anchor="middle">Spannungsfreiheit</text>
-  <text class="lblb" x="336" y="70" text-anchor="middle">feststellen</text>
-  <text class="lbl" x="336" y="88" text-anchor="middle">zweipolig prüfen,</text>
-  <text class="lbl" x="336" y="102" text-anchor="middle">alle Adern</text>
-  <text class="lblb" x="468" y="56" text-anchor="middle">Erden und</text>
-  <text class="lblb" x="468" y="70" text-anchor="middle">kurzschließen</text>
-  <text class="lbl" x="468" y="88" text-anchor="middle">im Haus meist</text>
-  <text class="lbl" x="468" y="102" text-anchor="middle">entbehrlich</text>
-  <text class="lblb" x="600" y="56" text-anchor="middle">Benachbarte Teile</text>
-  <text class="lblb" x="600" y="70" text-anchor="middle">abdecken</text>
-  <text class="lbl" x="600" y="88" text-anchor="middle">was noch Spannung</text>
-  <text class="lbl" x="600" y="102" text-anchor="middle">führt, abschranken</text>
-  <path class="acc" d="M135,58 l4,6 l-4,6 M267,58 l4,6 l-4,6 M399,58 l4,6 l-4,6 M531,58 l4,6 l-4,6" />
-</svg>
+<p>Vor jeder Arbeit, immer in dieser Reihenfolge (DIN VDE 0105-100).</p>
 <div class="steps">
-  <div class="step"><h4>Freischalten</h4>Den richtigen Stromkreis abschalten. Herausfinden mit Radio oder Lampe in der Steckdose: Sicherung aus, Radio aus. Unsicher? FI der Gruppe oder Hauptschalter aus.</div>
-  <div class="step"><h4>Gegen Wiedereinschalten sichern</h4>Sperre auf die Sicherung oder Zettel „Nicht einschalten“ an den Verteiler. Auch wenn du allein bist.</div>
-  <div class="step"><h4>Spannungsfreiheit feststellen</h4>Zweipoliger Spannungsprüfer, jede Ader gegen jede: L gegen N, L gegen PE, N gegen PE. Den Prüfer davor und danach an einer Steckdose testen, die sicher Spannung hat.</div>
-  <div class="step"><h4>Erden und kurzschließen</h4>Im Haus meist nicht nötig. Wichtig, wo Spannung zurückkommen kann: Photovoltaik, Batteriespeicher, Notstrom.</div>
-  <div class="step"><h4>Benachbarte Teile abdecken</h4>Im Verteiler bleibt alles vor dem Hauptschalter immer unter Spannung. Abdecken oder die Finger davon lassen.</div>
+<div class="step"><h4>Freischalten</h4>Sicherung des Stromkreises aus oder Stecker ziehen. Welche ist es? Radio oder Lampe einstecken und sehen, wann sie ausgeht. Unsicher: Hauptschalter aus.</div>
+<div class="step"><h4>Gegen Wiedereinschalten sichern</h4>Sperre auf die Sicherung oder Schraubsicherung mitnehmen, dazu ein Schild „Nicht einschalten“. Auch wenn du allein bist.</div>
+<div class="step"><h4>Spannungsfreiheit feststellen</h4>Mit dem zweipoligen Spannungsprüfer alle Adern gegeneinander messen. Den Prüfer davor und danach an einer Steckdose testen, die sicher Spannung hat.</div>
+<div class="step"><h4>Erden und kurzschließen</h4>Im Haus meist nicht nötig. Wichtig, wo Strom zurückkommen kann: Photovoltaik, Batteriespeicher, Notstrom.</div>
+<div class="step"><h4>Benachbarte Teile abdecken</h4>Alles, was noch unter Spannung steht, abdecken oder absperren. Im Sicherungskasten sind die Klemmen vor dem Hauptschalter immer unter Spannung.</div>
 </div>
-<div class="tip"><b>Merksatz:</b> Aus, zu, messen, erden, decken. Danach rückwärts wieder einschalten.</div>
+<p>Fertig? In umgekehrter Reihenfolge aufheben, zuletzt einschalten.</p>
 
-<h2>Welcher Prüfer taugt</h2>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Gerät</th><th>Für Spannungsfreiheit?</th></tr></thead>
-<tbody>
-<tr><td><b>Zweipoliger Spannungsprüfer</b></td><td><span class="b ok">ja</span> Das Werkzeug dafür</td></tr>
-<tr><td><b>Multimeter CAT III</b></td><td><span class="b mid">bedingt</span> Zeigt auf abgeschalteten Leitungen oft Phantomspannung</td></tr>
-<tr><td><b>Phasenprüfer-Schraubendreher</b></td><td><span class="b bad">nein</span> Bleibt mit isolierten Schuhen dunkel, obwohl Spannung anliegt</td></tr>
-<tr><td><b>Berührungsloser Prüfer</b></td><td><span class="b bad">nein</span> Gut zum Suchen, aber kein Beweis</td></tr>
-</tbody>
-</table></div>
+<h2>Richtig messen</h2>
+<Schaltung breite={350} hoehe={165} titel="Drei Messungen: L gegen N, L gegen PE und N gegen PE" teile={[
+  linie("aL", L), linie("aN", N), linie("aG", P), linie("aY", P), wort(4, 45, "L"), wort(4, 85, "N"), wort(0, 125, "PE"),
+  probe(100, 40, 80, "1. L, N"), probe(190, 40, 120, "2. L, PE"), probe(280, 80, 120, "3. N, PE"),
+]}>Alle drei Messungen müssen 0 V zeigen. Gibt es mehr Adern in der Dose, jede gegen jede messen.</Schaltung>
+<Tab min={420} kopf={["Gerät", "Beweist, dass nichts anliegt?"]} zeilen={[
+  ["Zweipoliger Spannungsprüfer", '<span class="b ok">ja</span> Das richtige Werkzeug'],
+  ["Multimeter CAT III", '<span class="b mid">bedingt</span> Zeigt auf toten Leitungen oft Phantomspannung, falscher Messbereich fällt nicht auf'],
+  ["Phasenprüfer-Schraubendreher", '<span class="b bad">nein</span> Bleibt mit isolierten Schuhen dunkel, obwohl Spannung anliegt'],
+  ["Berührungsloser Prüfer", '<span class="b bad">nein</span> Gut zum Suchen, kein Beweis'],
+]} />
+<ul>
+<li><b>Zwei Stromkreise in einer Dose</b> kommen vor, besonders im Altbau. Eine Sicherung aus reicht dann nicht.</li>
+<li><b>Auch N kann gefährlich sein.</b> Die Sicherung trennt nur L. Ist N unterbrochen, liegt über ein eingeschaltetes Gerät volle Spannung an.</li>
+<li><b>Strom von der anderen Seite:</b> Balkonkraftwerk ausstecken, Speicher und Notstrom abschalten.</li>
+<li><b>Farbe ist kein Beweis.</b> Im Altbau kann Rot der Schutzleiter sein.</li>
+<li><b>Altbau ohne eigenen Schutzleiter</b> (N und Schutzkontakt gebrückt): nicht erweitern, erneuern lassen.</li>
+</ul>
 
 <h2>Was Strom im Körper macht</h2>
-<svg class="dg l" viewBox="0 0 680 158" role="img" aria-label="Logarithmische Skala des Körperstroms von 0,1 Milliampere bis 100 Ampere. Der FI löst bei 30 Milliampere aus, eine 16-Ampere-Sicherung erst bei 16 bis 80 Ampere.">
-  <rect class="okz" x="60" y="70" width="68" height="26" />
-  <rect class="midz" x="128" y="70" width="125" height="26" />
-  <rect class="badz" x="253" y="70" width="68" height="26" />
-  <rect class="badz" x="321" y="70" width="319" height="26" style="fill:color-mix(in srgb,var(--bad) 22%,var(--surface))" />
-  <text class="lmid" x="190" y="87" text-anchor="middle">loslassen geht</text>
-  <text class="lbad" x="287" y="87" text-anchor="middle">Krampf</text>
-  <text class="lbad" x="400" y="87" text-anchor="middle">Herzkammerflimmern möglich</text>
-  <path class="wt" d="M60,96 V104 M157,96 V104 M253,96 V104 M350,96 V104 M447,96 V104 M543,96 V104 M640,96 V104" />
-  <text class="lbl" x="60" y="116" text-anchor="middle">0,1 mA</text>
-  <text class="lbl" x="157" y="116" text-anchor="middle">1 mA</text>
-  <text class="lbl" x="253" y="116" text-anchor="middle">10 mA</text>
-  <text class="lbl" x="350" y="116" text-anchor="middle">100 mA</text>
-  <text class="lbl" x="447" y="116" text-anchor="middle">1 A</text>
-  <text class="lbl" x="543" y="116" text-anchor="middle">10 A</text>
-  <text class="lbl" x="640" y="116" text-anchor="middle">100 A</text>
-  <path class="acc" d="M299,34 V96" />
-  <text class="lbla" x="299" y="26" text-anchor="middle">FI löst aus: 30 mA</text>
-  <path class="midl" d="M563,48 V96 M631,48 V96 M563,48 H631" />
-  <text class="lmid" x="597" y="26" text-anchor="middle">Sicherung B16</text>
-  <text class="lmid" x="597" y="40" text-anchor="middle">16 bis 80 A</text>
-  <path class="wt" d="M128,66 V58" /><text class="lbl" x="128" y="54" text-anchor="middle">0,5 mA</text>
-  <text class="lsm" x="60" y="140">FI: Schutz im gefährlichen Bereich. Sicherung: Faktor 500 darüber, sie schützt nur die Leitung.</text>
-  <text class="lsm" x="60" y="152">Werte für 50 Hz, Hand zu Hand, nach IEC/TS 60479-1. Die Einwirkdauer zählt mit: je länger, desto gefährlicher.</text>
-</svg>
+<Schaltung breite={360} hoehe={210} titel="Skala des Körperstroms: bis 0,5 Milliampere kaum spürbar, bis 10 Milliampere kannst du loslassen, darüber Krampf, ab etwa 50 Milliampere Herzkammerflimmern. Der FI löst bei 30 Milliampere aus, die Sicherung B16 erst zwischen 16 und 80 Ampere" teile={[
+  flaeche("okz", X(0.1), 90, X(0.5) - X(0.1), 34), flaeche("midz", X(0.5), 90, X(10) - X(0.5), 34), flaeche("badz", X(10), 90, X(50) - X(10), 34), flaeche("he", X(50), 90, X(100000) - X(50), 34),
+  wort(89, 112, "spürbar", "m"), wort(258, 112, "Herzflimmern", "m"),
+  linie("acc", `M${X(30)} 40V130`), wort(X(30), 32, "FI 30 mA", "m"),
+  linie("hel", `M${X(16000)} 64V90M${X(80000)} 64V90M${X(16000)} 64H${X(80000)}`), wort(350, 32, "Sicherung B16", "e"), wort(350, 52, "16 bis 80 A", "e"),
+  linie("wt", `M${X(20)} 124v34`), wort(X(20), 174, "Krampf, du kannst nicht loslassen", "m"),
+  ...[[0.1, "0,1"], [1, "1"], [10, "10"], [100, "100 mA"], [1000, "1 A"], [10000, "10 A"], [100000, "100"]].map(([v, t]) => wort(X(v), 146, t, "m", "l")), wort(180, 200, "Jeder Schritt ist das Zehnfache", "m", "l"),
+]}>Für 50 Hz, Hand zu Hand, nach IEC 60479-1. Je länger der Strom fließt, desto gefährlicher.</Schaltung>
+<ul>
+<li><b>Der FI (RCD) schützt Menschen.</b> Er merkt, wenn Strom zur Erde verloren geht, und löst bei höchstens 30 mA aus. Testtaste etwa alle sechs Monate drücken.</li>
+<li><b>Die Sicherung (LS) schützt die Leitung.</b> Gegen Stromschlag hilft sie nicht. B16 heißt 16 A, Typ B.</li>
+</ul>
+<div class="stop"><b>Fasst du L und N gleichzeitig an, hilft auch der FI nicht.</b> Der Strom fließt durch dich hin und zurück, für den FI sieht das wie ein normales Gerät aus.</div>
 
-<h2>FI und Sicherung</h2>
-<div class="gb">
-  <div class="gb-col good"><h4>FI-Schalter (RCD) schützt dich</h4><ul>
-    <li>Merkt, wenn Strom über dich oder den Schutzleiter zur Erde fließt</li>
-    <li>Löst bei 30 mA aus, in Sekundenbruchteilen</li>
-    <li>Prüftaste regelmäßig drücken, Hersteller nennen meist halbjährlich</li>
-  </ul></div>
-  <div class="gb-col"><h4>Sicherung (LS) schützt die Leitung</h4><ul>
-    <li>Schaltet bei Kurzschluss und Überlast ab</li>
-    <li>B16 heißt: 16 A, Auslösecharakteristik B</li>
-    <li>Gegen Stromschlag hilft sie nicht</li>
-  </ul></div>
-</div>
-<div class="warn"><b>Was der FI nicht kann:</b> Fasst du L und N gleichzeitig an, fließt der Strom hin und zurück durch dich. Der FI merkt keinen Unterschied und bleibt drin.</div>
-
-<h2>Gefahren, die man unterschätzt</h2>
-<div class="grid2">
-  <div class="card"><div class="ct">Zwei Stromkreise in einer Dose</div><div class="cd">Kommt oft vor, besonders im Altbau. Eine Sicherung aus heißt nicht, dass die Dose spannungsfrei ist. Jede Ader messen.</div></div>
-  <div class="card"><div class="ct">Der Neutralleiter kann Spannung führen</div><div class="cd">Eine Sicherung trennt nur L, nicht N. Ist N irgendwo unterbrochen, liegt dahinter volle Netzspannung an.</div></div>
-  <div class="card"><div class="ct">Rückspeisung</div><div class="cd">Photovoltaik, Batteriespeicher und Notstrom speisen von der anderen Seite ein. Vor Arbeiten am Stromkreis den Stecker des Balkonkraftwerks ziehen.</div></div>
-  <div class="card"><div class="ct">Altbau ohne Schutzleiter</div><div class="cd">Alte Anlagen haben oft keinen eigenen Schutzleiter, Neutral- und Schutzkontakt sind gebrückt. Nicht erweitern, erneuern lassen.</div></div>
-</div>
-
-<h2>Erste Hilfe bei Stromunfall</h2>
+<h2>Stromunfall: Erste Hilfe</h2>
 <div class="steps">
-  <div class="step"><h4>Strom weg, nicht anfassen</h4>Sicherung raus, Stecker ziehen. Wer die Person unter Spannung berührt, bekommt selbst den Schlag.</div>
-  <div class="step"><h4>Notruf 112</h4>Auch wenn die Person ansprechbar ist. Herzrhythmusstörungen können Stunden später kommen.</div>
-  <div class="step"><h4>Wiederbeleben, wenn die Atmung fehlt</h4>30-mal drücken, 2-mal beatmen, im Wechsel. Defibrillator (AED) holen lassen.</div>
-  <div class="step"><h4>Verbrennungen steril abdecken</h4>Nichts auftragen. Innen sind sie oft größer als außen.</div>
+<div class="step"><h4>Strom weg, vorher nicht anfassen</h4>Sicherung aus oder Stecker ziehen. Wer die Person unter Spannung berührt, bekommt selbst den Schlag. Bei Hochspannung (Bahn, Freileitung) Abstand halten und auf Hilfe warten.</div>
+<div class="step"><h4>112 anrufen</h4>Auch wenn die Person ansprechbar ist. Herzrhythmusstörungen können später kommen.</div>
+<div class="step"><h4>Keine normale Atmung: wiederbeleben</h4>30-mal drücken, 2-mal beatmen, im Wechsel, 100- bis 120-mal drücken pro Minute. Defibrillator (AED) holen lassen.</div>
+<div class="step"><h4>Verbrennungen locker und sauber abdecken</h4>Nichts auftragen. Innen sind sie oft größer als außen.</div>
 </div>
-<p class="note">Sicherheit am Basteltisch mit Labornetzteil, Akkus und Kondensatoren steht in <a href="messen-fehlersuche.html#sicherheit">Sicherheit</a>.</p>
+
+<p>Labornetzteil, Akkus und Kondensatoren am Basteltisch: <a href="messen-fehlersuche.html#sicherheit">Sicherheit beim Messen</a>.</p>
