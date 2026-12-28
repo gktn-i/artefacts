@@ -1,11 +1,18 @@
 ---
 import "./_style.css";
-import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
 import Balken from "../../components/Balken.astro";
 ---
-<p class="lede">Unsere Augen täuschen uns: Ein Zimmer wirkt hell, bekommt aber nur einen Bruchteil des Lichts von draußen. Zu wenig Licht ist nach zu viel Wasser der zweithäufigste Fehler.</p>
 <div class="kurz"><b>Schattentest:</b> Hand mittags 30 cm über ein weißes Blatt halten. Scharfer Schatten heißt hell, weicher Schatten heißt mittel, fast kein Schatten heißt dunkel.</div>
-<Balken titel="Wie viel Licht wirklich ankommt (Lux)" log werte={[
+<h2>Welche Pflanze an welchen Platz</h2>
+<Wahl zeilen={[
+  { wenn: "Südfenster, volle Sonne", dann: "Kakteen, Aloe, Yucca, Hibiskus, Zitrus, Kräuter, Geldbaum", warum: "Ab 3.000 Lux" },
+  { wenn: "Hell ohne Mittagssonne", dann: "Monstera, Gummibaum, Efeutute, Grünlilie, Pilea, Orchideen", warum: "Ab 2.000 Lux" },
+  { wenn: "Halbdunkel, Nordfenster", dann: "Einblatt, Bergpalme, Drachenbaum, Calathea, Farn", warum: "Ab 1.000 Lux" },
+  { wenn: "Dunkle Ecke, unter 500 Lux", dann: "Dauerhaft nichts", warum: "Bogenhanf und Zamioculcas halten Monate durch, wachsen aber nicht" },
+]} />
+<h2>Wie viel Licht wirklich ankommt</h2>
+<Balken titel="Lux an verschiedenen Orten" log werte={[
   { n: "Sommersonne draußen", v: 100000, t: "100.000", f: "sonne" },
   { n: "Bedeckter Sommertag", v: 20000, t: "20.000", f: "sonne" },
   { n: "Direkt am Südfenster", v: 10000, t: "über 10.000", f: "sonne" },
@@ -24,13 +31,7 @@ import Balken from "../../components/Balken.astro";
 </svg>
 <figcaption>Ein Meter näher ans Fenster bringt mehr als jeder Dünger.</figcaption>
 </figure>
-<h2>Welche Pflanze an welchen Platz</h2>
-<Tab min={520} kopf={["Platz", "Lux zum Wachsen", "Passt"]} zeilen={[
-  ["Sonnig, Süd", "ab 3.000", "Kakteen, Aloe, Yucca, Hibiskus, Zitrus, Kräuter, Geldbaum"],
-  ["Hell ohne Mittagssonne", "ab 2.000", "Monstera, Gummibaum, Efeutute, Grünlilie, Pilea, Orchideen"],
-  ["Halbdunkel, Nord", "ab 1.000", "Einblatt, Bergpalme, Drachenbaum, Calathea, Farn"],
-  ["Dunkle Ecke", "unter 500", "Dauerhaft nichts. Bogenhanf und Zamioculcas halten Monate durch, wachsen aber nicht"],
-]} />
+<h2>Zu dunkel oder zu sonnig?</h2>
 <div class="gb">
   <div class="gb-col bad"><h4>Zu wenig Licht</h4><ul><li>Lange, dünne Triebe mit großen Abständen</li><li>Neue Blätter klein und blass</li><li>Monstera ohne Löcher</li></ul></div>
   <div class="gb-col bad"><h4>Zu viel Sonne</h4><ul><li>Helle, papierartige Flecken</li><li>Rötliche Verfärbung</li><li>Kommt oft nach dem Umstellen. In zwei Wochen langsam gewöhnen</li></ul></div>

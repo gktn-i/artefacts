@@ -4,28 +4,27 @@ import Tab from "../../components/Tab.astro";
 import Balken from "../../components/Balken.astro";
 import Regler from "../../components/Regler.astro";
 ---
-<p class="lede">Watt ist, wie schnell Energie fließt. Kilowattstunde ist, wie viel insgesamt geflossen ist. Wie Wasserhahn und Eimer.</p>
-<div class="kurz"><b>1 kWh ist erstaunlich viel.</b> Damit hebst du ein Auto mit 1,5 Tonnen rund 245 Meter hoch. Oder du duschst etwa 3 Minuten warm.</div>
-<h2>Was du mit 1 kWh machen kannst</h2>
-<Balken titel="Laufzeit mit einer Kilowattstunde" log werte={[
-  { n: "Durchlauferhitzer 21 kW", v: 0.0476, t: "3 Minuten", f: "warm" }, { n: "Föhn 2.000 W", v: 0.5, t: "30 Minuten", f: "warm" }, { n: "Backofen, Schnitt 1 kW", v: 1, t: "1 Stunde", f: "warm" }, { n: "Fernseher 100 W", v: 10, t: "10 Stunden", f: "sonne" }, { n: "Laptop 30 W", v: 33, t: "33 Stunden", f: "sonne" }, { n: "Raspberry Pi 5 W", v: 200, t: "8 Tage", f: "gruen" }, { n: "LED-Lampe 5 W", v: 200, t: "8 Tage", f: "gruen" }, { n: "Handy laden, 15 Wh", v: 1600, t: "etwa 65 Ladungen", f: "gruen" },
-]} hinweis="Alles, was Wärme macht, frisst. Alles, was nur Licht oder Rechnen ist, kostet wenig. Beim Handy ist die Balkenlänge auf eine Ladung pro Tag gerechnet." />
+<div class="kurz"><b>Jedes Watt, das rund um die Uhr läuft, kostet etwa 3 € im Jahr</b> (bei 35 Cent je kWh). Watt sagt, wie schnell Energie fließt. Kilowattstunde sagt, wie viel es insgesamt war.</div>
 <Regler rechner="strom" titel="Was kostet mein Gerät im Jahr?" felder={[
   { k: "watt", label: "Leistung", min: 1, max: 3000, wert: 60, einheit: "W" },
   { k: "stunden", label: "Stunden pro Tag", min: 0.5, max: 24, step: 0.5, wert: 24, einheit: "h" },
   { k: "cent", label: "Strompreis", min: 15, max: 60, wert: 35, einheit: "ct" },
 ]} />
-<div class="tip"><b>Merkzahl für Dauerläufer:</b> Jedes Watt, das rund um die Uhr läuft, sind 8,76 kWh im Jahr, bei 35 Cent also etwa 3 €. Ein Server mit 60 W kostet damit rund 184 €.</div>
-<h2>Energie geht nicht verloren, sie wird Wärme</h2>
+<h2>Was du mit 1 kWh machen kannst</h2>
+<Balken titel="Laufzeit mit einer Kilowattstunde" log werte={[
+  { n: "Durchlauferhitzer 21 kW", v: 0.0476, t: "3 Minuten", f: "warm" }, { n: "Föhn 2.000 W", v: 0.5, t: "30 Minuten", f: "warm" }, { n: "Backofen, Schnitt 1 kW", v: 1, t: "1 Stunde", f: "warm" }, { n: "Fernseher 100 W", v: 10, t: "10 Stunden", f: "sonne" }, { n: "Laptop 30 W", v: 33, t: "33 Stunden", f: "sonne" }, { n: "Raspberry Pi 5 W", v: 200, t: "8 Tage", f: "gruen" }, { n: "LED-Lampe 5 W", v: 200, t: "8 Tage", f: "gruen" }, { n: "Handy laden, 15 Wh", v: 1600, t: "etwa 65 Ladungen", f: "gruen" },
+]} hinweis="Wärme braucht viel, Licht und Rechnen wenig. Beim Handy ist die Balkenlänge auf eine Ladung pro Tag gerechnet." />
+<h2>Wie viel Energie am Rad ankommt</h2>
 <figure>
 <svg class="dg k" viewBox="0 0 400 190" role="img" aria-label="Benzinauto: Von 100 Prozent Energie kommen etwa 20 bis 25 am Rad an. Elektroauto: etwa 70 bis 80.">
   <text x="10" y="18" style="font-weight:700">Benzinauto</text>
   <rect class="fl0" x="10" y="28" width="380" height="34" rx="5"/><rect class="grf" x="10" y="28" width="86" height="34" rx="5"/><text class="mi" x="53" y="50" style="fill:var(--surface);font-weight:700">Rad</text><text x="112" y="50">Abwärme, Auspuff, Kühler</text>
   <text x="10" y="100" style="font-weight:700">Elektroauto</text><rect class="fl0" x="10" y="110" width="380" height="34" rx="5"/><rect class="grf" x="10" y="110" width="290" height="34" rx="5"/><text class="mi" x="155" y="132" style="fill:var(--surface);font-weight:700">Rad</text><text x="310" y="132">Verluste</text>
-  <text class="l" x="10" y="172">Anteil der getankten oder geladenen Energie, der am Rad ankommt</text>
+  <text class="l" x="10" y="172">Grün: so viel der Energie kommt am Rad an</text>
 </svg>
 <figcaption>Etwa 20 bis 25 % gegen 70 bis 80 %. Die Erzeugung des Stroms ist dabei nicht mitgerechnet.</figcaption>
 </figure>
+<h2>Wie viel Energie worin steckt</h2>
 <Tab min={460} kopf={["Woher", "Energie", "Zum Vergleich"]} zeilen={[
   ["Mensch auf dem Rad, 1 Stunde", "0,1 kWh", "Lädt ein Handy sechsmal"],
   ["Balkonkraftwerk 800 W, sonniger Junitag", "4 bis 5 kWh", "Grundlast eines Haushalts für einen Tag"],

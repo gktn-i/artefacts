@@ -1,22 +1,30 @@
 ---
 import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
 import Tab from "../../components/Tab.astro";
 ---
-<p class="lede">Klares Wasser kann krank machen, trübes kann harmlos sein. Sehen kannst du Keime nicht, deshalb wird im Zweifel immer aufbereitet.</p>
 <div class="kurz"><b>Abkochen ist die sicherste einfache Methode: 1 Minute sprudelnd, über 2.000 m Höhe 3 Minuten.</b> Gegen Benzin, Pestizide oder Schwermetalle hilft es nicht. Solches Wasser stehen lassen.</div>
 
-<h2>Welche Methode hilft wogegen?</h2>
-<Tab min={640} kopf={["Methode", "Bakterien", "Viren", "Parasiten", "Chemie", "Gut zu wissen"]} zeilen={[
-  ["Abkochen", '<span class="b ok">ja</span>', '<span class="b ok">ja</span>', '<span class="b ok">ja</span>', '<span class="b bad">nein</span>', "Braucht Topf und Brennstoff. Trübes Wasser vorher durch ein Tuch gießen"],
-  ["Outdoor-Filter bis 0,2 µm", '<span class="b ok">ja</span>', '<span class="b bad">nein</span>', '<span class="b ok">ja</span>', '<span class="b bad">nein</span>', "Sofort trinkbar. Hohlfaserfilter gehen durch Frost kaputt, ohne dass man es sieht"],
-  ["Chlortabletten", '<span class="b ok">ja</span>', '<span class="b ok">ja</span>', '<span class="b mid">teils</span>', '<span class="b bad">nein</span>', "Mindestens 30 Minuten warten, bei kaltem Wasser länger. Kryptosporidien überleben"],
-  ["UV-Lampe", '<span class="b ok">ja</span>', '<span class="b ok">ja</span>', '<span class="b ok">ja</span>', '<span class="b bad">nein</span>', "Nur bei klarem Wasser. Braucht Strom"],
-  ["Sonne in der Flasche", '<span class="b ok">ja</span>', '<span class="b ok">ja</span>', '<span class="b mid">teils</span>', '<span class="b bad">nein</span>', "Klare PET-Flasche, 6 Stunden pralle Sonne, bei Wolken 2 Tage"],
-  ["Aktivkohle", '<span class="b bad">nein</span>', '<span class="b bad">nein</span>', '<span class="b bad">nein</span>', '<span class="b mid">teils</span>', "Verbessert Geschmack und bindet manche Stoffe. Nur als Zusatz"],
-  ["Selbstgebauter Sandfilter", '<span class="b bad">nein</span>', '<span class="b bad">nein</span>', '<span class="b bad">nein</span>', '<span class="b bad">nein</span>', "Macht trübes Wasser klar. Danach immer abkochen"],
+<h2>Welche Methode passt</h2>
+<Wahl zeilen={[
+  { wenn: "Topf und Feuer oder Kocher da", dann: "Abkochen", warum: "Trübes Wasser vorher durch ein Tuch gießen" },
+  { wenn: "Wanderung in Europa, klarer Bach", dann: "Outdoor-Filter", warum: "Sofort trinkbar, hält aber keine Viren auf" },
+  { wenn: "Reise, wo auch Viren im Wasser sein können", dann: "Filter, danach Chlortablette" },
+  { wenn: "Nur Flasche und Sonne", dann: "6 Stunden in die pralle Sonne legen", warum: "Klare PET-Flasche, bei Wolken 2 Tage" },
 ]} />
 
-<h2>Vorfilter aus einer Flasche</h2>
+<h2>Was welche Methode nicht schafft</h2>
+<Tab min={560} kopf={["Methode", "Hilft gegen", "Hilft nicht gegen", "Gut zu wissen"]} zeilen={[
+  ["Abkochen", "Bakterien, Viren, Parasiten", "Chemie", "Braucht Topf und Brennstoff"],
+  ["Outdoor-Filter bis 0,2 µm", "Bakterien, Parasiten", "Viren, Chemie", "Hohlfaserfilter gehen durch Frost kaputt, ohne dass man es sieht"],
+  ["Chlortabletten", "Bakterien, Viren, manche Parasiten", "Kryptosporidien, Chemie", "Mindestens 30 Minuten warten, bei kaltem Wasser länger"],
+  ["UV-Lampe", "Bakterien, Viren, Parasiten", "Chemie", "Nur bei klarem Wasser. Braucht Strom"],
+  ["Sonne in der Flasche", "Bakterien, Viren, manche Parasiten", "Chemie", "Nur klares Wasser in klarer Flasche"],
+  ["Aktivkohle", "Geschmack, manche Stoffe", "Alle Keime", "Nur als Zusatz"],
+  ["Selbstgebauter Sandfilter", "Trübes Wasser", "Alle Keime, Chemie", "Danach immer abkochen"],
+]} />
+
+<h3>Vorfilter aus einer Flasche</h3>
 <figure>
 <svg class="dg k" viewBox="0 0 400 300" role="img" aria-label="Umgedrehte Flasche ohne Boden als Filter. Von oben nach unten: grober Kies, feiner Kies, Sand, zerstoßene Holzkohle, Stoff im Flaschenhals. Klares Wasser tropft in einen Becher.">
   <path class="wa" d="M92 28h96v22H92z"/>
@@ -33,7 +41,7 @@ import Tab from "../../components/Tab.astro";
 <figcaption>Oben fängt der Kies Blätter ab, unten hält der Sand feine Teilchen zurück. Die ersten zwei Füllungen wegschütten, sie spülen Staub aus.</figcaption>
 </figure>
 
-<h2>Wo du suchst</h2>
+<h2>Wo du Wasser findest</h2>
 <div class="gb">
   <div class="gb-col good"><h4>Gute Zeichen</h4><ul><li>Quellen und schnelle Bäche oberhalb von Weiden und Dörfern</li><li>Talsohlen und grüne Streifen in trockener Landschaft</li><li>Regen, direkt mit Plane aufgefangen</li><li>Friedhöfe haben in Deutschland fast immer einen Wasserhahn. Auf das Schild „Kein Trinkwasser“ achten</li></ul></div>
   <div class="gb-col bad"><h4>Finger weg</h4><ul><li>Wasser neben Äckern, Straßen, Fabriken und Bergbau</li><li>Blaugrüne Schlieren: Blaualgengift übersteht das Abkochen</li><li>Tote Tiere oder gar kein Leben im Wasser</li><li>Meerwasser und Urin entziehen dem Körper Wasser</li></ul></div>
