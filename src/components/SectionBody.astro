@@ -1,36 +1,26 @@
 ---
 /* ============================================================================
-   Inhalt eines Modulabschnitts. Rendert den Abschnitt und gibt jeder
-   Überschrift schon beim Build eine feste ID (lib/anchors.mjs) — Pagefind
-   braucht sie, damit Volltext-Treffer direkt an die Fundstelle springen.
-
-   Sprungleiste: Steht im Abschnitt ein leeres <nav class="kb-jump"></nav>,
-   wird es hier mit Links auf alle Zwischenüberschriften (h3.section-label)
-   des Abschnitts gefüllt. So bleibt die Leiste immer synchron mit den
-   Überschriften und funktioniert ohne JavaScript.
+   Inhalt eines Abschnitts. Rendert ihn und vergibt schon beim Build feste IDs:
+     Überschriften   <abschnitt>--<slug>        (lib/anchors.mjs)
+     Rechner (.calc) <abschnitt>--rechner-<n>
+   Damit springen Suche und Rechnerliste direkt an die richtige Stelle.
+   Die alte Sprungleiste <nav class="kb-jump"> entfällt, die Oberfläche baut
+   „Auf dieser Seite“ für lange Abschnitte selbst.
    ========================================================================== */
 import { anchorHeadings } from "../lib/anchors.mjs";
 
 interface Props {
   sec: string;
 }
-const raw = await Astro.slots.render("default");
-let html = anchorHeadings(raw, Astro.props.sec);
-
-const JUMP = /<nav class="kb-jump"><\/nav>/;
-if (JUMP.test(html)) {
-  const links = [...html.matchAll(/<h3 id="([^"]+)" class="section-label">([\s\S]*?)<\/h3>/g)]
-    /* Kurzform für die Leiste: nur der Teil vor „ · “, ohne Klammerzusatz. */
-    .map(([, id, inner]) => {
-      const t = inner.replace(/<[^>]*>/g, "").split(" · ")[0].replace(/\s*\([^)]*\)\s*$/, "");
-      return `<li><a href="#${id}">${t}</a></li>`;
-    })
-    .join("");
-  html = html.replace(
-    JUMP,
-    `<nav class="kb-jump" aria-label="Auf dieser Seite" data-pagefind-ignore><span class="kb-jump-l">Springe zu</span><ul>${links}</ul></nav>`,
-  );
-}
+const { sec } = Astro.props;
+let n = 0;
+const html = anchorHeadings(await Astro.slots.render("default"), sec)
+  .replace(/<nav class="kb-jump"[^>]*>\s*<\/nav>/g, "")
+  .replace(/<div\b[^>]*>/g, (tag) => {
+    if (!/\sclass="(?:[^"]*\s)?calc(?:\s[^"]*)?"/.test(tag)) return tag;
+    n++;
+    return /\sid\s*=/.test(tag) ? tag : tag.replace("<div", `<div id="${sec}--rechner-${n}"`);
+  });
 ---
 
 <Fragment set:html={html} />

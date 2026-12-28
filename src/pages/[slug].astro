@@ -1,17 +1,21 @@
 ---
 /* ============================================================================
    Eine dynamische Route für zwei Seitentypen:
-     · Hub-Panels   (hub-werkstatt.html, hub-kueche.html, …)
-     · native Module (koch-basics.html, …) — deren Inhalte liegen als
-       src/content/<modul-id>/<abschnitt-hash>.astro
+     Bereich  (hub-werkstatt.html, …): alle Themen, jedes klappt seine Seiten auf
+     Thema    (loeten.html, …): alle Abschnitte im HTML, einer ist sichtbar
+   Inhalte eines Themas liegen als src/content/<modul-id>/<abschnitt-hash>.astro.
 
-   Ein Modul gilt als „nativ", sobald sein Ordner unter src/content/ existiert.
    Der Build wacht darüber, dass Registry-Abschnitte und Content-Dateien
-   deckungsgleich sind — läuft etwas auseinander, bricht er ab.
+   deckungsgleich sind. Läuft etwas auseinander, bricht er ab.
    ========================================================================== */
 import Base from "../layouts/Base.astro";
+import Band from "../components/Band.astro";
+import Ic from "../components/Ic.astro";
 import SectionBody from "../components/SectionBody.astro";
-import { hubs, moduleById, hubById, relatedOf, fmtDate } from "../lib/registry.mjs";
+import { hubs, moduleById, hubById } from "../lib/registry.mjs";
+import weiche from "../scripts/weiche.js?raw";
+import "../styles/kueche.css";
+import "../styles/inhalt.css";
 
 export function getStaticPaths() {
   /* eager wie unten beim Rendern: dieselben Module einmal lazy und einmal
@@ -51,459 +55,70 @@ if (mod) {
   }
 }
 
-const related = relatedOf(id).filter((m) => !mod || m.id !== mod.id);
-const title = mod ? `${mod.name} · ${hub.name} · Artefakte` : `${hub.name} · Artefakte`;
-const desc = mod ? mod.desc : `${hub.name} — ${hub.desc}`;
-
 /* Zusatz-Skripte (Rechner, Tabellen, Folds …) und Design-Klassen kommen aus
    der Registry: `scripts` je Modul, `style` je Modul oder, wenn ein Modul
    Abschnitte verschiedener Herkunft mischt, je Abschnitt. */
 const pageScripts: string[] = mod?.scripts || [];
-const routerCfg = mod ? JSON.stringify({ alias: mod.alias || {}, moved: mod.moved || {} }) : "{}";
-const pad = (n: number) => String(n + 1).padStart(2, "0");
+/* "<" maskieren, damit die Daten das Skript nicht beenden können. */
+const seite = mod && JSON.stringify({
+  name: mod.name, datei: mod.file, b: hub.id, alias: mod.alias || {}, moved: mod.moved || {},
+  abschnitte: mod.sections.map((s) => [s.h, s.t]),
+}).replace(/</g, "\\u003c");
 ---
 
-<Base title={title} description={desc} hub={hub} mod={mod}>
-  {
-    /* ================================ HUB-PANEL ================================ */
-    !mod && (
-      <div class="panel">
-        <header class="panel-head">
-          <span class="badge" aria-hidden="true">{hub.icon}</span>
-          <h1>{hub.name}</h1>
-          <div class="tagline">{hub.tagline}</div>
-        </header>
-        <p class="desc">{hub.desc}</p>
-
-        <div class="statline">
-          <span><b>{hub.modules.length}</b> Module</span>
-          <span><b>{hub.sectionCount}</b> Abschnitte</span>
-          <span><b>{hub.areas.length}</b> Bereiche</span>
-          <span>zuletzt <b>{fmtDate(hub.updated)}</b></span>
-        </div>
-
-        <nav class="areajump" aria-label="Bereiche">
-          {hub.areas.map((ar) => (
-            <a href={`#a-${ar.id}`}>{ar.name} <span class="ct">{ar.modules.length}</span></a>
-          ))}
-        </nav>
-
-        {hub.tasks.length > 0 && (
-          <section class="tasks" id="schnellzugriff" aria-label="Schnellzugriff nach Aufgabe">
-            <div class="rowlabel">
-              <h2>Schnellzugriff</h2>
-              <span class="n">nach Aufgabe, quer durch die Module</span>
-              <span class="ln"></span>
-            </div>
-            <div class="taskgrid">
-              {hub.tasks.map((t) => (
-                <article class="task" id={`t-${t.id}`}>
-                  <header>
-                    <span class="ic" aria-hidden="true">{t.icon}</span>
-                    <h3>{t.t}</h3>
-                  </header>
-                  <p class="d">{t.d}</p>
-                  <ul>
-                    {t.items.map((it) => (
-                      <li>
-                        <a href={it.href}>{it.label}</a>
-                        <span class="md">{it.cross ? `${it.mod.hub.icon} ` : ""}{it.mod.name}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {hub.areas.map((ar) => (
-          <section class="areasec" id={`a-${ar.id}`}>
-            <div class="ah">
-              <h2>{ar.name}</h2>
-              <span class="ct">{ar.modules.length} Module</span>
-              <span class="ln"></span>
-            </div>
-            <p class="d">{ar.desc}</p>
-            <div class="modrows">
-              {ar.modules.map((m) => (
-                <article class="modrow">
-                  <span class="ic" aria-hidden="true">{m.icon}</span>
-                  <div class="hd">
-                    <a class="name" href={m.file}>{m.name}</a>
-                    <span class="kind">{m.kind}</span>
-                  </div>
-                  <div class="meta">
-                    {m.sections.length ? `${m.sections.length} Abschnitte` : "Einzelseite"}<br />
-                    {fmtDate(m.updated)} <span class="ar">→</span>
-                  </div>
-                  <p class="ds">{m.desc}</p>
-                  {m.sections.length > 0 && (
-                    <details class="secfold">
-                      <summary>
-                        <svg class="chev" width="8" height="8" viewBox="0 0 10 10" aria-hidden="true">
-                          <path d="M3 1.5 7 5l-4 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
-                        </svg>
-                        Abschnitte zeigen
-                      </summary>
-                      <div class="chips">
-                        {m.sections.map((s) => (
-                          <a href={`${m.file}#${s.h}`}>{s.t}</a>
-                        ))}
-                      </div>
-                    </details>
-                  )}
-                </article>
-              ))}
-            </div>
-          </section>
+{!mod && (
+  <Base title={`${hub.name} | bib`} description={`${hub.name}: ${hub.desc}`} art="bereich" b={hub.id}>
+    <Band b={hub.id}><h1>{hub.name}</h1></Band>
+    <div class="breit"><div class="schmal">
+      <ul class="themen">
+        {hub.modules.map((m) => (
+          <li data-m={m.id}>
+            <button class="zeile tzeile" aria-expanded="false" aria-controls={`i-${m.id}`}><span><b>{m.name}</b><small>{m.kurz}</small></span><Ic n="ab" /></button>
+            <div class="innen" id={`i-${m.id}`}><ul>{m.sections.map((s) => <li><a href={`${m.file}#${s.h}`}>{s.t}</a></li>)}</ul></div>
+          </li>
         ))}
+      </ul>
+    </div></div>
+  </Base>
+)}
 
-        <div class="rowlabel" style="margin-top:40px">
-          <h2>Andere Hubs</h2>
-          <span class="ln"></span>
-        </div>
-        <div class="hubstrip">
-          {hubs.filter((h) => h.id !== hub.id).map((h) => (
-            <a class="hx" href={h.file} style={`--hcl:${h.accent.l};--hcd:${h.accent.d}`}>
-              <span aria-hidden="true">{h.icon}</span>
-              <span>{h.name}</span>
-              <span class="ct">{h.modules.length} Module</span>
-            </a>
-          ))}
-        </div>
-      </div>
-    )
-  }
-
-  {
-    /* =============================== MODUL-SEITE =============================== */
-    mod && (
-      <div class="work">
-        <header class="work-head">
-          <span class="badge" aria-hidden="true">{mod.icon}</span>
-          <h1>{mod.name}</h1>
-          <div class="sub">
-            <span>{mod.kind}</span>
-            <a href={hub.file}>{hub.icon} {hub.name}</a>
-            <span>{mod.sections.length} Abschnitte</span>
-            <span>Stand {fmtDate(mod.updated)}</span>
+{mod && (
+  <Base title={`${mod.name} | bib`} description={mod.desc} art="thema" b={hub.id} zurueck={{ href: `${hub.file}#${mod.id}`, name: hub.name }}>
+    <script is:inline type="application/json" id="seite" set:html={seite} />
+    <Band b={hub.id}>
+      <h1 id="titel">{mod.name}</h1>
+      <button class="wo" data-tu="abschnitte" aria-haspopup="dialog"><span id="wo">{mod.name}</span><Ic n="ab" /></button>
+    </Band>
+    <script is:inline set:html={weiche} />
+    <div class="breit artikel">
+      <aside class="rand">
+        <h2><a href={`${hub.file}#${mod.id}`}>{mod.name}</a></h2>
+        <nav class="seitenliste" id="seitenliste" aria-label="Seiten in diesem Thema">{mod.sections.map((s) => <a href={`#${s.h}`} data-h={s.h}>{s.t}</a>)}</nav>
+      </aside>
+      <article>
+        <div id="aufseite"></div>
+        <div id="blatt">
+          <div class={["mcontent", mod.style].filter(Boolean).join(" ")} data-pagefind-body data-pagefind-meta={`title:${mod.name}`}>
+            {mod.sections.map((s) => {
+              const C = secComp(mod.id, s.h);
+              /* Die ID sitzt auf der Überschrift, nicht auf <section>: nur
+                 Überschriften mit ID werden in Pagefind zu Sprungzielen.
+                 Zu sehen ist sie nur ohne JavaScript, sonst steht der Titel im Band. */
+              return (
+                <section class={["msec", s.style].filter(Boolean).join(" ")} data-sec={s.h} aria-label={s.t}>
+                  <h2 class="msec-t" id={s.h}>{s.t}</h2>
+                  <SectionBody sec={s.h}><C /></SectionBody>
+                </section>
+              );
+            })}
           </div>
-          <p class="desc">{mod.desc}</p>
-        </header>
-
-        <div class={["mcontent", mod.style].filter(Boolean).join(" ")} data-pagefind-body data-pagefind-meta={`title:${mod.name}`}>
-          {mod.sections.map((s, i) => {
-            const C = secComp(mod.id, s.h);
-            const prev = mod.sections[i - 1];
-            const next = mod.sections[i + 1];
-            /* Die ID sitzt auf der Überschrift, nicht auf <section>: nur
-               Überschriften mit ID werden in Pagefind zu Sprungzielen. */
-            return (
-              <section class={["msec", s.style].filter(Boolean).join(" ")} data-sec={s.h} aria-labelledby={s.h}>
-                <h2 class="msec-t" id={s.h}><span class="no" data-pagefind-ignore>{pad(i)} / {pad(mod.sections.length - 1)}</span>{s.t}</h2>
-                <SectionBody sec={s.h}><C /></SectionBody>
-                <nav class="pager" data-pagefind-ignore aria-label="Abschnitte blättern">
-                  {prev ? (
-                    <a class="prev" href={`#${prev.h}`}><span class="lb">← Vorheriger Abschnitt</span><span class="tt">{prev.t}</span></a>
-                  ) : (
-                    <span class="ghost"></span>
-                  )}
-                  {next ? (
-                    <a class="next" href={`#${next.h}`}><span class="lb">Nächster Abschnitt →</span><span class="tt">{next.t}</span></a>
-                  ) : (
-                    <span class="ghost"></span>
-                  )}
-                </nav>
-              </section>
-            );
-          })}
         </div>
-        <script is:inline type="application/json" id="mrouterCfg" set:html={routerCfg} />
-        <div class="sr-only" id="secLive" aria-live="polite"></div>
-        {pageScripts.map((src) => (
-          <script is:inline defer src={src} />
-        ))}
-
-        <div class="modfoot" data-pagefind-ignore>
-          <div class="hd">Weiter im Hub {hub.name}</div>
-          <div class="row">
-            <a class="up" href={hub.file}>
-              <span aria-hidden="true">{hub.icon}</span><span>Alle {hub.modules.length} Module im {hub.name}-Hub</span>
-            </a>
-            {hub.modules.filter((m) => m.id !== mod.id).map((m) => (
-              <a href={m.file}><span aria-hidden="true">{m.icon}</span><span>{m.name}</span></a>
-            ))}
-          </div>
-          {related.filter((m) => m.hub.id !== hub.id).length > 0 && (
-            <>
-              <div class="hd">Verwandt in anderen Hubs</div>
-              <div class="row">
-                {related.filter((m) => m.hub.id !== hub.id).map((m) => (
-                  <a href={m.file}>
-                    <span aria-hidden="true">{m.icon}</span><span>{m.name}</span>
-                    <span class="hx-tag">{m.hub.icon} {m.hub.name}</span>
-                  </a>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-
-      <script is:inline>
-        /* ---- Abschnitts-Router ----------------------------------------------
-           Ein Abschnitt sichtbar, per #hash adressiert. Die Abschnitts-Links
-           leben in der Rail (#secNav). Dazu: Alias-Hashes alter Anker,
-           Überschriften-Subnav mit Scrollspy unter dem aktiven Eintrag,
-           Brotkrumen-Update in der Topbar, Sprung öffnet Faltabschnitte
-           (window.__openSection).
-           Jeder Abschnittswechsel ist ein eigener Verlaufseintrag: Zurück
-           führt zum vorigen Abschnitt, Strg/⌘-Klick öffnet einen neuen Tab. */
-        (function () {
-          var nav = document.getElementById("secNav");
-          if (!nav) return;
-          var cfgEl = document.getElementById("mrouterCfg");
-          var ALIAS = {}, MOVED = {};
-          try {
-            var cfg = JSON.parse(cfgEl.textContent) || {};
-            ALIAS = cfg.alias || {};
-            MOVED = cfg.moved || {};
-          } catch (e) {}
-
-          var secs = Array.prototype.slice.call(document.querySelectorAll(".msec"));
-          var links = Array.prototype.slice.call(nav.querySelectorAll("a[data-h]"));
-          var KEYS = secs.map(function (s) { return s.dataset.sec; });
-          var crumb = document.getElementById("crumbSec");
-          var live = document.getElementById("secLive");
-          var tree = nav.closest(".tree");
-          var calm = matchMedia("(prefers-reduced-motion: reduce)");
-          var cur = null;
-
-          /* Kaputte %-Folgen im Hash dürfen den Router nicht umwerfen. */
-          function dec(s) {
-            try { return decodeURIComponent(s); } catch (e) { return s; }
-          }
-          function linkFor(h) {
-            return links.filter(function (a) { return a.dataset.h === h; })[0] || null;
-          }
-
-          /* Alte Adressen von Abschnitten, die heute in einem anderen Modul
-             stehen (`moved` in der Registry): dorthin weiterleiten, auch mit
-             Überschriften-Anker. */
-          function movedTo(h) {
-            if (!h || KEYS.indexOf(h) >= 0) return null;
-            if (Object.prototype.hasOwnProperty.call(MOVED, h)) return MOVED[h];
-            var i = h.indexOf("--");
-            if (i < 1 || KEYS.indexOf(h.slice(0, i)) >= 0) return null;
-            var to = Object.prototype.hasOwnProperty.call(MOVED, h.slice(0, i)) ? MOVED[h.slice(0, i)] : null;
-            return to ? to + h.slice(i) : null;
-          }
-
-          /* Ein Hash kann Abschnitt, Alias oder Überschriften-Anker sein. */
-          function resolve(raw) {
-            var h = ALIAS[raw] || raw;
-            if (KEYS.indexOf(h) >= 0) return { sec: h, head: null };
-            var i = h.indexOf("--");
-            if (i > 0 && ALIAS[h.slice(0, i)]) { h = ALIAS[h.slice(0, i)] + h.slice(i); i = h.indexOf("--"); }
-            if (i > 0 && KEYS.indexOf(h.slice(0, i)) >= 0) return { sec: h.slice(0, i), head: h };
-            var el = h && document.getElementById(h);
-            var host = el && el.closest && el.closest(".msec");
-            if (host) return { sec: host.dataset.sec, head: h };
-            return { sec: KEYS[0], head: null };
-          }
-
-          /* Gleiches Schema wie src/lib/anchors.mjs — die Überschriften haben
-             ihre IDs schon aus dem Build, das hier greift nur für Nachzügler. */
-          function slug(s) {
-            return s.toLowerCase().replace(/[^a-z0-9äöüß]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
-          }
-          /* h3/h4 in Karten & Co. sind Beschriftungen, keine Gliederung. */
-          var HDECO = ".card, .gb-col, .sym, .grid2 > div, .rule, .calc, .acc, .def-grid, .spec-card, .step, "
-            + ".tip, .warn, .stop, .kpi, .map a, .pstep, .srcs, .gitem, .fbox, figure, .grid > div, .grid3 > div, .pager";
-          function headings(sec) {
-            var hs = Array.prototype.slice.call(sec.querySelectorAll("h2:not(.msec-t),h3,h4")).filter(function (h) {
-              return !h.closest(HDECO);
-            });
-            if (hs.length < 2) return [];
-            hs.forEach(function (h, i) {
-              if (h.id) return;
-              var id = sec.dataset.sec + "--" + (slug(h.textContent) || "h" + i), base = id, k = 2;
-              while (document.getElementById(id)) id = base + "-" + k++;
-              h.id = id;
-            });
-            return hs;
-          }
-
-          /* Aktiven Eintrag in der Rail sichtbar halten — es scrollt nur die
-             Rail, nie die Seite. */
-          function reveal(el) {
-            if (!tree || !el) return;
-            var t = tree.getBoundingClientRect(), r = el.getBoundingClientRect();
-            if (r.top < t.top + 40 || r.bottom > t.bottom - 16) tree.scrollTop += r.top - t.top - t.height / 3;
-          }
-
-          /* Fokus auf ein Ziel setzen, ohne zu scrollen (Überschriften sind
-             von Haus aus nicht fokussierbar). */
-          function focusOn(el) {
-            if (!el) return;
-            if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
-            el.focus({ preventScroll: true });
-          }
-
-          /* Neuer Verlaufseintrag für einen Abschnitt. Vorher merkt sich der
-             alte Eintrag die Scrollposition — Zurück landet wieder dort. */
-          function push(hash) {
-            try { history.replaceState({ y: window.scrollY }, ""); } catch (e) {}
-            history.pushState(null, "", hash);
-          }
-
-          var spy = null, spyLock = 0;
-          function markSub(id) {
-            nav.querySelectorAll(".sub a").forEach(function (a) {
-              a.classList.toggle("on", a.dataset.hh === id);
-            });
-          }
-          function buildSub(h) {
-            nav.querySelectorAll(".sub").forEach(function (b) { b.remove(); });
-            if (spy) { spy.disconnect(); spy = null; }
-            var lk = linkFor(h);
-            var sec = secs[KEYS.indexOf(h)];
-            if (!lk || !sec) return;
-            var hs = headings(sec);
-            if (!hs.length) return;
-            var box = document.createElement("div");
-            box.className = "sub";
-            hs.forEach(function (hd) {
-              var a = document.createElement("a");
-              a.href = "#" + hd.id;
-              a.textContent = hd.textContent.trim();
-              a.dataset.hh = hd.id;
-              a.className = "lv" + hd.tagName.charAt(1);
-              box.appendChild(a);
-            });
-            lk.after(box);
-            spy = new IntersectionObserver(function (es) {
-              if (Date.now() < spyLock) return;
-              es.forEach(function (en) { if (en.isIntersecting) markSub(en.target.id); });
-            }, { rootMargin: "-30% 0px -60% 0px", threshold: 0 });
-            hs.forEach(function (hd) { spy.observe(hd); });
-          }
-
-          function jumpTo(id, instant) {
-            spyLock = Date.now() + 1000;
-            if (window.__openSection) window.__openSection(id);
-            var el = document.getElementById(id);
-            if (!el) return;
-            markSub(id);
-            el.scrollIntoView({ behavior: instant || calm.matches ? "auto" : "smooth", block: "start" });
-          }
-
-          function show(h, opts) {
-            opts = opts || {};
-            var prev = cur;
-            cur = h;
-            secs.forEach(function (s) { s.classList.toggle("on", s.dataset.sec === h); });
-            links.forEach(function (a) {
-              var on = a.dataset.h === h;
-              a.classList.toggle("on", on);
-              if (on) a.setAttribute("aria-current", "true");
-              else a.removeAttribute("aria-current");
-            });
-            if (opts.push && dec(location.hash.slice(1)) !== h) push("#" + h);
-            var lk = linkFor(h);
-            if (crumb && lk) {
-              crumb.innerHTML = "";
-              var sep = document.createElement("span");
-              sep.className = "sep";
-              sep.setAttribute("aria-hidden", "true");
-              sep.textContent = "/";
-              var sc = document.createElement("span");
-              sc.className = "sec";
-              sc.textContent = lk.textContent.trim();
-              crumb.appendChild(sep);
-              crumb.appendChild(sc);
-            }
-            buildSub(h);
-            if (opts.reveal !== false) reveal(lk);
-            /* Screenreader erfahren vom Wechsel, auch wenn der Fokus in der Rail bleibt. */
-            if (live && prev && prev !== h && lk) live.textContent = "Abschnitt: " + lk.textContent.trim();
-          }
-
-          function go(raw, y) {
-            var away = movedTo(dec(raw || ""));
-            if (away) { location.replace(away); return; }
-            var r = resolve(dec(raw || ""));
-            show(r.sec);
-            if (y != null) requestAnimationFrame(function () { window.scrollTo(0, y); });
-            else if (r.head) requestAnimationFrame(function () { jumpTo(r.head); });
-            else window.scrollTo({ top: 0 });
-          }
-
-          /* Zurück/Vor, Links ohne Router, Adresse von Hand geändert. */
-          window.addEventListener("hashchange", function () {
-            var st = history.state;
-            go(location.hash.slice(1), st && typeof st.y === "number" ? st.y : null);
-          });
-
-          /* Links im Inhalt, die in einen anderen Abschnitt derselben Seite
-             führen (Blätterleiste, Querverweise): Der angeklickte Link
-             verschwindet mit seinem Abschnitt — der Fokus rückt deshalb ans
-             Ziel, statt im Nichts zu landen. */
-          var content = document.querySelector(".mcontent");
-          if (content) content.addEventListener("click", function (e) {
-            var a = e.target.closest && e.target.closest("a[href]");
-            if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            if (a.origin !== location.origin || a.pathname !== location.pathname || a.hash.length < 2) return;
-            var r = resolve(dec(a.hash.slice(1)));
-            if (r.sec === cur) return; /* Sprung im selben Abschnitt: macht der Browser */
-            e.preventDefault();
-            push(a.hash);
-            go(a.hash.slice(1));
-            focusOn(document.getElementById(r.head || r.sec));
-          });
-
-          var away = movedTo(dec(location.hash.slice(1)));
-          if (away) { location.replace(away); return; }
-          var first = resolve(dec(location.hash.slice(1)));
-          show(first.sec);
-          /* Browser-Ankersprung beim Laden korrigieren; Ziel ggf. anfahren,
-             sobald das Modul-Skript Folds und Tabellen aufgebaut hat. Der
-             native Sprung kann nach unserem rAF feuern — deshalb zusätzlich
-             nach load noch einmal geraderücken. Aber nie gegen den Leser:
-             Hat er schon selbst gescrollt, oder stellt der Browser nach
-             Neuladen/Zurück die alte Position wieder her, bleibt sie. */
-          var touched = false;
-          ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) {
-            window.addEventListener(t, function () { touched = true; }, { once: true, passive: true, capture: true });
-          });
-          var navEntry = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
-          var restored = !!navEntry && (navEntry.type === "back_forward" || navEntry.type === "reload");
-          function settle() {
-            if (touched || restored) return;
-            if (first.head) jumpTo(first.head, true);
-            else window.scrollTo(0, 0);
-          }
-          requestAnimationFrame(settle);
-          window.addEventListener("load", function () { requestAnimationFrame(settle); });
-
-          nav.addEventListener("click", function (e) {
-            var a = e.target.closest("a");
-            /* Strg/⌘/Umschalt/Mitte: der Browser öffnet Tab oder Fenster. */
-            if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            if (a.dataset.hh) {
-              /* Subnav: innerhalb des Abschnitts springen */
-              e.preventDefault();
-              history.replaceState(null, "", "#" + a.dataset.hh);
-              jumpTo(a.dataset.hh);
-            } else if (a.dataset.h) {
-              e.preventDefault();
-              show(a.dataset.h, { push: true, reveal: false });
-              window.scrollTo({ top: 0 });
-            }
-          });
-        })();
-      </script>
-    )
-  }
-</Base>
+        <section class="auch" id="auch"></section>
+      </article>
+    </div>
+    <script>
+      import "../scripts/seite.js";
+    </script>
+    {pageScripts.map((src) => <script is:inline defer src={src} />)}
+  </Base>
+)}
