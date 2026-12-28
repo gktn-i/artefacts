@@ -1,0 +1,41 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort } from "../../lib/schaltzeichen.mjs";
+---
+<div class="kurz"><b>Bis 30 V reichen 0,1 mm, dort bestimmt der Fertiger den Abstand. Bei 230 V brauchst du zwischen Netz und Kleinspannung typisch 6 bis 8 mm.</b> Für Netzspannung gelten eigene Normen, die Tabelle hier reicht dafür nicht.</div>
+
+<h2>Abstand nach Spannung</h2>
+<Tab min={420} kopf={["Spannung", "Ohne Beschichtung (B2)", "Mit fester Beschichtung (B4)"]} zeilen={[
+  ["bis 30 V", "0,1 mm", "0,05 mm"],
+  ["bis 100 V", "0,6 mm", "0,13 mm"],
+  ["bis 150 V", "0,6 mm", "0,4 mm"],
+  ["bis 300 V", "1,25 mm", "0,4 mm"],
+  ["bis 500 V", "2,5 mm", "0,8 mm"],
+]} />
+<ul>
+<li>Es zählt die <b>Spitzenspannung</b>. Gleichgerichtete 230 V sind 325 V, also gilt die letzte Zeile.</li>
+<li>Ob normaler Lötstopplack als feste Beschichtung zählt, ist umstritten. Im Zweifel B2 nehmen.</li>
+<li>Innenlagen dürfen enger sein (B1 in der Norm).</li>
+</ul>
+
+<h2>Netzspannung: Luft und Oberfläche zählen getrennt</h2>
+<Schaltung breite={360} hoehe={230} titel="Schnitt durch zwei Platinen: Ohne Schlitz läuft der Kriechweg gerade über die Oberfläche. Mit gefrästem Schlitz muss er außen herum, die Luftstrecke bleibt gerade" teile={[
+  flaeche("gr", 20, 60, 320, 24), flaeche("erf", 20, 50, 70, 10), flaeche("erf", 270, 50, 70, 10), linie("hel", "M90 58h180"), wort(55, 40, "230 V", "m"), wort(305, 40, "5 V", "m"), wort(180, 48, "Luft = Oberfläche", "m"),
+  flaeche("gr", 20, 160, 130, 34), flaeche("gr", 210, 160, 130, 34), flaeche("erf", 20, 150, 70, 10), flaeche("erf", 270, 150, 70, 10), linie("wal", "M90 145H270"), linie("hel", "M90 158h62v38h56v-38h62"),
+  wort(55, 140, "230 V", "m"), wort(305, 140, "5 V", "m"), wort(180, 136, "Luftstrecke", "m"), wort(180, 218, "Kriechstrecke, länger", "m"), wort(180, 184, "Schlitz", "m", "l"),
+]}>Schmutz und Feuchte leiten auf der Oberfläche. Ein gefräster Schlitz macht den Kriechweg länger, etwa unter Optokoppler und Trafo.</Schaltung>
+<ul>
+<li><b>Luftstrecke:</b> kürzester Weg durch die Luft. Hängt von möglichen Überspannungen ab.</li>
+<li><b>Kriechstrecke:</b> kürzester Weg auf der Oberfläche. Hängt von Spannung, Schmutz und Material ab.</li>
+<li><b>Verstärkte Isolierung</b> trennt Netz und berührbare Teile. Üblich sind dort 6 bis 8 mm. Den genauen Wert gibt die Norm für dein Gerät vor.</li>
+<li><b>Bauteile zählen mit:</b> Optokoppler, Trafo und Y-Kondensator brauchen selbst genug Abstand zwischen den Beinen und eine Zulassung.</li>
+</ul>
+<div class="stop"><b>Netzspannung auf der eigenen Platine ist lebensgefährlich.</b> Nimm ein fertiges, geprüftes Netzteil. Geht es nicht anders, muss jemand mit Fachkenntnis Entwurf und Gerät prüfen.</div>
+
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>IPC-2221B, Tabelle 6-1 (Abstände allgemein)</li>
+<li>EN IEC 62368-1 (Audio, Video, IT) und EN 61010-1 (Messgeräte): Luft- und Kriechstrecken bei Netzspannung</li>
+</ul></div>

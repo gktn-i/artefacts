@@ -58,3 +58,14 @@ export const opv = (x, y, plusOben = false) => p(`M${x} ${y - 15}h12M${x} ${y + 
   text(x + 21, y - 10, plusOben ? "+" : "−", "m") + text(x + 21, y + 20, plusOben ? "−" : "+", "m");
 export const kasten = (x, y, b, h, t, zweite) => `<rect class="accs" x="${x}" y="${y}" width="${b}" height="${h}" rx="6"/>` +
   (zweite ? text(x + b / 2, y + h / 2 - 3, t, "m") + text(x + b / 2, y + h / 2 + 14, zweite, "m", true) : text(x + b / 2, y + h / 2 + 5, t, "m"));
+
+/* ---- Zeichnungen: Flächen, Linien und Wörter mit beliebiger Klasse (Kupfer, Kabelfarben, Zonen) ---- */
+export const linie = (klasse, d) => p(d, klasse);
+export const flaeche = (klasse, x, y, b, h, rx = 0) => `<rect class="${klasse}" x="${x}" y="${y}" width="${b}" height="${h}" rx="${rx}"/>`;
+export const punkt = (klasse, x, y, r) => `<circle class="${klasse}" cx="${x}" cy="${y}" r="${r}"/>`;
+export const wort = (x, y, t, anker = "l", klasse = "") =>
+  `<text x="${x}" y="${y}" class="${klasse}" style="font-family:var(--sans);font-size:14px;text-anchor:${{ l: "start", m: "middle", e: "end" }[anker]}">${t}</text>`;
+/* Pfeilspitze, Spitze liegt bei (x, y) */
+export const spitze = (x, y, dir = "r", klasse = "accf") => lage(x, y, dir, p("M0 0l-9-5v10z", klasse));
+/* Maßlinie waagerecht von x1 bis x2 mit Text darunter */
+export const mass = (x1, x2, y, t) => p(`M${x1} ${y - 5}v10M${x2} ${y - 5}v10M${x1} ${y}H${x2}`, "wt") + text((x1 + x2) / 2, y + 19, t, "m", true);

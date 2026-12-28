@@ -129,4 +129,57 @@ export const RECHNER = {
     const strom = ma > 10 ? " Durch den Teiler fließt viel Strom, nimm zehnmal größere Widerstände." : "";
     return { out: `${de(ab, 2)} V am Abgriff, ${de(ma, 2)} mA fließen dauernd`, hint: pin + strom };
   },
+
+  /* ---- Leiterplatte ---- */
+  /* IPC-2221: I = k · ΔT^0,44 · A^0,725 mit A in Quadrat-Mil, k = 0,048 außen, 0,024 innen */
+  leiterbahn({ i, dt, cu, lage }) {
+    const um = 35 * cu, k = lage === 2 ? 0.024 : 0.048;
+    const mil2 = Math.pow(i / (k * Math.pow(dt, 0.44)), 1 / 0.725);
+    const b = (mil2 * 0.00064516) / (um / 1000);
+    const mv = ((i * 0.0175 * 0.1) / (b * (um / 1000))) * 1000;
+    const rat = b < 0.15 ? "Dünner als 0,15 mm lohnt nicht. Nimm 0,2 bis 0,25 mm, das kann jeder Fertiger."
+      : b > 5 ? "Zu breit für eine Bahn. Nimm eine Kupferfläche, dickeres Kupfer oder mehrere Lagen."
+      : "Hast du Platz, nimm das Doppelte.";
+    return {
+      out: `Mindestens ${de(b, 2)} mm breit`,
+      hint: `${rat} Auf 100 mm Länge gehen in dieser Breite ${de(mv)} mV verloren.`,
+      set: [["bahn", "width", Math.max(2, Math.min(340, b * 20)).toFixed(0)], ["bahn", "height", (6 * cu).toFixed(0)], ["bahn", "y", (60 - 6 * cu).toFixed(0)]],
+    };
+  },
+
+  /* Microstrip nach Hammerstad, Kupferdicke vernachlässigt, εr = 4,4 */
+  impedanz({ w, h }) {
+    const er = 4.4, u = w / h;
+    const e = (er + 1) / 2 + ((er - 1) / 2) / Math.sqrt(1 + 12 / u);
+    const z = u <= 1 ? (60 / Math.sqrt(e)) * Math.log(8 / u + u / 4)
+      : (120 * Math.PI) / (Math.sqrt(e) * (u + 1.393 + 0.667 * Math.log(u + 1.444)));
+    const lage = z >= 45 && z <= 55 ? "Passt für 50 Ω." : z < 45 ? "Zu niedrig für 50 Ω: Bahn schmaler oder Masse weiter weg." : "Zu hoch für 50 Ω: Bahn breiter oder Masse näher.";
+    return {
+      out: `Etwa ${de(z)} Ω`,
+      hint: `${lage} Überschlag für FR4 mit εr 4,4, auf etwa 5 % genau.`,
+      set: [
+        ["w", "width", (w * 40).toFixed(0)], ["w", "x", (180 - w * 20).toFixed(0)],
+        ["h", "height", (h * 40).toFixed(0)], ["masse", "transform", `translate(0 ${(h * 40).toFixed(0)})`],
+      ],
+    };
+  },
+
+  /* ---- Strom im Haus: was ein Stromkreis mit B16 trägt ---- */
+  steckdosen({ a, b, c }) {
+    const w = a + b + c, i = w / 230;
+    const hint = i <= 13 ? "Passt, auch auf Dauer."
+      : i <= 16 ? "Geht, aber nicht stundenlang. Stecker und Steckdose werden warm."
+      : i <= 18.1 ? "Zu viel. Die Sicherung hält das trotzdem lange aus, Kabel und Klemmen werden warm. Ein Gerät ausschalten."
+      : i <= 23.2 ? "Zu viel. Die Sicherung kann erst nach einer Stunde auslösen. Ein Gerät ausschalten."
+      : "Viel zu viel. Die Sicherung löst aus, je nach Strom nach Sekunden bis zu einer Stunde.";
+    const x = (v) => (v * 340) / 7000;
+    return {
+      out: `${de(w)} W sind ${de(i, 1)} A von 16 A`,
+      hint,
+      set: [
+        ["a", "width", x(a).toFixed(0)], ["b", "x", (10 + x(a)).toFixed(0)], ["b", "width", x(b).toFixed(0)],
+        ["c", "x", (10 + x(a + b)).toFixed(0)], ["c", "width", x(c).toFixed(0)],
+      ],
+    };
+  },
 };
