@@ -5,28 +5,28 @@ import Balken from "../../components/Balken.astro";
 /* Newtonsches Abkühlen: Kaffee 90 °C, Raum 20 °C. Keramik offen, mit Deckel, Thermobecher. */
 const kurve = (tau: number) => Array.from({ length: 13 }, (_, i) => `${i ? "L" : "M"}${44 + i * 27} ${(180 - (20 + 70 * Math.exp((-i * 10) / tau)) * 1.7).toFixed(1)}`).join("");
 ---
-<p class="lede">Wärme fließt immer von warm nach kalt und kennt dafür nur drei Wege. Dämmen heißt, alle drei zu bremsen.</p>
-<div class="kurz"><b>Kälte gibt es nicht als Stoff.</b> Es zieht keine Kälte herein, es geht Wärme hinaus. Metall fühlt sich kalt an, weil es deiner Hand schnell Wärme abnimmt, nicht weil es kälter ist.</div>
+<div class="kurz"><b>Warm halten heißt: Leitung, Strömung und Strahlung bremsen.</b> Am besten geht das mit stehender Luft. Kälte zieht nie herein, es geht immer Wärme hinaus.</div>
 <div class="bilder">
 <figure><svg class="dg k" viewBox="0 0 220 140" role="img" aria-label="Wärmeleitung: Löffel in heißer Tasse, Wärme wandert durch das Metall"><path class="he" d="M40 70h90v54H40z"/><path class="w" d="M36 56v70h98V56M134 74c26-4 26 36 0 32"/><path class="w" style="stroke-width:7" d="M80 112L156 14"/><path class="hel fluss" d="M80 112L156 14"/></svg><figcaption><b>Leitung</b>Von Teilchen zu Teilchen. Metall leitet gut, Holz schlecht, stehende Luft fast gar nicht.</figcaption></figure>
 <figure><svg class="dg k" viewBox="0 0 220 140" role="img" aria-label="Konvektion: Warme Luft steigt über der Heizung auf, kühlt ab und sinkt wieder"><path class="w" d="M10 10h200v120H10z"/><path class="hef" d="M20 84h18v40H20z"/><path class="hel fluss" d="M30 78V34q0-10 10-10h60"/><path class="wal fluss" d="M100 24h80q12 0 12 12v68q0 12-12 12H44"/></svg><figcaption><b>Strömung</b>Warme Luft ist leichter und steigt. Wer die Heizung mit Sofa oder Vorhang zustellt, stoppt diesen Kreislauf.</figcaption></figure>
 <figure><svg class="dg k" viewBox="0 0 220 140" role="img" aria-label="Strahlung: Sonne erwärmt eine Fläche ohne Berührung"><circle class="so puls" cx="44" cy="44" r="24"/><path class="hel fluss" d="M78 58l70 34M72 72l58 46M82 42l86 22"/><path class="w" style="stroke-width:6" d="M186 40l-46 90"/></svg><figcaption><b>Strahlung</b>Braucht keine Luft. Darum wärmt Lagerfeuer nur vorn, und eine Rettungsdecke wirft Wärme zurück.</figcaption></figure>
 </div>
-<h2>Kaffee abkühlen lassen</h2>
+<h2>Wie schnell Kaffee abkühlt</h2>
 <figure>
 <svg class="dg k" viewBox="0 0 400 220" role="img" aria-label="Temperatur von Kaffee über zwei Stunden. Offene Tasse nach 60 Minuten etwa 35 Grad, mit Deckel etwa 48 Grad, im Thermobecher etwa 78 Grad.">
   <path class="gd" d="M44 146h324M44 112h324M44 78h324M44 44h324"/><path class="w" d="M44 20v160h324"/>
   <text class="l en" x="38" y="150">20 °C</text><text class="l en" x="38" y="82">60</text><text class="l en" x="38" y="48">80</text><text class="l en" x="38" y="116">40</text>
   <path class="wal" d={kurve(40)}/><path class="sol" d={kurve(65)}/><path class="hel" d={kurve(340)}/>
-  <text x="262" y="48">Thermobecher</text><text x="244" y="104">mit Deckel</text><text x="92" y="136">offene Tasse</text>
+  <text x="262" y="38">Thermobecher</text><text x="244" y="104">mit Deckel</text><text x="92" y="136">offene Tasse</text>
   <text class="l mi" x="206" y="198">1 Stunde</text><text class="l en" x="368" y="198">2 Stunden</text>
 </svg>
 <figcaption>Je größer der Unterschied zum Raum, desto schneller geht Wärme verloren. Gerechnet mit typischen Werten. Milch gleich hineinzugeben hält den Kaffee deshalb etwas länger warm.</figcaption>
 </figure>
-<Balken titel="Wie gut leitet es Wärme? (W pro Meter und Grad)" log werte={[
+<h2>Was Wärme leitet und was dämmt</h2>
+<Balken titel="Wärmeleitung in W pro Meter und Grad" log werte={[
   { n: "Kupfer", v: 400, t: "400", f: "warm" }, { n: "Aluminium", v: 220, t: "220", f: "warm" }, { n: "Edelstahl", v: 15, t: "15", f: "warm" }, { n: "Glas", v: 1, t: "1", f: "warm" }, { n: "Wasser", v: 0.6, t: "0,6", f: "warm" }, { n: "Holz", v: 0.13, t: "0,13", f: "warm" }, { n: "Schaumstoff, Wolle", v: 0.035, t: "0,035", f: "warm" }, { n: "Stehende Luft", v: 0.026, t: "0,026", f: "warm" },
 ]} hinweis="Dämmstoffe wirken, weil sie Luft festhalten. Nass verlieren sie das, denn Wasser leitet über 20-mal besser." />
-<h2>Praktisch genutzt</h2>
+<h2>Lüften, beschlagene Fenster, kalte Getränke</h2>
 <Tab min={480} kopf={["Situation", "Was hilft", "Warum"]} zeilen={[
   ["Wohnung lüften im Winter", "5 Minuten Durchzug statt Kippfenster", "Die Luft wechselt, die Wände bleiben warm"],
   ["Beschlagene Fenster", "Lüften, nicht heizen allein", "Warme Luft trägt mehr Wasser und gibt es am kalten Glas ab"],

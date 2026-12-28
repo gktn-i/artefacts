@@ -141,6 +141,8 @@ ist aufgelöst).
   und laufen beim Build und im Browser, das Startergebnis steht also auch ohne JavaScript da.
   Ein SVG im Slot reagiert über `data-r` auf die Regler. Farben und Bewegung der
   Schaubilder liegen in `src/content/_wissen.css` und achten auf `prefers-reduced-motion`.
+  Dazu `Wahl.astro` (wenn, dann, warum) für Entscheidungen und `Werte.astro` für zwei bis
+  sechs große Zahlen. `_gross.css` setzt Schrift in Zeichnungen auf 14 und Regler auf 44 px.
 - **Eignungstabellen für Vergleiche:** `src/components/Profiles.astro` rendert
   eine Tabelle mit einer Zeile je Kandidat: Punkte je Kriterium (1–5, höher =
   besser, Spalten sortierbar) und die drei Spalten *Stark / Schwach / Nimm es

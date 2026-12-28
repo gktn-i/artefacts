@@ -1,0 +1,20 @@
+---
+/* Zwei bis sechs Zahlen, die man sich merken oder ablesen will.
+   werte: { n: was, v: Wert mit Einheit, h?: kurzer Hinweis } */
+interface Wert { n: string; v: string; h?: string; }
+interface Props { werte: Wert[]; }
+const { werte } = Astro.props;
+---
+<dl class="werte">
+  {werte.map((w) => (
+    <div><dt>{w.n}</dt><dd><b>{w.v}</b>{w.h && <span>{w.h}</span>}</dd></div>
+  ))}
+</dl>
+<style is:global>
+  .werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:18px 24px;margin:0 0 24px}
+  .werte dt{color:var(--muted)}
+  .werte dd{margin:0}
+  .werte dd b{display:block;font-size:1.5em;line-height:1.2;color:var(--text);font-variant-numeric:tabular-nums}
+  .werte dd span{color:var(--muted)}
+  @media(max-width:480px){.werte{grid-template-columns:1fr 1fr}}
+</style>
