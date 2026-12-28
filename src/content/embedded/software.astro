@@ -1,75 +1,79 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+const f = "font-size:14px";
+/* Beispiel: 16 Commits, der Fehler steckt ab Nummer 11 drin. Test 1 bis 4 halbieren den Bereich */
+const test = { 7: 1, 11: 2, 9: 3, 10: 4 };
 ---
+<div class="kurz"><b>Diese vier Dinge braucht auch ein Bastelprojekt:</b> Git, ein Befehl, der alles baut, Compiler-Warnungen und eine Versionsnummer in der Firmware.</div>
 
-<div class="kurz"><b>Die Werkzeuge entscheiden über Tempo und Nerven.</b> Versionsverwaltung, ein reproduzierbarer Build, automatische Tests und statische Analyse kosten am Anfang einen Tag und sparen über die Projektlaufzeit Wochen — im Bastelprojekt genauso wie im Produkt.</div>
+<h2>Git: die nötigen Befehle</h2>
+<ul>
+<li><b>Anfangen:</b> <code>git init</code> oder <code>git clone</code></li>
+<li><b>Was ist geändert?</b> <code>git status</code>, <code>git diff</code>. Vor jedem Commit ansehen.</li>
+<li><b>Stückweise auswählen:</b> <code>git add -p</code></li>
+<li><b>Stand festhalten:</b> <code>git commit -m "…"</code> nach jeder fertigen Teilaufgabe.</li>
+<li><b>Was war bisher?</b> <code>git log --oneline</code></li>
+<li><b>Etwas ausprobieren:</b> <code>git switch -c name</code> legt einen eigenen Zweig an.</li>
+<li><b>Halbfertiges kurz weglegen:</b> <code>git stash</code>, zurück mit <code>git stash pop</code></li>
+<li><b>Stand markieren:</b> <code>git tag -a v1.0</code> bei jeder ausgelieferten Firmware und jeder bestellten Platine.</li>
+</ul>
+<h3>„Früher ging das doch“: git bisect</h3>
+<figure>
+<svg class="dg k" viewBox="0 0 380 108" role="img" aria-label="16 Commits in einer Reihe. Mit vier Tests findet git bisect den ersten fehlerhaften Commit">
+<path class="gd" d="M22 58h338" />
+{Array.from({ length: 16 }, (_, i) => <circle class={i >= 11 ? "hef" : "grf"} cx={22 + i * 22.4} cy="58" r="8" />)}
+{Object.entries(test).map(([i, n]) => <g><path class="w" d={`M${22 + i * 22.4} 34v10`} /><text class="mi" x={22 + i * 22.4} y="29" style={f + ";font-weight:650"}>{n}</text></g>)}
+<text class="en" x="160" y="29" style={f}>Test</text>
+<text x="10" y="100" style={f}>lief noch</text><path class="w" d="M268.400 72v12" /><text class="mi" x="268" y="100" style={f}>erster Fehler</text>
+<text class="en" x="372" y="100" style={f}>heute</text>
+</svg>
+<figcaption>Jeder Test halbiert den Bereich. Vier Tests reichen für 16 Commits, zehn für 1000.</figcaption>
+</figure>
+<p><code>git bisect start</code>, <code>git bisect bad</code>, <code>git bisect good v1.0</code>. Danach jeden vorgeschlagenen Stand testen und <code>good</code> oder <code>bad</code> melden. Am Ende <code>git bisect reset</code>.</p>
+<p><b>Hardware gehört mit hinein:</b> KiCad-Dateien, Stückliste, Datenblätter. Für große STEP-Dateien und Bilder gibt es Git LFS.</p>
 
-<h2>Git — das Minimum, das man wirklich braucht</h2>
-<div class="flist">
-  <div class="frow hd"><span>Befehl</span><span>Was er tut</span><span>Wann</span></div>
-  <div class="frow"><span class="fn">git init / clone</span><span class="fe">Repository anlegen oder holen</span><span class="fx">Einmal am Anfang</span></div>
-  <div class="frow"><span class="fn">git status</span><span class="fe">Was ist geändert, was vorgemerkt</span><span class="fx">Ständig</span></div>
-  <div class="frow"><span class="fn">git add -p</span><span class="fe">Änderungen häppchenweise vormerken</span><span class="fx">Für saubere, kleine Commits</span></div>
-  <div class="frow"><span class="fn">git commit -m</span><span class="fe">Stand festschreiben</span><span class="fx">Nach jeder abgeschlossenen Teilaufgabe</span></div>
-  <div class="frow"><span class="fn">git diff · git log --oneline</span><span class="fe">Was hat sich geändert, was ist passiert</span><span class="fx">Vor jedem Commit, bei jeder Fehlersuche</span></div>
-  <div class="frow"><span class="fn">git switch -c name</span><span class="fe">Zweig für ein Experiment</span><span class="fx">Wann immer der Ausgang offen ist</span></div>
-  <div class="frow"><span class="fn">git stash</span><span class="fe">Halbfertiges kurz weglegen</span><span class="fx">Wenn dringend etwas dazwischenkommt</span></div>
-  <div class="frow"><span class="fn">git bisect</span><span class="fe">Fehlerhaften Commit binär eingrenzen</span><span class="fx">„Früher lief das doch“ — findet die Ursache in wenigen Schritten</span></div>
-  <div class="frow"><span class="fn">git tag -a v1.0</span><span class="fe">Stand markieren</span><span class="fx">Bei jeder ausgelieferten Firmware und jeder gefertigten Platine</span></div>
-</div>
-<div class="tip"><b>Für Hardwareprojekte:</b> KiCad-Dateien, Stücklisten, Datenblätter und Gehäusemodelle gehören mit ins Repository. KiCad speichert Text und lässt sich diffen; für große Binärdateien (STEP, Bilder) gibt es Git LFS. Ein Tag je gefertigter Platine klärt später zweifelsfrei, welche Version im Gerät steckt (<a href="leiterplatte-kicad.html#fertigung">Leiterplatte &amp; KiCad → Fertigung</a>).</div>
+<h2>Bauen, auch noch in fünf Jahren</h2>
+<Wahl zeilen={[
+  { wenn: "Arduino oder ESP32, bequem", dann: "PlatformIO", warum: "Holt Compiler und Bibliotheken selbst, Versionen stehen in einer Datei" },
+  { wenn: "ESP-IDF, Pico SDK, STM32", dann: "CMake", warum: "Der übliche Standard für C und C++" },
+  { wenn: "Zephyr", dann: "<code>west</code>", warum: "Verwaltet Quellen und Build zusammen" },
+  { wenn: "Kleine Skripte, alte Beispiele", dann: "Make" },
+]} />
+<p>Schreib die Version von Compiler, SDK und Bibliotheken fest. Ein <code>build.sh</code>, das von null bis zur fertigen Datei durchläuft, ist die beste Anleitung. Für Produkte alles in einen Container packen.</p>
 
-<h2>Build-Systeme und Reproduzierbarkeit</h2>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th data-s="text">System</th><th>Charakter</th><th>Typisch für</th></tr></thead>
-<tbody>
-<tr><td><b>Make</b></td><td>Alt, überall vorhanden, eigenwillige Syntax</td><td>Kleine Projekte, Skripte, Hersteller-Beispiele</td></tr>
-<tr><td><b>CMake</b></td><td>Generator für andere Build-Systeme; faktisch Standard in C und C++</td><td>ESP-IDF, Zephyr, STM32Cube-Projekte, alles Plattformübergreifende</td></tr>
-<tr><td><b>PlatformIO</b></td><td>Setzt auf SCons auf, verwaltet Toolchains und Bibliotheken automatisch</td><td>Der bequemste Einstieg für Arduino- und ESP-Projekte mit ordentlicher Struktur</td></tr>
-<tr><td><b>West (Zephyr)</b></td><td>Verwaltet Repositories, Konfiguration und Build in einem</td><td>Zephyr-basierte Projekte</td></tr>
-<tr><td><b>Bazel / Meson</b></td><td>Sehr reproduzierbar bzw. sehr schnell</td><td>Große Codebasen; im Embedded-Bereich noch selten</td></tr>
-</tbody>
-</table></div>
-<p class="note"><b>Reproduzierbarkeit ist wichtiger als Eleganz.</b> Ein Build, der auf einem anderen Rechner oder in einem Jahr nicht mehr läuft, ist wertlos — genau dann, wenn man Firmware nachbauen muss. Toolchain-Version festschreiben, Abhängigkeiten fixieren, im Zweifel alles in einen Container packen. Ein Skript <code>build.sh</code>, das von null bis zur Binärdatei durchläuft, ist die einfachste Form der Dokumentation. Welche Toolchain zu welchem Controller gehört, steht in <a href="#toolchain">Embedded &amp; Firmware → Toolchain</a>.</p>
+<h2>Testen</h2>
+<ul>
+<li><b>Auf dem PC:</b> alles ohne Hardware, also Protokolle, Zustände, Umrechnungen, Regler. Mit Unity, CppUTest oder Ceedling, dauert Sekunden.</li>
+<li><b>Auf dem Board:</b> alles mit Zeitverhalten und Anschlüssen. Schon ein Selbsttest beim Start hilft.</li>
+<li><b>Mit Zufallsdaten (Fuzzing):</b> für alles, was Daten von außen annimmt. <code>libFuzzer</code> und AFL++ finden Pufferüberläufe oft in Minuten.</li>
+</ul>
 
-<h2>Testen von eingebetteter Software</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Modultests auf dem PC</div><div class="cd">Alles ohne Hardwarebezug — Zustandsautomaten, Protokollparser, Regleralgorithmen, Umrechnungen — lässt sich am Rechner testen: Unity, CppUTest oder Ceedling. Ausführung in Sekunden statt Minuten.</div></div>
-  <div class="card"><div class="ct">Hardware abstrahieren</div><div class="cd">Registerzugriffe hinter eine dünne Schicht legen, dann ist der Rest ohne Board testbar. Das ist der eigentliche Grund für diese Trennung — nicht die Portabilität.</div></div>
-  <div class="card"><div class="ct">Tests auf der Zielhardware</div><div class="cd">Für alles, was Timing, Peripherie oder Analogverhalten berührt. Ein Board am Bauserver mit automatischem Flashen ist der Goldstandard; auch ein manuell gestarteter Selbsttest hilft.</div></div>
-  <div class="card"><div class="ct">Fuzzing</div><div class="cd">Zufällige und bösartige Eingaben auf Protokollparser werfen. <code>libFuzzer</code> oder AFL++ finden in Minuten Pufferüberläufe, die manuelle Tests nie erwischen — Pflicht für alles, was Daten von außen annimmt (<a href="homeserver-101.html#krypto">Security</a>).</div></div>
-</div>
+<h2>Fehler finden, ohne zu starten</h2>
+<ul>
+<li><b><code>-Wall -Wextra</code></b> findet die meisten typischen Fehler. Mit <code>-Werror</code> bricht der Build bei jeder Warnung ab.</li>
+<li><b><code>-fanalyzer</code></b> findet Nullzeiger und Speicherlecks. In GCC ab Version 10 eingebaut, am besten für C.</li>
+<li><b>cppcheck</b> findet klassische C-Fehler. Frei, schnell, wenig Fehlalarm.</li>
+<li><b>clang-tidy</b> findet Fehlermuster und schlechten Stil, auch gleich im Editor.</li>
+<li><b><code>-fsanitize=address,undefined</code></b> findet Speicherfehler, während das Programm läuft. Nur bei Tests auf dem PC.</li>
+<li><b>MISRA C und CERT C</b> sind Regelwerke, keine Programme. Üblich in Auto und Medizin.</li>
+</ul>
 
-<h2>Statische Analyse und Compiler-Schalter</h2>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th data-s="text">Werkzeug</th><th>Findet</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>-Wall -Wextra -Werror</b></td><td>Die meisten typischen Fehler</td><td>Kostet nichts; <code>-Werror</code> zwingt dazu, Warnungen wirklich zu beheben</td></tr>
-<tr><td><b>-fanalyzer (GCC)</b></td><td>Nullzeiger, doppelte Freigabe, Lecks</td><td>Seit GCC 10 eingebaut, ohne Zusatzwerkzeug</td></tr>
-<tr><td><b>clang-tidy</b></td><td>Stil, Fehlermuster, moderne Alternativen</td><td>Gut in Editoren integrierbar</td></tr>
-<tr><td><b>cppcheck</b></td><td>Klassische C-Fehler</td><td>Schnell, wenige Fehlalarme, kostenlos</td></tr>
-<tr><td><b>-fsanitize=address,undefined</b></td><td>Speicherfehler und undefiniertes Verhalten <b>zur Laufzeit</b></td><td>Nur in PC-Tests, nicht auf dem Zielsystem — dort aber extrem wirksam</td></tr>
-<tr><td><b>MISRA C / CERT C</b></td><td>Regelwerke für sicherheitskritischen Code</td><td>Pflicht in Automotive und Medizintechnik; einzelne Regeln lohnen überall</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Warnungen sind keine Meinung.</b> Die häufigsten realen Firmware-Fehler — fehlendes <code>volatile</code>, vorzeichenbehaftete Vergleiche, implizite Verkürzung, nicht initialisierte Variablen — meldet der Compiler bereits, wenn man ihn lässt. Wer eine Warnung nicht versteht, hat einen Fehler gefunden, keinen Fehlalarm.</div>
-
-<h2>Was in jedes Projekt gehört</h2>
-<div class="steps">
-  <div class="step"><h4>README mit dem Wesentlichen</h4>Was ist das, wie baut man es, wie flasht man es, welche Hardware wird gebraucht. Der spätere Leser ist meistens man selbst in zwei Jahren.</div>
-  <div class="step"><h4>Versionsnummer in der Firmware</h4>Aus dem Git-Stand erzeugt und zur Laufzeit abfragbar. Ohne das lässt sich nie sicher sagen, welcher Code läuft.</div>
-  <div class="step"><h4>Ein Ordner für Dokumentation</h4>Datenblätter, Pinbelegung, Schaltplan als PDF, Notizen zu Entscheidungen. Minimaler Aufwand, später riesiger Nutzen.</div>
-  <div class="step"><h4>Diagnoseausgabe von Anfang an</h4>Eine serielle Konsole mit Statuszeilen und Log-Stufen kostet 20 Zeilen Code und ist beim ersten Problem Gold wert — Vorgehen bei der Fehlersuche in <a href="messen-fehlersuche.html#fehlersuche">Fehlersuche</a>.</div>
-  <div class="step"><h4>Sicherungskopien außerhalb des Rechners</h4>Ein Repository auf einer zweiten Maschine oder einem Dienst. Eine defekte SSD ist die banalste Art, ein halbes Jahr Arbeit zu verlieren.</div>
-</div>
+<h2>Gehört in jedes Projekt</h2>
+<ul>
+<li><b>README:</b> Was ist das, wie baut man es, wie kommt es auf den Chip, welche Hardware.</li>
+<li><b>Version in der Firmware:</b> aus <code>git describe</code> erzeugt und über die serielle Ausgabe abfragbar.</li>
+<li><b>Ordner mit Unterlagen:</b> Schaltplan als PDF, Pinliste, Datenblätter, Notizen zu Entscheidungen.</li>
+<li><b>Statusausgabe von Anfang an:</b> <a href="#debug">Log richtig bauen</a>.</li>
+<li><b>Kopie außerhalb des Rechners:</b> zweiter Rechner oder Git-Dienst.</li>
+</ul>
 
 <div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li>Scott Chacon, Ben Straub, <a href="https://git-scm.com/book/de/v2">Pro Git</a> — kostenlos, auch auf Deutsch.</li>
-    <li>James Grenning, <i>Test Driven Development for Embedded C</i>, Pragmatic Bookshelf.</li>
-    <li>Elecia White, <i>Making Embedded Systems</i>, O'Reilly — Struktur und Werkzeuge im Überblick.</li>
-    <li><a href="https://interrupt.memfault.com/">Interrupt (Memfault Blog)</a> — praxisnahe Artikel zu Debugging, Build-Systemen und Firmware-Betrieb.</li>
-    <li><a href="https://docs.platformio.org/">PlatformIO</a>- und <a href="https://docs.espressif.com/projects/esp-idf/">ESP-IDF</a>-Dokumentation; MISRA C:2023.</li>
-  </ul>
+<div class="sh">Quellen</div>
+<ul>
+<li>Chacon und Straub, <a href="https://git-scm.com/book/de/v2">Pro Git</a>, kostenlos auf Deutsch</li>
+<li>James Grenning, <i>Test Driven Development for Embedded C</i></li>
+<li><a href="https://docs.platformio.org/">PlatformIO</a>, Dokumentation</li>
+</ul>
 </div>

@@ -1,0 +1,56 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Regler from "../../components/Regler.astro";
+const f = "font-size:14px";
+/* Strom logarithmisch: 1 µA bis 300 mA */
+const y = (ua) => 200 - Math.log10(ua) * 33;
+const wach = (x) => `V${y(20000).toFixed(1)}H${x + 14}V${y(120000).toFixed(1)}H${x + 26}V${y(20000).toFixed(1)}H${x + 36}V${y(5).toFixed(1)}`;
+---
+<div class="kurz"><b>Laufzeit in Stunden = Kapazität in mAh geteilt durch den mittleren Strom in mA, davon etwa 80 %.</b> Für Jahre ohne Wechsel nimm Lithium-AA oder CR2032, zum Aufladen Li-Ion oder NiMH vom Typ LSD.</div>
+
+<h2>Laufzeit ausrechnen</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 236" role="img" aria-label="Stromverlauf mit logarithmischer Achse: 5 Mikroampere im Schlaf, beim Aufwachen kurz 20 Milliampere, beim Senden 120 Milliampere">
+{[[1, "1 µA"], [1000, "1 mA"], [100000, "100 mA"]].map(([u, t]) => <g><path class="gd" d={`M62 ${y(u)}H365`} /><text class="l en" x="56" y={y(u) + 5} style={f}>{t}</text></g>)}
+<path class="acc" d={`M62 ${y(5).toFixed(1)}H100${wach(100)}H280${wach(280)}H365`} />
+<text x="134" y={y(130000)} style={f}>Senden</text><text x="142" y={y(12000)} style={f}>wach</text><text class="mi" x="208" y={y(5) - 8} style={f}>Tiefschlaf</text>
+<path class="w" d="M100 212h180M100 207v10M280 207v10" /><text class="mi" x="190" y="231" style={f}>zum Beispiel 1 Minute</text>
+</svg>
+<figcaption>Die Wachzeit ist hier stark verbreitert, in Wirklichkeit sind es oft nur Bruchteile einer Sekunde.</figcaption>
+</figure>
+<Regler rechner="laufzeit" titel="Wie lange hält die Batterie?" felder={[
+  { k: "cap", label: "Kapazität", min: 200, max: 3500, step: 50, wert: 2000, einheit: "mAh" },
+  { k: "ia", label: "Strom, wenn wach", min: 5, max: 300, step: 5, wert: 80, einheit: "mA" },
+  { k: "ms", label: "Wach je Durchgang", min: 50, max: 10000, step: 50, wert: 2000, einheit: "ms" },
+  { k: "pause", label: "Aufwachen alle", min: 1, max: 60, step: 1, wert: 10, einheit: "min" },
+  { k: "is", label: "Strom im Schlaf", min: 1, max: 500, step: 1, wert: 20, einheit: "µA" },
+]}>
+<svg class="dg k" viewBox="0 0 360 58" role="img" aria-label="Anteil am Verbrauch: links wach, rechts Schlaf">
+<rect class="hef" data-r="wach" x="10" y="24" width="316" height="26" /><rect class="waf" data-r="schlaf" x="326" y="24" width="24" height="26" />
+<text x="10" y="16" style={f}>wach</text><text class="en" x="350" y="16" style={f}>Schlaf</text>
+</svg>
+</Regler>
+<p><b>Von Hand:</b> Strom mal Zeit für Wachsein und Schlaf ausrechnen, zusammenzählen, durch die ganze Zeit teilen. Beispiel: 20 mA für 50 ms und 5 µA für den Rest der Minute. (20 × 0,05 + 0,005 × 59,95) / 60 = 0,0217 mA, also 21,7 µA.</p>
+<p>Den Schlafstrom senken: <a href="#strom">Strom sparen</a>.</p>
+
+<h2>Welche Batterie</h2>
+<Tab min={600} kopf={["Typ", "Spannung und Kapazität", "Verliert von selbst", "Gut zu wissen"]} zeilen={[
+  ["CR2032", "3 V, 210 bis 240 mAh", "1 % im Jahr", "Liefert nur wenige mA. Für Funk einen Kondensator dazu, 10 bis 100 µF"],
+  ["AA Alkaline", "1,5 V, 2000 bis 2800 mAh", "2 bis 3 % im Jahr", "Spannung sinkt stetig bis 0,9 V, bei Kälte schwach"],
+  ["AA Lithium (LiFeS₂)", "1,5 V, 3000 mAh", "Unter 1 % im Jahr", "Bis −40 °C, erste Wahl für draußen und lange Zeit"],
+  ["NiMH, Typ LSD", "1,2 V, 1900 bis 2500 mAh", "Etwa 1 bis 2 % im Monat", "Normale NiMH verlieren bis 20 % im Monat"],
+  ["Li-Ion 18650", "3,0 bis 4,2 V, 2500 bis 3500 mAh", "2 bis 3 % im Monat", "Braucht Schutz- und Ladeschaltung"],
+  ["LiFePO₄", "2,5 bis 3,6 V, je nach Größe", "Wenige % im Monat", "Viele Ladezyklen, gutmütiger, größer bei gleicher Energie"],
+  ["Supercap", "2,5 bis 5,5 V, sehr wenig", "Tage bis Wochen", "Für Stromspitzen und kurze Ausfälle"],
+]} />
+<div class="stop"><b>Li-Ion und LiFePO₄ nie unter 0 °C laden</b> und nie ohne passende Ladeschaltung. Sonst wächst Lithium in der Zelle, sie kann später brennen.</div>
+<p>Alle Kapazitäten gelten bei Raumtemperatur und kleinem Strom. Bei Kälte und Stromspitzen bleibt deutlich weniger.</p>
+
+<div class="srcs">
+<div class="sh">Quellen</div>
+<ul>
+<li>Datenblätter von Energizer, Panasonic und Varta mit Entladekurven bei verschiedenen Temperaturen</li>
+</ul>
+</div>

@@ -1,154 +1,106 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+const f = "font-size:14px";
+const pre = "font-family:var(--mono);font-size:12.5px;line-height:1.6;overflow-x:auto;margin:0";
+const schleife = `uint32_t t1 = 0, t10 = 0, t100 = 0;
+while (1) {
+  uint32_t now = tick_ms();
+  if (now - t1 >= 1) {
+    t1 = now;    regelung();
+  }
+  if (now - t10 >= 10) {
+    t10 = now;   tasten();
+  }
+  if (now - t100 >= 100) {
+    t100 = now;  anzeige();
+  }
+  daten_abholen();  /* immer */
+}`;
 ---
+<div class="kurz"><b>Bis etwa drei kurze Aufgaben reicht eine Hauptschleife.</b> Ein Echtzeit-Betriebssystem (RTOS) hilft, wenn mehrere Aufgaben unabhängig voneinander warten müssen, etwa auf Netzwerk, Tasten und Sensoren. Schneller macht es nichts.</div>
 
-<div class="kurz"><b>Ein RTOS löst genau ein Problem: mehrere Aufgaben, die unabhängig voneinander warten müssen.</b> Es löst kein Problem mit Rechenleistung, Timing-Genauigkeit oder Codequalität — und es fügt eine Fehlerklasse hinzu, die es vorher nicht gab.</div>
+<h2>Brauche ich eins?</h2>
+<Wahl zeilen={[
+  { wenn: "Zwei, drei Aufgaben im festen Takt", dann: "Nein, Hauptschleife" },
+  { wenn: "Kaum RAM", dann: "Nein", warum: "Jede Aufgabe braucht einen eigenen Stack" },
+  { wenn: "Genau auf Mikrosekunden", dann: "Nein, Timer oder Interrupt" },
+  { wenn: "WLAN, Bluetooth oder USB dabei", dann: "Ja, FreeRTOS", warum: "Beim ESP32 läuft es ohnehin schon" },
+  { wenn: "Mehrere Boards, mehrere Leute, Jahre Pflege", dann: "Ja, Zephyr" },
+  { wenn: "Große Bedienoberfläche, Kamera", dann: "Embedded Linux", warum: "Ab etwa 16 MB RAM, braucht einen größeren Prozessor" },
+]} />
+<h3>So geht es ohne</h3>
+<div class="card"><pre style={pre}><code>{schleife}</code></pre></div>
+<p>Jede Funktion muss sofort zurückkehren und sich ihren Zustand merken (<a href="elektronik-theorie.html#schaltwerke">Zustandsautomat</a>). <code>now - t1</code> stimmt auch, wenn der Zähler überläuft, solange beide <code>uint32_t</code> sind.</p>
 
-<h2>Brauche ich überhaupt eines?</h2>
-<div class="gb">
-  <div class="gb-col good"><h4>Ja, wenn …</h4><ul>
-    <li>mehrere Aufgaben blockierend warten (Netzwerk, Benutzer, langsame Peripherie)</li>
-    <li>Aufgaben sehr unterschiedliche Zeitanforderungen haben</li>
-    <li>ein Netzwerkstack oder USB-Stack eingebunden wird, der ohnehin Tasks erwartet</li>
-    <li>das Projekt über Jahre wächst und mehrere Personen daran arbeiten</li>
-  </ul></div>
-  <div class="gb-col bad"><h4>Nein, wenn …</h4><ul>
-    <li>zwei oder drei periodische Aufgaben genügen — dann reicht ein Zeitscheiben-Hauptprogramm</li>
-    <li>alles interruptgetrieben und kurz ist</li>
-    <li>der RAM knapp ist: jede Task braucht einen eigenen Stack</li>
-    <li>harte Zeitgarantien im Mikrosekundenbereich nötig sind — dafür ist der Interrupt zuständig, nicht der Scheduler</li>
-  </ul></div>
-</div>
-<div class="card">
-  <h3>Die Alternative: kooperativer Zeitscheiben-Ablauf</h3>
-<pre style="font-family:var(--mono);font-size:12.2px;line-height:1.6;overflow-x:auto;margin:0"><code>while (1) &#123;
-    uint32_t now = tick_ms();
-    if (now - t1 &gt;= 1)    &#123; t1 = now; regelung_tick(); &#125;   /* 1 kHz  */
-    if (now - t10 &gt;= 10)  &#123; t10 = now; tasten_tick(); &#125;    /* 100 Hz */
-    if (now - t100 &gt;= 100)&#123; t100 = now; display_tick(); &#125;  /* 10 Hz  */
-    kommunikation_tick();                                  /* so oft es geht */
-&#125;</code></pre>
-  <p class="note">Voraussetzung: Jede <code>_tick()</code>-Funktion kehrt sofort zurück und ist als Zustandsautomat gebaut. Damit lassen sich erstaunlich komplexe Geräte bauen — deterministisch, ohne Stackprobleme, mit einem einzigen Stack. Die Differenzbildung <code>now - t1</code> ist überlaufsicher, solange beide Werte denselben vorzeichenlosen Typ haben.</p>
-</div>
+<h2>Wie sich Aufgaben den Prozessor teilen</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 385 196" role="img" aria-label="Zeitachse mit vier Aufgaben: Die Regelung läuft alle 10 Millisekunden kurz und unterbricht die Funkaufgabe und die Anzeige. In den Lücken schläft der Chip">
+<text x="0" y="28" style={f}>Regelung</text><text x="0" y="68" style={f}>Funk</text><text x="0" y="108" style={f}>Anzeige</text><text x="0" y="148" style={f}>Leerlauf</text>
+<path class="gd" d="M72 36h308M72 76h308M72 116h308M72 156h308" />
+{[0, 1, 2, 3].map((i) => <rect class="hef" x={74 + i * 80} y="12" width="16" height="23" rx="2" />)}
+{[[90, 40], [250, 40]].map(([a, b]) => <rect class="waf" x={a} y="52" width={b} height="23" rx="2" />)}
+{[[130, 24], [170, 50], [290, 24]].map(([a, b]) => <rect class="sof" x={a} y="92" width={b} height="23" rx="2" />)}
+{[[220, 14], [330, 50]].map(([a, b]) => <rect class="gr" x={a} y="132" width={b} height="23" rx="2" />)}
+{[0, 1, 2, 3].map((i) => <text class="l mi" x={i ? 74 + i * 80 : 80} y="174" style={f}>{i * 10 + (i ? "" : " ms")}</text>)}
+<text class="mi" x="225" y="193" style={f}>Zeit</text>
+</svg>
+<figcaption>Es läuft immer die wichtigste Aufgabe, die gerade etwas zu tun hat. Im Leerlauf schläft der Chip und spart Strom.</figcaption>
+</figure>
+<ul>
+<li><b>Regelung</b>, Priorität hoch: fester Takt, kurz, wartet auf nichts anderes.</li>
+<li><b>Sensoren</b>, Priorität mittel: lesen, filtern, weitergeben.</li>
+<li><b>Funk, Protokolle</b>, Priorität mittel: wartet an einer Queue auf Arbeit.</li>
+<li><b>Anzeige, Bedienung</b>, Priorität niedrig: darf jederzeit unterbrochen werden.</li>
+<li><b>Log, Speichern</b>, niedrigste Priorität: nur wenn sonst nichts ansteht.</li>
+</ul>
 
-<h2>Harte, feste und weiche Echtzeit</h2>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th data-s="text">Art</th><th>Bei Fristverletzung</th><th>Beispiel</th></tr></thead>
-<tbody>
-<tr><td><b>Hart</b></td><td>Systemversagen, möglicherweise Personenschaden</td><td>Airbagauslösung, Motorsteuerung, Not-Halt, Flugsteuerung</td></tr>
-<tr><td><b>Fest</b></td><td>Das Ergebnis ist wertlos, aber ungefährlich</td><td>Ein verspäteter Videoframe wird verworfen</td></tr>
-<tr><td><b>Weich</b></td><td>Qualitätsverlust, das Ergebnis zählt noch</td><td>Bedienoberfläche reagiert träge, Messwert kommt spät</td></tr>
-</tbody>
-</table></div>
-<div class="stop"><b>Echtzeit heißt nicht schnell, sondern pünktlich.</b> Ein System, das garantiert in 10 ms reagiert, ist echtzeitfähig. Eines, das meistens 100 µs braucht und gelegentlich 50 ms, ist es nicht — egal wie schnell der Prozessor ist. Deshalb sind Linux und Windows in Standardform nicht echtzeitfähig, ein 16-MHz-AVR mit sauberer Interruptstruktur dagegen schon.</div>
+<h2>Die Bausteine</h2>
+<ul>
+<li><b>Queue:</b> Daten von Aufgabe zu Aufgabe geben. Kopiert alles. Bei großen Daten nur einen Zeiger schicken.</li>
+<li><b>Mutex:</b> Nur einer darf ran, etwa an den I²C-Bus. Nie im Interrupt benutzen.</li>
+<li><b>Semaphor:</b> Signal geben, meist aus dem Interrupt. Zählt auf Wunsch auch mehrere gleiche Plätze. Kein Ersatz für den Mutex.</li>
+<li><b>Task Notification:</b> Schnelles Signal an genau eine Aufgabe (FreeRTOS). Schneller und kleiner als ein Semaphor.</li>
+<li><b>Event Group:</b> Auf mehrere Bedingungen warten. Spart mehrere Semaphore.</li>
+<li><b>Software-Timer:</b> Etwas später oder regelmäßig aufrufen. Alle teilen sich eine Aufgabe, also kurz halten.</li>
+</ul>
+<div class="warn"><b>Daten lieber schicken als teilen.</b> Eine Queue mit einem Schreiber und einem Leser macht am wenigsten Ärger. Was sonst passiert: <a href="#echtzeit">Wettlauf, Blockade und Vorrang</a>.</div>
 
-<h2>Prozesse, Threads, Tasks</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Prozess</div><div class="cd">Eigener Adressraum, durch die MMU geschützt. Ein Absturz reißt nichts anderes mit; dafür kostet der Wechsel Zeit.</div></div>
-  <div class="card"><div class="ct">Thread</div><div class="cd">Teilt den Adressraum mit den anderen Threads des Prozesses. Schneller umzuschalten, aber ein Fehler kann alles beschädigen.</div></div>
-  <div class="card"><div class="ct">Task im RTOS</div><div class="cd">Praktisch ein Thread mit eigenem Stack und eigener Priorität. Kein Speicherschutz, solange keine MPU konfiguriert ist.</div></div>
-  <div class="card"><div class="ct">Koroutine / Zustandsautomat</div><div class="cd">Kein eigener Stack, kooperativ, ressourcensparend — und für viele Mikrocontroller-Aufgaben völlig ausreichend (<a href="elektronik-theorie.html#schaltwerke">Automaten</a>).</div></div>
-</div>
-
-<h2>Scheduling</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="text">Verfahren</th><th>Prinzip</th><th>Echtzeitfähig</th><th>Wo</th></tr></thead>
-<tbody>
-<tr><td><b>Kooperativ</b></td><td>Jede Task gibt freiwillig ab</td><td>nur bei diszipliniertem Code</td><td>Kleine Systeme, Arduino-artige Schleifen</td></tr>
-<tr><td><b>Round Robin</b></td><td>Jede Task bekommt reihum eine Zeitscheibe</td><td>nein</td><td>Gleichrangige Hintergrundaufgaben</td></tr>
-<tr><td><b>Prioritätsbasiert, verdrängend</b></td><td>Die höchstpriore lauffähige Task läuft — sofort</td><td><b>ja</b></td><td>FreeRTOS, Zephyr, alle klassischen RTOS</td></tr>
-<tr><td><b>Rate Monotonic (RMS)</b></td><td>Kürzere Periode bekommt höhere Priorität</td><td>ja, mit beweisbarer Schranke</td><td>Klassische Auslegung periodischer Tasks</td></tr>
-<tr><td><b>Earliest Deadline First</b></td><td>Nächste Frist zuerst</td><td>ja, theoretisch optimal</td><td>Selten implementiert, hoher Verwaltungsaufwand</td></tr>
-<tr><td><b>CFS/EEVDF (Linux-Standard)</b></td><td>Fairness über Rechenzeitanteile</td><td>nein</td><td>Allzweckbetrieb</td></tr>
-<tr><td><b>SCHED_FIFO mit PREEMPT_RT</b></td><td>Prioritätsbasiert unter Linux</td><td>weich bis fest</td><td>Industrie-PCs, Roboterrahmenwerke</td></tr>
-</tbody>
-</table></div>
-<div class="fbox"><span class="f">U = Σ (C_i / T_i) ≤ n · (2^(1/n) − 1)</span>
-<span class="l">Die hinreichende Schranke für Rate Monotonic (Liu &amp; Layland 1973): C_i Rechenzeit, T_i Periode. Für viele Tasks konvergiert sie gegen ln 2 ≈ 69 % — wer periodische Tasks auslegt, plant also mit höchstens zwei Dritteln Auslastung.</span></div>
-
-<h2>Die Bausteine eines RTOS</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th>Baustein</th><th>Wofür</th><th>Fallstrick</th></tr></thead>
-<tbody>
-<tr><td><b>Task</b></td><td>Eigenständiger Ablauf mit eigenem Stack und Priorität</td><td>Stackgröße wird fast immer zu klein geschätzt</td></tr>
-<tr><td><b>Queue</b></td><td>Daten zwischen Tasks übergeben, blockierend</td><td>Kopiert die Daten — bei großen Strukturen besser Zeiger übergeben</td></tr>
-<tr><td><b>Semaphore (binär)</b></td><td>Signalisierung, typisch von ISR an Task</td><td>Kein Ersatz für einen Mutex: keine Prioritätsvererbung</td></tr>
-<tr><td><b>Mutex</b></td><td>Gegenseitiger Ausschluss beim Zugriff auf eine Ressource</td><td>Nie aus einer ISR verwenden. Prioritätsvererbung aktivieren</td></tr>
-<tr><td><b>Zählender Semaphor</b></td><td>Begrenzte Anzahl gleichartiger Ressourcen</td><td>—</td></tr>
-<tr><td><b>Event Group / Flags</b></td><td>Auf mehrere Bedingungen gleichzeitig warten</td><td>Sparsamer als mehrere Semaphore</td></tr>
-<tr><td><b>Software-Timer</b></td><td>Verzögerte oder periodische Aufrufe</td><td>Läuft in einer eigenen Task — deren Priorität und Stack beachten</td></tr>
-<tr><td><b>Task Notification</b></td><td>Direkte, sehr schnelle Signalisierung an eine Task</td><td>Bei FreeRTOS deutlich schneller und sparsamer als ein Semaphor</td></tr>
-</tbody>
-</table></div>
-
-<h2>Die vier klassischen Nebenläufigkeitsprobleme</h2>
-<div class="grid2">
-  <div class="card"><div class="ct">Wettlaufsituation (Race Condition)</div><div class="cd">Zwei Ausführungsstränge greifen ungeschützt auf dieselbe Variable zu; das Ergebnis hängt vom Zufall der Zeitverhältnisse ab und zeigt sich oft erst nach Tagen.<br /><b>Lösung:</b> kritischen Abschnitt schützen (Mutex, Interrupt sperren) — oder gar keine geteilten Daten.</div></div>
-  <div class="card"><div class="ct">Verklemmung (Deadlock)</div><div class="cd">Zwei Tasks warten wechselseitig auf Ressourcen, die die jeweils andere hält.<br /><b>Lösung:</b> feste Reihenfolge beim Anfordern mehrerer Ressourcen, Zeitüberwachung beim Warten.</div></div>
-  <div class="card"><div class="ct">Prioritätsinversion</div><div class="cd">Eine niederpriore Task hält einen Mutex, den eine hochpriore braucht, und wird selbst von einer mittelprioren verdrängt — die hochpriore wartet beliebig lange. Bekanntester Fall: Mars Pathfinder 1997.<br /><b>Lösung:</b> Prioritätsvererbung im Mutex aktivieren (FreeRTOS und Zephyr können das).</div></div>
-  <div class="card"><div class="ct">Aushungern (Starvation)</div><div class="cd">Eine niederpriore Task kommt nie an die Reihe.<br /><b>Lösung:</b> Auslastung begrenzen, hochpriore Tasks kurz halten, notfalls Prioritäten altern lassen.</div></div>
-</div>
-<div class="tip"><b>Die Regel dahinter:</b> Geteilter Zustand ist die Fehlerquelle, nicht die Nebenläufigkeit selbst. Übergaben laufen am robustesten über eine Queue mit genau einem Schreiber und einem Leser statt über gemeinsame Variablen. Das Hardware-Gegenstück ist der Taktdomänenübergang — dieselbe Logik, andere Ebene (<a href="elektronik-theorie.html#timing">Timing &amp; CDC</a>).</div>
-
-<h2>Welches System?</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="text">System</th><th>Speicherbedarf</th><th>Charakter</th><th>Wann sinnvoll</th></tr></thead>
-<tbody>
-<tr><td><b>Kein OS („Bare Metal“)</b></td><td>—</td><td>Hauptschleife plus Interrupts</td><td>Bis etwa drei nebenläufige Aufgaben oft die beste Wahl</td></tr>
-<tr><td><b>FreeRTOS</b></td><td>5–10 kB Flash</td><td>Scheduler, Queues, Semaphore, Timer</td><td>Der verbreitetste Einstieg; in ESP-IDF und vielen Hersteller-SDKs enthalten</td></tr>
-<tr><td><b>Zephyr</b></td><td>ab ~10 kB, mit Funk 50–200 kB</td><td>Vollständiges RTOS mit Treibermodell, Netzwerkstack, Devicetree</td><td>Wenn Portabilität, Konnektivität und langfristige Pflege zählen.</td></tr>
-<tr><td><b>RIOT / NuttX / ThreadX</b></td><td>10–60 kB</td><td>Alternativen mit eigenen Schwerpunkten (IoT, POSIX-Nähe, Zertifizierbarkeit)</td><td>Bei speziellen Anforderungen</td></tr>
-<tr><td><b>Embedded Linux</b></td><td>ab ~16 MB RAM</td><td>Vollwertiges OS mit MMU, Netzwerk, Dateisystem</td><td>Bedienoberflächen, Kameras, komplexe Kommunikation — Echtzeit nur mit PREEMPT_RT und dann nur weich bis fest</td></tr>
-<tr><td><b>Linux + PREEMPT_RT</b></td><td>—</td><td>Verdrängbarer Kernel, Latenzen im zweistelligen Mikrosekundenbereich</td><td>Roboterrahmenwerke, Industrie-PCs. Seit Kernel 6.12 (2024) vollständig im Hauptkernel</td></tr>
-<tr><td><b>Asymmetrisch (AMP)</b></td><td>—</td><td>Ein Kern Linux, ein Kern RTOS oder Bare Metal</td><td>Der übliche Aufbau moderner Antriebs- und Robotersteuerungen</td></tr>
-</tbody>
-</table></div>
-
-<h3>FreeRTOS und Zephyr im Vergleich</h3>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th>Merkmal</th><th>FreeRTOS</th><th>Zephyr</th></tr></thead>
-<tbody>
-<tr><td><b>Umfang</b></td><td>Scheduler plus Synchronisierung, sonst nichts</td><td>Vollständiges Betriebssystem mit Treibermodell, Netzwerkstack, Dateisystem, Bluetooth</td></tr>
-<tr><td><b>Konfiguration</b></td><td>Eine Header-Datei</td><td>Kconfig plus Devicetree</td></tr>
-<tr><td><b>Hardware-Abstraktion</b></td><td>keine — man nutzt das Hersteller-SDK</td><td>einheitliche Treiber-APIs über alle Boards</td></tr>
-<tr><td><b>Einstieg</b></td><td>an einem Nachmittag</td><td>mehrere Tage bis Wochen</td></tr>
-<tr><td><b>Wann sinnvoll</b></td><td>Man hat bereits ein SDK und braucht nur den Scheduler</td><td>Mehrere Plattformen, Funk, langfristige Pflege, professionelles Umfeld</td></tr>
-</tbody>
-</table></div>
-<p class="note">FreeRTOS ist in ESP-IDF fest eingebaut — wer mit ESP32 arbeitet, benutzt es ohnehin. Das nRF Connect SDK baut auf Zephyr auf. Beide sind quelloffen; Zephyr steht unter Apache 2.0, FreeRTOS unter MIT.</p>
-
-<h2>Stackgrößen bestimmen</h2>
+<h2>Wie groß muss der Stack sein</h2>
 <div class="steps">
-  <div class="step"><h4>Großzügig anfangen</h4>1–2 kB je Task als Startwert. Zu klein ist der häufigste Grund für unerklärliche Abstürze.</div>
-  <div class="step"><h4>Muster hineinschreiben</h4>FreeRTOS füllt neue Stacks mit einem Füllwert. <code>uxTaskGetStackHighWaterMark()</code> liefert, wie viel nie benutzt wurde.</div>
-  <div class="step"><h4>Nach realer Last messen</h4>Nicht im Leerlauf, sondern unter Volllast mit allen Fehlerpfaden — gerade Fehlerbehandlung mit <code>printf</code> braucht überraschend viel.</div>
-  <div class="step"><h4>Reserve lassen</h4>Auf den gemessenen Spitzenwert 30–50 % aufschlagen. Bei FreeRTOS auf Cortex-M laufen ISRs auf einem eigenen Stack (MSP) — dessen Größe getrennt festlegen und prüfen.</div>
-  <div class="step"><h4>Überlauf erkennbar machen</h4><code>configCHECK_FOR_STACK_OVERFLOW = 2</code> und einen Hook implementieren, der den Task-Namen ausgibt. Ohne das sucht man den Fehler blind. Wo eine MPU vorhanden ist, schützt sie den Stack in Hardware.</div>
+<div class="step"><h4>Mit 2 kB je Aufgabe anfangen</h4>Zu klein ist der häufigste Grund für rätselhafte Abstürze. Aufgaben mit TLS oder WLAN brauchen mehr. FreeRTOS zählt meist in Worten zu 4 Byte, beim ESP32 in Byte.</div>
+<div class="step"><h4>Unter Volllast messen</h4><code>uxTaskGetStackHighWaterMark()</code> sagt, wie viel nie benutzt wurde. Auch die Fehlerfälle auslösen.</div>
+<div class="step"><h4>30 bis 50 % aufschlagen</h4>Auf den höchsten gemessenen Wert. Interrupts haben beim Cortex-M einen eigenen Stack (MSP), den extra prüfen.</div>
+<div class="step"><h4>Überlauf melden lassen</h4><code>configCHECK_FOR_STACK_OVERFLOW = 2</code> und eine Funktion, die den Namen der Aufgabe ausgibt.</div>
 </div>
-<div class="stop"><b>Vorsicht mit <code>printf</code> und Fließkomma in Tasks:</b> Eine <code>printf</code>-Implementierung mit Fließkomma-Unterstützung braucht schnell 1–2 kB Stack. Wer in fünf Tasks je 512 Byte veranschlagt hat, bekommt einen Absturz, der erst unter bestimmten Bedingungen auftritt. Für Diagnoseausgaben lohnt sich eine schlanke Alternative wie <code>tinyprintf</code> oder ein binäres Protokoll.</div>
+<div class="tip"><b><code>printf</code> mit Kommazahlen braucht schnell 1 bis 2 kB Stack.</b> Kleiner geht es mit <code>tinyprintf</code> oder einem binären Log.</div>
 
-<h2>Aufteilung, die sich bewährt hat</h2>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th>Task</th><th>Priorität</th><th>Aufgabe</th></tr></thead>
-<tbody>
-<tr><td><b>Regelung</b></td><td>hoch</td><td>Feste Periode über einen Timer, kurze Rechenzeit, keine blockierenden Aufrufe</td></tr>
-<tr><td><b>Sensorik</b></td><td>mittel</td><td>Liest Sensoren, füllt einen gemeinsamen Zustand, filtert</td></tr>
-<tr><td><b>Kommunikation</b></td><td>mittel</td><td>Verarbeitet Protokolle, blockiert an Queues</td></tr>
-<tr><td><b>Bedienung / Anzeige</b></td><td>niedrig</td><td>Darf jederzeit unterbrochen werden</td></tr>
-<tr><td><b>Diagnose / Protokoll</b></td><td>niedrigste</td><td>Schreibt in den Flash, wenn sonst nichts zu tun ist</td></tr>
-<tr><td><b>Idle</b></td><td>—</td><td>Legt den Controller schlafen (Tickless Idle) — hier entsteht die Ersparnis bei Batteriebetrieb</td></tr>
-</tbody>
-</table></div>
+<h2>FreeRTOS oder Zephyr</h2>
+<div class="gb">
+<div class="gb-col"><h4>FreeRTOS</h4><ul>
+<li>Aufgaben, Queues, Timer, sonst nichts</li>
+<li>5 bis 10 kB Flash</li>
+<li>Eingestellt in einer Header-Datei</li>
+<li>Einstieg an einem Nachmittag</li>
+<li>Steckt in ESP-IDF und vielen Hersteller-SDKs</li>
+<li>Lizenz MIT</li>
+</ul></div>
+<div class="gb-col"><h4>Zephyr</h4><ul>
+<li>Dazu Treiber, Netzwerk, Bluetooth, Dateisystem</li>
+<li>Ab etwa 10 kB Flash, mit Funk 50 bis 200 kB</li>
+<li>Eingestellt mit <a href="#start">Kconfig und Devicetree</a></li>
+<li>Einstieg in Tagen bis Wochen</li>
+<li>Steckt im nRF Connect SDK</li>
+<li>Lizenz Apache 2.0</li>
+</ul></div>
+</div>
+<p>Weitere: <b>ThreadX</b> (auch mit Sicherheitszertifikat), <b>NuttX</b> (ähnlich wie Unix), <b>RIOT</b> (kleine Funkgeräte), je 10 bis 60 kB. Große Steuerungen teilen auf: ein Kern Linux, ein Kern RTOS.</p>
 
 <div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li><a href="https://www.freertos.org/Documentation/RTOS_book.html">Mastering the FreeRTOS Real Time Kernel</a> — kostenloses offizielles Handbuch mit Beispielen.</li>
-    <li><a href="https://docs.zephyrproject.org/latest/kernel/index.html">Zephyr Kernel Services Documentation</a>.</li>
-    <li>Jean Labrosse, <i>µC/OS-III: The Real-Time Kernel</i> — sehr gründlich zu Scheduling-Grundlagen, auch unabhängig vom konkreten Kernel.</li>
-    <li><a href="https://interrupt.memfault.com/blog/rtos-tasks">Interrupt: Tips and Tricks for Debugging RTOS Applications</a>.</li>
-    <li>Tanenbaum, <i>Moderne Betriebssysteme</i>, Pearson.</li>
-    <li>Liu &amp; Layland, <i>Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment</i>, JACM 1973 — die Rate-Monotonic-Schranke.</li>
-    <li>Glenn Reeves, <i>What Really Happened on Mars</i> — Originalbericht zur Prioritätsinversion beim Mars Pathfinder.</li>
-  </ul>
+<div class="sh">Quellen</div>
+<ul>
+<li><a href="https://www.freertos.org/Documentation/RTOS_book.html">Mastering the FreeRTOS Real Time Kernel</a>, kostenloses Handbuch</li>
+<li><a href="https://docs.zephyrproject.org/latest/kernel/index.html">Zephyr Kernel Services</a></li>
+</ul>
 </div>

@@ -129,4 +129,40 @@ export const RECHNER = {
     const strom = ma > 10 ? " Durch den Teiler fließt viel Strom, nimm zehnmal größere Widerstände." : "";
     return { out: `${de(ab, 2)} V am Abgriff, ${de(ma, 2)} mA fließen dauernd`, hint: pin + strom };
   },
+
+  /* ---- Mikrocontroller ---- */
+  pwm({ takt, f, duty }) {
+    const stufen = Math.floor((takt * 1e6) / (f * 1e3));
+    const bit = Math.min(16, Math.log2(stufen));
+    /* Schaubild: drei Perioden zu je 100 px ab x = 60. Zähler läuft von y = 100 auf 30, Ausgang High = 130, Low = 165 */
+    const an = duty, y = 100 - duty * 0.7;
+    let d = "M60 130";
+    for (let i = 0; i < 3; i++) d += `${i ? "V130" : ""}H${60 + i * 100 + an}V165H${160 + i * 100}`;
+    return {
+      out: `${de(Math.min(stufen, 65536))} Stufen, das sind ${de(bit, 1)} Bit`,
+      hint: stufen > 65536 ? "Ein 16-Bit-Zähler läuft vorher über. Vorteiler einschalten, dann bleiben höchstens 16 Bit."
+        : bit < 8 ? "Zu grob zum Dimmen: Bei kleinen Werten siehst du die Stufen. Frequenz senken oder schneller takten."
+        : bit < 10 ? "Reicht für Motoren und einfache LED. Zum weichen Dimmen lieber 12 Bit."
+        : "Fein genug für fast alles, auch für Servos und weiches Dimmen.",
+      set: [["schwelle", "d", `M60 ${y.toFixed(1)}H360`], ["ausgang", "d", d]],
+    };
+  },
+
+  laufzeit({ cap, ia, ms, pause, is }) {
+    const t = pause * 60, wach = Math.min(ms / 1000, t);
+    const qa = (ia * 1000 * wach) / t, qs = (is * (t - wach)) / t;
+    const mittel = qa + qs;
+    const tage = (cap * 1000 * 0.8) / mittel / 24;
+    const jahre = tage / 365;
+    const zeit = tage < 60 ? `${de(tage, tage < 10 ? 1 : 0)} Tage` : jahre < 2 ? `${de(tage / 30.4)} Monate` : jahre > 10 ? "mehr als 10 Jahre" : `${de(jahre, 1)} Jahre`;
+    const anteil = qa / mittel;
+    return {
+      out: `Hält etwa ${zeit}, im Mittel ${de(mittel, mittel < 100 ? 1 : 0)} µA`,
+      hint: (jahre > 10 ? "Ab hier begrenzt das Alter der Zelle, nicht mehr deine Schaltung. "
+        : anteil > 0.6 ? "Das Wachsein kostet am meisten: seltener oder kürzer aufwachen. "
+        : anteil < 0.4 ? "Der Schlafstrom kostet am meisten: Regler, LED und Sensoren prüfen. "
+        : "Wachsein und Schlafen kosten etwa gleich viel. ") + "Gerechnet mit 80 % der Kapazität.",
+      set: [["wach", "width", (anteil * 340).toFixed(0)], ["schlaf", "x", (10 + anteil * 340).toFixed(0)], ["schlaf", "width", ((1 - anteil) * 340).toFixed(0)]],
+    };
+  },
 };

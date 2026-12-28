@@ -1,138 +1,82 @@
 ---
 import "../_mecha.css";
-import Profiles from "../../components/Profiles.astro";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+const f = "font-size:14px";
+/* x: Meter logarithmisch 1 m bis 20 km · y: kbit/s logarithmisch 0,1 bis 1 000 000 */
+const x = (m) => 70 + Math.log10(m) * 72;
+const y = (k) => 250 - (Math.log10(k) + 1) * 33;
+const feld = [
+  { k: "waf", m: [10, 70], r: [6000, 150000], n: "WLAN", tx: 160, ty: 72 },
+  { k: "accf", m: [10, 100], r: [500, 2000], n: "Bluetooth LE", tx: 222, ty: 117 },
+  { k: "grf", m: [10, 30], r: [100, 300], n: "Zigbee, Thread", tx: 78, ty: 165 },
+  { k: "sof", m: [100, 2000], r: [1, 400], n: "Sub-GHz", tx: 0, ty: 0 },
+  { k: "hef", m: [2000, 15000], r: [0.3, 50], n: "LoRa", tx: 0, ty: 0 },
+];
 ---
+<div class="kurz"><b>Netz im Haus und Netzteil: WLAN. Batterie und Handy: Bluetooth LE. Kilometer mit wenigen Bytes: LoRa.</b> Weit, schnell und sparsam zugleich gibt es nicht.</div>
 
-<div class="kurz"><b>Bei Funk gibt es kein „am besten“, nur Kompromisse zwischen drei Größen:</b> Reichweite, Datenrate und Stromverbrauch. Zwei davon bekommt man gut — nie alle drei. Wer das akzeptiert, wählt schnell richtig.</div>
+<figure>
+<svg class="dg k" viewBox="0 0 385 290" role="img" aria-label="Datenrate gegen Reichweite: WLAN schnell und nah, Bluetooth LE und Zigbee mittel und nah, Sub-GHz bis 2 Kilometer, LoRa 2 bis 15 Kilometer, aber sehr langsam">
+{[1, 10, 100, 1000, 10000].map((m) => <path class="gd" d={`M${x(m)} 20V250`} />)}
+{[1, 1000, 100000].map((k) => <path class="gd" d={`M70 ${y(k)}H380`} />)}
+{feld.map((b) => <rect class={b.k} x={x(b.m[0])} y={y(b.r[1])} width={x(b.m[1]) - x(b.m[0])} height={y(b.r[0]) - y(b.r[1])} rx="4" style="opacity:.55" />)}
+<text x={x(75)} y={y(25000)} style={f}>WLAN</text>
+<text x={x(115)} y={y(800)} style={f}>Bluetooth LE</text>
+<text class="mi" x={x(17)} y={y(100) + 16} style={f}>Zigbee,</text><text class="mi" x={x(17)} y={y(100) + 32} style={f}>Thread</text>
+<text class="mi" x={x(447)} y={y(14)} style={f}>Sub-GHz</text>
+<text class="mi" x={x(5480)} y={y(2.5)} style={f}>LoRa</text>
+<text class="l en" x="64" y={y(100000) + 5} style={f}>100 Mbit</text><text class="l en" x="64" y={y(1000) + 5} style={f}>1 Mbit</text><text class="l en" x="64" y={y(1) + 5} style={f}>1 kbit</text>
+<text class="l" x="0" y="14" style={f}>je Sekunde</text>
+{[[1, "1 m"], [10, "10 m"], [100, "100 m"], [1000, "1 km"], [10000, "10 km"]].map(([m, t]) => <text class="l mi" x={x(m)} y="268" style={f}>{t}</text>)}
+<text class="mi" x="225" y="287" style={f}>Reichweite</text>
+</svg>
+<figcaption>Übliche Bereiche. WLAN und Bluetooth in Gebäuden, LoRa im Freien mit guter Antenne. Jedes Kästchen steht für ein Vielfaches.</figcaption>
+</figure>
 
-<h2>Die Techniken im Vergleich</h2>
-<div class="tbl-wrap"><table style="min-width:940px">
-<thead><tr><th data-s="text">Technik</th><th>Band</th><th>Datenrate</th><th>Reichweite</th><th>Strom</th><th>Topologie</th><th>Typischer Einsatz</th></tr></thead>
-<tbody>
-<tr><td><b>WLAN 4 (802.11n)</b></td><td>2,4 GHz</td><td>bis 150 Mbit/s brutto</td><td>30–70 m innen</td><td>hoch</td><td>Stern</td><td>ESP8266/ESP32, alles mit vorhandenem Netz</td></tr>
-<tr><td><b>WLAN 6 / 6E</b></td><td>2,4 / 5 / 6 GHz</td><td>bis mehrere Gbit/s</td><td>ähnlich</td><td>hoch</td><td>Stern</td><td>ESP32-C6 (2,4 GHz), ESP32-C5 (2,4 und 5 GHz)</td></tr>
-<tr><td><b>Bluetooth LE 5.x/6.x</b></td><td>2,4 GHz</td><td>0,125 / 0,5 / 1 / 2 Mbit/s</td><td>10–100 m</td><td>sehr niedrig</td><td>Stern, Mesh optional</td><td>Sensoren, Bedienung per Handy, Wearables; ab 6.0 Channel Sounding zur Entfernungsmessung</td></tr>
-<tr><td><b>Thread / Zigbee</b></td><td>2,4 GHz (802.15.4)</td><td>250 kbit/s</td><td>10–30 m je Sprung</td><td>niedrig</td><td><b>Mesh</b></td><td>Hausautomation; Thread trägt IPv6 und ist die Grundlage von Matter</td></tr>
-<tr><td><b>LoRa / LoRaWAN</b></td><td>868 MHz (EU)</td><td>0,3–50 kbit/s</td><td>2–15 km</td><td>sehr niedrig</td><td>Stern über Gateway</td><td>Sensoren im Feld, Landwirtschaft, Zählerfernauslesung</td></tr>
-<tr><td><b>NB-IoT / LTE-M</b></td><td>lizenziert</td><td>20–1000 kbit/s</td><td>Mobilfunkabdeckung</td><td>niedrig bis mittel</td><td>Zellnetz</td><td>Geräte ohne eigenes Netz; braucht SIM und Vertrag</td></tr>
-<tr><td><b>Sub-GHz proprietär</b></td><td>433 / 868 MHz</td><td>1–500 kbit/s</td><td>100 m – 2 km</td><td>niedrig</td><td>frei wählbar</td><td>Fernsteuerungen, eigene Sensornetze (nRF24, CC1101, SX127x)</td></tr>
-<tr><td><b>UWB</b></td><td>6–8,5 GHz (EU)</td><td>bis 27 Mbit/s</td><td>10–50 m</td><td>mittel</td><td>Punkt zu Punkt</td><td>Entfernungsmessung auf Zentimeter genau, Zutrittssysteme</td></tr>
-<tr><td><b>NFC / RFID</b></td><td>13,56 MHz</td><td>106–424 kbit/s</td><td>&lt; 10 cm</td><td>passiv möglich</td><td>Leser zu Tag</td><td>Identifikation, Konfiguration ohne Batterie</td></tr>
-</tbody>
-</table></div>
+<h2>Was nehme ich</h2>
+<Wahl zeilen={[
+  { wenn: "Steckdose da, WLAN da", dann: "WLAN mit ESP32", warum: "Einfachster Weg, jede Bibliothek. Senden braucht kurz 100 bis 350 mA, Verbinden dauert" },
+  { wenn: "Batterie, Bedienung per Handy", dann: "Bluetooth LE", warum: "Sehr sparsam. Kleine Pakete, etwas Einarbeitung" },
+  { wenn: "Viele Geräte im ganzen Haus", dann: "Thread oder Zigbee", warum: "Geräte am Netzteil reichen Daten weiter (Mesh). Braucht eine Zentrale oder einen Border Router" },
+  { wenn: "Sensor auf dem Feld, ein paar Bytes je Stunde", dann: "LoRa oder LoRaWAN", warum: "Jahre aus einer Batterie. Braucht einen zweiten LoRa-Chip oder ein Gateway" },
+  { wenn: "Überall unterwegs, kein eigenes Netz", dann: "LTE-M oder NB-IoT", warum: "SIM, Vertrag und laufende Kosten" },
+  { wenn: "Fernbedienung, eigenes kleines Netz", dann: "Funkchip für 433 oder 868 MHz", warum: "Etwa CC1101. Billig, geht gut durch Wände. Protokoll und Verschlüsselung machst du selbst" },
+  { wenn: "Abstand auf Zentimeter messen", dann: "UWB", warum: "Bluetooth ab Version 6.0 misst mit „Channel Sounding“ auch, aber gröber" },
+]} />
+<p>Fernsteuerung für Drohnen mit ExpressLRS oder Crossfire: <a href="fpv-drohnen.html#funk">Funk bei FPV</a>.</p>
 
-<h3>Welche Technik wofür</h3>
-<Profiles
-  label="Technik"
-  criteria={["Reichweite", "Datenrate", "Sparsam", "Einfach", "Günstig"]}
-  items={[
-    {
-      name: "WLAN",
-      tag: "2,4 / 5 GHz",
-      scores: [2, 5, 1, 5, 5],
-      pro: "Vorhandenes Netz, TCP/IP direkt, jede Bibliothek, billigste Module.",
-      con: "Stromhungrig, Verbindungsaufbau dauert, überfülltes 2,4-GHz-Band.",
-      use: "Alles am Netzteil: Anzeigen, Kameras, MQTT-Sensoren im Haus.",
-    },
-    {
-      name: "Bluetooth LE",
-      tag: "2,4 GHz",
-      scores: [2, 3, 5, 3, 4],
-      pro: "Sehr sparsam, das Handy als Bedienoberfläche, Beacons ohne Verbindung.",
-      con: "Kurze Reichweite, kleine Pakete, der Stack braucht Einarbeitung.",
-      use: "Batteriegeräte mit Handy-App, Wearables, Sensoren im Raum.",
-    },
-    {
-      name: "Thread / Zigbee",
-      tag: "802.15.4 Mesh",
-      scores: [3, 2, 4, 2, 3],
-      pro: "Mesh verlängert die Reichweite mit jedem Knoten, Matter-Basis, sparsam.",
-      con: "Border Router nötig, komplexer Stack, wenig Bandbreite.",
-      use: "Hausautomation mit vielen Knoten.",
-    },
-    {
-      name: "LoRa / LoRaWAN",
-      tag: "868 MHz",
-      scores: [5, 1, 5, 3, 3],
-      pro: "Kilometer mit Milliwatt, Jahre aus einer Batterie.",
-      con: "Wenige Bytes je Nachricht, Sendezeitbegrenzung, Gateway nötig.",
-      use: "Sensoren im Feld: Wetter, Zähler, Landwirtschaft.",
-    },
-    {
-      name: "NB-IoT / LTE-M",
-      tag: "Mobilfunk",
-      scores: [5, 3, 3, 2, 1],
-      pro: "Funktioniert überall mit Mobilfunkabdeckung, kein eigenes Netz.",
-      con: "SIM und Vertrag, laufende Kosten, teurere Module.",
-      use: "Verstreute Geräte ohne eigene Infrastruktur, Tracker.",
-    },
-    {
-      name: "Sub-GHz proprietär",
-      tag: "433 / 868 MHz",
-      scores: [4, 2, 4, 4, 5],
-      pro: "Einfaches Punkt-zu-Punkt, günstige Module, gute Gebäudedurchdringung.",
-      con: "Protokoll selbst, keine Interoperabilität, Duty-Cycle-Regeln beachten.",
-      use: "Fernsteuerungen, eigene Sensornetze, Garten und Werkstatt.",
-    },
-  ]}
-  note="Punkte sind Einordnungen typischer Vertreter (5 = sehr gut), keine Messwerte. Sie helfen bei der Vorauswahl — entschieden wird am Datenblatt."
-/>
+<h2>Alle Techniken mit Zahlen</h2>
+<ul>
+<li><b>WLAN 4</b> (2,4 GHz): bis 150 Mbit/s brutto. 30 bis 70 m innen, hoher Strom.</li>
+<li><b>WLAN 6</b> (2,4 und 5 GHz, 6E auch 6 GHz): je nach Chip, ESP32-C6 bis 150 Mbit/s. Ähnlich weit, feste Weckzeiten (TWT) sparen Strom.</li>
+<li><b>Bluetooth LE</b> (2,4 GHz): 0,125 bis 2 Mbit/s. 10 bis 100 m, sehr wenig Strom.</li>
+<li><b>Thread, Zigbee</b> (2,4 GHz): 250 kbit/s. 10 bis 30 m je Sprung, wenig Strom. Thread trägt Matter.</li>
+<li><b>LoRa, LoRaWAN</b> (868 MHz in der EU): 0,3 bis 50 kbit/s. 2 bis 15 km, sehr wenig Strom.</li>
+<li><b>Sub-GHz allgemein</b> (433 und 868 MHz): 1 bis 500 kbit/s. 100 m bis 2 km, wenig Strom.</li>
+<li><b>NB-IoT, LTE-M</b> (Mobilfunk): 20 bis 1000 kbit/s. So weit wie das Netz, wenig bis mittel.</li>
+<li><b>UWB</b> (6 bis 8,5 GHz in der EU): bis 27 Mbit/s. 10 bis 50 m, mittel.</li>
+<li><b>NFC</b> (13,56 MHz): 106 bis 424 kbit/s. Unter 10 cm, das Gegenstück braucht keine Batterie.</li>
+</ul>
 
-<h2>Was die Reichweite wirklich bestimmt</h2>
-<div class="fbox">
-  <span class="f">Linkbudget = P_sende + G_sende − Pfadverlust + G_empfang − Empfindlichkeit</span>
-  <span class="l">Alles in dB bzw. dBm. Bleibt eine positive Reserve, funktioniert die Verbindung — mit typisch 10–20 dB Sicherheitsabstand für Schwund und Alterung.</span>
-</div>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th data-s="text">Faktor</th><th>Größenordnung</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>Sendeleistung</b></td><td>0–20 dBm (1–100 mW)</td><td>Gesetzlich gedeckelt: 20 dBm EIRP bei 2,4 GHz, 14 dBm ERP bei 868 MHz mit Sendezeitbegrenzung</td></tr>
-<tr><td><b>Freiraumdämpfung</b></td><td>40 dB auf 1 m bei 2,4 GHz, +6 dB je Verdopplung der Entfernung</td><td>Niedrigere Frequenz heißt weniger Dämpfung — deshalb kommt 868 MHz weiter als 2,4 GHz</td></tr>
-<tr><td><b>Gipskartonwand</b></td><td>3–5 dB</td><td>Kaum ein Problem</td></tr>
-<tr><td><b>Stahlbetonwand</b></td><td>15–30 dB</td><td>Der übliche Grund für Funklöcher</td></tr>
-<tr><td><b>Metallgehäuse</b></td><td>&gt; 40 dB</td><td>Antenne muss nach außen oder hinter ein Kunststofffenster</td></tr>
-<tr><td><b>Empfängerempfindlichkeit</b></td><td>−90 dBm (WLAN) bis −148 dBm (LoRa, SF12)</td><td>Jedes Dezibel Empfindlichkeit ist ein Dezibel Reichweitenreserve</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>3 dB mehr Sendeleistung bringen weniger als 3 dB bessere Antenne.</b> Die Leistung ist gesetzlich begrenzt, die Antenne dagegen meist der schwächste Punkt: Eine Leiterplattenantenne zu dicht an Metall oder Massefläche verliert leicht 10 dB — mehr, als jede Leistungserhöhung je bringen könnte. Die Referenzlayouts der Modulhersteller sind keine Empfehlung, sondern Voraussetzung (<a href="leiterplatte-kicad.html#layout">Leiterplatte &amp; KiCad → Layout</a>).</div>
-
-<h2>Antennen — die häufigsten Fehler</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Kupfer unter der Antenne</div><div class="cd">Die Keep-Out-Zone im Datenblatt ist ernst gemeint. Massefläche unter einer Chip- oder Leiterbahnantenne verstimmt sie und kostet den größten Teil der Abstrahlung.</div></div>
-  <div class="card"><div class="ct">Falsche Antennenlänge</div><div class="cd">λ/4 sind 8,6 cm bei 868 MHz und 3,1 cm bei 2,4 GHz (im Draht durch den Verkürzungsfaktor einige Prozent weniger). Ein zu kurz abgeschnittener Draht ist eine schlechte Antenne, kein Kompromiss.</div></div>
-  <div class="card"><div class="ct">Fehlende Anpassung</div><div class="cd">Zwischen Funkbaustein und Antenne gehört ein Anpassnetzwerk auf 50 Ω. Ohne das geht ein Teil der Leistung als Reflexion zurück.</div></div>
-  <div class="card"><div class="ct">Antenne im Gehäuse</div><div class="cd">Kunststoff dämpft wenig, Metall alles. Ein Akku direkt hinter der Antenne wirkt als Reflektor — was selten hilft und meistens schadet.</div></div>
-  <div class="card"><div class="ct">Polarisation ignoriert</div><div class="cd">Sender und Empfänger gleich ausrichten: Zwei um 90° verdrehte lineare Antennen verlieren 20 dB und mehr.</div></div>
-  <div class="card"><div class="ct">Fresnelzone verbaut</div><div class="cd">Auf längeren Strecken muss nicht nur Sichtverbindung bestehen, sondern auch ein Bereich um die direkte Linie frei sein. Ein Baum knapp daneben kostet spürbar Pegel.</div></div>
-</div>
-
-<h2>Regulatorisches in der EU</h2>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th data-s="text">Band</th><th>Grenzwert</th><th>Besonderheit</th></tr></thead>
-<tbody>
-<tr><td><b>433,05–434,79 MHz</b></td><td>10 dBm ERP</td><td>Sendezeitbegrenzung je nach Unterband; stark belegt durch Fernbedienungen</td></tr>
-<tr><td><b>863–870 MHz</b></td><td>14 dBm ERP</td><td>Duty Cycle 0,1 % bis 10 % je Unterband — LoRaWAN plant das aktiv ein</td></tr>
-<tr><td><b>2400–2483,5 MHz</b></td><td>20 dBm EIRP</td><td>Frequenzsprung oder Spreizung vorgeschrieben; geteilt mit WLAN, BLE, Zigbee, Mikrowellenherden</td></tr>
-<tr><td><b>5150–5350 MHz</b></td><td>23 dBm EIRP, nur innen</td><td>Im Bereich 5250–5350 MHz zusätzlich DFS (Radarerkennung) und Leistungsregelung TPC</td></tr>
-</tbody>
-</table></div>
-<p class="note">Für Eigenbauten gilt: Ein <b>zertifiziertes Funkmodul</b> mit eigener Konformitätserklärung erspart praktisch die gesamte Funkprüfung — man muss nur die Einbauvorschriften des Moduls einhalten. Ein selbst entworfener Funkteil bedeutet dagegen eine vollständige Bewertung nach der Funkanlagenrichtlinie 2014/53/EU (RED); die Sicherheitsanforderungen daraus stehen unter <a href="homeserver-101.html#krypto">Security &amp; Kryptografie</a>. Das ist der Hauptgrund, warum ESP32- und nRF-Module in Fertiggeräten so verbreitet sind.</p>
-
-<h2>Auswahl in drei Fragen</h2>
-<div class="steps">
-  <div class="step"><h4>Gibt es eine Infrastruktur?</h4>WLAN im Haus vorhanden → ESP32 ist der kürzeste Weg. Kein Netz → LoRa mit eigenem Gateway oder Mobilfunk.</div>
-  <div class="step"><h4>Wie lange muss die Batterie halten?</h4>Jahre auf einer Knopfzelle → BLE oder LoRa mit seltenen Sendevorgängen. Netzbetrieb → WLAN unproblematisch. Entscheidend ist der Ruhestrom zwischen den Sendevorgängen, nicht der Sendestrom (<a href="#strom">Embedded → Stromverbrauch</a>).</div>
-  <div class="step"><h4>Wie viele Geräte, und reden sie miteinander?</h4>Viele Knoten ohne durchgehende Abdeckung → Mesh (Thread, Zigbee, BLE Mesh). Wenige Knoten an einem Punkt → Stern.</div>
-</div>
-<div class="tip"><b>Sonderfall Fernsteuerung mit niedriger Latenz:</b> Steuerstrecke auf 2,4 GHz (ExpressLRS, Crossfire) und Videostrecke auf 5,8 GHz sind eine eigene Disziplin mit eigenen Regeln zu Antennendiversität, Telemetrie und Failsafe — beschrieben in <a href="fpv-drohnen.html">Drohnen &amp; FPV</a>.</div>
+<h2>Was in der EU erlaubt ist</h2>
+<ul>
+<li><b>433,05 bis 434,79 MHz:</b> 10 mW ERP (10 dBm). Stark belegt durch Fernbedienungen. Je nach Teilband Grenze für die Sendezeit.</li>
+<li><b>868,0 bis 868,6 MHz:</b> 25 mW ERP (14 dBm). 1 % der Zeit, das sind 36 s je Stunde.</li>
+<li><b>868,7 bis 869,2 MHz:</b> 25 mW ERP (14 dBm). 0,1 %, das sind 3,6 s je Stunde.</li>
+<li><b>869,4 bis 869,65 MHz:</b> 500 mW ERP (27 dBm). 10 %, das sind 6 min je Stunde.</li>
+<li><b>2400 bis 2483,5 MHz:</b> 100 mW EIRP (20 dBm). Gilt für WLAN, Bluetooth und Zigbee mit gespreiztem Signal.</li>
+<li><b>5150 bis 5350 MHz:</b> 200 mW EIRP (23 dBm). Nur in Gebäuden. Ab 5250 MHz mit Radarerkennung (DFS) und Leistungsregelung.</li>
+</ul>
+<p>ERP und EIRP rechnen die Antenne mit. Mit einer besseren Antenne musst du die Leistung also senken. Statt der festen Sendezeit ist bei 868 MHz auch „erst hören, dann senden“ erlaubt.</p>
+<div class="tip"><b>Fertiges Funkmodul mit Zulassung nehmen.</b> Dann musst du für ein Produkt nur die Einbauregeln des Moduls einhalten. Ein eigener Funkteil muss komplett nach der Funkanlagenrichtlinie (RED) geprüft werden. <a href="homeserver-101.html#krypto">Verschlüsselung</a> gehört heute dazu.</div>
+<p>Es kommt zu wenig an? <a href="#reichweite">Funkreichweite und Antenne</a>. Hält die Batterie? <a href="#batterie">Laufzeit berechnen</a>.</p>
 
 <div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li>ETSI EN 300 220 (Sub-GHz-SRD) und ETSI EN 300 328 (2,4 GHz) — die maßgeblichen europäischen Funknormen.</li>
-    <li>Funkanlagenrichtlinie 2014/53/EU (RED) und die SRD-Allgemeinzuteilungen der Bundesnetzagentur.</li>
-    <li>Texas Instruments, <a href="https://www.ti.com/lit/an/swra161b/swra161b.pdf">Antenna Selection Guide</a>.</li>
-    <li>Hardware Design Guidelines von Espressif, Nordic Semiconductor und Semtech — Keep-Out-Zonen und Anpassnetzwerke stehen dort verbindlich.</li>
-    <li><a href="https://lora-alliance.org/">LoRa Alliance</a>, <a href="https://www.bluetooth.com/specifications/">Bluetooth SIG</a> und <a href="https://csa-iot.org/">Connectivity Standards Alliance</a>.</li>
-  </ul>
+<div class="sh">Quellen</div>
+<ul>
+<li>ETSI EN 300 220 (unter 1 GHz) und EN 300 328 (2,4 GHz), Funkanlagenrichtlinie 2014/53/EU</li>
+<li><a href="https://www.bundesnetzagentur.de/allgemeinzuteilungen">Bundesnetzagentur, Allgemeinzuteilungen</a>. Vor einem Produkt dort die aktuelle Fassung lesen</li>
+<li><a href="https://lora-alliance.org/">LoRa Alliance</a>, <a href="https://www.bluetooth.com/specifications/">Bluetooth SIG</a>, <a href="https://csa-iot.org/">Connectivity Standards Alliance</a></li>
+</ul>
 </div>

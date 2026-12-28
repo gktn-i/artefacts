@@ -1,87 +1,57 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Balken from "../../components/Balken.astro";
 ---
+<div class="kurz"><b>Ein Gerät, das fast immer schläft, lebt vom Schlafstrom.</b> 10 µA statt 1 mA bedeuten hundertmal so lange Laufzeit. Such zuerst Spannungsregler, LED und Sensoren ab, dann erst den Chip.</div>
 
-<div class="kurz"><b>Bei Batteriebetrieb entscheidet nicht der aktive Strom, sondern der Ruhestrom.</b> Ein Gerät, das 99,9 % der Zeit schläft, wird vom Schlafstrom bestimmt — 10 µA statt 1 mA bedeuten Faktor 100 in der Laufzeit. Die erste Frage lautet deshalb immer: Wie oft muss es überhaupt wach sein?</div>
+<h2>Wohin der Strom verschwindet</h2>
+<Balken log titel="Dauerstrom im Ruhezustand" werte={[
+  { n: "Regler TPS7A02", v: 0.025, t: "0,025 µA", f: "gruen" },
+  { n: "nRF54L15, nur die Uhr läuft", v: 0.8, t: "0,8 µA", f: "gruen" },
+  { n: "Regler MCP1700", v: 1.6, t: "1,6 µA", f: "gruen" },
+  { n: "ESP32-C3, Deep Sleep", v: 5, t: "5 µA", f: "gruen" },
+  { n: "ESP32-C6 und S3, Deep Sleep", v: 7, t: "7 µA", f: "gruen" },
+  { n: "Pico 2, ganzes Board, tiefster Schlaf", v: 180, t: "etwa 180 µA", f: "sonne" },
+  { n: "Pull-up 4,7 kΩ, Leitung auf Low", v: 700, t: "700 µA", f: "warm" },
+  { n: "Regler AMS1117", v: 5000, t: "5 mA", f: "rot" },
+  { n: "Status-LED", v: 5000, t: "etwa 5 mA", f: "rot" },
+]} />
+<ul>
+<li><b>Regler:</b> im Datenblatt nach dem Ruhestrom I<sub>q</sub> suchen. Viele Dev-Boards haben einen sparsamen Chip neben einem AMS1117. <a href="elektronik-theorie.html#versorgung">Regler auswählen</a></li>
+<li><b>LED:</b> alle 5 s für 10 ms blitzen lassen. Das sieht man und kostet nur 10 µA.</li>
+<li><b>Sensoren:</b> in den Schlafmodus schicken oder über einen MOSFET ganz abschalten.</li>
+<li><b>Unbenutzte Pins:</b> auf analog stellen oder mit Pull-up. Offene Eingänge ziehen einige µA je Pin.</li>
+<li><b>Unbenutzte Blöcke:</b> Takt abschalten. ADC, Komparator und Debugger werden gern vergessen.</li>
+<li><b>WLAN:</b> Beim Senden 100 bis 350 mA, bei Bluetooth LE 5 bis 15 mA. Es zählt die ganze Zeit mit Funk. Klappt das Verbinden nicht, nach wenigen Sekunden aufgeben und weiterschlafen.</li>
+</ul>
 
-<h2>Die Betriebsarten</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th data-s="text">Modus</th><th data-s="num">Typischer Strom</th><th>Was bleibt an</th><th>Aufwachzeit</th></tr></thead>
-<tbody>
-<tr><td><b>Aktiv (Run)</b></td><td>2–100 mA</td><td>alles</td><td>—</td></tr>
-<tr><td><b>Sleep / WFI</b></td><td>0,5–10 mA</td><td>Peripherie und RAM, nur die CPU steht</td><td>wenige Takte</td></tr>
-<tr><td><b>Stop / Deep Sleep</b></td><td>2–50 µA</td><td>RAM erhalten, wenige Aufwachquellen</td><td>10 µs – 1 ms</td></tr>
-<tr><td><b>Standby</b></td><td>0,3–3 µA</td><td>nur RTC und wenige Pins; RAM verloren außer im Backup-Bereich</td><td>wie ein Neustart</td></tr>
-<tr><td><b>Shutdown</b></td><td>unter 100 nA</td><td>fast nichts</td><td>Neustart</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Datenblattwerte gelten unter Laborbedingungen.</b> Dazu kommen in der Praxis: Ruhestrom des Reglers, Pull-Widerstände, LEDs, Sensoren im Dauerbetrieb und Leckströme über falsch konfigurierte Pins. Ein Controller mit 2 µA Standby nützt nichts, wenn der Regler daneben 5 mA zieht.</div>
+<h2>Schlafmodi</h2>
+<ul>
+<li><b>Aktiv:</b> 2 bis 100 mA. Alles an.</li>
+<li><b>Sleep (WFI):</b> 0,5 bis 10 mA. Nur die CPU steht, wach in wenigen Takten.</li>
+<li><b>Stop:</b> 2 bis 50 µA. RAM bleibt erhalten, wenige Weckquellen, wach in 10 µs bis 1 ms.</li>
+<li><b>Standby, beim ESP32 Deep Sleep:</b> 0,3 bis 10 µA. Nur Uhr, wenige Pins und etwas Sonderspeicher. Aufwachen ist wie ein Neustart.</li>
+<li><b>Shutdown:</b> unter 0,1 µA. Fast nichts an, Aufwachen ist ein Neustart.</li>
+</ul>
+<div class="warn"><b>Wacht das Gerät öfter auf als geplant?</b> Meist war es ein vergessener Timer, ein Sensor, der dauernd meldet, oder der Takt des RTOS mit 1000 Weckrufen je Sekunde. Bei FreeRTOS hilft <code>configUSE_TICKLESS_IDLE</code>.</div>
 
-<h2>Wo der Strom tatsächlich hingeht</h2>
-<div class="tbl-wrap"><table style="min-width:920px">
-<thead><tr><th data-s="text">Verbraucher</th><th>Typischer Beitrag</th><th>Gegenmittel</th></tr></thead>
-<tbody>
-<tr><td><b>Spannungsregler</b></td><td>AMS1117 rund 5 mA · MCP1700 1,6 µA · TPS7A02 25 nA</td><td>Ruhestrom I_q im Datenblatt zum Auswahlkriterium machen. Bei sehr kleiner Last ist ein LDO oft sparsamer als ein Schaltregler → <a href="elektronik-theorie.html#versorgung">Spannungsversorgung</a></td></tr>
-<tr><td><b>Pull-Widerstände</b></td><td>4,7 kΩ an 3,3 V dauerhaft Low ≈ 700 µA</td><td>Im Schlaf abschalten, hochohmiger auslegen oder den Ruhepegel umdrehen</td></tr>
-<tr><td><b>Floatende Eingänge</b></td><td>einige µA je Pin, stark streuend</td><td>Ein offener CMOS-Eingang lässt beide Transistoren teilweise leiten: ungenutzte Pins auf Analog oder mit Pull konfigurieren</td></tr>
-<tr><td><b>Sensoren</b></td><td>im Betrieb einige hundert µA, im Schlaf unter 1 µA</td><td>Schlafmodus aktiv setzen — oder die Versorgung über einen MOSFET ganz abschalten, dann entfällt auch der Leckstrom</td></tr>
-<tr><td><b>Funk</b></td><td>WLAN-Sendespitze 100–350 mA, BLE 5–15 mA</td><td>Nicht die Spitze zählt, sondern die Gesamtzeit im Funkbetrieb. Ein fehlgeschlagener Verbindungsaufbau kostet mehr als hundert erfolgreiche Sendungen</td></tr>
-<tr><td><b>Status-LED</b></td><td>5 mA dauerhaft</td><td>Mehr als alles andere zusammen: nur blitzen lassen — 10 ms alle 5 s sind sichtbar und kosten fast nichts</td></tr>
-<tr><td><b>Ungenutzte Peripherie</b></td><td>je Block einige zehn µA bis mA</td><td>Takt der nicht benutzten Baugruppen abschalten; ADC, Komparator und Debug-Einheit werden gern vergessen</td></tr>
-</tbody>
-</table></div>
+<h2>Richtig messen</h2>
+<ul>
+<li><b>Nordic PPK2, Joulescope, Otii:</b> beste Wahl. Messen von unter 1 µA bis in den Ampere-Bereich, zeigen den Verlauf und rechnen den Mittelwert.</li>
+<li><b>Widerstand 1 Ω und Oszilloskop:</b> gut für Spitzen ab etwa 1 mA. Für µA einen größeren Widerstand nehmen, aber nur im Schlaf.</li>
+<li><b>Multimeter in Reihe:</b> in Ordnung, solange der Chip durchgehend schläft. Im µA-Bereich fällt so viel Spannung ab, dass er beim Aufwachen neu startet.</li>
+<li><b>Geladener Kondensator:</b> Gerät daran laufen lassen, Spannungsabfall messen: I = C × ΔU / t. Billig, liefert den Mittelwert.</li>
+<li><b>Strommesszange:</b> für Schlafstrom unbrauchbar.</li>
+</ul>
 
-<h2>Laufzeit rechnen</h2>
-<div class="calc" data-calc="akku">
-  <h4>Batterielaufzeit abschätzen</h4>
-  <div class="row">
-    <div><label>Kapazität in mAh</label><input data-k="cap" type="number" step="any" value="2000" /></div>
-    <div><label>Mittlerer Strom in mA</label><input data-k="i" type="number" step="any" value="0.5" /></div>
-    <div><label>Nutzbarer Anteil in %</label><input data-k="d" type="number" step="any" value="80" /></div>
-  </div>
-  <div class="out" data-out></div>
-  <div class="hint" data-hint hidden></div>
-</div>
-<div class="fbox">
-  <span class="f">I_mittel = (I_aktiv · t_aktiv + I_schlaf · t_schlaf) / (t_aktiv + t_schlaf)</span>
-  <span class="l">Beispiel: 20 mA für 50 ms alle 60 s, dazwischen 5 µA → I_mittel = (20 · 0,05 + 0,005 · 59,95)/60 = 21,7 µA. Aus einer 2000-mAh-Zelle ergibt das rechnerisch über zehn Jahre — begrenzt dann durch die Selbstentladung, nicht durch die Schaltung.</span>
-</div>
-
-<h2>Messen, nicht schätzen</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="text">Methode</th><th>Bereich</th><th>Bewertung</th></tr></thead>
-<tbody>
-<tr><td><b>Multimeter in Reihe</b></td><td>mA</td><td>Für Mikroampere zu ungenau; der Bürdenwiderstand verfälscht und kann beim Aufwachen sogar einen Reset auslösen</td></tr>
-<tr><td><b>Shunt plus Oszilloskop</b></td><td>µA bis A</td><td>Zeigt den zeitlichen Verlauf — genau das, was man braucht. 1 Ω und ein Differenztastkopf reichen oft</td></tr>
-<tr><td><b>Spezialgerät (Nordic PPK2, Joulescope, Otii)</b></td><td>nA bis A, dynamisch</td><td>Der richtige Weg: löst nA bis hunderte mA in einem Durchgang auf und integriert die Energie automatisch</td></tr>
-<tr><td><b>Langzeittest mit Kondensator</b></td><td>Mittelwerte</td><td>Bekannte Kapazität laden, Spannungsabfall über Stunden messen. Billig und erstaunlich brauchbar</td></tr>
-<tr><td><b>Strommesszange</b></td><td>ab einigen mA</td><td>Für die kleinen Ströme im Schlafbetrieb unbrauchbar</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Der typische Befund beim ersten Messen:</b> Das Gerät wacht viel häufiger auf als geplant — ein nicht abgeschalteter Timer, ein ständig auslösender Sensor-Interrupt oder der RTOS-Tick, der den Controller tausendmal pro Sekunde weckt. Genau dagegen gibt es <code>configUSE_TICKLESS_IDLE</code> → <a href="#rtos">RTOS</a>.</div>
-
-<h2>Batterietypen</h2>
-<div class="tbl-wrap"><table style="min-width:960px">
-<thead><tr><th data-s="text">Typ</th><th data-s="num">Spannung</th><th data-s="num">Kapazität</th><th>Spitzenstrom</th><th>Selbstentladung</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>CR2032 (Lithium-Knopfzelle)</b></td><td>3,0 V</td><td>210–240 mAh</td><td>nur wenige mA</td><td>rund 1 % pro Jahr</td><td>Bei Funkspitzen bricht die Spannung ein — Pufferkondensator (10–100 µF) zwingend</td></tr>
-<tr><td><b>AA Alkaline</b></td><td>1,5 V</td><td>2000–2800 mAh</td><td>einige hundert mA</td><td>2–3 % pro Jahr</td><td>Spannung fällt kontinuierlich; Aufwärtswandler nötig</td></tr>
-<tr><td><b>AA Lithium (LiFeS₂)</b></td><td>1,5 V</td><td>3000 mAh</td><td>hoch</td><td>unter 1 % pro Jahr</td><td>Kältefest bis −40 °C, erste Wahl für Langzeitgeräte</td></tr>
-<tr><td><b>Li-Ion 18650</b></td><td>3,0–4,2 V</td><td>2500–3500 mAh</td><td>mehrere A</td><td>2–3 % pro Monat</td><td>Braucht Schutzschaltung und Ladeelektronik; nicht unter 0 °C laden</td></tr>
-<tr><td><b>LiFePO₄</b></td><td>2,5–3,6 V</td><td>je nach Bauform</td><td>hoch</td><td>wenige % pro Monat</td><td>Sehr viele Zyklen, thermisch gutmütig, geringere Energiedichte</td></tr>
-<tr><td><b>NiMH (LSD-Typ)</b></td><td>1,2 V</td><td>1900–2500 mAh</td><td>hoch</td><td>klassisch bis 20 % pro Monat, LSD rund 1 %</td><td>Nur Low-Self-Discharge-Zellen taugen für Geräte, die lange liegen</td></tr>
-<tr><td><b>Supercap</b></td><td>2,5–5,5 V</td><td>gering</td><td>sehr hoch</td><td>Tage bis Wochen</td><td>Für Überbrückung und Stromspitzen, nicht für Dauerbetrieb</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Bei zweistelligen Laufzeiten in Jahren rechnet man gegen die Chemie, nicht gegen die Schaltung:</b> Eine Zelle mit 1 % Selbstentladung pro Jahr ist nach zehn Jahren rechnerisch bei 90 % — jede weitere Optimierung des Schlafstroms bringt dann nichts mehr. Ebenso wichtig: Kapazitätsangaben gelten für kleine Entladeströme und Raumtemperatur; bei Kälte und Stromspitzen bleibt deutlich weniger übrig.</div>
+<p>Wie lange das dann hält: <a href="#batterie">Laufzeit berechnen</a>.</p>
 
 <div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li>Nordic Semiconductor, <a href="https://www.nordicsemi.com/Products/Development-hardware/Power-Profiler-Kit-2">Power Profiler Kit II</a> — Messgerät und lesenswerte Anwendungshinweise.</li>
-    <li>Texas Instruments, <i>Achieving Ultra-Low Power in MCU Applications</i> und die MSP430-Anwendungsberichte.</li>
-    <li>STMicroelectronics AN4991 und AN5001 — Low-Power-Modi bei STM32.</li>
-    <li>Datenblätter von Energizer, Panasonic und Varta mit Entladekurven und Innenwiderstand über Temperatur.</li>
-    <li>Regler, Wandler und ihre Ruheströme: <a href="elektronik-theorie.html#versorgung">Elektrotechnik → Spannungsversorgung</a>.</li>
-  </ul>
+<div class="sh">Quellen</div>
+<ul>
+<li><a href="https://documentation.espressif.com/esp32-c6_datasheet_en.html">ESP32-C6 Datenblatt</a>, <a href="https://docs.espressif.com/projects/esp-techpedia/en/latest/esp-friends/advanced-development/performance/lowpower/lowpower-fundamental.html">Espressif, Low Power (C3, S3)</a>, <a href="https://www.nordicsemi.com/products/nrf54l15">Nordic nRF54L15</a></li>
+<li>Raspberry Pi Pico SDK, pico_low_power (Messwerte ganzer Boards an VSYS)</li>
+<li><a href="https://www.nordicsemi.com/Products/Development-hardware/Power-Profiler-Kit-2">Nordic Power Profiler Kit II</a>, STMicroelectronics AN4991 und AN5001</li>
+</ul>
 </div>
