@@ -1,0 +1,104 @@
+---
+import "../_mecha.css";
+---
+
+<p class="lede">Die Gesetze hinter der Praxis: Gleichstrom und Netzwerke, Felder und Trafos, Wechselstrom mit komplexer Rechnung, Leistung und Drehstrom, Schaltvorgänge und Signalleitungen. Für alle, die rechnen und verstehen wollen.</p>
+
+<div class="kurz"><b>Für die Praxis brauchst du das nicht.</b> Kabel verlegen, klemmen, absichern und Projekte verkabeln steht im Modul <a href="elektrotechnik.html">Elektrotechnik</a>, dort mit einer kurzen Einführung in Spannung, Strom und Leistung. Hier geht es tiefer.</div>
+
+<h2>Landkarte</h2>
+<div class="map">
+  <a href="#gleichstrom"><div class="mt"><span class="i">🔋</span>Gleichstrom &amp; Netzwerke</div><div class="md">Einheiten, Vorsätze, E-Reihen, Ohm, Reihe und Parallel, Teiler, Kirchhoff, Thévenin</div></a>
+  <a href="#felder"><div class="mt"><span class="i">🧲</span>Felder, Spulen &amp; Trafos</div><div class="md">E- und B-Feld, Induktion, Sättigung, Kerne, Transformator, Ferritperlen</div></a>
+  <a href="#wechselstrom"><div class="mt"><span class="i">〰️</span>Wechselstrom</div><div class="md">Effektivwert, Zeiger, Impedanz, komplexe Rechnung, Ortskurven</div></a>
+  <a href="#leistung"><div class="mt"><span class="i">⚡</span>Leistung &amp; Drehstrom</div><div class="md">Wirk-, Blind-, Scheinleistung, Kompensation, Stern und Dreieck</div></a>
+  <a href="#transient"><div class="mt"><span class="i">📉</span>Schaltvorgänge &amp; Signalleitungen</div><div class="md">RC, RL, Schwingkreis, Einschaltstrom, Skin-Effekt, Wellenwiderstand</div></a>
+</div>
+
+<div class="srcs">
+  <div class="sh">Grundlage</div>
+  <ul>
+    <li>Manfred Albach, <i>Grundlagen der Elektrotechnik 1 &amp; 2</i>, Pearson Studium.</li>
+    <li><a href="https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/">MIT OpenCourseWare 6.002, Circuits and Electronics</a>.</li>
+    <li><a href="https://www.allaboutcircuits.com/textbook/">All About Circuits, Textbook</a>.</li>
+  </ul>
+</div>
+
+<div class="kurz"><b>Analogtechnik ist Elektrotechnik mit Halbleitern — und jeder Zwischenwert zählt.</b> Diode, Transistor und Operationsverstärker machen aus Netzwerkgesetzen Schaltungen, die verstärken, filtern, wandeln und versorgen. Der Preis: alles ist ein Abwägen — Verstärkung gegen Bandbreite, Genauigkeit gegen Stromverbrauch, Wirkungsgrad gegen Störabstrahlung.</div>
+
+<p class="lede">Voraussetzung sind die Netzwerkgesetze aus der <a href="elektronik-theorie.html">Elektrotechnik-Theorie</a>. Was hier steht, braucht man beim Schaltungsentwurf, beim Lesen von Datenblättern und beim <a href="leiterplatte-kicad.html">Leiterplattenentwurf</a>.</p>
+
+<h2>Landkarte</h2>
+<div class="map">
+  <a href="#halbleiter"><div class="mt"><span class="i">🔬</span>Halbleiter &amp; Dioden</div><div class="md">Dotierung, pn-Übergang, Diodengleichung, Typen von Schottky bis TVS, SiC und GaN.</div></a>
+  <a href="#transistoren"><div class="mt"><span class="i">🔀</span>Transistor &amp; MOSFET</div><div class="md">BJT-Grundschaltungen, Arbeitspunkt · R_DS(on), Gate-Ladung, Halbbrücke, IGBT.</div></a>
+  <a href="#opv"><div class="mt"><span class="i">🔺</span>Operationsverstärker</div><div class="md">Zwei goldene Regeln, alle Grundschaltungen, reale Grenzen, Auswahl, Komparator.</div></a>
+  <a href="#filter"><div class="mt"><span class="i">📶</span>Filter, Frequenzgang &amp; Rauschen</div><div class="md">Bode-Diagramm, Butterworth gegen Bessel, Antialiasing · Rauschquellen, Offset, Drift.</div></a>
+  <a href="#wandler"><div class="mt"><span class="i">🔢</span>ADC &amp; DAC</div><div class="md">SAR, Delta-Sigma, Referenzen, ENOB — und was man beim Anschließen falsch macht.</div></a>
+  <a href="#versorgung"><div class="mt"><span class="i">🔌</span>Linear- &amp; Schaltregler</div><div class="md">LDO gegen Buck, Topologien, Auslegung, heiße Schleife, Schutzbeschaltung.</div></a>
+  <a href="#emv"><div class="mt"><span class="i">📡</span>EMV, Masse &amp; Entkopplung</div><div class="md">Kopplungspfade, die zehn wirksamsten Layout-Regeln, Normen, ESD, Fehlersuche.</div></a>
+</div>
+
+<h2>Wo analog bleibt — und wo digital übernimmt</h2>
+<div class="grid">
+  <div class="card"><div class="ct">Am Sensor</div><div class="cd">Die ersten Millivolt eines Sensors sind immer analog: verstärken, filtern, dann wandeln. Fehler hier lassen sich später nicht mehr wegrechnen.</div></div>
+  <div class="card"><div class="ct">Am Aktor</div><div class="cd">Motortreiber, Leistungsstufen, Regler — Halbleiter, die Ampere schalten. Wirkungsgrad und Wärme entscheiden das Design.</div></div>
+  <div class="card"><div class="ct">Bei der Versorgung</div><div class="cd">Jedes Gerät braucht saubere Spannungen. Ob LDO oder Schaltregler, ist eine analoge Entscheidung mit digitalen Folgen (Rauschen, Störungen).</div></div>
+  <div class="card"><div class="ct">Dazwischen: digital</div><div class="cd">Sobald das Signal gewandelt ist, übernimmt die <a href="#zahlen">Digitaltechnik</a> — mit regenerierten Pegeln, exakten Kopien und Programmierbarkeit.</div></div>
+</div>
+<div class="tip"><b>Die Grenze und ihre Fallen</b> — Auflösung, Aliasing, Referenzen, Masseführung am Wandler — stehen unter <a href="#wandler">ADC &amp; DAC</a>.</div>
+
+<h2>Wie dieses Modul zum Rest des Hubs steht</h2>
+<div class="grid">
+  <div class="card"><div class="ct">→ <a href="elektronik-theorie.html">Elektrotechnik-Theorie</a></div><div class="cd">Die Gesetze, die hier vorausgesetzt werden: Netzwerke, Wechselstrom, Felder, Leistung.</div></div>
+  <div class="card"><div class="ct">→ <a href="#zahlen">Digitaltechnik</a></div><div class="cd">Zahlen, Logik, Flipflops, Timing, Speicher — die andere Hälfte der Elektronik.</div></div>
+  <div class="card"><div class="ct">→ <a href="leiterplatte-kicad.html">Leiterplatte &amp; KiCad</a></div><div class="cd">Wo aus Schaltplänen Layouts werden: Stackup, Impedanzen, EMV-gerechtes Routing.</div></div>
+  <div class="card"><div class="ct">→ <a href="elektronik-grundlagen.html">Elektronik 101 (Werkstatt)</a></div><div class="cd">Bauteile erkennen, Steckbrett, Messgeräte, Fehlersuche — die Praxis zu diesem Modul.</div></div>
+</div>
+
+<div class="srcs">
+  <div class="sh">Grundlage dieses Moduls</div>
+  <ul>
+    <li>Paul Horowitz, Winfield Hill, <i>The Art of Electronics</i>, 3. Auflage, Cambridge University Press — die praxisnächste Referenz überhaupt; dazu <i>The x-Chapters</i> zur Vertiefung.</li>
+    <li>Ulrich Tietze, Christoph Schenk, Eberhard Gamm, <i>Halbleiter-Schaltungstechnik</i>, Springer Vieweg.</li>
+    <li>Adel Sedra, Kenneth Smith, <i>Microelectronic Circuits</i>, Oxford University Press.</li>
+    <li>Application Notes von <a href="https://www.ti.com/analog-circuit/circuit-cookbook.html">Texas Instruments</a> und <a href="https://www.analog.com/en/resources/technical-articles.html">Analog Devices</a> — mit gerechneten Beispielen.</li>
+  </ul>
+</div>
+
+<div class="kurz"><b>Digitaltechnik ist Analogtechnik mit nur zwei erlaubten Zuständen.</b> Der Gewinn: Störungen werden in jeder Stufe ausgebügelt, Kopien sind bitgenau, dieselbe Hardware tut mit anderem Speicherinhalt etwas völlig anderes. Der Preis: Zeit und Takt werden zur eigenen Disziplin — Setup, Hold, Metastabilität.</div>
+
+<h2>Landkarte</h2>
+<div class="map">
+  <a href="#zahlen"><div class="mt"><span class="i">🔢</span>Zahlensysteme &amp; Codes</div><div class="md">Binär, Hex, Zweierkomplement, Gray — dazu IEEE 754, Festkomma und die Ganzzahl-Fallen in C.</div></a>
+  <a href="#logik"><div class="mt"><span class="i">∧</span>Boolesche Algebra &amp; Schaltnetze</div><div class="md">Gesetze, De Morgan, KV-Diagramm; Gatter, Multiplexer, Addierer, Tri-State.</div></a>
+  <a href="#schaltwerke"><div class="mt"><span class="i">💾</span>Flipflops &amp; Automaten</div><div class="md">Latch gegen Flipflop, Register, Zähler; Moore/Mealy und der Zustandsautomat in C.</div></a>
+  <a href="#timing"><div class="mt"><span class="i">⏱️</span>Timing, Pegel &amp; Logikfamilien</div><div class="md">Setup, Hold, Metastabilität, Taktdomänen; TTL/CMOS-Pegel und Pegelwandler.</div></a>
+  <a href="#speicher"><div class="mt"><span class="i">🗄️</span>Speicher &amp; FPGA</div><div class="md">SRAM, DRAM, Flash, FRAM — und was in einem FPGA steckt, samt HDL-Grundregeln.</div></a>
+</div>
+
+<h2>Warum digital gewonnen hat — und wo nicht</h2>
+<div class="grid">
+  <div class="card"><div class="ct">Regeneration</div><div class="cd">Jede Logikstufe erzeugt saubere Pegel neu. Nach hundert Stufen ist das Signal so gut wie am Anfang — analog addieren sich Rauschen und Verzerrung.</div></div>
+  <div class="card"><div class="ct">Exakte Kopien</div><div class="cd">Speichern, übertragen, wiederherstellen — beliebig oft, bitgenau identisch.</div></div>
+  <div class="card"><div class="ct">Skalierung</div><div class="cd">Ein Transistor mehr kostet praktisch nichts, sobald der Chip existiert. Darauf beruht die gesamte Rechnerentwicklung.</div></div>
+  <div class="card"><div class="ct">Programmierbarkeit</div><div class="cd">Dieselbe Hardware macht etwas völlig anderes, wenn man den Speicherinhalt ändert. Das gibt es analog nicht.</div></div>
+</div>
+<div class="warn"><b>Wo digital verliert:</b> Jede Wandlung kostet Zeit, Strom und Genauigkeit. Ein analoger Tiefpass aus zwei Bauteilen braucht digital Wandler, Rechenkern, Takt und Rekonstruktion. Für die kleinsten Signale und schnellsten Reaktionen bleibt <a href="#halbleiter">analog</a> überlegen — deshalb steht in jedem mechatronischen Gerät beides nebeneinander.</div>
+
+<h2>Wie dieses Modul zum Rest des Hubs steht</h2>
+<div class="grid">
+  <div class="card"><div class="ct">→ <a href="#halbleiter">Analogtechnik</a></div><div class="cd">Die Bauteile, aus denen Gatter bestehen — und die Wandler an der Grenze zwischen beiden Welten.</div></div>
+  <div class="card"><div class="ct">→ <a href="embedded-firmware.html#rtos">Informationstechnik</a></div><div class="cd">Was aus Logik und Speicher wird: Rechnerarchitektur, Betriebssysteme, Netze, Signalverarbeitung.</div></div>
+  <div class="card"><div class="ct">→ <a href="embedded-firmware.html">Embedded &amp; Firmware</a></div><div class="cd">Der Mikrocontroller in der Praxis: Peripherie, Interrupts, Toolchain, Debuggen.</div></div>
+  <div class="card"><div class="ct">→ <a href="elektronik-grundlagen.html#protokolle">Elektronik 101: Protokolle</a></div><div class="cd">I²C, SPI, UART aus Anwendersicht — anschließen, ansprechen, mit dem Logikanalysator prüfen.</div></div>
+</div>
+
+<div class="srcs">
+  <div class="sh">Grundlage dieses Moduls</div>
+  <ul>
+    <li>Klaus Fricke, <i>Digitaltechnik</i>, Springer Vieweg.</li>
+    <li>Harris &amp; Harris, <i>Digital Design and Computer Architecture</i>, Morgan Kaufmann — verbindet Digitaltechnik und Rechnerbau, mit RISC-V-Ausgabe.</li>
+    <li><a href="https://www.nand2tetris.org/">nand2tetris</a> und <a href="https://nandgame.com/">nandgame.com</a> — vom NAND-Gatter zum funktionierenden Rechner, kostenlos.</li>
+  </ul>
+</div>

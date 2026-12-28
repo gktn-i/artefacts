@@ -55,47 +55,11 @@ const related = relatedOf(id).filter((m) => !mod || m.id !== mod.id);
 const title = mod ? `${mod.name} · ${hub.name} · Artefakte` : `${hub.name} · Artefakte`;
 const desc = mod ? mod.desc : `${hub.name} — ${hub.desc}`;
 
-/* Zusatz-Skripte des Moduls (Rechner, Tabellen-Builder, Folds …). */
-/* Werkstatt-Module, die das gemeinsame Technik-Design und -Skript mitbenutzen.
-   Sie bleiben im Werkstatt-Hub, sehen aber aus wie der Mechatronik-Hub. */
-const MECHA_MODULES = new Set(["dremel", "schmiermittel", "druck", "messer", "meshtastic", "weltempfaenger", "holzarbeiten", "handarbeit", "tischlerregeln"]);
-
-const PAGE_SCRIPTS: Record<string, string | string[]> = {
-  loeten: "/assets/mod-loeten.js",
-  "elektronik-101": "/assets/mod-elektronik.js",
-  dremel: "/assets/mod-mecha.js",
-  homeserver: "/assets/mod-homeserver.js",
-  schmiermittel: "/assets/mod-mecha.js",
-  /* 3D-Druck: gemeinsames Technik-Skript + Rentabilitäts-Simulator. */
-  druck: ["/assets/mod-mecha.js", "/assets/mod-druck.js"],
-  "lumix-s1ii": "/assets/mod-lumix-s1ii.js",
-  /* Der Mechatronik-Hub teilt sich ein Modul-Skript — es initialisiert
-     nur die Bausteine, die auf der jeweiligen Seite auch vorkommen. */
-  mechanik: "/assets/mod-mecha.js",
-  elektrotechnik: "/assets/mod-mecha.js",
-  "et-theorie": "/assets/mod-mecha.js",
-  analogtechnik: "/assets/mod-mecha.js",
-  digitaltechnik: "/assets/mod-mecha.js",
-  informationstechnik: "/assets/mod-mecha.js",
-  embedded: "/assets/mod-mecha.js",
-  "regelung-antriebe": "/assets/mod-mecha.js",
-  automatisierung: "/assets/mod-mecha.js",
-  "pcb-design": "/assets/mod-mecha.js",
-  lernpfad: "/assets/mod-mecha.js",
-  "mecha-referenz": "/assets/mod-mecha.js",
-  "fpv-drohnen": "/assets/mod-mecha.js",
-  /* Messer-Hub: gleiches Technik-Design und -Skript. */
-  messer: "/assets/mod-mecha.js",
-  /* Funk-Hub: gleiches Technik-Design und -Skript (Airtime-, Antennen-, Akku-Rechner). */
-  meshtastic: "/assets/mod-mecha.js",
-  weltempfaenger: "/assets/mod-mecha.js",
-  /* Holzwerken-Hub: gleiches Technik-Design und -Skript (Tabellen, Falten, Projektfilter). */
-  holzarbeiten: "/assets/mod-mecha.js",
-  handarbeit: "/assets/mod-mecha.js",
-  tischlerregeln: "/assets/mod-mecha.js",
-};
-const pageScripts = mod ? [PAGE_SCRIPTS[mod.id] || []].flat() : [];
-const routerCfg = mod ? JSON.stringify({ alias: mod.alias || {} }) : "{}";
+/* Zusatz-Skripte (Rechner, Tabellen, Folds …) und Design-Klassen kommen aus
+   der Registry: `scripts` je Modul, `style` je Modul oder, wenn ein Modul
+   Abschnitte verschiedener Herkunft mischt, je Abschnitt. */
+const pageScripts: string[] = mod?.scripts || [];
+const routerCfg = mod ? JSON.stringify({ alias: mod.alias || {}, moved: mod.moved || {} }) : "{}";
 const pad = (n: number) => String(n + 1).padStart(2, "0");
 ---
 
@@ -228,7 +192,7 @@ const pad = (n: number) => String(n + 1).padStart(2, "0");
           <p class="desc">{mod.desc}</p>
         </header>
 
-        <div class={`mcontent mx-${mod.id}${["koch-basics","kuechenmesser","steak","cuts-atlas"].includes(mod.id) ? " mx-sys" : ""}${hub.id === "mechatronik" || MECHA_MODULES.has(mod.id) ? " mx-mecha" : ""}`} data-pagefind-body data-pagefind-meta={`title:${mod.name}`}>
+        <div class={["mcontent", mod.style].filter(Boolean).join(" ")} data-pagefind-body data-pagefind-meta={`title:${mod.name}`}>
           {mod.sections.map((s, i) => {
             const C = secComp(mod.id, s.h);
             const prev = mod.sections[i - 1];
@@ -236,7 +200,7 @@ const pad = (n: number) => String(n + 1).padStart(2, "0");
             /* Die ID sitzt auf der Überschrift, nicht auf <section>: nur
                Überschriften mit ID werden in Pagefind zu Sprungzielen. */
             return (
-              <section class="msec" data-sec={s.h} aria-labelledby={s.h}>
+              <section class={["msec", s.style].filter(Boolean).join(" ")} data-sec={s.h} aria-labelledby={s.h}>
                 <h2 class="msec-t" id={s.h}><span class="no" data-pagefind-ignore>{pad(i)} / {pad(mod.sections.length - 1)}</span>{s.t}</h2>
                 <SectionBody sec={s.h}><C /></SectionBody>
                 <nav class="pager" data-pagefind-ignore aria-label="Abschnitte blättern">
@@ -300,8 +264,12 @@ const pad = (n: number) => String(n + 1).padStart(2, "0");
           var nav = document.getElementById("secNav");
           if (!nav) return;
           var cfgEl = document.getElementById("mrouterCfg");
-          var ALIAS = {};
-          try { ALIAS = (JSON.parse(cfgEl.textContent) || {}).alias || {}; } catch (e) {}
+          var ALIAS = {}, MOVED = {};
+          try {
+            var cfg = JSON.parse(cfgEl.textContent) || {};
+            ALIAS = cfg.alias || {};
+            MOVED = cfg.moved || {};
+          } catch (e) {}
 
           var secs = Array.prototype.slice.call(document.querySelectorAll(".msec"));
           var links = Array.prototype.slice.call(nav.querySelectorAll("a[data-h]"));
@@ -320,11 +288,24 @@ const pad = (n: number) => String(n + 1).padStart(2, "0");
             return links.filter(function (a) { return a.dataset.h === h; })[0] || null;
           }
 
+          /* Alte Adressen von Abschnitten, die heute in einem anderen Modul
+             stehen (`moved` in der Registry): dorthin weiterleiten, auch mit
+             Überschriften-Anker. */
+          function movedTo(h) {
+            if (!h || KEYS.indexOf(h) >= 0) return null;
+            if (Object.prototype.hasOwnProperty.call(MOVED, h)) return MOVED[h];
+            var i = h.indexOf("--");
+            if (i < 1 || KEYS.indexOf(h.slice(0, i)) >= 0) return null;
+            var to = Object.prototype.hasOwnProperty.call(MOVED, h.slice(0, i)) ? MOVED[h.slice(0, i)] : null;
+            return to ? to + h.slice(i) : null;
+          }
+
           /* Ein Hash kann Abschnitt, Alias oder Überschriften-Anker sein. */
           function resolve(raw) {
             var h = ALIAS[raw] || raw;
             if (KEYS.indexOf(h) >= 0) return { sec: h, head: null };
             var i = h.indexOf("--");
+            if (i > 0 && ALIAS[h.slice(0, i)]) { h = ALIAS[h.slice(0, i)] + h.slice(i); i = h.indexOf("--"); }
             if (i > 0 && KEYS.indexOf(h.slice(0, i)) >= 0) return { sec: h.slice(0, i), head: h };
             var el = h && document.getElementById(h);
             var host = el && el.closest && el.closest(".msec");
@@ -450,6 +431,8 @@ const pad = (n: number) => String(n + 1).padStart(2, "0");
           }
 
           function go(raw, y) {
+            var away = movedTo(dec(raw || ""));
+            if (away) { location.replace(away); return; }
             var r = resolve(dec(raw || ""));
             show(r.sec);
             if (y != null) requestAnimationFrame(function () { window.scrollTo(0, y); });
@@ -480,6 +463,8 @@ const pad = (n: number) => String(n + 1).padStart(2, "0");
             focusOn(document.getElementById(r.head || r.sec));
           });
 
+          var away = movedTo(dec(location.hash.slice(1)));
+          if (away) { location.replace(away); return; }
           var first = resolve(dec(location.hash.slice(1)));
           show(first.sec);
           /* Browser-Ankersprung beim Laden korrigieren; Ziel ggf. anfahren,

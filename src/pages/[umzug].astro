@@ -1,0 +1,42 @@
+---
+/* ============================================================================
+   Weiterleitungen: alte Adressen auf ihr heutiges Ziel.
+   Quelle ist src/data/redirects.json: { "alt.html": { to, map } }.
+   `to` gilt ohne Anker, `map` übersetzt alte Anker (Abschnitte und Aliase).
+   Überschriften-Anker (abschnitt--überschrift) wandern mit.
+   ========================================================================== */
+import redirects from "../data/redirects.json";
+
+export function getStaticPaths() {
+  return Object.entries(redirects).map(([file, r]) => ({
+    params: { umzug: file.replace(/\.html$/, "") },
+    props: r,
+  }));
+}
+const { to, map } = Astro.props as { to: string; map: Record<string, string> };
+/* "<" maskieren, damit die Daten das Skript nicht beenden können. */
+const cfg = JSON.stringify({ to, map }).replace(/</g, "\\u003c");
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Umgezogen · Artefakte</title>
+    <link rel="canonical" href={`/${to}`} />
+    <script is:inline set:html={`(function () {
+  var R = ${cfg};
+  var h = location.hash.slice(1);
+  try { h = decodeURIComponent(h); } catch (e) {}
+  var has = function (k) { return Object.prototype.hasOwnProperty.call(R.map, k); };
+  var i = h.indexOf("--");
+  var url = has(h) ? R.map[h] : i > 0 && has(h.slice(0, i)) ? R.map[h.slice(0, i)] + h.slice(i) : R.to;
+  location.replace(url);
+})();`} />
+    <noscript><meta http-equiv="refresh" content={`0;url=${to}`} /></noscript>
+  </head>
+  <body>
+    <p>Diese Seite ist umgezogen: <a href={to}>{to}</a></p>
+  </body>
+</html>

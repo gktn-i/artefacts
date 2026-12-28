@@ -104,7 +104,8 @@ function si(x, unit) {
       if (ph && ph.classList.contains("fold")) ph.classList.add("open");
     }
   };
-  $$(".msec").forEach(build);
+  /* nur Abschnitte im Technik-Design (Modul, Abschnitt oder Teilabschnitt) */
+  $$(".mx-mecha .msec, .mx-mecha.msec, .mx-mecha.part").forEach(build);
 })();
 
 /* ==========================================================================
@@ -226,7 +227,7 @@ window.__prepTables();
 /* ==========================================================================
    3 · KATALOGE  (Komponenten, Sensoren, Tools, Webseiten, Bücher, Glossar)
    Ein Container [data-list] mit Eintraegen [data-item]. Jeder Eintrag traegt
-   data-cat (Kategorie) und optional data-a (Anfangsbuchstabe fuers Glossar).
+   data-cat (eine oder mehrere Kategorien, durch Leerzeichen getrennt) und optional data-a (Anfangsbuchstabe fuers Glossar).
    Gesucht wird ueber den sichtbaren Text plus data-k (Stichwoerter).
    ========================================================================== */
 $$("[data-list]").forEach(function (list) {
@@ -270,7 +271,7 @@ $$("[data-list]").forEach(function (list) {
     var q = norm(input ? input.value : "");
     var n = 0, lastSec = null, secShown = {};
     items.forEach(function (it) {
-      var ok = (activeCat === "all" || it.dataset.cat === activeCat)
+      var ok = (activeCat === "all" || (" " + it.dataset.cat + " ").indexOf(" " + activeCat + " ") >= 0)
         && (!activeLetter || (it.dataset.a || "").toUpperCase() === activeLetter)
         && (!q || it.dataset.hay.indexOf(q) >= 0);
       it.hidden = !ok;
