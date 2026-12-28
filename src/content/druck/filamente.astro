@@ -1,8 +1,11 @@
 ---
 import "./_style.css";
+import Balken from "../../components/Balken.astro";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
 
 /* Datenquelle der Vergleichstabelle. Kennwerte r = [Festigkeit, Hitze, Flex,
-   Druckbarkeit, Chemie, UV], jeweils 1–10 und relativ zueinander.
+   Druckbarkeit, Chemie, UV], jeweils 1 bis 10 und relativ zueinander.
    nz = [Stufe ok|mid|bad, Düsenhinweis]. */
 const CATS = [
   { id: "standard", l: "Standard" },
@@ -109,32 +112,76 @@ const heat = (a, b, lo, hi) => `--hue:${Math.round(48 - (pct((a + b) / 2, lo, hi
 const count = (id) => F.filter((f) => f.cat === id).length;
 ---
 
-<div class="kurz"><b>Das Filament entscheidet mehr über das fertige Teil als der Drucker.</b> PLA und PETG decken den Alltag ab; alles darüber kostet beheizten Bauraum, trockenes Material und eine härtere Düse. Die Tabelle vergleicht {F.length} Filamente mit einer Empfehlung, wofür jedes taugt und wofür nicht, darunter {count("cf")} Carbon- und {count("gf")} Glasfaser-Varianten.</div>
+<div class="kurz"><b>PLA für Deko und Modelle, PETG für Teile, die etwas aushalten müssen.</b> Damit deckst du fast alles ab. Für Sonne nimm ASA, für Weiches TPU. Alles andere braucht meist einen geschlossenen Drucker, einen Trockner oder eine härtere Düse.</div>
 
-<h2>Schnellwahl</h2>
-<div class="grid3">
-  <div class="card"><div class="ct">Deko, Modelle, Einstieg</div><div class="cd"><b>PLA</b>, für belastete Teile <b>PLA+</b>. Kein Bauraum nötig, kaum Warping, ab ca. 55 °C aber weich. Nichts fürs Auto im Sommer.</div></div>
-  <div class="card"><div class="ct">Funktionsteile im Haus</div><div class="cd"><b>PETG</b> oder <b>PCTG</b> als Standard, <b>ABS</b> oder <b>PC-ABS</b> wenn es warm wird oder acetongeglättet werden soll (Einhausung).</div></div>
-  <div class="card"><div class="ct">Dauerhaft draußen</div><div class="cd"><b>ASA</b> ist ABS mit UV-Schutz, <b>ASA-CF</b> die steife Variante. <b>PETG</b> geht auch, vergilbt aber langsam; <b>TPC</b> für flexible Außenteile.</div></div>
-  <div class="card"><div class="ct">Steif und leicht (CF)</div><div class="cd"><b>PETG-CF</b> als einfacher Einstieg, <b>PET-CF</b> wenn Feuchte stört, <b>PA-CF</b> und <b>PAHT-CF</b> für echte Strukturteile. Gehärtete Düse ist Pflicht.</div></div>
-  <div class="card"><div class="ct">Zäh und günstig (GF)</div><div class="cd">Glasfaser ist weniger steif als Carbon, dafür zäher und billiger: <b>PETG-GF</b>, <b>ABS-GF</b> für große Gehäuse, <b>PA6-GF30</b> als Spritzguss-Ersatz.</div></div>
-  <div class="card"><div class="ct">Weich und elastisch</div><div class="cd"><b>TPU 95A</b> ist der beherrschbare Standard. 85A und 60A brauchen Direktextruder und sehr niedrige Geschwindigkeit.</div></div>
-  <div class="card"><div class="ct">Hitze im Motorraum</div><div class="cd"><b>PAHT-CF</b>, <b>PPA-CF</b> oder <b>PPA-GF</b> halten bis 190 bis über 200 °C. Darüber beginnt PEI und PEEK mit Spezial-Hotend.</div></div>
-  <div class="card"><div class="ct">Löslicher Support</div><div class="cd"><b>PVA</b> oder das schnellere <b>BVOH</b> für PLA und PETG, <b>HIPS</b> für ABS (löst sich in D-Limonen).</div></div>
-  <div class="card"><div class="ct">CF oder GF?</div><div class="cd"><b>CF</b>: maximal steif, matt, leicht, aber spröder. <b>GF</b>: zäher, schlagfester, günstiger. Beide schleifen Messing in wenigen Spulen ab.</div></div>
-</div>
+<h2>Welches Filament?</h2>
 
-<h3>In fünf Fragen zum Filament</h3>
-<p>Die Fragen der Reihe nach durchgehen: Die erste, die zutrifft, grenzt die Auswahl meist schon auf zwei, drei Filamente ein. Die letzte Frage prüft, ob der Drucker das Material überhaupt verarbeiten kann. Den Feinschliff macht die Spalte „Wofür konkret“ in der Tabelle unten.</p>
-<div class="steps">
-  <div class="step"><h4>Muss es sich biegen oder dämpfen?</h4>Ja: <b>TPU 95A</b> als Standard, weicher mit <b>TPU 85A</b>, draußen <b>TPC</b>. Nein: weiter.</div>
-  <div class="step"><h4>Wird es wärmer als 55 °C?</h4>Auto im Sommer, Nähe zu Motoren, Heizung, Spülmaschine. Ja: mindestens <b>PETG</b> (bis etwa 70 °C), darüber <b>ABS</b>, <b>ASA</b> oder <b>PC</b>, im Motorraum <b>PAHT-CF</b> oder <b>PPA-CF</b>. Nein: <b>PLA</b> bleibt im Rennen.</div>
-  <div class="step"><h4>Bleibt es dauerhaft draußen?</h4>Ja: <b>ASA</b>, steif <b>ASA-CF</b>, flexibel <b>TPC</b>. PETG geht im Schatten, vergilbt in der Sonne aber langsam.</div>
-  <div class="step"><h4>Trägt es Last, Reibung oder Stöße?</h4>Zähigkeit und Schläge: <b>PETG</b>, <b>PCTG</b>, <b>PA12</b>. Reibung und Zahnräder: <b>PA6</b> oder <b>POM</b>. Steif und leicht: <b>PETG-CF</b> zum Einstieg, <b>PA-CF</b> für Strukturteile.</div>
-  <div class="step"><h4>Was kann der Drucker?</h4>Offener Drucker mit Messingdüse: PLA, PETG, TPU. Mit Einhausung: zusätzlich ABS, ASA, PC. Mit gehärteter Düse: alles mit CF, GF, Glow und Metall. Mit Trockner: Nylon und PC zuverlässig. Über 300 °C und beheizter Bauraum: PPA, PEI, PEEK.</div>
-</div>
+<Wahl zeilen={[
+  { wenn: "Figur, Deko, erster Druck", dann: "PLA", warum: "Einfach zu drucken. Wird ab 55 °C weich, also nichts fürs Auto." },
+  { wenn: "Halter, Gehäuse, Teile im Haus", dann: "PETG oder PCTG", warum: "Zäh, bis etwa 70 °C." },
+  { wenn: "Dauerhaft draußen", dann: "ASA", warum: "Hält Sonne aus. Braucht einen geschlossenen Drucker." },
+  { wenn: "Warm oder mit Aceton glätten", dann: "ABS oder PC-ABS", warum: "Geschlossener Drucker, gute Abluft." },
+  { wenn: "Weich und biegsam", dann: "TPU 95A", warum: "Weicher mit 85A, draußen TPC." },
+  { wenn: "Zahnräder und Gleitteile", dann: "PA6 oder POM", warum: "Nylon vorher gut trocknen." },
+  { wenn: "Schläge und Stöße", dann: "PETG, PCTG oder PA12" },
+  { wenn: "Steif und leicht", dann: "PETG-CF, für mehr PA-CF", warum: "Carbon. Nur mit gehärteter Düse." },
+  { wenn: "Zäh und trotzdem steif", dann: "PETG-GF, PA6-GF30", warum: "Glasfaser. Billiger und schlagfester als Carbon." },
+  { wenn: "Heiß, zum Beispiel am Motor", dann: "PAHT-CF, PPA-CF", warum: "Bis rund 190 °C, darüber PEI und PEEK." },
+  { wenn: "Stützen, die sich auflösen", dann: "PVA oder BVOH", warum: "In Wasser. Für ABS gibt es HIPS mit Limonen." },
+]} />
+
+<Balken titel="Ab hier wird es weich" hinweis="Grobe Richtwerte in °C, ohne starke Last. Ein Auto in der Sonne wird innen 60 bis 80 °C heiß." werte={[
+  { n: "PLA", v: 55, t: "55 °C", f: "wasser" },
+  { n: "PETG", v: 70, t: "70 °C", f: "gruen" },
+  { n: "ABS, ASA", v: 90, t: "etwa 90 °C", f: "sonne" },
+  { n: "PC", v: 115, t: "115 °C", f: "warm" },
+  { n: "PAHT-CF, PPA-CF", v: 190, t: "etwa 190 °C", f: "rot" },
+  { n: "PEEK", v: 250, t: "250 °C", f: "rot" },
+]} />
+
+<h3>Was kann dein Drucker?</h3>
+
+<Tab kopf={["Drucker", "Das geht"]} zeilen={[
+  ["Offen, Messingdüse", "PLA, PETG, TPU"],
+  ["Geschlossen", "zusätzlich ABS, ASA, PC"],
+  ["Mit gehärteter Düse", "zusätzlich alles mit Carbon, Glasfaser, Metall und Leuchtpulver"],
+  ["Mit Trockner", "Nylon und PC gelingen zuverlässig"],
+  ["Düse über 300 °C, beheizter Bauraum", "PPA, PEI, PEEK"],
+]} />
+
+<h2>Trocknen</h2>
+
+<figure>
+<svg class="dg k" viewBox="0 0 360 120" role="img" aria-label="Feuchtes Filament schäumt aus der Düse, trockenes kommt glatt heraus">
+  <path class="roh" d="M60,10 H110 V40 L92,58 H78 L60,40 Z M250,10 H300 V40 L282,58 H268 L250,40 Z" />
+  <path class="hel" d="M85,58 q-7,7 0,13 t0,13 t0,12" style="stroke-width:6" /><g class="fl0"><circle cx="84" cy="66" r="2.5" /><circle cx="87" cy="78" r="2.5" /><circle cx="84" cy="90" r="2.5" /></g>
+  <path class="grl" d="M275,58 V96" style="stroke-width:6" />
+  <text class="mi" x="85" y="114">feucht: Blasen, Fäden</text><text class="mi" x="275" y="114">trocken: glatter Faden</text>
+</svg>
+<figcaption>Knistert es an der Düse, ist das Filament feucht. Das macht die Oberfläche rau und die Schichten schwach.</figcaption>
+</figure>
+
+<Tab kopf={["Material", "Trocknen", "Bauraum"]} zeilen={[
+  ["PLA, Holz-Fill", "selten nötig, 45 bis 55 °C, 4 bis 6 h", "offen"],
+  ["PETG, PCTG, TPU", "vor langen Drucken, 55 bis 65 °C, 4 bis 6 h", "offen, ohne Zugluft"],
+  ["ABS, ASA, PC-ABS", "60 bis 80 °C, 4 bis 6 h", "geschlossen, 40 bis 50 °C"],
+  ["Nylon, PET-CF, PC, PPA", "<b>immer</b>, 70 bis 90 °C, 8 bis 12 h", "geschlossen, warm"],
+  ["PEI, PEEK, PPS", "<b>immer</b>, 120 bis 150 °C, 4 bis 6 h", "beheizt, über 90 °C"],
+  ["PVA, BVOH", "<b>immer</b>, 45 bis 55 °C, 6 bis 10 h", "wie das andere Material"],
+]} />
+
+<p>Trocken lagern: dichter Beutel oder Box mit Silikagel. Nylon am besten direkt aus der Trockenbox drucken.</p>
+
+<h2>Abluft und Düse</h2>
+
+<div class="stop"><b>ABS, ASA, PC und alles Heißere nicht ungefiltert im Wohnraum drucken.</b> Beim Drucken entstehen Dämpfe und feinster Staub, auch wenn du nichts riechst. Geschlossener Drucker mit Filter oder ein eigener Raum. PVDF nie überhitzen, dabei entsteht giftiger Fluorwasserstoff.</div>
+
+<div class="warn"><b>Carbon, Glasfaser, Metall- und Leuchtpulver fressen Messingdüsen</b> in wenigen Spulen auf. Passende <a href="#duesen">Düsen</a>.</div>
 
 <h2>Alle Filamente im Vergleich</h2>
+
+<p>{F.length} Filamente, mit Noten von 1 bis 10. Die Noten ordnen die Materialien nur untereinander ein. Preise je Kilogramm, Stand Mitte 2026.</p>
+
 <div class="fil-wide">
 <div class="fil-legend" aria-label="Legende der Kennwerte">
   {METRICS.map((m) => <span class={`lg s-${m.id}`}><i></i><b>{m.l}</b> {m.d}</span>)}
@@ -166,9 +213,9 @@ const count = (id) => F.filter((f) => f.cat === id).length;
         {F.map((f) => (
           <tr data-item data-cat={f.cat} data-k={f.k} class={`cat-${f.cat}`}>
             <td class="txt fn"><b>{f.n}</b><span class="cb">{CAT_SHORT[f.cat]}</span></td>
-            <td class="rg"><span class="rv">{f.duese[0]}–{f.duese[1]}</span><span class="rt"><i style={`${range(f.duese[0], f.duese[1], 170, 420)};${heat(f.duese[0], f.duese[1], 170, 420)}`}></i></span></td>
-            <td class="rg"><span class="rv">{f.bett[0]}–{f.bett[1]}</span><span class="rt"><i style={`${range(f.bett[0], f.bett[1], 20, 160)};${heat(f.bett[0], f.bett[1], 20, 160)}`}></i></span></td>
-            <td class="rg rg-eur"><span class="rv">{f.preis[0]}–{f.preis[1]}</span><span class="rt"><i style={priceRange(f.preis[0], f.preis[1])}></i></span></td>
+            <td class="rg"><span class="rv">{f.duese[0]} bis {f.duese[1]}</span><span class="rt"><i style={`${range(f.duese[0], f.duese[1], 170, 420)};${heat(f.duese[0], f.duese[1], 170, 420)}`}></i></span></td>
+            <td class="rg"><span class="rv">{f.bett[0]} bis {f.bett[1]}</span><span class="rt"><i style={`${range(f.bett[0], f.bett[1], 20, 160)};${heat(f.bett[0], f.bett[1], 20, 160)}`}></i></span></td>
+            <td class="rg rg-eur"><span class="rv">{f.preis[0]} bis {f.preis[1]}</span><span class="rt"><i style={priceRange(f.preis[0], f.preis[1])}></i></span></td>
             {METRICS.map((m, i) => <td class={`sc s-${m.id}`}><span class="m" aria-hidden="true"><i style={`width:${f.r[i] * 10}%`}></i></span><span class="n">{f.r[i]}</span></td>)}
             <td class="txt nz"><span class={`b ${f.nz[0]}`}>{f.nz[1]}</span></td>
             <td class="txt ch">{f.t}</td>
@@ -181,30 +228,12 @@ const count = (id) => F.filter((f) => f.cat === id).length;
   <div class="none" data-none hidden>Kein Filament passt zu dieser Auswahl.</div>
 </div>
 </div>
-<div class="warn"><b>Richtwerte, keine Datenblätter.</b> Temperaturen und Preise (Richtpreise pro 1-kg-Spule, Stand Mitte 2026) schwanken zwischen Herstellern, Farben und Chargen erheblich; die Kennwerte 1–10 ordnen die Materialien nur zueinander ein. Die Preisbalken sind logarithmisch skaliert (10 bis 900 €). Für die Auslegung gilt das Datenblatt der Spule, gedruckte Kennwerte liegen zudem deutlich unter den Spritzgusswerten. Werkstoffkennwerte in einheitlichen Einheiten stehen in <a href="werkstoffe-konstruktion.html#auswahl">Mechanik &amp; Konstruktion</a>.</div>
-
-<h2>Trocknen, Bauraum, Abluft</h2>
-<p>Feuchtes Filament ist die häufigste Ursache für schlechte Oberflächen und Brüche entlang der Schichten. Es knistert beim Extrudieren und schäumt sichtbar aus der Düse.</p>
-<div class="tbl-wrap"><table style="min-width:760px">
-  <thead><tr><th data-s="text">Materialgruppe</th><th>Trocknen</th><th>Bauraum</th><th>Lagerung</th></tr></thead>
-  <tbody>
-    <tr><td><b>PLA, PLA-CF, Holz-Fill, LW-PLA</b></td><td>selten nötig, 45–55 °C / 4–6 h</td><td>offen, Bett 50–60 °C</td><td>Beutel mit Silikagel reicht</td></tr>
-    <tr><td><b>PETG, PCTG, PETG-CF/GF, TPU, TPC</b></td><td>vor jedem längeren Druck, 55–65 °C / 4–6 h</td><td>offen, zugfrei</td><td>trocken, sonst Fäden und Blasen</td></tr>
-    <tr><td><b>ABS, ASA, PC-ABS und ihre CF/GF-Varianten</b></td><td>60–80 °C / 4–6 h</td><td>geschlossen, 40–50 °C</td><td>trocken; Zugluft erzeugt Risse</td></tr>
-    <tr><td><b>PA, PA-CF/GF, PAHT-CF, PET-CF, PC, PPA</b></td><td>Pflicht, 70–90 °C / 8–12 h</td><td>geschlossen und beheizt</td><td>Trockenbox im Betrieb</td></tr>
-    <tr><td><b>PEI, PEEK, PPS und CF-Varianten</b></td><td>Pflicht, 120–150 °C / 4–6 h</td><td>aktiv beheizt, über 90 °C</td><td>luftdicht, direkt aus dem Trockner drucken</td></tr>
-    <tr><td><b>PVA, BVOH</b></td><td>Pflicht, 45–55 °C / 6–10 h</td><td>wie das Trägermaterial</td><td>luftdicht, nie offen liegen lassen</td></tr>
-  </tbody>
-</table></div>
-<div class="stop"><b>Abluft:</b> ABS, ASA, PC und alle Hochtemperaturmaterialien setzen beim Druck flüchtige organische Verbindungen und ultrafeine Partikel frei. Geschlossener Bauraum mit Aktivkohle- und Partikelfilter oder Aufstellung außerhalb des Wohnraums: nicht der Geruch ist das Problem, sondern was man nicht riecht. PVDF ist zusätzlich ein Sonderfall: bei Überhitzung entsteht Fluorwasserstoff.</div>
-<div class="tip"><b>Abrasive Filamente:</b> Alles mit Carbon, Glasfaser, Metall-, Keramik- oder Leuchtpigment frisst eine Messingdüse in wenigen Spulen auf. Welche Düse wofür taugt, steht unter <a href="#duesen">Düsen &amp; Nozzles</a>.</div>
 
 <div class="srcs">
   <div class="sh">Quellen zu diesem Abschnitt</div>
   <ul>
-    <li><a href="https://help.prusa3d.com/materials">Prusa Knowledge Base — Materialtabelle</a>: Druck- und Betttemperaturen, Trocknungsempfehlungen je Material.</li>
-    <li><a href="https://wiki.bambulab.com/en/filament-acc/filament">Bambu Lab Wiki — Filament</a> und <a href="https://wiki.bambulab.com/en/software/bambu-studio/filament-drying">Filament Drying</a>: Trocknungszeiten und -temperaturen, Datenblätter zu PET-CF, PAHT-CF, PPA-CF/GF und PPS-CF.</li>
-    <li><a href="https://www.simplify3d.com/resources/materials-guide/">Simplify3D Materials Guide</a> und <a href="https://www.matterhackers.com/3d-printer-filament-compare">MatterHackers Filament-Vergleich</a>: Eigenschaftsprofile und Preisniveau.</li>
-    <li>UL Chemical Insights, <i>Characterization of Particle and VOC Emissions from Desktop 3D Printers</i> — Grundlage der Abluft-Empfehlung.</li>
+    <li>Prusa: <a href="https://help.prusa3d.com/materials">Materialtabelle</a>. Bambu Lab: <a href="https://wiki.bambulab.com/en/filament-acc/filament">Filament</a> und <a href="https://wiki.bambulab.com/en/software/bambu-studio/filament-drying">Trocknen</a>.</li>
+    <li><a href="https://www.simplify3d.com/resources/materials-guide/">Simplify3D</a> und <a href="https://www.matterhackers.com/3d-printer-filament-compare">MatterHackers</a>: Eigenschaften und Preise.</li>
+    <li>UL Chemical Insights: Partikel und Dämpfe von 3D-Druckern.</li>
   </ul>
 </div>

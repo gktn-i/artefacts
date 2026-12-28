@@ -1,89 +1,31 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
+import Bild from "../../components/Bild.astro";
 ---
+<div class="kurz"><b>Nimm an Drohne und Brille Antennen mit derselben Drehrichtung: beide RHCP oder beide LHCP.</b> Gemischt verlierst du etwa 20 dB, also neun Zehntel der Reichweite. Antennen gehören weg vom Carbon.</div>
 
-<div class="kurz"><b>Antennen sind der billigste Weg zu Reichweite — und der häufigste, sie zu verlieren.</b> 3 dB Gewinn wirken wie doppelte Sendeleistung, kosten weder Strom noch Legalität. Falsch polarisiert oder im Carbon ist jede Leistung umsonst.</div>
+<h2>Rundherum oder nach vorn</h2>
+<Bild h={210} alt="Links Rundstrahler: Funk geht wie ein Donut zur Seite, oben und unten fast nichts. Rechts Patch: eine Keule nach vorn." text="Ziele nie mit der Spitze einer Stabantenne auf die Drohne. Dort strahlt sie am schwächsten.">
+  <g class="wa"><ellipse cx="56" cy="80" rx="42" ry="32" /><ellipse cx="144" cy="80" rx="42" ry="32" /></g><path class="w" d="M100 30V130" style="stroke-width:5" /><path class="so" d="M236 80C290 10 366 30 370 80C366 130 290 150 236 80Z" /><rect class="f" x="226" y="54" width="8" height="52" /><text class="mi" x="100" y="20">schwach</text>
+  <text class="mi fett" x="100" y="156">Rundstrahler</text><text class="mi" x="100" y="176">an der Drohne</text><text class="mi" x="100" y="194">1 bis 3 dBi</text><text class="mi fett" x="300" y="156">Patch</text><text class="mi" x="300" y="176">an der Brille</text><text class="mi" x="300" y="194">8 bis 14 dBi</text>
+</Bild>
+<p>Am besten hat die Brille beides: einen Rundstrahler für nah und seitlich, einen Patch für weit vorn. Sie nimmt immer das bessere Signal (Diversity).</p>
+<Tab kopf={["Antenne", "Gewinn", "Öffnung", "Für"]} zeilen={[["Stab, Dipol", "2 dBi", "Rundum", "Empfänger"], ["Lollipop", "1 bis 3 dBi", "Rundum", "Videosender"], ["Patch", "8 bis 14 dBi", "60 bis 120°", "Brille"], ["Helix", "10 bis 16 dBi", "30 bis 60°", "Eine feste Richtung"], ["Yagi", "10 bis 18 dBi", "Sehr eng", "Bodenstation"]]} />
 
-<h2>Polarisation</h2>
-<p>Funkwellen schwingen linear (Ebene) oder zirkular (Schraubenlinie) — Sender und Empfänger müssen zusammenpassen:</p>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th>Polarisation</th><th>Kürzel</th><th>Verhalten</th><th>Wo eingesetzt</th></tr></thead>
-<tbody>
-<tr><td><b>Linear</b></td><td>Dipol, „Stab“</td><td>Höchster Gewinn bei gleicher Ausrichtung; kippt das Quad, bricht der Pegel ein. Empfindlich gegen Reflexionen</td><td>RC-Link, einfache Aufbauten</td></tr>
-<tr><td><b>Zirkular rechtsdrehend</b></td><td>RHCP</td><td>Unempfindlich gegen Drehung des Quads; unterdrückt Mehrwegeechos, weil die Reflexion den Drehsinn umkehrt</td><td>Der Standard im analogen Videofunk</td></tr>
-<tr><td><b>Zirkular linksdrehend</b></td><td>LHCP</td><td>Genau wie RHCP, nur andersherum</td><td>Ebenfalls verbreitet — die Wahl ist Konvention, nicht Technik</td></tr>
-</tbody>
-</table></div>
-<div class="stop"><b>RHCP und LHCP mischen kostet ~20 dB</b> — der Unterschied zwischen drei Kilometern und dreißig Metern. Einen Drehsinn wählen und dabei bleiben, für Quad und Brille.</div>
+<h2>Warum die Wellen sich drehen</h2>
+<p>Videoantennen senden meist in einer Schraube: rechts herum (RHCP) oder links herum (LHCP). So ist es egal, wie die Drohne gerade liegt. Prallt die Welle an einer Wand ab, dreht sie sich andersherum und stört weniger. Welche Richtung du nimmst, ist egal, nur gleich muss sie sein.</p>
 
-<h2>Bauformen</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th data-s="text">Bauform</th><th>Gewinn</th><th>Abstrahlung</th><th>Einsatz</th></tr></thead>
-<tbody>
-<tr><td><b>Dipol / Whip</b></td><td>ca. 2 dBi</td><td>Rundum, mit Nullstellen an den Enden</td><td>Empfänger am Quad, Sender-Grundausstattung</td></tr>
-<tr><td><b>Zirkular („Kleeblatt“, Lollipop)</b></td><td>1–3 dBic</td><td>Rundum, leicht nach oben/unten geschwächt</td><td>VTX am Quad; die Standardlösung</td></tr>
-<tr><td><b>Patch</b></td><td>8–14 dBic</td><td>Keule von 60–120°</td><td>An der Brille, in Flugrichtung. Verdoppelt bis vervierfacht die nutzbare Distanz nach vorn</td></tr>
-<tr><td><b>Helix</b></td><td>10–16 dBic</td><td>Enge Keule von 30–60°</td><td>Long Range mit fester Flugrichtung; braucht Nachführung</td></tr>
-<tr><td><b>Yagi</b></td><td>10–18 dBi</td><td>Sehr eng, linear</td><td>Bodenstation für Flächenflug und Strecke</td></tr>
-<tr><td><b>Moxon / Dipol-Array</b></td><td>5–9 dBi</td><td>Breite Keule</td><td>RC-Link auf Distanz, gutmütiger als Yagi</td></tr>
-</tbody>
-</table></div>
-<p class="note">Gewinn ist Umverteilung: Was vorn dazukommt, fehlt seitlich und hinten. Deshalb gehört die Patch in der Brille immer neben einen Rundstrahler (Diversity).</p>
+<h2>Was das Signal schluckt</h2>
+<Balken titel="Verlust, grob" werte={[{ n: "Falsche Drehrichtung", v: 20, t: "20 dB", f: "rot" }, { n: "Du stehst dazwischen", v: 10, t: "10 dB", f: "warm" }, { n: "1 m dünnes Kabel bei 5,8 GHz", v: 3, t: "2 bis 3 dB", f: "sonne" }]} hinweis="6 dB weniger halbieren die Reichweite bei freier Sicht." />
+<ul>
+<li><b>Nasse Blätter</b> lassen 5,8 GHz fast nicht durch. Hinter Bäumen ist das Bild zuerst weg.</li>
+<li><b>Dreh dich mit,</b> damit dein Körper nicht im Weg ist.</li>
+<li><b>Geh auf einen Hügel.</b> Höhe hilft mehr als jede Antenne.</li>
+</ul>
 
-<figure>
-<svg class="dg l" viewBox="0 0 660 230" role="img" aria-label="Abstrahldiagramme im Schnitt: Rundstrahler mit Donut-Form und Nullstellen in Achsrichtung, Richtantenne mit einer Keule nach vorn">
-  <!-- links: Dipol -->
-  <path class="wt" d="M160,40 V190" />
-  <path class="accs" d="M160,115 C160,70 60,70 60,115 C60,160 160,160 160,115 Z" />
-  <path class="accs" d="M160,115 C160,70 260,70 260,115 C260,160 160,160 160,115 Z" />
-  <text class="lblb" x="160" y="214" text-anchor="middle">Rundstrahler (Dipol)</text>
-  <text class="lbl" x="160" y="30" text-anchor="middle">Nullstelle in Achsrichtung</text>
-  <path class="accf" d="M160,36 l-4,8 h8 z" transform="rotate(180 160 40)" />
-  <text class="lbl" x="60" y="188">seitlich überall gleich stark</text>
-  <!-- rechts: Patch -->
-  <rect class="box" x="400" y="85" width="16" height="60" rx="3" />
-  <path class="accs" d="M416,115 C420,60 560,50 606,115 C560,180 420,170 416,115 Z" />
-  <path class="accs" d="M400,115 C398,98 352,98 352,115 C352,132 398,132 400,115 Z" />
-  <text class="lblb" x="480" y="214" text-anchor="middle">Richtantenne (Patch)</text>
-  <text class="lbl" x="510" y="112" >Hauptkeule nach vorn</text>
-  <text class="lbl" x="368" y="88" text-anchor="middle">kleine Rückkeule</text>
-  <text class="lbl" x="480" y="30" text-anchor="middle">Gewinn ist Umverteilung: vorn mehr, hinten weniger</text>
-</svg>
-<figcaption>Der Dipol strahlt als Donut um seine Achse — Nullstellen genau in Achsrichtung: Wer die Antenne aufs Quad <em>richtet</em>, zielt mit der schwächsten Stelle. Die Patch bündelt in eine Keule von 60–120°.</figcaption>
-</figure>
-<h2>Diversity</h2>
-<p>Zwei Empfänger, zwei Antennen — die Brille wählt laufend die bessere Quelle. Sinnvoll ist fast immer <b>Rundstrahler + Richtantenne</b>: nah und seitlich plus Distanz nach vorn.</p>
-<div class="fbox">
-  <span class="f">3 dB ≈ doppelte Leistung ≈ 1,41-fache Reichweite  ·  6 dB ≈ doppelte Reichweite</span>
-  <span class="l">Freiraumdämpfung wächst mit dem Quadrat der Entfernung. Deshalb bringen die ersten Dezibel viel und die letzten wenig.</span>
-</div>
-
-<h2>Steckverbinder und Kabel</h2>
-<div class="flist">
-  <div class="frow hd"><span>Thema</span><span>Detail</span><span>Warum es zählt</span></div>
-  <div class="frow"><span class="fn">SMA / RP-SMA</span><span class="fe">Innenleiter vorhanden oder nicht</span><span class="fx">Mechanisch gleich, elektrisch inkompatibel. Falsche Kombination heißt: es schraubt sich zusammen und überträgt nichts</span></div>
-  <div class="frow"><span class="fn">MMCX / U.FL</span><span class="fe">Miniaturstecker</span><span class="fx">Am Quad üblich, weil leicht. U.FL ist für wenige Steckzyklen ausgelegt; wer täglich steckt, nimmt MMCX</span></div>
-  <div class="frow"><span class="fn">Kabeldämpfung</span><span class="fe">bei 5,8 GHz erheblich</span><span class="fx">Dünnes Verlängerungskabel kostet schnell 2–3 dB je Meter. Kurz halten oder besseres Kabel nehmen</span></div>
-  <div class="frow"><span class="fn">Anpassung (SWR)</span><span class="fe">idealerweise &lt; 1,5</span><span class="fx">Schlechte Anpassung reflektiert Leistung zurück in die Endstufe. Beschädigte Antennen sind eine häufige VTX-Todesursache</span></div>
-  <div class="frow"><span class="fn">Zugentlastung</span><span class="fe">TPU-Halter</span><span class="fx">Die Kraft eines Absturzes darf nie am Stecker hängen, sondern am Halter, der brechen darf</span></div>
-</div>
-
-<h2>Ausbreitung in der Praxis</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Der eigene Körper</div><div class="cd">Wasser dämpft 5,8 GHz stark — Rücken zum Quad kostet leicht 10 dB. Bei schwachem Signal: mitdrehen.</div></div>
-  <div class="card"><div class="ct">Bäume und Laub</div><div class="cd">Nasses Laub ist für 5,8 GHz fast undurchsichtig — der klassische Bildverlust hinter der Baumreihe. 868 MHz (RC-Link) kommt deutlich besser durch.</div></div>
-  <div class="card"><div class="ct">Mehrwegeausbreitung</div><div class="cd">Reflexionen löschen das Direktsignal teilweise aus — zirkulare Polarisation ist genau dagegen erfunden.</div></div>
-  <div class="card"><div class="ct">Fresnelzone</div><div class="cd">Frei sein muss ein Ellipsoid um die Sichtlinie, nicht nur die Linie — knapp über der Hügelkante hakt es trotz Sichtkontakt.</div></div>
-  <div class="card"><div class="ct">Höhe hilft</div><div class="cd">Ein erhöhter Standort bringt mehr als jede Antenne — zehn Meter ersetzen erstaunlich viel Sendeleistung.</div></div>
-  <div class="card"><div class="ct">Störer am Platz</div><div class="cd">WLAN, andere Piloten, Mobilfunk. Bei unerklärlichen Störungen: erst Kanal wechseln, dann Hardware verdächtigen.</div></div>
-</div>
-
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li>ARRL Antenna Book bzw. Rothammels Antennenbuch — die Standardwerke zur Antennentechnik; alles hier Gesagte steht dort ausführlich hergeleitet.</li>
-    <li><a href="https://www.youtube.com/@JoshuaBardwell">Joshua Bardwell</a> / <a href="https://www.fpvknowitall.com/">fpvknowitall.com</a> — Messungen zu Polarisationsverlust, Patch-Antennen und Diversity-Kombinationen.</li>
-    <li>Herstellerdiagramme von TrueRC, Lumenier, VAS und Menace — Abstrahldiagramme und Anpassungsmessungen einzelner Modelle.</li>
-    <li>Grundlagen zu Wellenausbreitung, Dezibel und Link-Budget: Modul <a href="embedded-firmware.html#funk">Funk im Mikrocontroller</a>.</li>
-  </ul>
-</div>
+<h2>Stecker</h2>
+<Tab kopf={["Stecker", "Wo", "Achtung"]} zeilen={[["SMA, RP-SMA", "Brille, größere Sender", "Lassen sich zusammenschrauben, haben dann aber keinen Kontakt"], ["MMCX", "Drohne", "Zum Einklicken, hält öfteres Wechseln aus"], ["U.FL", "Kleine Sender und Empfänger", "Nur wenige Male stecken"]]} />
+<p>Bilder zu SMA und RP-SMA: <a href="meshtastic.html#antennen">Der passende Stecker</a>. Eine beschädigte Antenne kann den Sender zerstören. Tausch sie, wenn der Mantel gerissen ist.</p>

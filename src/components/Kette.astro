@@ -1,0 +1,24 @@
+---
+/* Weg eines Signals oder Ablaufs: Kästen mit Pfeil dazwischen, breit nebeneinander, auf dem Handy untereinander.
+   teile: { n: Name, t?: kurzer Zusatz } · Texte dürfen HTML enthalten · zurueck: Text für eine Rückführung */
+interface Teil { n: string; t?: string; }
+interface Props { teile: Teil[]; zurueck?: string; }
+const { teile, zurueck } = Astro.props;
+---
+<ol class="kette">
+  {teile.map((k) => (<li><b set:html={k.n} />{k.t && <span set:html={k.t} />}</li>))}
+</ol>
+{zurueck && <p class="kette-z"><b aria-hidden="true">↺</b> <span set:html={zurueck} /></p>}
+<style is:global>
+  .mx-mecha ol.kette{display:flex;list-style:none;gap:26px;margin:0 0 12px;padding:0;max-width:none}
+  .mx-mecha ol.kette li{position:relative;flex:1 1 0;min-width:0;margin:0;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+  .mx-mecha ol.kette b,.mx-mecha ol.kette span{display:block}
+  .mx-mecha ol.kette span{color:var(--muted)}
+  .mx-mecha ol.kette li + li::before{content:"→";position:absolute;left:-21px;top:50%;transform:translateY(-50%);color:var(--accent)}
+  .mx-mecha .kette-z{margin:0 0 20px}
+  .mx-mecha .kette-z b{color:var(--accent)}
+  @media(max-width:700px){
+    .mx-mecha ol.kette{flex-direction:column;gap:22px}
+    .mx-mecha ol.kette li + li::before{content:"↓";left:18px;top:-11px}
+  }
+</style>

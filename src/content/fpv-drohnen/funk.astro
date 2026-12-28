@@ -1,93 +1,42 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
 ---
+<div class="kurz"><b>Für Neues nimm ExpressLRS mit 2,4 GHz.</b> Sender und Empfänger brauchen dieselbe Hauptversion, also beide 4.x. Stell vor dem ersten Flug ein, dass bei Funkverlust sofort die Motoren ausgehen, und teste es.</div>
 
-<div class="kurz"><b>Der RC-Link ist die kritischste Verbindung am Gerät:</b> Fällt das Video aus, fliegt man blind — fällt der RC-Link aus, fliegt gar niemand mehr. Er ist schmalbandig, fehlergesichert und auf Reichweite ausgelegt.</div>
+<h2>Welches Funksystem</h2>
+<Wahl zeilen={[
+  { wenn: "Neubau, fast alles", dann: "ExpressLRS 2,4 GHz (ELRS)", warum: "Offen, günstig, schnell, große Reichweite" },
+  { wenn: "Long Range, viele Bäume", dann: "ExpressLRS 868 MHz", warum: "Kommt besser durch Grün. In der EU gelten hier enge Grenzen bei Leistung und Sendezeit" },
+  { wenn: "Du hast es schon", dann: "TBS Crossfire oder Tracer", warum: "Ausgereift, teurer, nicht offen" },
+  { wenn: "DJI-Komplettpaket", dann: "DJI-Fernsteuerung über die O4", warum: "Bequem, aber weniger flexibel" },
+  { wenn: "Alter Modellflug", dann: "FrSky, Spektrum", warum: "Für neue FPV-Drohnen kaum noch genutzt" },
+]} />
+<div class="warn"><b>ELRS 4 und 3 verstehen sich nicht.</b> Bring beide Seiten auf denselben Stand. Einige alte Module (FrSky R9M, Ghost, Happymodel PP) bekommen keine Version 4 mehr.</div>
 
-<h2>Die Systeme</h2>
-<div class="tbl-wrap"><table style="min-width:1000px">
-<thead><tr><th data-s="text">System</th><th>Frequenz</th><th>Protokoll zum FC</th><th>Offen</th><th>Einordnung (Stand 2026)</th></tr></thead>
-<tbody>
-<tr><td><b>ExpressLRS (ELRS)</b></td><td>2,4 GHz und 868/915 MHz</td><td>CRSF</td><td>quelloffen</td><td>Der De-facto-Standard, aktuell in der 4er-Linie. Sehr hohe Paketraten, große Reichweite, günstige Hardware, aktive Entwicklung</td></tr>
-<tr><td><b>TBS Crossfire</b></td><td>868/915 MHz</td><td>CRSF</td><td>proprietär</td><td>Der Long-Range-Klassiker. Sehr robust und ausgereift, teurer, geringere Paketrate als ELRS</td></tr>
-<tr><td><b>TBS Tracer</b></td><td>2,4 GHz</td><td>CRSF</td><td>proprietär</td><td>Die schnelle Crossfire-Schwester, auf niedrige Latenz ausgelegt</td></tr>
-<tr><td><b>DJI-Funkstrecke</b></td><td>2,4/5,8 GHz</td><td>SBUS aus der Air Unit</td><td>proprietär</td><td>Bei O4 kann die DJI-Fernsteuerung direkt über die Air Unit laufen — bequem im Komplettpaket, aber ohne die Reichweiten- und Telemetrieflexibilität von ELRS/CRSF</td></tr>
-<tr><td><b>ImmersionRC Ghost</b></td><td>2,4 GHz</td><td>GHST</td><td>proprietär</td><td>Sehr niedrige Latenz, kleine Nutzerbasis</td></tr>
-<tr><td><b>FrSky / Spektrum</b></td><td>2,4 GHz</td><td>SBUS/F.Port · SRXL2</td><td>proprietär</td><td>Vor allem im Bestand und im klassischen Modellflug; im FPV-Neubau kaum noch</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Neubau: ExpressLRS.</b> Günstig, 2,4 GHz und 868 MHz, jede Funke nachrüstbar<br />Stolperstein: <b>4.x-Sender binden nicht an 3.x-Empfänger</b> — vor dem Erstflug beide Seiten auf denselben Stand (<a href="#software">Configurator</a>)<br />Neu in 4.x: Armieren auf beliebigem Kanal, glattere dynamische Sendeleistung</div>
+<h2>Schneller oder weiter</h2>
+<Balken titel="Wie schwach das Signal sein darf (mehr ist besser)" werte={[{ n: "50 Hz", v: 115, t: "−115 dBm", f: "gruen" }, { n: "150 Hz", v: 112, t: "−112 dBm", f: "gruen" }, { n: "250 Hz", v: 108, t: "−108 dBm", f: "sonne" }, { n: "500 Hz", v: 105, t: "−105 dBm", f: "sonne" }, { n: "F1000", v: 97, t: "−97 dBm", f: "warm" }]} hinweis="ELRS auf 2,4 GHz. Im Zweifel 150 oder 250 Hz. Je 6 dB verdoppeln die Reichweite bei freier Sicht." />
 
-<h2>Paketrate, Empfindlichkeit, Reichweite</h2>
-<p><b>Je schneller gesendet wird, desto mehr Rauschen sieht der Empfänger</b> — Reichweite und Reaktionszeit sind direkt gegeneinander eingetauscht:</p>
-<figure>
-<svg class="dg l" viewBox="0 0 660 240" role="img" aria-label="Empfängerempfindlichkeit in dBm je Paketrate bei ExpressLRS, 2,4 Gigahertz und 868 Megahertz">
-  <path class="gd" d="M150,36 H640 M150,72 H640 M150,108 H640 M150,144 H640 M150,180 H640" />
-  <path class="wt" d="M150,20 V206 M150,206 H640" />
-  <!-- Balken: 0 dB Referenz -97, Skala 6.5 px/dB, Basis x=150 -->
-  <text class="lbl" x="142" y="40"  text-anchor="end">F1000 (2,4 GHz, FLRC)</text><rect class="accs" x="150" y="30" width="6" height="14" rx="3"/><text class="lbla" x="164" y="41">−97 dBm</text>
-  <text class="lbl" x="142" y="76"  text-anchor="end">500 Hz (2,4 GHz)</text><rect class="accs" x="150" y="66"  width="52"  height="14" rx="3"/><text class="lbla" x="210" y="77">−105 dBm</text>
-  <text class="lbl" x="142" y="112" text-anchor="end">250 Hz (2,4 GHz)</text><rect class="accs" x="150" y="102" width="72"  height="14" rx="3"/><text class="lbla" x="230" y="113">−108 dBm</text>
-  <text class="lbl" x="142" y="148" text-anchor="end">150 Hz (2,4 GHz)</text><rect class="accs" x="150" y="138" width="98"  height="14" rx="3"/><text class="lbla" x="256" y="149">−112 dBm</text>
-  <text class="lbl" x="142" y="184" text-anchor="end">50 Hz (2,4 GHz)</text><rect class="accs" x="150" y="174" width="117" height="14" rx="3"/><text class="lbla" x="275" y="185">−115 dBm</text>
-  <text class="lbl" x="142" y="220" text-anchor="end">25 Hz (868 MHz)</text><rect class="acc"  x="150" y="210" width="169" height="14" rx="3" style="fill:var(--accent-soft);stroke:var(--accent-border)"/><text class="lbla" x="327" y="221">−123 dBm</text>
-  <text class="lbl" x="480" y="52">jede 3 dB mehr Empfindlichkeit</text>
-  <text class="lbl" x="480" y="66">≈ 40 % mehr Reichweite —</text>
-  <text class="lbl" x="480" y="80">von 500 Hz auf 150 Hz</text>
-  <text class="lbl" x="480" y="94">verdoppelt sich die Reichweite</text>
-</svg>
-<figcaption>Empfängerempfindlichkeit je Paketrate nach der ExpressLRS-Dokumentation (Signal Health). Der Balken zeigt den Gewinn gegenüber dem schnellsten Modus F1000; die langsamen 868-MHz-Raten hören am tiefsten ins Rauschen hinein.</figcaption>
-</figure>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th>Paketrate</th><th>Latenz Größenordnung</th><th>Empfindlichkeit</th><th>Wofür</th></tr></thead>
-<tbody>
-<tr><td><b>25–50 Hz</b> (868 MHz)</td><td>20–40 ms</td><td>−120 bis −123 dBm</td><td>Long Range, Flächenflug, alles über 5 km — 868 MHz durchdringt Vegetation deutlich besser</td></tr>
-<tr><td><b>150 Hz</b></td><td>~7 ms</td><td>−112 dBm</td><td>Der Allrounder für Freestyle. Wenn unklar: hier anfangen</td></tr>
-<tr><td><b>250–500 Hz</b></td><td>2–4 ms</td><td>−108 / −105 dBm</td><td>Racing, kurze Distanzen, maximale Direktheit</td></tr>
-<tr><td><b>F500 / F1000</b> (FLRC)</td><td>&lt; 2 ms</td><td>−100 / −97 dBm</td><td>Nur Nahbereich; jenseits weniger hundert Meter sinnlos</td></tr>
-</tbody>
-</table></div>
+<h2>Zahlen in der Brille lesen</h2>
+<Tab kopf={["Wert", "Bedeutet", "Umkehren bei"]} zeilen={[["LQ", "Wie viel Prozent der Pakete ankommen. Der wichtigste Wert", "Unter 70 %"], ["RSSI (dBm)", "Wie stark das Signal ist. Näher an 0 ist stärker", "10 dB über der Grenze deiner Rate"], ["SNR", "Abstand zum Rauschen", "Nur zur Fehlersuche"]]} />
+<p>−95 dBm bei 100 % LQ ist in Ordnung. −70 dBm bei 80 % LQ ist ein Problem: Antenne im Carbon, dein Körper im Weg oder ein Störer.</p>
 
-<h2>RSSI, LQ und SNR richtig lesen</h2>
-<div class="flist">
-  <div class="frow hd"><span>Wert</span><span>Einheit</span><span>Was er bedeutet</span></div>
-  <div class="frow"><span class="fn">RSSI (dBm)</span><span class="fe">−30 bis −120 dBm</span><span class="fx">Empfangspegel. Je näher an null, desto stärker. Aussagekräftig erst im Verhältnis zur Empfindlichkeitsgrenze der gewählten Rate — siehe Diagramm oben</span></div>
-  <div class="frow"><span class="fn">LQ (Link Quality)</span><span class="fe">0–100 %</span><span class="fx">Anteil angekommener Pakete. <b>Der wichtigere Wert:</b> Solange LQ voll ist, ist die Verbindung intakt, egal wie schwach das Signal</span></div>
-  <div class="frow"><span class="fn">SNR</span><span class="fe">dB</span><span class="fx">Abstand des Signals zum Rauschen. Bei LoRa aussagekräftiger als RSSI allein, weil LoRa auch unter dem Rauschboden noch dekodiert</span></div>
-  <div class="frow"><span class="fn">RSSI in Prozent</span><span class="fe">0–100 %</span><span class="fx">Umgerechnete Hilfsgröße. Für Warnschwellen brauchbar, für Vergleiche zwischen Systemen wertlos</span></div>
-  <div class="frow"><span class="fn">Sendeleistung</span><span class="fe">mW / dBm</span><span class="fx">Verdopplung = 3 dB ≈ 40 % mehr Reichweite. Von 25 auf 250 mW sind es 10 dB — Faktor gut 3</span></div>
-</div>
-<div class="warn"><b>Der Alarm gilt LQ, nicht RSSI:</b> −95 dBm bei 100 % LQ ist in Ordnung; −70 dBm bei 80 % LQ ist ein Problem (Körperabschattung, Antenne im Carbon, Störer).</div>
-
-<h2>Failsafe — die wichtigste Einstellung überhaupt</h2>
+<h2>Failsafe: was bei Funkverlust passiert</h2>
 <div class="steps">
-  <div class="step"><h4>Empfänger auf „no pulses“</h4>Im Failsafe keine Kanäle mehr ausgeben (bei CRSF Standard, bei altem SBUS einstellen) — ein Empfänger, der das letzte Gas hält, schickt das Quad geradeaus weiter.</div>
-  <div class="step"><h4>Betaflight-Stage-2 auf „Drop“</h4>Motoren sofort aus. Ein fallendes Quad ist berechenbar, ein wegfliegendes nicht.</div>
-  <div class="step"><h4>GPS Rescue nur mit Vorbereitung</h4>Home-Punkt, Satellitenzahl, Rückkehrhöhe prüfen und in sicherer Umgebung testen. Schlecht eingerichtet ist Rescue gefährlicher als der Absturz, den es verhindern soll.</div>
-  <div class="step"><h4>Am Boden testen</h4>Propeller ab, armieren, Funke aus — Motoren müssen stoppen. Dreißig Sekunden, die zu jedem Neubau gehören.</div>
+<div class="step"><h4>Stell den Empfänger auf „no pulses“</h4>Bei ELRS und Crossfire ist das schon so.</div>
+<div class="step"><h4>Wähle in Betaflight Stage 2 „Drop“</h4>Die Motoren gehen aus und sie fällt. Das ist besser, als wenn sie wegfliegt.</div>
+<div class="step"><h4>Nimm die Propeller ab und teste es</h4>Scharf schalten, Fernsteuerung aus. Die Motoren müssen stoppen.</div>
 </div>
+<p>GPS Rescue lässt sie zurückkommen, braucht aber genug Satelliten, eine passende Höhe und einen Test auf freiem Feld. Schlecht eingestellt ist es gefährlicher als ein Absturz.</p>
 
-<h2>Antennen, Diversity, Sendeleistung</h2>
+<h2>Antennen und Leistung</h2>
 <ul>
-  <li><b>Empfängerantennen frei und im 90°-Winkel</b> — dann ist immer eine günstig polarisiert. Beide raus aus dem Carbon.</li>
-  <li><b>Gemini:</b> ELRS sendet auf zwei Frequenzen gleichzeitig — spürbar weniger Aussetzer in zerklüftetem Gelände.</li>
-  <li><b>Nicht kürzen, nicht knicken</b> — ein gekürzter Draht ist keine Antenne mehr, sondern eine Fehlanpassung.</li>
-  <li><b>Dynamische Sendeleistung</b> regelt automatisch hoch; bei Long Range eine sinnvolle Untergrenze setzen.</li>
-  <li><b>Rechtlich</b> gilt in der EU für 2,4 GHz allgemein 100 mW EIRP; im 868-MHz-Band gelten zusätzlich Sendezeitbeschränkungen. Details unter <a href="#recht">Recht &amp; Sicherheit</a>.</li>
+<li>Zwei Antennen im rechten Winkel zueinander, weg vom Carbon.</li>
+<li>Nie kürzen oder knicken. Nach harten Abstürzen ersetzen.</li>
+<li>In der EU sind bei 2,4 GHz höchstens 100 mW EIRP erlaubt. Nimm die EU-Einstellung (LBT) in ELRS.</li>
+<li>„Dynamic Power“ regelt die Leistung selbst hoch, wenn es nötig wird.</li>
 </ul>
-<p class="note">Was Sendeleistung, Antennengewinn und Empfindlichkeit gemeinsam für die Reichweite bedeuten, rechnet der <a href="#rechner">Link-Budget-Rechner</a> durch. HF-Grundlagen unter <a href="#antennen">Antennen &amp; HF</a>.</p>
-
-<h2>Telemetrie</h2>
-<p>CRSF liefert zurück: Spannung, verbrauchte mAh, RSSI/LQ/SNR, GPS, Warnungen. Nutzen: Ein EdgeTX-Ansageskript liest Spannung und LQ vor — der Blick bleibt auf der Umgebung.</p>
-
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li><a href="https://www.expresslrs.org/">ExpressLRS-Dokumentation</a> — Paketraten, Empfindlichkeiten (<a href="https://www.expresslrs.org/info/signal-health/">Signal Health</a>), Bindeverfahren, Kompatibilität. Primärquelle.</li>
-    <li><a href="https://oscarliang.com/setup-expresslrs-2-4ghz/">Oscar Liang — ExpressLRS 4 Setup Guide</a> und <a href="https://oscarliang.com/lq-rssi/">LQ &amp; RSSI erklärt</a>.</li>
-    <li><a href="https://github.com/ExpressLRS/ExpressLRS/releases">ExpressLRS-Releases</a> — verbindlich für Versionsstände und den 3.x→4.x-Bruch.</li>
-    <li><a href="https://www.team-blacksheep.com/">Team BlackSheep</a> — Handbücher zu Crossfire und Tracer.</li>
-    <li><a href="https://www.youtube.com/@JoshuaBardwell">Joshua Bardwell</a> — Reichweitentests, Failsafe-Einrichtung, LQ gegenüber RSSI.</li>
-    <li>Modulation, Link-Budget, Rauschen: Modul <a href="embedded-firmware.html#funk">Funk im Mikrocontroller</a>.</li>
-  </ul>
-</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://www.expresslrs.org/">ExpressLRS-Anleitung</a>, <a href="https://www.expresslrs.org/info/signal-health/">Empfindlichkeiten</a>, <a href="https://oscarliang.com/expresslrs-4/">Neues in Version 4</a> (Februar 2026).</li></ul></div>

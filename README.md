@@ -128,8 +128,8 @@ ist aufgelöst).
 - **Gemeinsame Stylesheets über Modulgrenzen hinweg:** `style` in der Registry
   setzt die Klassen des Containers (`mx-mecha` für Technik, `mx-elektronik`,
   `mx-holz`, `mx-messer`, `mx-sys`). Die Stylesheets liegen einmal in
-  `src/content/_mecha.css`, `_elektronik.css`, `_holz.css`, `_messer.css` und
-  `_kuechenmesser.css`, jeder Abschnitt importiert, was er braucht.
+  `src/content/_mecha.css`, `_elektronik.css`, `_holz.css` und
+  `_schaubild.css` (Küche, Messer, Foto), jeder Abschnitt importiert, was er braucht.
   Mischt ein Modul Abschnitte mit verschiedenem Design, steht `style` am Abschnitt
   statt am Modul. Innerhalb eines Abschnitts trennt `<div class="part mx-…">`.
 - **Ein Skript für viele Module:** `public/assets/mod-mecha.js` bedient alle

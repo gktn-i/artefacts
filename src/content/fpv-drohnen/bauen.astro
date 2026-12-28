@@ -1,117 +1,44 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Bild from "../../components/Bild.astro";
 ---
+<div class="kurz"><b>Löte erst die Elektronik in der Mitte, dann außen, und setz die Propeller ganz zum Schluss auf.</b> Miss vor dem ersten Akku mit dem Multimeter, ob Plus und Minus Kontakt haben. Piept es dauerhaft, ist es ein Kurzschluss.</div>
 
-<div class="kurz"><b>Ein Quad wird von innen nach außen gebaut:</b> erst das schwer Zugängliche, dann die Peripherie, zuletzt die Propeller. Umgekehrt lötet man über dem fertigen Aufbau — und dann fallen Lotperlen zwischen die Platinen.</div>
+<h2>Was wohin gelötet wird</h2>
+<Bild h={360} alt="Schaltplan: Akku über XT60 mit Kondensator an den ESC. Vom ESC je drei Kabel zu vier Motoren und ein Steckkabel zum FC. Am FC hängen Empfänger, Video und GPS." text="Rot: Akkuspannung. Blau: Signale. Die drei Kabel eines Motors dürfen in beliebiger Reihenfolge an den ESC.">
+  <rect class="box" x="140" y="8" width="100" height="36" rx="6" /><text class="mi" x="190" y="31">Akku XT60</text><path class="hel" d="M190 44V84" style="stroke-width:4" /><path class="hel" d="M190 62H262" /><rect class="so" x="262" y="48" width="108" height="28" rx="5" /><text class="mi" x="316" y="67">Kondensator</text>
+  <rect class="accs" x="110" y="84" width="160" height="66" rx="8" /><text class="mi fett" x="190" y="113">ESC</text><text class="mi" x="190" y="133">Motorregler</text>
+  <g class="box"><circle cx="34" cy="92" r="22" /><circle cx="34" cy="146" r="22" /><circle cx="346" cy="106" r="22" /><circle cx="346" cy="160" r="22" /></g><g class="mi"><text x="34" y="97">M4</text><text x="34" y="151">M3</text><text x="346" y="111">M2</text><text x="346" y="165">M1</text></g>
+  <g class="hel" style="stroke-width:1.6"><path d="M110 96L57 88M110 101L57 93M110 106L57 98M110 128L57 141M110 133L57 146M110 138L57 151M270 98L323 102M270 103L323 107M270 108L323 112M270 130L323 154M270 135L323 159M270 140L323 164" /></g>
+  <path class="wal" d="M190 150V194" style="stroke-width:4" /><text x="200" y="177">Steckkabel</text><rect class="accs" x="110" y="194" width="160" height="56" rx="8" /><text class="mi fett" x="190" y="219">FC</text><text class="mi" x="190" y="238">Flugregler</text>
+  <path class="wal" d="M130 250L66 300M190 250V300M250 250L314 300" /><g class="box"><rect x="10" y="300" width="112" height="44" rx="6" /><rect x="134" y="300" width="112" height="44" rx="6" /><rect x="258" y="300" width="112" height="44" rx="6" /></g><g class="mi"><text x="66" y="319">Empfänger</text><text x="66" y="336">5 V</text><text x="190" y="319">Video</text><text x="190" y="336">9 bis 10 V</text><text x="314" y="319">GPS</text><text x="314" y="336">5 V</text></g>
+</Bild>
+
+<h2>Zusammenbauen</h2>
+<div class="steps">
+<div class="step"><h4>Leg alles ohne Löten zusammen</h4>Reichen die Kabel, passt der Stack, wo liegen die Antennen?</div>
+<div class="step"><h4>Schraub die Motoren an und löte den ESC</h4>Erst Akkukabel und Kondensator, dann die zwölf Motorkabel. Kabel und Pads vorher verzinnen.</div>
+<div class="step"><h4>Miss auf Kurzschluss</h4>Zwischen Plus und Minus. Ein kurzer Piep ist normal, da lädt der Kondensator.</div>
+<div class="step"><h4>Setz den FC auf, Pfeil nach vorn</h4>Auf Gummis, dann das Steckkabel. Erstes Anstecken über einen Smoke Stopper.</div>
+<div class="step"><h4>Miss die Spannung an jedem Pad, dann löte die Geräte an</h4>Ein Empfänger an 9 V ist sofort kaputt. Antennen gleich mit anschließen.</div>
+<div class="step"><h4>Richte Betaflight ein</h4>Ohne Propeller: <a href="#betaflight">Neue Drohne einrichten</a>.</div>
+<div class="step"><h4>Wiege sie mit Akku</h4>Das Gewicht brauchst du für die <a href="#recht">Regeln</a>.</div>
+</div>
 
 <h2>Werkzeug</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Lötstation</div><div class="cd">Temperaturgeregelt, 60 W oder mehr, mit Meißelspitze 2–3 mm. Die dicken Akkulötpads eines 4-in-1-ESC brauchen Wärmeleistung — ein schwacher Kolben erzeugt kalte Lötstellen und verbrennt gleichzeitig die Platine. Details im Modul <a href="loeten-referenz.html">Löten</a>.</div></div>
-  <div class="card"><div class="ct">Lot und Flussmittel</div><div class="cd">Bleihaltiges Lot 60/40 mit Flussmittelseele ist am gutmütigsten. Zusätzliches Flussmittel als Stift oder Gel für die großen Pads. Danach Reinigen mit Isopropanol.</div></div>
-  <div class="card"><div class="ct">Sechskantschlüssel</div><div class="cd">1,5 / 2,0 / 2,5 mm in guter Qualität. Billige Schlüssel runden Schraubenköpfe aus, und eine ausgerundete M3-Schraube in einem Motorgewinde kostet einen Nachmittag.</div></div>
-  <div class="card"><div class="ct">Smoke Stopper</div><div class="cd">Ein Strombegrenzer für das erste Anstecken. Bei einem Kurzschluss leuchtet nur eine Lampe, statt dass der ESC raucht. Zwanzig Euro, die sich beim ersten Mal bezahlt machen.</div></div>
-  <div class="card"><div class="ct">Multimeter</div><div class="cd">Für Durchgangsprüfung zwischen Plus und Minus vor dem ersten Anstecken — der wichtigste einzelne Prüfschritt beim ganzen Bau. Siehe <a href="elektronik-grundlagen.html">Elektronik-Grundlagen</a>.</div></div>
-  <div class="card"><div class="ct">Kleinteile</div><div class="cd">Schrumpfschlauch in mehreren Größen, Kabelbinder, Schraubensicherung mittelfest, doppelseitiges Klebeband, Isolierband für Akkupads, TPU-Teile.</div></div>
-</div>
+<ul>
+<li><b>Lötkolben</b> ab 60 W mit breiter Spitze (2 bis 3 mm). Die Akkupads ziehen viel Wärme. So geht es: <a href="loeten-referenz.html">Löten</a>.</li>
+<li><b>Multimeter</b> und <b>Smoke Stopper</b> (etwa 20 Euro). Sie retten den ESC beim ersten Fehler.</li>
+<li><b>Sechskantschlüssel</b> 1,5, 2 und 2,5 mm in guter Qualität.</li>
+<li>Schrumpfschlauch, Kabelbinder, blaue Schraubensicherung, Flussmittel, Isopropanol.</li>
+</ul>
 
-<h2>Der Verdrahtungsplan</h2>
-<figure>
-<svg class="dg l" viewBox="0 0 660 260" role="img" aria-label="Verdrahtung eines FPV-Quads: Akku über XT60 und Kondensator zum 4-in-1-ESC, davon zwölf Motorleitungen zu vier Motoren und ein Verbindungskabel zum Flight Controller, der Empfänger, Air Unit und GPS über UARTs versorgt">
-  <rect class="box" x="14" y="96" width="84" height="52" rx="6" />
-  <text class="lblb" x="56" y="118" text-anchor="middle">LiPo</text>
-  <text class="lbl" x="56" y="134" text-anchor="middle">XT60</text>
-  <rect class="accs" x="128" y="96" width="60" height="52" rx="6" />
-  <text class="lblb" x="158" y="118" text-anchor="middle">Elko</text>
-  <text class="lbl" x="158" y="134" text-anchor="middle">Low-ESR</text>
-  <rect class="box" x="220" y="84" width="130" height="76" rx="6" />
-  <text class="lblb" x="285" y="112" text-anchor="middle">4-in-1-ESC</text>
-  <text class="lbl" x="285" y="128" text-anchor="middle">Stromsensor</text>
-  <text class="lbl" x="285" y="142" text-anchor="middle">unten im Stack</text>
-  <rect class="box" x="220" y="14" width="130" height="42" rx="6" />
-  <text class="lblb" x="285" y="32" text-anchor="middle">Flight Controller</text>
-  <text class="lbl" x="285" y="47" text-anchor="middle">oben im Stack</text>
-  <path class="acc" d="M98,122 H124 M188,122 H216" />
-  <path class="accf" d="M124,122 l-8,-4 v8 z M216,122 l-8,-4 v8 z" />
-  <path class="acc" d="M285,80 V60" />
-  <path class="accf" d="M285,60 l-4,8 h8 z" />
-  <text class="lbl" x="212" y="74" text-anchor="end">8-Pin: VBAT · Strom · 4× Signal</text>
-  <!-- Motoren oben rechts -->
-  <circle class="accs" cx="426" cy="38" r="17" /><circle class="accs" cx="490" cy="38" r="17" />
-  <circle class="accs" cx="426" cy="96" r="17" /><circle class="accs" cx="490" cy="96" r="17" />
-  <path class="wt" d="M350,92 L408,42 M350,100 L472,40 M350,116 L408,94 M350,124 L472,98" />
-  <text class="lbl" x="518" y="62">4 Motoren,</text>
-  <text class="lbl" x="518" y="76">je 3 Phasen</text>
-  <!-- Peripherie unten rechts -->
-  <rect class="box" x="396" y="128" width="250" height="112" rx="6" style="fill:none" />
-  <text class="lbl" x="521" y="146" text-anchor="middle">am Flight Controller</text>
-  <rect class="accs" x="410" y="156" width="106" height="32" rx="5" /><text class="lblb" x="463" y="176" text-anchor="middle">Empfänger</text>
-  <rect class="accs" x="528" y="156" width="106" height="32" rx="5" /><text class="lblb" x="581" y="176" text-anchor="middle">Air Unit/VTX</text>
-  <rect class="accs" x="410" y="198" width="106" height="32" rx="5" /><text class="lblb" x="463" y="218" text-anchor="middle">GPS</text>
-  <rect class="accs" x="528" y="198" width="106" height="32" rx="5" /><text class="lblb" x="581" y="218" text-anchor="middle">Buzzer/LED</text>
-  <path class="gd" d="M350,44 H372 V184 H392" />
-  <path class="accf" d="M392,184 l-8,-4 v8 z" />
-  <text class="lbl" x="252" y="252">UARTs, dazu 5 V (Empfänger, GPS) und 9 V/VBAT (Air Unit)</text>
-</svg>
-<figcaption>Akku → Kondensator → ESC; der FC hängt per Stack-Kabel am ESC und versorgt die Peripherie geregelt. Air Units: je nach Modell 9–10-V-BEC oder direkt Akkuspannung — das Handbuch entscheidet.</figcaption>
-</figure>
+<h2>Vor dem ersten Flug</h2>
+<Tab kopf={["Prüfen", "Richtig ist"]} zeilen={[["Motoren, ohne Propeller", "1 hinten rechts, 2 vorn rechts, 3 hinten links, 4 vorn links"], ["Drohne kippen", "Das Bild im Configurator kippt gleich mit"], ["Fernsteuerung aus, scharf, ohne Propeller", "Motoren stoppen sofort"], ["Propeller", "Drehrichtung passt, Muttern fest"], ["Akku", "Lässt sich nicht verschieben"], ["Schrauben", "Alle noch einmal nachgezogen"]]} />
+<p>Dann auf einer großen freien Fläche ohne Brille 20 cm hoch schweben, landen, Akku ab und die Motoren anfassen. Alle vier sollen gleich warm sein. Nach dem ersten Akku alle Schrauben nachziehen.</p>
+<div class="stop"><b>Propeller ab bei jeder Arbeit. Akku ab, bevor du sie aufhebst.</b> Die meisten Verletzungen passieren am Boden.</div>
 
-<h2>Bauablauf</h2>
-<div class="steps">
-  <div class="step"><h4>Trocken aufbauen</h4>Alles einmal ohne Löten zusammenlegen: Passt der Stack, reichen die Kabel, wo sitzen die Antennen? Zehn Minuten, die das spätere Auslöten verhindern.</div>
-  <div class="step"><h4>Motoren montieren, Kabel ablängen</h4>Schraubenlänge prüfen (zu lang = Wicklung tot). Kabel ohne Zug ans Pad, aber raus aus dem Propellerkreis.</div>
-  <div class="step"><h4>ESC verlöten</h4>Erst Akkuleitung + Kondensator, dann die zwölf Motorleitungen (verzinnen, zusammenführen). Phasenreihenfolge egal — Drehrichtung setzt die Software.</div>
-  <div class="step"><h4>Durchgang prüfen</h4>Multimeter zwischen Akku-Plus und -Minus: Dauerpiepen = Kurzschluss, jetzt suchen. (Kurzes Ansprechen durch den ladenden Kondensator ist normal.)</div>
-  <div class="step"><h4>Stack aufbauen</h4>FC auf den ESC, Tüllen rein, leicht vorspannen. FC-Pfeil nach vorn — sonst fliegt das Quad verdreht.</div>
-  <div class="step"><h4>Erstes Anstecken: Smoke Stopper</h4>Ohne Propeller und Peripherie. Kein Rauch, keine Hitze, LED an — dann USB und FC-Erkennung prüfen.</div>
-  <div class="step"><h4>Peripherie anlöten</h4>Empfänger, Air Unit/VTX, GPS, Buzzer — vorher jeweils die Padspannung messen: Ein Empfänger an 9 V ist sofort tot.</div>
-  <div class="step"><h4>Antennen befestigen</h4>Frei, raus aus dem Carbon, im 90°-Winkel, im nachgiebigen TPU-Halter. Die Videoantenne kommt <b>vor</b> dem ersten Einschalten dran.</div>
-  <div class="step"><h4>Betaflight einrichten</h4>Reihenfolge: <a href="#betaflight">Betaflight einrichten</a>. Propeller bleiben ab, bis Motoren und Failsafe geprüft sind.</div>
-  <div class="step"><h4>Wiegen</h4>Abfluggewicht mit Akku notieren — für Recht und <a href="#rechner">Rechner</a>.</div>
-</div>
-
-<h2>Prüfliste vor dem Erstflug</h2>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th>Prüfung</th><th>Wie</th><th>Muss ergeben</th></tr></thead>
-<tbody>
-<tr><td><b>Kurzschluss</b></td><td>Multimeter zwischen Akku-Plus und -Minus</td><td>Kein dauerhafter Durchgang</td></tr>
-<tr><td><b>Motorreihenfolge</b></td><td>Betaflight-Motorentab, ohne Propeller</td><td>Motor 1 = hinten rechts, 2 = vorn rechts, 3 = hinten links, 4 = vorn links</td></tr>
-<tr><td><b>Drehrichtung</b></td><td>Motorentab, ohne Propeller</td><td>Passend zur geplanten Propellermontage</td></tr>
-<tr><td><b>Gyro-Ausrichtung</b></td><td>Quad kippen, Modell im Setup-Tab beobachten</td><td>Modell bewegt sich mit, in die richtige Richtung</td></tr>
-<tr><td><b>Empfängerkanäle</b></td><td>Receiver-Tab, jeden Knüppel einzeln</td><td>Richtiger Balken, richtige Richtung, 1000–1500–2000</td></tr>
-<tr><td><b>Failsafe</b></td><td>Armieren ohne Propeller, Funke aus</td><td>Motoren stoppen sofort</td></tr>
-<tr><td><b>Armieren/Disarmieren</b></td><td>Schalter mehrfach betätigen</td><td>Sicher und eindeutig, kein Zufallsverhalten</td></tr>
-<tr><td><b>VTX-Antenne</b></td><td>Sichtprüfung</td><td>Angeschraubt, bevor Strom fließt</td></tr>
-<tr><td><b>Propeller</b></td><td>Sichtprüfung und Drehrichtung</td><td>Passend, unbeschädigt, Mutter fest</td></tr>
-<tr><td><b>Schrauben</b></td><td>Alle einmal nachziehen</td><td>Fest, mit Schraubensicherung an Motoren und Armen</td></tr>
-<tr><td><b>Akkuriemen</b></td><td>Zug prüfen</td><td>Der Akku darf sich nicht verschieben lassen</td></tr>
-</tbody>
-</table></div>
-
-<h2>Der erste Flug</h2>
-<div class="steps">
-  <div class="step"><h4>Ort wählen</h4>Große freie Fläche, kein Publikum, kein Wind. Rechtliches vorher: <a href="#recht">Recht &amp; Sicherheit</a>.</div>
-  <div class="step"><h4>Ohne Brille schweben</h4>20 cm hoch, wenige Sekunden: Bleibt es ruhig? Landen, alle vier Motoren anfassen.</div>
-  <div class="step"><h4>Motoren prüfen</h4>Handwarm ok. Einer heißer als die anderen = Mechanik suchen; alle vier heiß = Filter/Tuning.</div>
-  <div class="step"><h4>Mit Brille schweben</h4>Erst jetzt — die Brillenumstellung ist selbst eine Übung und gehört nicht in den Erstflug.</div>
-  <div class="step"><h4>Nach dem ersten Akku nachziehen</h4>Vibration löst Schrauben — einmal alles prüfen, dann ist das Quad eingefahren.</div>
-</div>
-<div class="stop"><b>Vier nicht verhandelbare Regeln:</b> ① Propeller ab, wenn am Quad gearbeitet wird. ② Akku ab, bevor man es aufhebt. ③ Nie über Menschen. ④ Nie mit beschädigtem Propeller. Die meisten Verletzungen passieren am Boden.</div>
-
-<h2>Feldkiste</h2>
-<div class="grid3">
-  <div class="card"><div class="ct">Ersatz</div><div class="cd">Propeller, Motorschrauben, Akkuriemen, Kabelbinder, ein Ersatzmotor bei längeren Ausflügen</div></div>
-  <div class="card"><div class="ct">Werkzeug</div><div class="cd">Sechskantschlüssel, Propellermutternschlüssel, kleiner Seitenschneider, Schraubensicherung</div></div>
-  <div class="card"><div class="ct">Strom</div><div class="cd">Akkus im getrennten Fach, Akkuchecker, Powerbank für Funke und Brille</div></div>
-  <div class="card"><div class="ct">Notfall</div><div class="cd">Löschdecke oder Sand, Pflaster, Handschuhe. Verletzungen durch Propeller sind Schnittwunden</div></div>
-  <div class="card"><div class="ct">Suche</div><div class="cd">Lauter Buzzer mit eigener Batterie am Quad. Ein verlorenes Quad im hohen Gras findet man ohne Piepser praktisch nie wieder</div></div>
-  <div class="card"><div class="ct">Papiere</div><div class="cd">Nachweis der Registrierung, Kompetenznachweis, Versicherungsbeleg — am einfachsten als Foto auf dem Telefon</div></div>
-</div>
-
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li><a href="https://oscarliang.com/how-to-build-fpv-drone/">Oscar Liang — How to Build an FPV Drone</a>: bebilderte Bauanleitung auf Stand der aktuellen O4-Hardware, laufend aktualisiert.</li>
-    <li><a href="https://www.youtube.com/@JoshuaBardwell">Joshua Bardwell</a> — mehrteilige Build-Serien, in denen jeder Schritt begründet wird; besonders wertvoll für die Prüfschritte vor dem ersten Anstecken.</li>
-    <li>Löttechnik, Flussmittel, Spitzenwahl und Fehlerbilder ausführlich im Modul <a href="loeten-referenz.html">Löten</a>.</li>
-  </ul>
-</div>
+<h2>In die Tasche für draußen</h2>
+<p>Propeller, Schrauben, Kabelbinder, Akkuriemen, Schlüssel, Akkuprüfer, Powerbank, Pflaster, Handschuhe, Wasser. Dazu ein Piepser mit eigener Batterie an der Drohne, sonst findest du sie im hohen Gras nicht wieder. Registrierung, Nachweis und Versicherung als Foto auf dem Handy.</p>

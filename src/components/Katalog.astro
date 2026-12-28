@@ -1,0 +1,28 @@
+---
+/* Filterbare Liste. Gefiltert wird in public/assets/mod-mecha.js über [data-list].
+   filter: { id, n } · zeilen: { cat: Filter-Kennungen, c: Zellen, k?: Suchwörter } · Zellen dürfen HTML enthalten */
+interface Zeile { cat: string; c: string[]; k?: string; }
+interface Props { name: string; kopf: string[]; filter: { id: string; n: string }[]; zeilen: Zeile[]; min?: number; }
+const { name, kopf, filter, zeilen, min = 620 } = Astro.props;
+for (const z of zeilen) {
+  if (z.c.length !== kopf.length) throw new Error(`Katalog: ${z.c.length} Zellen statt ${kopf.length} in Zeile "${z.c[0]}"`);
+  for (const c of z.cat.split(" ").filter(Boolean)) if (!filter.some((f) => f.id === c)) throw new Error(`Katalog: Filter "${c}" fehlt`);
+}
+---
+<div data-scope>
+  <div class="controls">
+    <input type="search" data-search placeholder={`${name} durchsuchen`} aria-label={`${name} durchsuchen`} />
+    <button type="button" data-filter="all" class="active">Alle</button>
+    {filter.map((f) => <button type="button" data-filter={f.id}>{f.n}</button>)}
+  </div>
+  <div class="count" data-count></div>
+  <div class="tbl-wrap"><table style={`min-width:${min}px`}>
+    <thead><tr>{kopf.map((k) => <th scope="col">{k}</th>)}</tr></thead>
+    <tbody data-list={name}>
+      {zeilen.map((z) => (
+        <tr data-item data-cat={z.cat} data-k={z.k || ""}>{z.c.map((c, i) => <td data-l={kopf[i]} set:html={i === 0 ? `<b>${c}</b>` : c} />)}</tr>
+      ))}
+    </tbody>
+  </table></div>
+  <p data-none hidden>Nichts gefunden. Versuche ein anderes Wort oder den Filter „Alle“.</p>
+</div>

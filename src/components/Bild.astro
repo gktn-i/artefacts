@@ -1,0 +1,15 @@
+---
+/* Beschriftete Zeichnung. Im Slot liegt der SVG-Inhalt, gezeichnet auf höchstens 400 Breite.
+   h: Höhe der Zeichenfläche · b: Breite (Standard 380) · alt: Beschreibung für Vorlesegeräte · text: Bildunterschrift, darf HTML enthalten */
+interface Props { h: number; b?: number; alt: string; text?: string; }
+const { h, b = 380, alt, text } = Astro.props;
+---
+<figure class="bild">
+  <svg class="dg k" viewBox={`0 0 ${b} ${h}`} role="img" aria-label={alt}><slot /></svg>
+  {text && <figcaption set:html={text} />}
+</figure>
+<style is:global>
+  .mx-mecha .bild svg.k text{font-size:14px}
+  .mx-mecha .bild svg.k text.l{font-size:14px}
+  .mx-mecha .bild svg.k text.fett{font-weight:650}
+</style>

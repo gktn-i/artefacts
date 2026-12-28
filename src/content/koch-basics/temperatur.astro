@@ -1,142 +1,73 @@
 ---
-import "./_style.css";
+import "../_schaubild.css";
+import Tab from "../../components/Tab.astro";
+import Werte from "../../components/Werte.astro";
+import Spanne from "../../components/Spanne.astro";
 ---
 
-<p class="lede">Kerntemperaturen für Fleisch, Fisch und Eier, wann was vom Grill oder aus der Pfanne muss und wo es nach dem Ruhen landet und die Rauchpunkte der Öle im Überblick. Ein Thermometer für 15 Euro ist das nützlichste Werkzeug in der Küche.</p>
+<div class="kurz"><b>Ab 70 °C im Kern für 2 Minuten ist Fleisch sicher.</b> Steak, Lamm, Ente und Fisch dürfen darunter bleiben, wenn sie frisch sind und du gesund bist. Immer an der dicksten Stelle messen, nicht am Knochen.</div>
 
-<nav class="kb-jump"></nav>
+<Spanne titel="Kerntemperatur nach dem Ruhen" von={40} bis={100} einheit="°C" marken={[{ v: 70, t: "70 °C, ab hier sicher" }]} werte={[
+  { n: "Fisch", a: 50, b: 58, t: "50 bis 58 °C", f: "wasser" },
+  { n: "Rind, rosa", a: 50, b: 62, t: "50 bis 62 °C", f: "warm" },
+  { n: "Lamm, rosa", a: 56, b: 63, t: "56 bis 63 °C", f: "warm" },
+  { n: "Entenbrust", a: 58, b: 62, t: "58 bis 62 °C", f: "warm" },
+  { n: "Schwein", a: 63, b: 70, t: "63 bis 70 °C", f: "warm" },
+  { n: "Hackfleisch", a: 71, b: 74, t: "72 °C", f: "rot" },
+  { n: "Geflügel", a: 72, b: 80, t: "72 bis 80 °C", f: "rot" },
+  { n: "Schmorfleisch", a: 90, b: 95, t: "90 bis 95 °C", f: "sonne" },
+]} hinweis="Rot: muss durch sein." />
+<div class="warn">Für Schwangere, Kinder, Ältere und Kranke alles auf mindestens 70 °C garen, auch Fisch und Steak.</div>
 
-<div class="kb-kpis">
-  <div class="kb-kpi"><div class="v">72 °C</div><div class="k">Geflügel und Hack sicher</div><div class="s">Ab hier sind Salmonellen und Co. abgetötet. Bei Geflügel am dicksten Punkt messen.</div></div>
-  <div class="kb-kpi"><div class="v">+3 bis 5 °C</div><div class="k">Nachgaren beim Steak</div><div class="s">Darum früher aus der Pfanne. Ein großer Braten legt sogar 5 bis 10 °C zu.</div></div>
-  <div class="kb-kpi"><div class="v">5 min</div><div class="k">Ruhezeit Steak</div><div class="s">Etwa halb so lang wie die Bratzeit. Braten 15 bis 20 Minuten.</div></div>
-  <div class="kb-kpi"><div class="v">7 °C</div><div class="k">Fleisch gehört kühl</div><div class="s">Zwischen 7 und 60 °C vermehren sich Keime schnell. Nicht länger als 2 h in dieser Zone.</div></div>
-</div>
+<h2>Wann das Stück raus muss</h2>
+<Tab min={520} kopf={["Stück", "Rausnehmen", "Ziel", "Worauf achten"]} zeilen={[
+  ["Rindersteak medium rare", "52 °C", "55 bis 57 °C", "<a href='fleisch-steak.html#temperatur'>Alle Garstufen beim Steak</a>"],
+  ["Roastbeef, 1 bis 2 kg", "50 bis 52 °C", "56 bis 58 °C", "15 bis 20 min ruhen"],
+  ["Schweinekotelett", "60 °C", "63 bis 65 °C", "Leicht rosa, noch saftig"],
+  ["Schweinefilet", "58 °C", "62 bis 63 °C", "Über 65 °C schnell trocken"],
+  ["Bratwurst, roh", "70 °C", "72 bis 75 °C", "Mittlere Hitze"],
+  ["Ribs, Pulled Pork", "90 °C", "90 bis 95 °C", "Dauert Stunden, dann ist das Bindegewebe weich"],
+  ["Hähnchenbrust", "70 °C", "72 bis 74 °C", "Am dicken Ende messen"],
+  ["Keule, Flügel", "75 °C", "78 bis 82 °C", "Wird über 74 °C zarter"],
+  ["Entenbrust", "54 °C", "58 bis 62 °C", "Haut langsam ausbraten"],
+  ["Lammkotelett, Rücken", "52 bis 54 °C", "56 bis 60 °C", "5 min ruhen"],
+  ["Lammkeule", "55 °C", "60 bis 63 °C", "15 min ruhen"],
+  ["Lachs", "45 bis 48 °C", "50 bis 52 °C", "Weißes Eiweiß heißt zu heiß"],
+  ["Kabeljau, Weißfisch", "52 °C", "55 bis 58 °C", "Teilt sich in Lamellen"],
+  ["Garnelen", "sofort", "60 bis 65 °C", "C-Form ist gar, O-Form zu lang"],
+  ["Hackfleisch, Burger", "68 °C", "72 °C", "Muss durch sein, Keime sitzen im ganzen Fleisch"],
+]} />
+<p>Nach dem Herausnehmen steigt der Kern weiter: dünne Stücke 2 bis 3 °C, Steaks 3 bis 5 °C, große Braten 5 bis 8 °C.</p>
 
-<h3 class="section-label">Kerntemperatur · Fleisch &amp; Fisch</h3>
-<figure class="kb-fig">
-  <div class="kb-scale pad-b">
-    <div class="kb-axis">
-      <span style="--p:14.3%">50 °C</span><span style="--p:42.9%">60 °C</span><span style="--p:71.4%">70 °C</span><span style="--p:85.7%">75 °C</span>
-    </div>
-    <div class="kb-body">
-      <div class="kb-vline" style="--p:42.9%"><b>ab 60 °C grau statt rosa</b></div>
-      <div class="kb-vline lft" style="--p:77.1%"><b>72 °C sicher</b></div>
-      <div class="kb-row"><div class="kb-bar wet" style="--l:14.3%;--w:14.3%"><span>Fisch <em>50–55</em></span></div></div>
-      <div class="kb-row"><div class="kb-bar" style="--l:14.3%;--w:34.3%"><span>Rind · Lamm <em>50–62</em></span></div></div>
-      <div class="kb-row"><div class="kb-bar" style="--l:37.1%;--w:11.4%"><span>Entenbrust <em>58–62</em></span></div></div>
-      <div class="kb-row"><div class="kb-bar mid" style="--l:51.4%;--w:20%"><span>Schwein <em>63–70</em></span></div></div>
-      <div class="kb-row"><div class="kb-bar bad lft" style="--l:71.4%;--w:5.7%"><span>Hackfleisch <em>70–72</em></span></div></div>
-      <div class="kb-row"><div class="kb-bar bad lft" style="--l:77.1%;--w:5.7%"><span>Geflügel <em>72–74</em></span></div></div>
-    </div>
-  </div>
-  <figcaption>Endtemperatur nach dem Ruhen. Fisch 50 bis 55 °C ist glasig bis gerade gar, Rind 50 bis 62 °C reicht von rare bis medium, Schwein 63 bis 70 °C von rosa bis durch. Gestrichelt: ab 60 °C wird Fleisch grau statt rosa, ab 72 °C gilt es als sicher durch. Rot markiert, was immer ganz durch sein muss. Die feinen Steak-Garstufen samt Pfanne-raus-Punkt stehen bei <a href="fleisch-steak.html#temperatur">Perfektes Steak</a>.</figcaption>
-</figure>
+<h2>Eier</h2>
+<Werte werte={[
+  { n: "Eiweiß wird fest", v: "ab 62 °C" },
+  { n: "Eigelb wird fest", v: "65 bis 70 °C" },
+  { n: "Weich gekocht, Größe M", v: "6 min" },
+  { n: "Wachsweich", v: "8 min" },
+  { n: "Hart", v: "10 min" },
+  { n: "Onsen-Ei", v: "63 °C", h: "45 min im Wasserbad" },
+]} />
 
-<div class="block">
-  <h3 class="section-label">Grill &amp; Pfanne · Rausnehmen und Zieltemperatur</h3>
-  <div class="kb-tbl-wrap">
-    <table class="kb-table">
-      <thead><tr><th>Stück</th><th>Rausnehmen bei<small>Kern, vom Grill oder aus der Pfanne</small></th><th>Ziel nach Ruhen<small>Endtemperatur</small></th><th>Ruhezeit</th><th>Hinweis</th></tr></thead>
-      <tbody>
-        <tr class="grp"><td colspan="5">Rind</td></tr>
-        <tr><td>Steak rare</td><td class="m">47–48 °C</td><td class="m">50–52 °C</td><td class="m">5 min</td><td>innen rot, warm</td></tr>
-        <tr><td>Steak medium rare</td><td class="m">52 °C</td><td class="m">55–57 °C</td><td class="m">5 min</td><td>der Klassiker, rosa mit rotem Kern</td></tr>
-        <tr><td>Steak medium</td><td class="m">57 °C</td><td class="m">60–62 °C</td><td class="m">5 min</td><td>durchgehend rosa</td></tr>
-        <tr><td>Steak well done</td><td class="m">67 °C</td><td class="m">70 °C+</td><td class="m">5 min</td><td>grau, trocken ab 75</td></tr>
-        <tr><td>Roastbeef, Braten 1–2 kg</td><td class="m">50–52 °C</td><td class="m">56–58 °C</td><td class="m">15–20 min</td><td>große Stücke garen 5 bis 8 °C nach</td></tr>
-        <tr><td>Burger, Hackfleisch</td><td class="m">68 °C</td><td class="m">72 °C</td><td class="m">2–3 min</td><td>immer durch, Keime sitzen im ganzen Fleisch</td></tr>
-        <tr class="grp"><td colspan="5">Schwein</td></tr>
-        <tr><td>Kotelett, Nackensteak</td><td class="m">60 °C</td><td class="m">63–65 °C</td><td class="m">3–5 min</td><td>leicht rosa ist heute sicher und saftig</td></tr>
-        <tr><td>Filet</td><td class="m">58 °C</td><td class="m">62–63 °C</td><td class="m">5 min</td><td>mager, wird über 65 schnell trocken</td></tr>
-        <tr><td>Bratwurst roh</td><td class="m">70 °C</td><td class="m">72–75 °C</td><td class="m">1–2 min</td><td>indirekt vorgaren, dann kurz über die Glut</td></tr>
-        <tr><td>Brühwurst, Wiener</td><td class="m">—</td><td class="m">65–70 °C</td><td class="m">—</td><td>nur erwärmen, ist schon gegart</td></tr>
-        <tr><td>Bauch, Ribs, Pulled Pork</td><td class="m">—</td><td class="m">90–95 °C</td><td class="m">10–15 min</td><td>low &amp; slow, Kollagen muss schmelzen</td></tr>
-        <tr class="grp"><td colspan="5">Geflügel</td></tr>
-        <tr><td>Hähnchenbrust</td><td class="m">70 °C</td><td class="m">72–74 °C</td><td class="m">3–5 min</td><td>am dicksten Punkt messen</td></tr>
-        <tr><td>Schenkel, Flügel</td><td class="m">75 °C</td><td class="m">78–82 °C</td><td class="m">5 min</td><td>dunkles Fleisch wird über 74 zarter, nicht trockener</td></tr>
-        <tr><td>Ganzes Hähnchen</td><td class="m">70 °C in der Keule</td><td class="m">74 °C+</td><td class="m">15 min</td><td>zwischen Brust und Schenkel messen, ohne Knochen</td></tr>
-        <tr><td>Entenbrust</td><td class="m">54 °C</td><td class="m">58–62 °C</td><td class="m">5 min</td><td>rosa, Haut vorher bei kleiner Hitze knusprig</td></tr>
-        <tr class="grp"><td colspan="5">Lamm</td></tr>
-        <tr><td>Kotelett, Rücken</td><td class="m">52–54 °C</td><td class="m">56–60 °C</td><td class="m">5 min</td><td>rosa ist der Punkt</td></tr>
-        <tr><td>Keule</td><td class="m">55 °C</td><td class="m">60–63 °C</td><td class="m">15 min</td><td>rosa bis leicht durch</td></tr>
-        <tr class="grp"><td colspan="5">Fisch &amp; Meeresfrüchte</td></tr>
-        <tr><td>Lachs</td><td class="m">45–48 °C</td><td class="m">50–52 °C</td><td class="m">1–2 min</td><td>glasig, weißes Eiweiß tritt aus ab 55</td></tr>
-        <tr><td>Weißfisch, Kabeljau</td><td class="m">52 °C</td><td class="m">55–58 °C</td><td class="m">1–2 min</td><td>blättert gerade auseinander</td></tr>
-        <tr><td>Thunfisch-Steak</td><td class="m">40 °C</td><td class="m">45 °C</td><td class="m">1 min</td><td>außen Kruste, innen roh</td></tr>
-        <tr><td>Garnelen</td><td class="m">—</td><td class="m">60–65 °C</td><td class="m">—</td><td>sobald undurchsichtig und C-förmig, U ist roh, O ist zu lang</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="note">Rausnehmen heißt: Thermometer in die dickste Stelle, ohne Knochen oder Fett zu treffen. Die Differenz zum Ziel ist das Nachgaren: dünne Stücke 2 bis 3 °C, Steaks 3 bis 5 °C, große Braten 5 bis 8 °C. Je heißer die Glut und je dicker das Stück, desto mehr.</div>
-  <div class="note">Warum ruhen: Beim Braten drängt der Saft in die Mitte. In der Ruhe verteilt er sich wieder und bleibt beim Anschneiden im Fleisch statt auf dem Brett. Locker mit Folie abdecken, nicht einpacken, sonst weicht die Kruste auf.</div>
-</div>
+<h2>Backen, Zucker, Schokolade, Tee</h2>
+<Tab min={420} kopf={["Was", "Temperatur", "Worauf achten"]} zeilen={[
+  ["Wasser für Hefe", "35 bis 38 °C", "Ab etwa 55 °C stirbt die Hefe"],
+  ["Hefeteig gehen lassen", "24 bis 30 °C", "Kühler dauert länger, schmeckt besser"],
+  ["Brot fertig", "95 bis 98 °C", "Klingt hohl beim Klopfen"],
+  ["Brioche, Stollen fertig", "88 bis 93 °C", "Kern"],
+  ["Käsekuchen fertig", "65 bis 68 °C", "Die Mitte wackelt noch"],
+  ["Karamell hell", "160 bis 170 °C", "Über 190 °C bitter"],
+  ["Zartbitter temperieren", "45 bis 50, 27 bis 28, 31 bis 32 °C", "Schmelzen, abkühlen, verarbeiten"],
+  ["Vollmilch temperieren", "40 bis 45, 26 bis 27, 29 bis 30 °C", "Schmelzen, abkühlen, verarbeiten"],
+  ["Joghurt ansetzen", "42 bis 45 °C", "Milch vorher auf 85 °C, dann abkühlen"],
+  ["Grüner Tee", "70 bis 80 °C", "Kochend wird er bitter"],
+  ["Kaffee", "92 bis 96 °C", "Kurz nach dem Kochen aufgießen"],
+]} />
 
-<div class="block">
-  <h3 class="section-label">Eier · Temperatur und Zeit</h3>
-  <div class="ratio-grid">
-    <div class="ratio-item"><span class="r-label">Eiweiß stockt</span><div class="r-value">62 °C</div><div class="r-sub">wird milchig, fest ab 80 °C</div></div>
-    <div class="ratio-item"><span class="r-label">Eigelb stockt</span><div class="r-value">65–70 °C</div><div class="r-sub">cremig bei 65, fest ab 70</div></div>
-    <div class="ratio-item"><span class="r-label">Weich</span><div class="r-value">6 min</div><div class="r-sub">Größe M, in kochendes Wasser</div></div>
-    <div class="ratio-item"><span class="r-label">Wachsweich</span><div class="r-value">8 min</div><div class="r-sub">Kern noch cremig</div></div>
-    <div class="ratio-item"><span class="r-label">Hart</span><div class="r-value">10 min</div><div class="r-sub">länger gibt grünen Rand</div></div>
-    <div class="ratio-item"><span class="r-label">Onsen-Ei</span><div class="r-value">63 °C</div><div class="r-sub">45 min im Wasserbad</div></div>
-  </div>
-</div>
-
-<div class="block">
-  <h3 class="section-label">Weitere Zielwerte</h3>
-  <div class="kb-tbl-wrap">
-    <table class="kb-table">
-      <thead><tr><th>Was</th><th>Temperatur</th><th>Hinweis</th></tr></thead>
-      <tbody>
-        <tr class="grp"><td colspan="3">Teig &amp; Backen</td></tr>
-        <tr><td>Wasser für Hefe</td><td class="m">35–38 °C</td><td>lauwarm, ab 55 °C stirbt die Hefe</td></tr>
-        <tr><td>Hefeteig gehen lassen</td><td class="m">24–30 °C</td><td>kühler dauert länger, schmeckt besser</td></tr>
-        <tr><td>Weizenbrot fertig</td><td class="m">95–98 °C</td><td>Kern, klingt hohl beim Klopfen</td></tr>
-        <tr><td>Roggenbrot fertig</td><td class="m">96–98 °C</td><td>Kern</td></tr>
-        <tr><td>Käsekuchen fertig</td><td class="m">65–68 °C</td><td>Mitte wackelt noch leicht</td></tr>
-        <tr><td>Pizzastein bereit</td><td class="m">250–280 °C</td><td>45 bis 60 Minuten vorheizen, mit IR messen</td></tr>
-        <tr><td>Brioche, Stollen fertig</td><td class="m">88–93 °C</td><td>Kern, reiche Teige brauchen weniger</td></tr>
-        <tr class="grp"><td colspan="3">Zucker &amp; Schokolade</td></tr>
-        <tr><td>Karamell hell</td><td class="m">160–170 °C</td><td>goldgelb, für Saucen</td></tr>
-        <tr><td>Karamell dunkel</td><td class="m">175–180 °C</td><td>über 190 °C bitter, Farbe und Geruch zählen mehr als die Zahl</td></tr>
-        <tr><td>Zartbitter temperieren</td><td class="m">45–50 · 27–28 · 31–32 °C</td><td>schmelzen, abkühlen, verarbeiten</td></tr>
-        <tr><td>Vollmilch temperieren</td><td class="m">40–45 · 26–27 · 29–30 °C</td><td>sonst wird sie stumpf und grau</td></tr>
-        <tr class="grp"><td colspan="3">Wasser &amp; Milch</td></tr>
-        <tr><td>Pochieren</td><td class="m">70–85 °C</td><td>Oberfläche bewegt sich kaum</td></tr>
-        <tr><td>Simmern</td><td class="m">85–95 °C</td><td>einzelne Blasen</td></tr>
-        <tr><td>Joghurt ansetzen</td><td class="m">42–45 °C</td><td>Milch vorher auf 85 °C, dann abkühlen</td></tr>
-        <tr><td>Grüner Tee</td><td class="m">70–80 °C</td><td>kochend wird er bitter</td></tr>
-        <tr><td>Kaffee</td><td class="m">92–96 °C</td><td>kurz nach dem Kochen</td></tr>
-        <tr><td>Schwarzer Tee</td><td class="m">95–100 °C</td><td>sprudelnd heiß</td></tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-
-<div class="block">
-  <h3 class="section-label">Thermometer · welches wofür</h3>
-  <div class="ref-table">
-    <div class="ref-row"><div class="ref-key">Einstich, digital</div><div class="ref-val">Kern von Fleisch, Fisch, Brot · Spitze in die dickste Stelle</div></div>
-    <div class="ref-row"><div class="ref-key">Kabel mit Alarm</div><div class="ref-val">Braten, Ofen, Grill, Reverse Sear · Tür bleibt zu</div></div>
-    <div class="ref-row"><div class="ref-key">IR / Laser</div><div class="ref-val">Oberfläche von Pfanne, Öl, Pizzastein · nie Kern, nie Ofenluft</div></div>
-    <div class="ref-row"><div class="ref-key">Clip-Thermometer</div><div class="ref-val">Frittieröl, Karamell, Zucker · bleibt im Topf</div></div>
-    <div class="ref-row"><div class="ref-key">Ofenthermometer</div><div class="ref-val">prüft, ob der Ofen hält, was er anzeigt</div></div>
-  </div>
-  <div class="note">Gegenprobe: Glas randvoll zerstoßenes Eis, mit Wasser aufgefüllt, umrühren, Fühler nicht an Eis oder Glas: 0 °C. Sprudelnd kochendes Wasser 100 °C, pro 300 m Höhe etwa 1 °C weniger. Weicht es ab, Wert merken oder nachkalibrieren. Wie das IR-Thermometer richtig misst, steht unter <a href="#pfannen">Pfannen</a>.</div>
-</div>
-
-<div class="block">
-  <h3 class="section-label">Öl · Rauchpunkte (ungefähr)</h3>
-  <div class="ref-table">
-    <div class="ref-row"><div class="ref-key">Butter</div><div class="ref-val">ca. 150 °C · niedrige Hitze</div></div>
-    <div class="ref-row"><div class="ref-key">Natives Olivenöl extra</div><div class="ref-val">ca. 160 bis 190 °C · niedrig bis mittel</div></div>
-    <div class="ref-row"><div class="ref-key">Kokosöl</div><div class="ref-val">ca. 175 °C · mittel</div></div>
-    <div class="ref-row"><div class="ref-key">Rapsöl (raffiniert)</div><div class="ref-val">ca. 200 °C · mittel bis hoch</div></div>
-    <div class="ref-row"><div class="ref-key">Sonnenblumenöl (raffiniert)</div><div class="ref-val">ca. 225 °C · hoch</div></div>
-    <div class="ref-row"><div class="ref-key">Erdnussöl</div><div class="ref-val">ca. 230 °C · hoch</div></div>
-    <div class="ref-row"><div class="ref-key">Butterschmalz / Ghee</div><div class="ref-val"><span class="hot">ca. 250 °C · sehr hoch</span></div></div>
-  </div>
-  <div class="note">Das Balkendiagramm mit allen Fetten und dem Fettsäureprofil steht unter <a href="#oele">Öle &amp; Fette</a>.</div>
-</div>
+<h2>Lagern und Thermometer prüfen</h2>
+<ul>
+  <li>Zwischen 10 und 60 °C vermehren sich Keime schnell. Essen heiß halten heißt mindestens 60 °C.</li>
+  <li>Kühlschrank höchstens 7 °C, besser unter 5 °C. Gekochte Reste 2 bis 3 Tage.</li>
+  <li>Test: Fühler in ein Glas voll zerstoßenem Eis mit etwas Wasser. Er muss 0 °C zeigen.</li>
+</ul>
+<div class="srcs"><div class="sh">Quelle</div><ul><li><a href="https://www.bfr.bund.de">Bundesinstitut für Risikobewertung: Schutz vor Lebensmittelinfektionen im Haushalt</a></li></ul></div>

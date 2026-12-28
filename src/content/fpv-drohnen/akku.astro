@@ -1,189 +1,35 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+import Kurve from "../../components/Kurve.astro";
+import Bild from "../../components/Bild.astro";
 ---
+<div class="kurz"><b>Lade LiPos mit 1C im Balance-Modus auf 4,20 V je Zelle, lande bei 3,5 V und lagere bei 3,8 V.</b> Bleib beim Laden im Raum. Aufgeblähte Akkus nie mehr laden.</div>
 
-<div class="kurz"><b>Der LiPo ist das gefährlichste und am schnellsten verschlissene Teil am Quad:</b> Er bestimmt Flugzeit, Leistung und Gewicht — und brennt bei falscher Behandlung. Zählen tun Zellenzahl und Innenwiderstand, nicht die aufgedruckte C-Rate.</div>
+<h2>Die wichtigen Spannungen je Zelle</h2>
+<Bild h={210} alt="Skala einer Zelle: unter 3,0 Volt Schaden, 3,3 bis 4,2 Volt nutzbar, 3,5 landen, 3,8 lagern, 4,2 voll, darüber Brandgefahr" text="Mal Zellenzahl nehmen: 6S ist voll bei 25,2 V, gelagert wird bei 22,8 V, gelandet bei 21,0 V.">
+  <rect class="er" x="10" y="70" width="78" height="44" /><rect class="so" x="88" y="70" width="62" height="44" /><rect class="gr" x="150" y="70" width="180" height="44" /><rect class="er" x="330" y="70" width="44" height="44" />
+  <g class="gd"><path d="M88 60V124M150 60V124M190 50V124M250 60V124M330 60V124" /></g><g class="mi fett"><text x="88" y="142">3,0</text><text x="142" y="142">3,3</text><text x="190" y="142">3,5</text><text x="250" y="142">3,8</text><text x="330" y="142">4,2 V</text></g>
+  <text class="mi" x="46" y="97">Schaden</text><text class="mi" x="190" y="42">landen</text><text class="mi" x="250" y="54">lagern</text><text class="mi" x="330" y="54">voll</text><text class="en" x="376" y="164">Brandgefahr</text><path class="erl" d="M352 118V148" />
+</Bild>
+<Tab kopf={["", "LiPo", "LiHV", "Li-Ion (Rundzellen)"]} zeilen={[["Voll", "4,20 V", "4,35 V", "4,20 V"], ["Lagern", "3,80 bis 3,85 V", "3,80 bis 3,85 V", "3,60 bis 3,70 V"], ["Landen, unter Last", "3,50 V", "3,50 V, Tinywhoop 3,30 V", "3,00 bis 3,20 V"], ["Danach in Ruhe mindestens", "3,30 V", "3,30 V", "3,00 V"], ["Nicht mehr laden unter", "3,00 V", "3,00 V", "2,50 V"]]} />
+<Kurve titel="Warum die Spannung wenig über den Rest verrät" x={{ min: 0, max: 100, name: "verbraucht in %", ticks: [0, 50, 80, 100] }} y={{ min: 3, max: 4.3, name: "V", ticks: [[3, "3,0"], [3.5, "3,5"], [3.8, "3,8"], [4.2, "4,2"]] }} zonen={[{ x0: 80, x1: 100, f: "er", n: "Reserve" }]} linien={[{ p: [[0, 4.2], [8, 4.06], [20, 3.94], [40, 3.83], [60, 3.76], [80, 3.69], [90, 3.6], [96, 3.45], [100, 3.2]], f: "grl", n: "in Ruhe", an: [22, 4.02] }, { p: [[0, 4.0], [8, 3.86], [20, 3.74], [40, 3.63], [60, 3.56], [80, 3.47], [90, 3.32], [96, 3.12]], f: "hel", n: "mit Gas", an: [30, 3.5] }]} alt="Spannung fällt anfangs schnell, bleibt lange flach und bricht am Ende ein. Unter Last liegt sie tiefer." text="Schematisch. In der Mitte ändert sich kaum etwas. Verlässlicher ist der mAh-Zähler in der Brille: bei 80 % landen." />
 
-<h2>Das Betriebsfenster: 3,0 bis 4,2 V je Zelle</h2>
-<ul>
-  <li>Alles — laden, fliegen, lagern — spielt sich zwischen <b>3,0 und 4,2 V je Zelle</b> ab: dem grünen Bereich</li>
-  <li><b>Nach oben hart:</b> Überladung ist die klassische Brandursache</li>
-  <li><b>Nach unten schleichend:</b> Tiefentladung zerstört Kapazität und Innenwiderstand</li>
-</ul>
-<figure>
-<svg class="dg l" viewBox="0 0 660 235" role="img" aria-label="Spannungsfenster einer Lithium-Zelle: grüner Betriebsbereich von 3,0 bis 4,2 Volt mit Markierungen für Landen, Lagerung und Voll, darunter gelbe Notreserve bis 3,0 Volt, darüber roter Überladungsbereich; unter 2,5 Volt entsorgen">
-  <!-- Skala: 2,4 V -> x=60 · 4,5 V -> x=640 (276,2 px/V) -->
-  <rect x="60"  y="90" width="166" height="44" rx="4" style="fill:var(--bad-bg);stroke:var(--bad-border)" />
-  <rect x="226" y="90" width="331" height="44" rx="4" style="fill:var(--ok-bg);stroke:var(--ok-border)" />
-  <rect x="557" y="90" width="41"  height="44" rx="4" style="fill:var(--mid-bg);stroke:var(--mid-border)" />
-  <rect x="598" y="90" width="42"  height="44" rx="4" style="fill:var(--bad-bg);stroke:var(--bad-border)" />
-  <text x="143" y="116" text-anchor="middle" style="fill:var(--bad-ink);font:600 11px var(--mono)">Tiefentladung</text>
-  <text x="391" y="110" text-anchor="middle" style="fill:var(--ok-ink);font:700 12px var(--mono)">Betriebsfenster</text>
-  <text x="391" y="126" text-anchor="middle" style="fill:var(--ok-ink);font:500 10px var(--mono)">3,0–4,2 V</text>
-  <text x="577" y="112" text-anchor="middle" style="fill:var(--mid-ink);font:600 9.5px var(--mono)">nur</text>
-  <text x="577" y="124" text-anchor="middle" style="fill:var(--mid-ink);font:600 9.5px var(--mono)">LiHV</text>
-  <text x="619" y="116" text-anchor="middle" style="fill:var(--bad-ink);font:700 11px var(--mono)">!</text>
-  <!-- Skalenticks -->
-  <path class="wt" d="M60,140 V148 M88,140 V148 M226,140 V148 M364,140 V148 M446,140 V148 M557,140 V148 M598,140 V148" />
-  <text class="lbl" x="88"  y="162" text-anchor="middle">2,5</text>
-  <text class="lbl" x="226" y="162" text-anchor="middle">3,0</text>
-  <text class="lbl" x="364" y="162" text-anchor="middle">3,5</text>
-  <text class="lbl" x="446" y="162" text-anchor="middle">3,8</text>
-  <text class="lbl" x="557" y="162" text-anchor="middle">4,2</text>
-  <text class="lbl" x="598" y="162" text-anchor="middle">4,35 V</text>
-  <!-- Marker oben -->
-  <path class="gd" d="M364,52 V90 M446,30 V90 M557,52 V90" />
-  <text class="lbla" x="364" y="46" text-anchor="middle">landen (unter Last)</text>
-  <text class="lbla" x="446" y="24" text-anchor="middle">Lagerung 3,80–3,85</text>
-  <text class="lbla" x="557" y="46" text-anchor="middle">voll</text>
-  <!-- Anmerkungen unten -->
-  <text class="lbl" x="88"  y="186" text-anchor="middle">unter 2,5 V:</text>
-  <text class="lbl" x="88"  y="200" text-anchor="middle">entsorgen</text>
-  <text class="lbl" x="291" y="186" text-anchor="middle">3,0–3,3 in Ruhe:</text>
-  <text class="lbl" x="291" y="200" text-anchor="middle">Notreserve, kostet Zyklen</text>
-  <text class="lbl" x="619" y="186" text-anchor="middle">über 4,2 (LiPo):</text>
-  <text class="lbl" x="619" y="200" text-anchor="middle">Brandgefahr</text>
-  <text class="lbl" x="330" y="226" text-anchor="middle">Werte je Zelle — bei 6S alles mal sechs. LiHV-Zellen verschieben nur die Obergrenze auf 4,35 V.</text>
-</svg>
-<figcaption>Grün = Arbeitsbereich 3,0–4,2 V; im Alltag obere Hälfte: landen ~3,5 V unter Last, lagern 3,8 V. Die 4,35-V-Zone gilt <em>nur</em> für LiHV — LiPo dorthin zu laden ist Überladung.</figcaption>
-</figure>
-
-<h2>Spannungen: die Werte, die zählen</h2>
-<p>Eine Tabelle für alle drei Chemien — je Zelle. Gesamtspannung = Wert × Zellenzahl; der <a href="#akku--lade-assistent-werte-je-pack">Lade-Assistent</a> rechnet sie für deinen Pack aus.</p>
-<div class="tbl-wrap"><table style="min-width:980px">
-<thead><tr><th>Zustand</th><th>Wann gemessen</th><th>LiPo</th><th>LiHV</th><th>Li-Ion</th><th>Was der Wert bedeutet</th></tr></thead>
-<tbody>
-<tr><td><b>Voll</b></td><td>nach dem Laden</td><td>4,20 V</td><td>4,35 V</td><td>4,20 V</td><td>Ladeschluss. Zellen danach ≤ 0,02 V auseinander</td></tr>
-<tr><td><b>Lagerung</b></td><td>in Ruhe</td><td>3,80–3,85 V</td><td>3,80–3,85 V</td><td>3,60–3,70 V</td><td>Ziel ab 2–3 Tagen Standzeit — Li-Ion lagert tiefer</td></tr>
-<tr><td><b>Nominal</b></td><td>Rechenwert</td><td>3,70 V</td><td>3,80 V</td><td>3,60 V</td><td>Nur für Energie- und Kapazitätsrechnungen</td></tr>
-<tr><td><b>Landen</b></td><td><b>im Flug, unter Last</b></td><td>3,50 V</td><td>3,50 V<br />1S-Whoop 3,30 V</td><td>3,00–3,20 V</td><td><b>Handlungssignal:</b> jetzt runterkommen. Das ist der OSD-Alarm</td></tr>
-<tr><td><b>Untergrenze</b></td><td><b>nach dem Flug, in Ruhe</b></td><td>3,30 V</td><td>3,30 V</td><td>3,00 V</td><td><b>Kontrollwert:</b> Wer danach darunter liegt, ist zu tief gegangen — das kostet Zyklen</td></tr>
-<tr><td><b>Nicht mehr laden</b></td><td>in Ruhe</td><td>&lt; 3,00 V</td><td>&lt; 3,00 V</td><td>&lt; 2,50 V</td><td>Schaden. Sondermüll, kein Ladegut</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Landen und Untergrenze sind zwei Momente, nicht zwei Grenzen.</b><br />
-<b>Im Flug</b> zieht der Strom die Spannung um I·R<sub>i</sub> nach unten — das OSD zeigt 3,50 V, während der Pack mehr „hat“<br />
-<b>Nach dem Abstellen</b> erholt sich die Zelle: aus 3,50 V unter Last werden 3,70–3,80 V in Ruhe<br />
-<b>Deshalb:</b> Wer bei 3,50 V landet, liegt danach automatisch über der Untergrenze von 3,30 V. Steht der Pack in Ruhe trotzdem darunter, war der Flug zu lang</div>
-
-<h3>Gesamtspannung der gängigen Packs</h3>
-<p class="note">Nominal für Wh-Rechnungen: 4S LiPo 14,8 V · 6S LiPo 22,2 V · 6S Li-Ion 21,6 V.</p>
-<div class="tbl-wrap"><table style="min-width:640px">
-<thead><tr><th>Pack</th><th>Voll</th><th>Lagerung</th><th>Landen (unter Last)</th><th>Untergrenze (in Ruhe)</th></tr></thead>
-<tbody>
-<tr><td><b>4S LiPo</b></td><td>16,8 V</td><td>15,2 V</td><td>14,0 V</td><td>13,2 V</td></tr>
-<tr><td><b>6S LiPo</b></td><td>25,2 V</td><td>22,8 V</td><td>21,0 V</td><td>19,8 V</td></tr>
-<tr><td><b>1S LiHV</b></td><td>4,35 V</td><td>3,80 V</td><td>3,30 V</td><td>3,30 V</td></tr>
-<tr><td><b>6S Li-Ion</b></td><td>25,2 V</td><td>21,6–22,2 V</td><td>18,0–19,2 V</td><td>18,0 V</td></tr>
-</tbody>
-</table></div>
-
-<h3>Was sich sonst je Chemie unterscheidet</h3>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th>Chemie</th><th>Lademodus am Gerät</th><th>Laderate</th><th>Typischer Einsatz</th></tr></thead>
-<tbody>
-<tr><td><b>LiPo</b></td><td>„LiPo“</td><td>1C</td><td>alles von 2S bis 8S — der Normalfall am Quad</td></tr>
-<tr><td><b>LiHV</b></td><td>„LiHV“</td><td>1C</td><td>1S-Whoops; vereinzelt Renn-Packs</td></tr>
-<tr><td><b>Li-Ion</b> (18650/21700)</td><td>„Li-Ion“ — 4,20 V, aber eigene Kennlinie</td><td>0,5–1C laut Zellendatenblatt</td><td>Long Range, Flächen — und abseits des Quads: Brille, Funke</td></tr>
-</tbody>
-</table></div>
-<div class="stop"><b>Der Lademodus ist eine Sicherheitseinstellung, keine Formalie.</b> Vor jedem Ladevorgang in dieser Reihenfolge prüfen: Modus → Zellenzahl → Strom.</div>
-<div class="tbl-wrap"><table style="min-width:720px">
-<thead><tr><th>Zelle → gewählter Modus</th><th>Ergebnis</th></tr></thead>
-<tbody>
-<tr><td><b>LiPo im LiHV-Modus</b></td><td>Lädt auf 4,35 V — <b>Überladung, Brandgefahr</b></td></tr>
-<tr><td><b>LiHV im LiPo-Modus</b></td><td>Harmlos — wird nur nicht ganz voll (4,20 statt 4,35 V)</td></tr>
-<tr><td><b>Li-Ion im LiPo-Modus</b></td><td>Gleicher Ladeschluss 4,20 V, aber falsche Kennlinie — Li-Ion-Modus wählen</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Die 80-Prozent-Regel.</b> Rund 80 % der Nennkapazität nutzen — 1000 mAh aus einem 1300er. So hält ein Pack 200 statt 50 Zyklen. Kontrolle über verbrauchte mAh im OSD; dafür den Stromsensor kalibrieren (<a href="#betaflight">Betaflight einrichten</a>).</div>
-
-
-<h2>Die Entladekurve — warum Spannung ein schlechter Tankanzeiger ist</h2>
-<figure>
-<svg class="dg l" viewBox="0 0 660 250" role="img" aria-label="Entladekurve einer LiPo-Zelle: Zellenspannung über der entnommenen Kapazität, in Ruhe und unter Last">
-  <path class="gd" d="M60,52 H630 M60,96 H630 M60,140 H630 M60,184 H630" />
-  <path class="wt" d="M60,20 V210 M60,210 H630" />
-  <text class="lbl" x="52" y="56" text-anchor="end">4,2 V</text>
-  <text class="lbl" x="52" y="100" text-anchor="end">3,9 V</text>
-  <text class="lbl" x="52" y="144" text-anchor="end">3,6 V</text>
-  <text class="lbl" x="52" y="188" text-anchor="end">3,3 V</text>
-  <text class="lbl" x="60" y="226">0 %</text>
-  <text class="lbl" x="330" y="226" text-anchor="middle">entnommene Kapazität</text>
-  <text class="lbl" x="628" y="226" text-anchor="end">100 %</text>
-  <path class="acc" d="M60,52 C90,74 120,92 180,102 C280,116 380,124 480,132 C520,136 545,140 565,152 C585,166 600,190 612,208" />
-  <path class="acc" style="stroke-dasharray:5 4;opacity:.65" d="M60,80 C90,102 120,120 180,130 C280,144 380,152 480,160 C520,164 545,168 565,180 C585,194 598,206 606,210" />
-  <path class="gd" d="M516,20 V210" />
-  <text class="lbla" x="522" y="34">80 % — hier landen</text>
-  <path class="wt" d="M300,121 V149" />
-  <text class="lbl" x="308" y="140">Einbruch unter Last: I · R_i</text>
-  <text class="lbla" x="180" y="92">in Ruhe</text>
-  <text class="lbl" x="180" y="146">unter Last</text>
-</svg>
-<figcaption>In der flachen Mitte sagt die Spannung fast nichts über die Restkapazität. Unter Last liegt die Kurve um I·R<sub>i</sub> tiefer — deshalb Spannungsalarm im Vollgas und „Erholung“ danach. Verlässlich: der mAh-Zähler im OSD.</figcaption>
-</figure>
-
-<h2>Was auf dem Schrumpfschlauch steht</h2>
-<div class="flist">
-  <div class="frow hd"><span>Angabe</span><span>Beispiel</span><span>Wie ernst zu nehmen</span></div>
-  <div class="frow"><span class="fn">Zellenzahl</span><span class="fe">6S1P</span><span class="fx">Sechs Zellen in Reihe, ein Strang parallel. Verbindlich und wichtig</span></div>
-  <div class="frow"><span class="fn">Kapazität</span><span class="fe">1300 mAh</span><span class="fx">Meist ungefähr korrekt, gelegentlich optimistisch. Prüfbar über die zugeführte Ladung beim Vollladen</span></div>
-  <div class="frow"><span class="fn">C-Rate</span><span class="fe">120C</span><span class="fx">Praktisch bedeutungslos, weil unnormiert und ungemessen. 120C × 1,3 Ah wären 156 A dauerhaft — das liefert kein 1300er-Pack</span></div>
-  <div class="frow"><span class="fn">Innenwiderstand</span><span class="fe">3–6 mΩ je Zelle (neu)</span><span class="fx">Der ehrliche Wert. Viele Ladegeräte messen ihn. Verdoppelung gegenüber neu = Pack ist am Ende</span></div>
-  <div class="frow"><span class="fn">Chemie</span><span class="fe">LiPo / LiHV / Li-Ion</span><span class="fx">Bestimmt Ladeschlussspannung und Strombelastbarkeit. Falsch geladen ist gefährlich</span></div>
-  <div class="frow"><span class="fn">Stecker</span><span class="fe">BT2.0 / XT30 / XT60 / XT90</span><span class="fx">Muss zur Strombelastung passen — siehe unten</span></div>
+<h2>Laden</h2>
+<div class="steps">
+<div class="step"><h4>Such einen sicheren Platz</h4>Fliesen oder Stein, 1 m Abstand zu allem Brennbaren, Rauchmelder. Den Akku in eine LiPo-Tasche oder offene Metallkiste.</div>
+<div class="step"><h4>Schau den Akku an</h4>Flach, Kabel heil, Zimmertemperatur. Aufgebläht, verbeult oder unter 0 °C: nicht laden. Nach einem Absturz 30 min beobachten.</div>
+<div class="step"><h4>Steck den dicken Stecker an, dann den Balancer</h4>Abziehen genau umgekehrt.</div>
+<div class="step"><h4>Wähle „Balance Charge“ und die richtige Chemie</h4>LiPo im LiHV-Modus wird überladen und kann brennen.</div>
+<div class="step"><h4>Prüfe die Zellenzahl</h4>Sie muss zum Aufdruck passen. Sonst abbrechen.</div>
+<div class="step"><h4>Stell 1C ein</h4>1300 mAh sind 1,3 A, egal wie viele Zellen. Dauert etwa 60 bis 75 min.</div>
+<div class="step"><h4>Bleib da</h4>Nie über Nacht. Handwarm ist in Ordnung, heiß heißt abbrechen.</div>
 </div>
+<div class="stop"><b>Rauch, Zischen, süßlicher Geruch oder er bläht sich auf:</b> Abstand, Rauch nicht einatmen, raus und 112 rufen. Viel Wasser ist das beste Löschmittel, weil es kühlt. Pulver- und CO₂-Löscher sind ungeeignet. Ein Akku kann auch Stunden später wieder brennen, also danach draußen in ein Wasserbad.</div>
 
-<h2>Innenwiderstand und Spannungseinbruch</h2>
-<div class="fbox">
-  <span class="f">U_Last = U_Leerlauf − I · R_i</span>
-  <span class="l">Bei 6 Zellen à 4 mΩ und 80 A Strom: 6 · 0,004 Ω · 80 A = 1,9 V Einbruch — aus 25,2 V werden im Vollgas 23,3 V.</span>
-</div>
-<p>Das erklärt drei Alltagsbeobachtungen:</p>
-<ul>
-  <li>Ein voller Akku löst im Vollgas den Warnton aus</li>
-  <li>Bei Kälte wirkt das Quad kraftlos — der Innenwiderstand steigt</li>
-  <li>Ein alter Pack fliegt „weich“, obwohl die Kapazität kaum gefallen ist</li>
-</ul>
-
-<h2>Li-Ion für Long Range</h2>
-<div class="gb">
-  <div class="gb-col good"><h4>Li-Ion (18650/21700-Rundzellen)</h4>
-    <ul>
-      <li>Deutlich höhere Energiedichte als LiPo — Flugzeiten von 20–40 Minuten realistisch</li>
-      <li>Sehr viele Zyklen bei schonender Nutzung</li>
-      <li>Hochstromzellen (z. B. Molicel-P-Serie) vertragen je Zelle 15–30 A Dauer</li>
-      <li>Entladbar bis ~3,0 V je Zelle, Kurve fällt gleichmäßiger als bei LiPo</li>
-    </ul>
-  </div>
-  <div class="gb-col bad"><h4>Wo es nicht passt</h4>
-    <ul>
-      <li>Für 5-Zoll-Freestyle ungeeignet — Lastspitzen jenseits der Zellgrenzen</li>
-      <li>Deutlich schwerer je Pack, schlechteres Schub-Gewicht-Verhältnis</li>
-      <li>Höherer Innenwiderstand, starker Einbruch bei Lastspitzen</li>
-      <li>Sinnvoll nur bei effizienten 7-Zöllern und Flächen mit sanftem Gasverlauf</li>
-    </ul>
-  </div>
-</div>
-
-<h2>Li-Ion abseits des Quads: Brille, Funke, lose Zellen</h2>
-<p>Dieselben Rundzellen stecken im halben Hobby — Funke, Brille, Long-Range-Pack. Überall gilt: voll 4,20 V · Lagerung 3,6–3,7 V · Untergrenze praktisch 3,0 V.</p>
-<div class="tbl-wrap"><table style="min-width:780px">
-<thead><tr><th>Format</th><th>Maße · Gewicht</th><th>Reale Kapazität</th><th>Typisch im FPV-Hobby</th></tr></thead>
-<tbody>
-<tr><td><b>18650</b></td><td>18 × 65 mm · ~45 g</td><td>2500–3600 mAh</td><td>Funke (2 Stück), Brillen-Case, Long-Range-Packs</td></tr>
-<tr><td><b>21700</b></td><td>21 × 70 mm · ~70 g</td><td>4000–5000 mAh</td><td>Long-Range-Packs mit mehr Energie je Zelle</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Mehr steht nicht drin.</b> 18650 max. ~3600 mAh · 21700 max. ~5000 mAh — „6800“ oder „9900 mAh“ = Fälschung<br />Schnelltest: echte 18650 ≈ 45 g, Fake oft ~25 g<br />Markenzellen (Molicel, Samsung, LG, Murata, Panasonic) beim Fachhändler, nicht am Marktplatz</div>
-<div class="grid2">
-  <div class="card"><div class="ct">Brille</div><div class="cd">Verbrauch ~8–12 W · DC-Eingang meist 2–6S (Goggles X: 7–26 V)<br />Üblich: 2S/3S-Li-Ion-Pack oder 18650-Case — 2S × 3000 mAh ≈ 21,6 Wh ≈ 2–3 h<br />DJI: eigener 2S-Pack (Goggles 3: 3000 mAh, ~3 h)<br />LiPo geht auch — Li-Ion hält länger, lagert unkritischer</div></div>
-  <div class="card"><div class="ct">Funke</div><div class="cd">RadioMaster-Klasse (TX16S, Boxer, Pocket, Zorro): 2 × 18650, intern per USB-C geladen, Laufzeit viele Stunden. Zellen in Reihe ohne Balancer → als Paar kaufen, nutzen, ersetzen; nie alt und neu mischen.</div></div>
-  <div class="card"><div class="ct">Lose Zellen transportieren</div><div class="cd">Hochstromzellen sind ungeschützt — ein Kurzschluss über Schlüssel oder Münzen in der Tasche liefert dreistellige Ampere. Transport nur in der Plastikbox; beschädigter Schrumpfschlauch → neu schrumpfen oder entsorgen.</div></div>
-  <div class="card"><div class="ct">Passform &amp; Laden</div><div class="cd">Vor dem Kauf prüfen: Zellen mit Schutzschaltung sind ein paar Millimeter länger, Button- und Flat-Top nicht überall austauschbar. Geladen wird im Gerät (USB-C), im Rundzellen-Lader oder am Hobby-Lader im <b>Li-Ion-Modus</b> mit 0,5–1C — nie im LiPo-Modus.</div></div>
-</div>
-
-<h2>Lade-Assistent: Werte je Pack</h2>
+<h2 id="akku--lade-assistent-werte-je-pack">Werte für deinen Akku</h2>
 <div class="calc" data-calc="fpvladen">
   <h4>Pack eintragen → Ladegerät-Einstellungen, Grenzwerte, Ablauf</h4>
   <div class="row">
@@ -191,175 +37,36 @@ import "../_mecha.css";
     <div><label>Zellen (S)</label><input type="number" data-k="s" value="6" min="1" max="12" /></div>
     <div><label>Kapazität je Pack (mAh)</label><input type="number" data-k="cap" value="1300" min="50" step="50" /></div>
     <div><label>Packs am Paraboard</label><input type="number" data-k="n" value="1" min="1" max="8" /></div>
-    <div><label>Laderate</label><select data-k="rate"><option value="0.5">0,5C — schonend</option><option value="1" selected>1C — Standard</option><option value="2">2C — Flugtag-Ausnahme</option></select></div>
+    <div><label>Laderate</label><select data-k="rate"><option value="0.5">0,5C, schonend</option><option value="1" selected>1C, Standard</option><option value="2">2C, Flugtag-Ausnahme</option></select></div>
   </div>
   <div class="out" data-out></div>
   <div class="plan" data-plan hidden></div>
   <div class="hint" data-hint></div>
 </div>
-<p class="note">Der Assistent liefert die Zahlen für <em>deinen</em> Pack — der Ablauf darunter sagt, in welcher Reihenfolge man sie am Gerät einstellt.</p>
+<details class="deep"><summary>Meldungen am Ladegerät</summary>
+<Tab kopf={["Meldung", "Bedeutet", "Tun"]} zeilen={[["Connection Break", "Kontakt unterbrochen", "Beide Stecker neu stecken, Kabel prüfen"], ["Balance Connect Error", "Balancer liest nicht alle Zellen", "Stecker gerade einstecken, Pins ansehen"], ["Cell Voltage Invalid", "Eine Zelle zu leer oder defekt", "Einzeln messen, nicht umgehen"], ["Cell Count Error", "Zellenzahl passt nicht", "Aufdruck prüfen, oft ist eine Zelle tiefentladen"], ["Input Voltage Error", "Netzteil zu schwach", "Stärkeres Netzteil oder weniger Strom"], ["Over Temp", "Zu warm", "Abkühlen lassen"]]} />
+</details>
 
-<h2>Laden: Schritt für Schritt</h2>
-<p>Der komplette Ablauf für <b>einen</b> Pack am Ladegerät. Mehrere Packs gleichzeitig: <a href="#akku--parallel-laden-aber-sicher">Parallel laden</a>.</p>
-
-<h3>1 · Ladeplatz vorbereiten</h3>
+<h2 id="akku--parallel-laden-aber-sicher">Mehrere Akkus zugleich laden</h2>
 <ul>
-  <li>Nicht brennbarer Untergrund (Fliesen, Blech, Stein) — kein Teppich, kein Sofa, keine Werkbank aus Holz</li>
-  <li>Pack in LiPo-Tasche, Blumentopf oder Munitionskiste — <b>offen, nicht luftdicht verschlossen</b></li>
-  <li>Nichts Brennbares im Umkreis von einem Meter; Rauchmelder im Raum</li>
-  <li>Sand oder Löschdecke daneben: Ein Lithium-Brand lässt sich <b>nicht ersticken</b> — er bringt seinen Sauerstoff selbst mit. Wasser löscht ihn nicht, kühlt aber die Umgebung</li>
+<li><b>Nur gleiche Zellenzahl und gleiche Chemie</b> auf ein Board. 4S neben 6S brennt.</li>
+<li>Vorher messen: höchstens 0,1 V Unterschied je Zelle.</li>
+<li>Board mit Sicherung für jeden Anschluss kaufen.</li>
+<li>Erst alle dicken Stecker, dann alle Balancer. Abziehen umgekehrt.</li>
+<li>Strom zusammenrechnen: vier Akkus mit 1300 mAh sind 5,2 A. Zellenzahl bleibt 6S.</li>
 </ul>
 
-<h3>2 · Pack prüfen — 20 Sekunden</h3>
-<div class="tbl-wrap"><table style="min-width:760px">
-<thead><tr><th>Prüfen</th><th>In Ordnung</th><th>Nicht laden, wenn</th></tr></thead>
-<tbody>
-<tr><td><b>Form</b></td><td>flach, straff gewickelt</td><td>aufgebläht, weiche Stellen, Dellen bis auf die Zelle</td></tr>
-<tr><td><b>Kabel &amp; Stecker</b></td><td>fest, unbeschädigt</td><td>angerissene Balancerkabel, verschmorter oder wackliger Stecker</td></tr>
-<tr><td><b>Temperatur</b></td><td>handwarm oder kühler<br /><span class="mono">Ladefenster 0–45 °C</span></td><td>flugwarm (erst abkühlen) oder unter 0 °C (erst ins Warme — sonst lagert sich Lithium metallisch ab)</td></tr>
-<tr><td><b>Ruhespannung</b></td><td>über 3,3 V je Zelle<br /><span class="mono">4S &gt; 13,2 V · 6S &gt; 19,8 V</span></td><td>unter 3,0 V je Zelle → nur mit Vorsicht und kleinem Strom; unter 2,5 V → entsorgen</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Nach einem Crash: 20–30 Minuten warten und beobachten</b>, bevor der Pack an den Lader kommt. Beschädigte Zellen reagieren oft verzögert, nicht im Moment des Einschlags.</div>
-
-<h3>3 · Anstecken — Reihenfolge einhalten</h3>
-<div class="steps">
-  <div class="step"><h4>Erst der Hauptstecker (XT60/XT30) ans Ladekabel</h4>Ein kleiner Funke ist normal — das ist der Ladeelko des Geräts.</div>
-  <div class="step"><h4>Dann der Balancerstecker</h4>Auf die Nut achten, nie mit Gewalt. Er passt nur in eine Richtung; verpolt eingesteckt zerstört er die Zelle.</div>
-  <div class="step"><h4>Abziehen später genau umgekehrt</h4>Erst Balancer, dann Hauptstecker. Die dünnen Balancer-Adern vertragen keine Ausgleichsströme.</div>
-</div>
-
-<h3>4 · Einstellen — Modus, Zellenzahl, Strom</h3>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th>Einstellung</th><th>Was wählen</th><th>Typischer Fehler</th></tr></thead>
-<tbody>
-<tr><td><b>1. Programm</b></td><td><span class="mono">Balance Charge</span> — nicht „Fast“, nicht „Storage“, nicht „Charge“ ohne Balance</td><td>„Charge“ ohne Balance sieht nur die Summenspannung — eine einzelne überladene Zelle im sonst gesunden Pack ist die klassische Brandursache</td></tr>
-<tr><td><b>2. Chemie</b></td><td>LiPo · LiHV · Li-Ion — genau das, was auf dem Pack steht</td><td>LiPo im LiHV-Modus = Überladung auf 4,35 V</td></tr>
-<tr><td><b>3. Zellenzahl</b></td><td>Erkannten Wert <b>bestätigen</b>: Stimmt er mit dem Aufdruck überein?</td><td>Blind wegklicken — ein als 5S erkannter 6S wird nie voll, ein als 6S erkannter 5S überladen</td></tr>
-<tr><td><b>4. Strom</b></td><td><b>1C</b> = Kapazität in Ah. 1300 mAh → 1,3 A · 450 mAh → 0,45 A · 6S-1300 → 1,3 A (nicht × 6!)</td><td>Strom mit der Zellenzahl multiplizieren</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>1C ist der Standard.</b> 2C können moderne Packs, kostet aber Lebensdauer — Ausnahme für den Flugtag. Der Ladestrom hängt nur an der <em>Kapazität</em>, nie an der Zellenzahl.</div>
-
-<h3>5 · Starten und die erste Minute dabeibleiben</h3>
-<ul>
-  <li><b>Start gedrückt halten</b>, bis das Gerät die Zellspannungen anzeigt — jetzt prüfen: Zeigt es die richtige Zellenzahl?</li>
-  <li><b>Erste Minute:</b> Pack und Stecker anfassen. Handwarm ist normal, heiß nicht</li>
-  <li><b>Danach:</b> im Raum bleiben, nie über Nacht, nie unbeaufsichtigt aus dem Haus</li>
-  <li><b>Dauer bei 1C:</b> etwa 60–75 Minuten von leer auf voll — deutlich schneller heißt, der Strom stimmt nicht</li>
-</ul>
-<div class="stop"><b>Sofort abbrechen, Pack nach draußen:</b> Pack bläht sich · etwas wird heiß oder riecht süßlich · Ladegerät meldet eine stark abweichende Zelle · Rauch. Nicht mit Wasser löschen, nicht in geschlossene Behälter.</div>
-
-<h3>6 · Fertig — der Balance-Blick</h3>
-<ul>
-  <li>Das Gerät meldet <span class="mono">Full</span> / <span class="mono">Done</span> bei 4,20 V je Zelle (LiHV 4,35 V)</li>
-  <li><b>Einzelspannungen ansehen:</b> alle Zellen ≤ 0,01–0,02 V auseinander</li>
-  <li>Läuft eine Zelle wiederholt weiter davon → der Pack altert ungleich und geht seinem Ende entgegen</li>
-  <li>Abziehen: erst Balancer, dann Hauptstecker</li>
-  <li><b>Voll geladen wird geflogen, nicht gelagert.</b> Fällt der Flugtag aus: zurück auf Storage (3,80–3,85 V)</li>
-</ul>
-
-<h3>Wenn das Ladegerät meckert</h3>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th data-s="text">Meldung</th><th>Bedeutet</th><th>Was tun</th></tr></thead>
-<tbody>
-<tr><td><b>Connection Break</b></td><td>Ladepfad unterbrochen</td><td>Beide Stecker nachsetzen, Ladekabel auf Bruch prüfen, Netzteil-Leistung prüfen</td></tr>
-<tr><td><b>Balance Connect Error</b><br />Cell Connect Error</td><td>Balancerstecker liest nicht alle Zellen</td><td>Stecker abziehen und gerade neu einstecken; Kontakte im Stecker auf verbogene Pins ansehen</td></tr>
-<tr><td><b>Cell Voltage Invalid</b><br />Abnormal Cell Voltage</td><td>Eine Zelle liegt außerhalb des Fensters</td><td><b>Nicht überbrücken.</b> Zellspannungen einzeln messen — tiefentladene oder defekte Zelle aussortieren</td></tr>
-<tr><td><b>Cell Count Error</b></td><td>Erkannte Zellenzahl passt nicht zur Einstellung</td><td>Aufdruck gegen Einstellung prüfen; bei Abweichung ist meist eine Zelle tiefentladen</td></tr>
-<tr><td><b>Input Voltage Error</b></td><td>Versorgung zu schwach oder bricht ein</td><td>Stärkeres Netzteil; am Auto-Akku: Motor läuft oder Ladestrom senken</td></tr>
-<tr><td><b>Temperature / Over Temp</b></td><td>Pack oder Gerät zu warm</td><td>Abbrechen, abkühlen lassen, Lüftung des Geräts freiräumen</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Eine Fehlermeldung ist ein Befund, kein Hindernis.</b> Wer sie durch Neustarten, Wackeln am Stecker oder Wechsel in den Nicht-Balance-Modus umgeht, lädt an einer Warnung vorbei — genau daraus entstehen Ladebrände.</div>
-
-<h2>Parallel laden — aber sicher</h2>
-<ul>
-  <li>Ein Paraboard verbindet mehrere Packs zu <b>einem großen Akku</b>: alle Pluspole, Minuspole und Balancer-Adern zusammen — das Ladegerät sieht einen Pack mit der Summe der Kapazitäten</li>
-  <li><b>Die Gefahr:</b> Beim Einstecken des zweiten Packs fließen Ausgleichsströme — ungeregelt, nur durch die Innenwiderstände begrenzt; das Ladegerät ist daran unbeteiligt</li>
-  <li>Alle Regeln unten halten diese Ausgleichsströme klein</li>
-</ul>
-<div class="stop"><b>Nur gleiche Zellenzahl auf ein Board.</b> 4S neben 6S = 16,8 V hart an 25,2 V → zerstörerische Ausgleichsströme, Zellen-Kurzschluss über den Balancer-Bus — die häufigste Ursache für Paraboard-Brände. Gleiche Chemie ebenso Pflicht (kein LiPo neben LiHV).</div>
-<div class="steps">
-  <div class="step"><h4>Vorher jeden Pack messen</h4>Akkuchecker: gleiche Zellenzahl · Zellspannungen max. <b>0,1 V je Zelle</b> auseinander (6S: ~0,6 V gesamt) · leere zu leeren, volle zu vollen — nie frisch geflogen neben voll · Ausreißer einzeln laden.</div>
-  <div class="step"><h4>Board prüfen</h4>Nur Boards mit Sicherungen je Anschluss verwenden (Haupt- <em>und</em> idealerweise Balancerpfad); Buchsen auf Schmorspuren und lockere Kontakte ansehen. Billige Boards ohne Sicherungen sind der falsche Ort zum Sparen.</div>
-  <div class="step"><h4>Anstecken: erst alle Hauptstecker, dann alle Balancer</h4>Hauptstecker einzeln anstecken, nach jedem kurz innehalten: nur der normale kleine Kontaktfunke, nichts wird warm. Erst dann alle Balancer — der Hauptpfad verkraftet Ausgleichsströme, die dünnen Balancer-Adern nicht.</div>
-  <div class="step"><h4>Ladegerät einstellen wie für einen großen Pack</h4>Modus und Zellenzahl wie bei <em>einem</em> Pack (alle sind gleich) · Strom = 1C der <b>Summe</b> der Kapazitäten. Die angezeigten Zellspannungen sind jetzt Mittelwerte über alle Packs.</div>
-  <div class="step"><h4>Die ersten Minuten dabeibleiben</h4>Board und Stecker anfassen: handwarm ist normal, eine heiße Stelle heißt sofort abbrechen. Danach gelten die üblichen Regeln — beaufsichtigt, feuerfest, Rauchmelder.</div>
-  <div class="step"><h4>Abstecken in umgekehrter Reihenfolge</h4>Erst alle Balancer, dann die Hauptstecker. Anschließend stichprobenartig Einzelzellen prüfen — nach einem sauberen Parallel-Ladevorgang sind alle Packs auf identischem Stand, das ist der angenehme Nebeneffekt der Methode.</div>
-</div>
-<div class="tip"><b>Rechenbeispiel:</b> 4 × 6S-1300 → 5200 mAh → 5,2 A, Modus „LiPo 6S“ — wie ein einzelner 6S-5200er<br />Storage genauso: alle gemeinsam auf 3,8 V<br />Unterschiedliche <em>Kapazitäten</em> erlaubt (Strom teilt sich im Verhältnis) — nur Zellenzahl, Chemie, Ladezustand müssen passen</div>
-
-<h2>Lagern und aussortieren</h2>
-<div class="steps">
-  <div class="step"><h4>Storage nach dem Flugtag</h4>Kein Flug in 2–3 Tagen → Storage-Programm auf <b>3,80–3,85 V je Zelle</b> (≈ 40–50 %), es lädt oder entlädt automatisch dorthin. Der stabilste Zustand — voll wie leer lagern kostet Kapazität.</div>
-  <div class="step"><h4>Kühl, trocken, feuerfest</h4>Zimmertemperatur oder kühler, nicht im Sommerauto, nicht auf der Fensterbank. LiPo-Tasche oder Metallkiste, Stecker so, dass nichts kurzschließen kann.</div>
-  <div class="step"><h4>Langzeitlagerung: gelegentlich nachsehen</h4>Alle vier bis acht Wochen Spannung prüfen; fällt eine Zelle Richtung 3,3 V → auf Storage nachladen. Verliert ein Pack auffallend schneller als seine Geschwister: interner Defekt, aussortieren.</div>
-  <div class="step"><h4>Aufgeblähte Packs sofort aussortieren</h4>Ein „Puffy“ ist Gasbildung durch Zersetzung des Elektrolyts. Er wird nicht wieder flach, auch nicht im Kühlschrank (hartnäckiger Mythos). Nicht mehr laden, nicht mehr fliegen — kontrolliert entladen und entsorgen.</div>
-  <div class="step"><h4>Entsorgung</h4>Vollständig entladen (ein Entladewiderstand oder die Entladefunktion des Ladegeräts ist sauberer als das oft zitierte Salzwasserbad), Pole abkleben, Batteriesammlung — nicht Hausmüll. Beschädigte Packs bis zur Abgabe in Sand oder Metallkiste.</div>
-</div>
-
-<h2>Vier Prozessbeispiele: ein Zyklus je Situation</h2>
-<p>Dieselbe Logik — prüfen, laden, nutzen, lagern — mit den Zahlen, die man am Gerät wirklich einstellt.</p>
-<div class="grid2">
-  <div class="card"><div class="ch">6S-LiPo 1300 mAh<span class="n">5″ freestyle</span></div>
-    <ol>
-      <li><b>Prüfen:</b> Sichtprüfung · handwarm oder kühler · Ruhespannung mind. 19,8 V.</li>
-      <li><b>Laden:</b> Modus „LiPo“ · 6S bestätigen · 1,3 A (1C) · Balancer dran. Voll = 25,2 V, Zellen ≤ 0,02 V auseinander.</li>
-      <li><b>Fliegen:</b> Landen bei 21,0 V unter Last <em>oder</em> ~1040 mAh verbraucht (80 %) — der mAh-Zähler ist der verlässlichere.</li>
-      <li><b>Lagern:</b> Kein Flug in den nächsten Tagen → Storage-Programm auf 22,8 V (3,8 V je Zelle), LiPo-Tasche.</li>
-    </ol>
-  </div>
-  <div class="card"><div class="ch">1S-LiHV 300 mAh<span class="n">tinywhoop</span></div>
-    <ol>
-      <li><b>Prüfen:</b> Stecker (BT2.0/A30) sauber und stramm — bei 1S kostet der Steckerwiderstand spürbar Leistung.</li>
-      <li><b>Laden:</b> Endspannung <b>4,35 V (LiHV)</b> · 0,3 A (1C). LiPo-Modus schadet nicht, die Zelle wird nur nicht voll — umgekehrt nie: LiPo-Zellen nie auf 4,35 V.</li>
-      <li><b>Fliegen:</b> Landen bei ~3,3 V unter Last, nicht leerpiepen — Tiefentladung ist der häufigste Whoop-Verschleiß.</li>
-      <li><b>Lagern:</b> 3,80–3,85 V — gute 1S-Lader können dafür auch entladen.</li>
-    </ol>
-  </div>
-  <div class="card"><div class="ch">6S2P-Li-Ion ≈8400 mAh<span class="n">7″ long range</span></div>
-    <ol>
-      <li><b>Prüfen:</b> Zellverbinder und Isolierung intakt (bei konfektionierten Packs).</li>
-      <li><b>Laden:</b> Modus <b>„Li-Ion“</b> · 4–8 A (0,5–1C laut Zellendatenblatt).</li>
-      <li><b>Fliegen:</b> Sanfter Gasverlauf, keine LiPo-Lastspitzen. Landen bei ~3,0 V je Zelle in Ruhe (18,0 V).</li>
-      <li><b>Lagern:</b> 3,6–3,7 V je Zelle — tiefer als LiPo. Monate sind okay, alle paar Wochen kontrollieren.</li>
-    </ol>
-  </div>
-  <div class="card"><div class="ch">4 × 6S-LiPo 1300 mAh<span class="n">flugtag, paraboard</span></div>
-    <ol>
-      <li><b>Prüfen:</b> Alle gleiche Zellenzahl und Chemie · Zellspannungen max. 0,1 V auseinander — leere zu leeren, volle zu vollen.</li>
-      <li><b>Anstecken:</b> Erst alle Hauptstecker einzeln, dann alle Balancer.</li>
-      <li><b>Laden:</b> Modus „LiPo 6S“ · Strom = 1C der Summe: 4 × 1300 mAh → 5,2 A. Die ersten Minuten dabeibleiben.</li>
-      <li><b>Abstecken:</b> Umgekehrt — erst Balancer, dann Hauptstecker. Abends fährt das Storage-Programm alle vier gemeinsam auf 3,8 V. Regeln im Detail: <a href="#akku--parallel-laden-aber-sicher">Parallel laden — aber sicher</a>.</li>
-    </ol>
-  </div>
-</div>
-<p class="note">Laderaten gelten für gesunde Packs bei Zimmertemperatur. Im Zweifel zählt das Zellendatenblatt — bei Li-Ion (Molicel, Samsung, LG) öffentlich und präzise; bei LiPo ersetzt die 1C-Faustregel das meist fehlende Datenblatt.</p>
-
-<div class="warn"><b>Transport und Flugreise:</b> nur Handgepäck, nie aufgegebenes Gepäck · Pole einzeln isolieren · je Pack bis 100 Wh frei, 100–160 Wh mit Airline-Genehmigung, darüber verboten. Ein 6S-1300er hat ≈ 29 Wh — die Zahl liefert der <a href="#rechner">Rechner</a>.</div>
-
-<h2>Stecker und Kabel</h2>
-<div class="tbl-wrap"><table style="min-width:780px">
-<thead><tr><th>Stecker</th><th>Dauerstrom</th><th>Typisch für</th></tr></thead>
-<tbody>
-<tr><td><b>BT2.0 / A30 / GNB27</b></td><td>bis ~15–20 A</td><td>1S-Whoops. Deutlich weniger Übergangswiderstand als der ältere PH2.0 — spürbar mehr Leistung am selben Akku</td></tr>
-<tr><td><b>XT30</b></td><td>bis ca. 30 A</td><td>2–4S Micros, Toothpicks, Sub-250-Bauten</td></tr>
-<tr><td><b>XT60</b></td><td>bis ca. 60 A</td><td>Der Standard für 5 Zoll und 6S</td></tr>
-<tr><td><b>XT90</b></td><td>bis ca. 90 A</td><td>Große Bauten, hohe Kapazitäten, Ladegeräte</td></tr>
-</tbody>
-</table></div>
-<p class="note">Kabelquerschnitt am Quad: 16 AWG bei 5-Zoll-6S, 14 AWG bei sehr stromhungrigen Setups, 20 AWG bei Micros. Die Zusammenhänge zu Querschnitt, Strom und Erwärmung stehen im Modul <a href="elektronik-grundlagen.html">Elektronik-Grundlagen</a>.</p>
-
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li><a href="https://oscarliang.com/parallel-charging-multiple-lipo/">Oscar Liang — Parallel Charging Guide</a> — die 0,1-V-Regel, die Steckreihenfolge (Hauptstecker zuerst) und die Strom-Summenrechnung; Grundlage des Parallel-Lade-Unterpunkts.</li>
-    <li><a href="https://oscarliang.com/lipo-battery-guide/">Oscar Liang — LiPo Battery Guide</a> — Grundlagen, Ladepraxis, Storage-Empfehlung (3,80–3,85 V), Steckervergleiche; die Referenz hinter den Spannungswerten dieses Abschnitts.</li>
-    <li><a href="https://www.fpvknowitall.com/">fpvknowitall.com</a> / Joshua Bardwell — Messungen zu Spannungseinbruch, Innenwiderstand und dem realen Wert von C-Angaben.</li>
-    <li>Zellendatenblätter (Molicel, Samsung, LG) — die einzige belastbare Quelle für Laderaten, Entladeschluss und Strombelastbarkeit von Li-Ion-Zellen. Beispiel Molicel INR21700-P42A: Standardladung 4,2 A, Ladeschluss 4,20 V, Entladeschluss 2,50 V, 45 A Dauerentladung.</li>
-    <li><a href="https://oscarliang.com/power-fpv-goggles/">Oscar Liang — The Best Way to Power FPV Goggles</a> — Eingangsspannungen und Akku-Optionen für DJI, Walksnail, HDZero und Skyzone.</li>
-    <li><a href="https://lygte-info.dk/">lygte-info.dk</a> — unabhängige Messreihen zu praktisch allen 18650/21700-Markenzellen; die Referenz für reale Kapazitäten und Strombelastbarkeit.</li>
-    <li>IATA Lithium Battery Guidance Document — verbindliche Grenzwerte für Transport und Flugreise.</li>
-  </ul>
-</div>
+<h2>Lagern, kaufen, entsorgen</h2>
+<Wahl zeilen={[
+  { wenn: "2 bis 3 Tage kein Flug", dann: "Programm „Storage“", warum: "Voll oder leer gelagert altern sie schnell. Alle 4 bis 8 Wochen nachmessen" },
+  { wenn: "Aufgebläht", dann: "Entsorgen", warum: "Mit dem Ladegerät entladen, Pole abkleben, zur Batteriesammlung" },
+  { wenn: "Neuer Akku", dann: "Auf Zellen, Kapazität und Stecker achten", warum: "Die C-Zahl auf dem Akku ist Werbung. Ehrlich ist der Innenwiderstand: neu 3 bis 6 mΩ je Zelle. Doppelt so viel heißt verbraucht" },
+  { wenn: "Long Range", dann: "Li-Ion-Rundzellen", warum: "Mehr Energie, 20 bis 40 min. Zu schwach für Kunstflug" },
+  { wenn: "Flugreise", dann: "Nur Handgepäck, Pole abkleben", warum: "Bis 100 Wh frei. Ein 6S mit 1300 mAh hat 29 Wh" },
+]} />
+<details class="deep"><summary>Stecker, Kabel und Rundzellen</summary>
+<Tab kopf={["Stecker", "Dauerstrom", "Für"]} zeilen={[["BT2.0, A30", "15 bis 20 A", "Tinywhoops"], ["XT30", "30 A", "2 bis 4S, unter 250 g"], ["XT60", "60 A", "5 Zoll, 6S"], ["XT90", "90 A", "Große Drohnen"]]} />
+<p>Kabel: 16 AWG bei 5 Zoll, 20 AWG bei kleinen.</p>
+<p>Rundzellen stecken auch in Brille und Fernsteuerung. 18650 haben höchstens etwa 3600 mAh, 21700 etwa 5000 mAh. Steht mehr drauf, ist es eine Fälschung. In einer Kunststoffbox transportieren und bei zwei Zellen immer ein Paar gleichen Alters verwenden.</p>
+</details>
+<div class="srcs"><div class="sh">Quellen</div><ul><li>Löschen: <a href="https://www.sifa.dguv.de/medien/inhalt/praevention/fachbereiche_dguv/fb-fhb/brandschutz/sicherheitshinweise_loeschen_lithium_ionen_akkus.pdf">Hinweise der DGUV zu brennenden Lithium-Ionen-Akkus</a>. Laden: <a href="https://oscarliang.com/lipo-battery-guide/">LiPo-Anleitung</a> und <a href="https://oscarliang.com/parallel-charging-multiple-lipo/">paralleles Laden</a> bei Oscar Liang.</li></ul></div>

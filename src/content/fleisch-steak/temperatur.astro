@@ -1,42 +1,26 @@
-<p class="lede">Endtemperatur nach dem Ruhen und der richtige Pfanne-raus-Punkt (Carryover-Cooking) je Garstufe.</p>
-<div class="temp-card">
-      <h4>Kerntemperatur · Referenz</h4>
-      <div class="temp-grid">
-        <div class="temp-item">
-          <div class="level">Rare</div>
-          <div class="deg">50–52 °C</div>
-          <div class="temp-divider"></div>
-          <div class="sub-label">Pfanne raus</div>
-          <div class="sub-deg">47–48 °C</div>
-        </div>
-        <div class="temp-item">
-          <div class="level">Medium Rare</div>
-          <div class="deg">55–57 °C</div>
-          <div class="temp-divider"></div>
-          <div class="sub-label">Pfanne raus</div>
-          <div class="sub-deg">52 °C</div>
-        </div>
-        <div class="temp-item">
-          <div class="level">Medium</div>
-          <div class="deg">60–62 °C</div>
-          <div class="temp-divider"></div>
-          <div class="sub-label">Pfanne raus</div>
-          <div class="sub-deg">57 °C</div>
-        </div>
-        <div class="temp-item">
-          <div class="level">Medium Well</div>
-          <div class="deg">65–67 °C</div>
-          <div class="temp-divider"></div>
-          <div class="sub-label">Pfanne raus</div>
-          <div class="sub-deg">62 °C</div>
-        </div>
-        <div class="temp-item">
-          <div class="level">Well Done</div>
-          <div class="deg">70 °C +</div>
-          <div class="temp-divider"></div>
-          <div class="sub-label">Pfanne raus</div>
-          <div class="sub-deg">67 °C</div>
-        </div>
-      </div>
-      <p class="temp-note">Oben: Endtemperatur nach dem Ruhen. Unten: Temperatur, bei der das Steak aus der Pfanne genommen werden soll (Carryover-Cooking, bei Steaks aus der Pfanne meist 3–5 °C). Beim Reverse Sear kommt der Sprung erst durch das Anbraten, deshalb dort 8–10 °C früher aus dem Ofen.</p>
-    </div>
+---
+import "../_schaubild.css";
+import Regler from "../../components/Regler.astro";
+import Tab from "../../components/Tab.astro";
+---
+
+<div class="kurz"><b>Medium rare: bei 52 °C aus der Pfanne, nach dem Ruhen 55 bis 57 °C.</b> Das Steak gart nach, darum immer 3 bis 5 °C früher herausnehmen. Thermometer von der Seite in die Mitte stechen.</div>
+
+<Regler rechner="garstufe" titel="Wie magst du dein Steak?" felder={[
+  { k: "stufe", label: "Garstufe", min: 0, max: 4, wert: 1, namen: ["Rare", "Medium rare", "Medium", "Medium well", "Well done"] },
+  { k: "art", label: "Methode", min: 0, max: 1, wert: 0, namen: ["Pfanne", "Erst Ofen, dann Pfanne"] },
+]}>
+<svg class="dg k" viewBox="0 0 340 110" role="img" aria-label="Schnitt durch das Steak: Der rote Kern wird mit jeder Garstufe kleiner"><rect class="erf" x="20" y="10" width="300" height="90" rx="34"/><rect class="er" x="27" y="17" width="286" height="76" rx="28"/><ellipse class="hef" data-r="kern" cx="170" cy="55" rx="104" ry="26" style="transition:rx .3s,ry .3s"/></svg>
+</Regler>
+
+<h2>Alle Garstufen</h2>
+<Tab min={420} kopf={["Garstufe", "Aus der Pfanne", "Nach dem Ruhen", "Innen"]} zeilen={[
+  ["Rare", "47 bis 48 °C", "50 bis 52 °C", "Kräftig rot"],
+  ["Medium rare", "52 °C", "55 bis 57 °C", "Rosa, Kern rot"],
+  ["Medium", "57 °C", "60 bis 62 °C", "Rosa"],
+  ["Medium well", "62 °C", "65 bis 67 °C", "Hauch rosa"],
+  ["Well done", "67 °C", "ab 70 °C", "Grau, fest"],
+]} />
+<p>Beim Garen im Ofen und anschließendem Anbraten nimmst du das Steak 8 bis 10 °C unter dem Ziel aus dem Ofen. <a href="fleisch-steak.html#reverse">Dickes Steak erst in den Ofen</a></p>
+<div class="warn">Schwangere, Kinder, Ältere und Kranke sollten Steak nur durchgegart essen, also ab 70 °C.</div>
+<p><a href="koch-basics.html#temperatur">Kerntemperaturen für Schwein, Geflügel und Fisch</a></p>

@@ -1,100 +1,117 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
 ---
 
-<div class="kurz"><b>Wärmebehandlung ändert die Festigkeit eines Stahls um den Faktor fünf — ohne den E-Modul anzurühren.</b> Korrosion wiederum ist ein elektrochemischer Vorgang, der Metall, Elektrolyt und ein Potenzialgefälle braucht. Beides entscheidet sich meist in der Konstruktion, nicht am Werkstoffregal.</div>
+<div class="kurz"><b>Nach dem Härten sofort anlassen, also noch einmal mäßig erwärmen.</b> Frisch gehärteter Stahl ist spröde wie Glas und kann über Nacht von selbst reißen. Gegen Rost hilft vor allem gute Form: Wasser muss ablaufen, und verschiedene Metalle brauchen eine Trennung.</div>
 
-<h2>Wärmebehandlungsverfahren für Stahl</h2>
-<div class="tbl-wrap"><table style="min-width:940px">
-<thead><tr><th data-s="text">Verfahren</th><th>Ablauf</th><th>Ergebnis</th><th>Typisch für</th></tr></thead>
-<tbody>
-<tr><td><b>Härten</b></td><td>Austenitisieren (800–900 °C), abschrecken in Wasser, Öl oder Luft</td><td>Martensit: bis 65 HRC, sehr spröde, mit Eigenspannungen</td><td>C &gt; 0,3 %: C45, 42CrMo4, Werkzeugstahl</td></tr>
-<tr><td><b>Anlassen</b></td><td>Nach dem Härten auf 150–650 °C erwärmen</td><td>Baut Eigenspannungen ab, senkt Härte, erhöht Zähigkeit</td><td>Immer nach dem Härten</td></tr>
-<tr><td><b>Vergüten</b></td><td>Härten + Anlassen bei 500–650 °C</td><td>Beste Kombination aus Festigkeit und Zähigkeit</td><td>Wellen, Achsen, Schrauben 8.8–12.9</td></tr>
-<tr><td><b>Einsatzhärten</b></td><td>Rand aufkohlen (900–950 °C), dann härten</td><td>Harte Randschicht 0,3–2 mm, zäher Kern</td><td>C &lt; 0,25 %: 16MnCr5 — Zahnräder, Bolzen</td></tr>
-<tr><td><b>Nitrieren</b></td><td>Stickstoff bei 500–570 °C eindiffundieren</td><td>Sehr harte dünne Schicht (0,1–0,5 mm), <b>kaum Verzug</b></td><td>Nitrierstähle, Spindeln, Formen</td></tr>
-<tr><td><b>Induktionshärten</b></td><td>Örtlich mit Spule erwärmen und abschrecken</td><td>Selektiv gehärtete Zonen</td><td>Laufflächen, Zahnflanken, Nockenwellen</td></tr>
-<tr><td><b>Normalglühen</b></td><td>30–50 K über A₃, Luftabkühlung</td><td>Gleichmäßiges feinkörniges Gefüge</td><td>Nach Schweißen oder Schmieden</td></tr>
-<tr><td><b>Weichglühen</b></td><td>Lange bei 680–720 °C, langsam abkühlen</td><td>Weichstes Gefüge, beste Zerspanbarkeit</td><td>Vor der Bearbeitung hochlegierter Stähle</td></tr>
-<tr><td><b>Spannungsarmglühen</b></td><td>550–650 °C, sehr langsam abkühlen</td><td>Eigenspannungen weg, Gefüge bleibt</td><td>Nach dem Schweißen, vor der Feinbearbeitung</td></tr>
-</tbody>
-</table></div>
+<h2>Härten und Glühen</h2>
 
-<div class="stop"><b>Nach dem Härten immer anlassen — sofort.</b> Frisch gehärteter Martensit steht unter enormen Eigenspannungen und kann über Nacht von selbst reißen. Anlassen gehört zum Härten dazu; Anlasstemperatur und Haltezeit bestimmen die Endhärte (Anlassschaubild im Werkstoffdatenblatt).</div>
+<figure>
+<svg class="dg k" viewBox="0 0 360 190" role="img" aria-label="Temperaturverlauf beim Vergüten: auf 850 Grad erwärmen, abschrecken, bei 550 bis 650 Grad anlassen">
+  <path class="w" d="M38,12 V152 H350" />
+  <path class="hel" d="M40,150 L92,34 H132" style="stroke-width:3.5" /><path class="wal" d="M132,34 L146,148 H184" style="stroke-width:3.5" /><path class="hel" d="M184,148 L212,70 H272" style="stroke-width:3.5" /><path class="grl" d="M272,70 L330,148" style="stroke-width:3.5" />
+  <text class="mi" x="112" y="26">800 bis 900 °C</text><text x="146" y="42">abschrecken</text><text class="mi" x="246" y="62">500 bis 650 °C</text>
+  <text class="mi" x="90" y="172">härten</text><text class="mi" x="242" y="172">anlassen</text><text class="mi l" x="176" y="186">zusammen: vergüten</text>
+</svg>
+<figcaption>Härten macht den Stahl hart und spröde. Anlassen nimmt etwas Härte weg und bringt Zähigkeit zurück. Für Werkzeuge reichen 150 bis 300 °C, dann bleibt mehr Härte.</figcaption>
+</figure>
 
-<h2>Reihenfolge in der Fertigung</h2>
+<Tab kopf={["Verfahren", "Was herauskommt", "Typisch für"]} zeilen={[
+  ["Vergüten", "fest und zäh zugleich", "Wellen, Schrauben 8.8 bis 12.9"],
+  ["Einsatzhärten", "harte Haut von 0,3 bis 2 mm, zäher Kern", "Zahnräder aus 16MnCr5"],
+  ["Nitrieren", "sehr harte Haut von 0,1 bis 0,5 mm, kaum Verzug", "Spindeln, Formen"],
+  ["Induktionshärten", "nur eine Stelle wird hart", "Laufflächen, Zahnflanken"],
+  ["Weichglühen", "so weich wie möglich", "vor dem Zerspanen"],
+  ["Normalglühen", "feines, gleichmäßiges Gefüge", "nach Schweißen oder Schmieden"],
+  ["Spannungsarmglühen", "verzieht sich später nicht", "nach dem Schweißen, vor dem Feinfräsen"],
+]} />
+
+<p>Härten lässt sich nur Stahl mit <b>mehr als etwa 0,3 % Kohlenstoff</b>, zum Beispiel C45. S235 wird nicht hart.</p>
+
+<h3>In dieser Reihenfolge fertigst du</h3>
+
 <div class="steps">
-  <div class="step"><h4>Weichbearbeitung</h4>Drehen, Fräsen, Bohren im weichen Zustand; 0,2–0,5 mm Zugabe für das spätere Schleifen stehen lassen.</div>
-  <div class="step"><h4>Spannungsarmglühen</h4>Bei stark zerspanten oder geschweißten Teilen vor dem Härten — sonst verzieht sich das Teil unkontrolliert.</div>
-  <div class="step"><h4>Härten und Anlassen</h4>Gleichmäßige Querschnitte gestalten; Sprünge und scharfe Kanten sind Härterissausgänge. Bohrungen und Nuten vorher fertigstellen — gehärtet lässt sich nur noch schleifen oder erodieren.</div>
-  <div class="step"><h4>Hartbearbeitung</h4>Schleifen oder Hartdrehen auf Endmaß nimmt den Härteverzug weg.</div>
-  <div class="step"><h4>Oberflächenbehandlung</h4>Brünieren, Beschichten als Abschluss. Bei galvanischen Verfahren an hochfesten Teilen: Wasserstoffversprödung — danach tempern.</div>
+  <div class="step"><h4>Weich bearbeiten</h4>Drehen, fräsen, alle Löcher und Nuten bohren. Für das Schleifen 0,2 bis 0,5 mm stehen lassen.</div>
+  <div class="step"><h4>Spannungen abbauen</h4>Nur bei Schweißteilen und stark ausgefrästen Teilen.</div>
+  <div class="step"><h4>Härten und anlassen</h4>Runde Übergänge vorsehen. An scharfen Kanten beginnen Härterisse.</div>
+  <div class="step"><h4>Schleifen</h4>Auf das Endmaß. Das nimmt auch den Verzug weg.</div>
+  <div class="step"><h4>Beschichten</h4>Zuletzt.</div>
 </div>
-<div class="tip"><b>Für Einzelteile:</b> Ein gewerblicher Härter kostet oft unter zwanzig Euro je Teil und liefert ein Prüfprotokoll. Noch einfacher: bereits vergütet gekauftes Material (C45 vergütet, 42CrMo4 QT) verwenden und die Wärmebehandlung ganz vermeiden.</div>
 
-<h2>Aushärten bei Aluminium</h2>
-<p>6000er- (AlMgSi) und 7000er-Legierungen (AlZn) werden durch Lösungsglühen (ca. 500 °C), Abschrecken und Auslagern fest: Kaltauslagern ergibt T4, Warmauslagern bei 150–190 °C den Standardzustand <b>T6</b>.</p>
-<div class="warn"><b>Aluminium verliert seine Festigkeit beim Schweißen.</b> Die Wärmeeinflusszone überaltert und fällt nahe auf den weichgeglühten Zustand zurück — bei 6082-T6 von 290 auf rund 150 N/mm². Das ist physikalisch unvermeidlich: geschweißte Alukonstruktionen werden mit den Werten der Wärmeeinflusszone gerechnet (Eurocode 9).</div>
+<p>Einfacher: Kauf <b>fertig vergütetes Material</b> (C45 oder 42CrMo4 vergütet) oder gib Einzelteile zum Lohnhärter.</p>
 
-<h2>Korrosionsarten erkennen</h2>
-<div class="tbl-wrap"><table style="min-width:920px">
-<thead><tr><th data-s="text">Art</th><th>Mechanismus</th><th>Gegenmaßnahme</th></tr></thead>
-<tbody>
-<tr><td><b>Flächenkorrosion</b></td><td>Gleichmäßiger Abtrag durch Feuchte und Sauerstoff</td><td>Beschichtung, Verzinkung, Wandstärkenzugabe</td></tr>
-<tr><td><b>Kontaktkorrosion</b></td><td>Zwei Metalle mit Potenzialdifferenz im Elektrolyten; das unedlere löst sich auf</td><td>Elektrisch trennen, verträgliche Paarung, Flächenverhältnis beachten</td></tr>
-<tr><td><b>Spaltkorrosion</b></td><td>Sauerstoffmangel im engen Spalt, Passivschicht bricht zusammen</td><td>Spalte vermeiden oder vollständig abdichten</td></tr>
-<tr><td><b>Lochfraß (Pitting)</b></td><td>Chlorid durchbricht die Passivschicht punktuell</td><td>Molybdänhaltiger Edelstahl (1.4404), Chlorid fernhalten</td></tr>
-<tr><td><b>Spannungsrisskorrosion</b></td><td>Zugspannung plus spezifisches Medium — feine Risse, plötzlicher Bruch</td><td>Eigenspannungen abbauen, Werkstoff-Medium-Paarung prüfen</td></tr>
-<tr><td><b>Interkristalline Korrosion</b></td><td>Chromkarbide an Korngrenzen nach dem Schweißen</td><td>Niedriggekohlte oder stabilisierte Sorten (1.4404, 1.4571)</td></tr>
-</tbody>
-</table></div>
+<div class="warn"><b>Alu verliert beim Schweißen seine Festigkeit.</b> Neben der Naht fällt EN AW-6082-T6 von etwa 260 auf rund 125 N/mm² Streckgrenze. Rechne geschweißte Teile mit dem kleinen Wert oder schraube sie.</div>
 
-<h2>Spannungsreihe: wer opfert sich für wen</h2>
-<p>Praktische Potenziale in Seewasser, von unedel nach edel — bei Kontakt wird das unedlere Metall angegriffen: <b>Magnesium (−1,6 V) → Zink (−1,0) → Aluminium (−0,8) → Baustahl (−0,6) → Blei/Zinn, Messing, Bronze (−0,3) → Kupfer (−0,2) → Edelstahl passiv (−0,1) → Titan, Graphit/Kohlefaser (+0,1)</b>.</p>
-<div class="stop"><b>Das Flächenverhältnis entscheidet über die Geschwindigkeit.</b> Eine kleine Edelstahlschraube im großen Aluteil ist wenig kritisch; eine kleine Aluminiumniete im großen Edelstahlblech ist in kurzer Zeit weg. Merksatz: <b>kleine Kathode, große Anode</b> ist unkritisch — umgekehrt fatal.</div>
+<h2>Welche Metalle vertragen sich?</h2>
 
-<h2>Schutzverfahren</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th data-s="text">Verfahren</th><th data-s="num">Schichtdicke</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>Galvanisch verzinken</b></td><td>5–25 µm</td><td>Kathodischer Schutz, Standard bei Normteilen. Hochfeste Teile (12.9): Wasserstoffversprödung — tempern</td></tr>
-<tr><td><b>Feuerverzinken</b></td><td>50–150 µm</td><td>Jahrzehnte im Freien; Verzug durchs Tauchbad, Maße ändern sich</td></tr>
-<tr><td><b>Eloxieren (Alu)</b></td><td>5–25 µm (Hartcoat bis 60)</td><td>Harte, isolierende, einfärbbare Oxidschicht; Maße wachsen um etwa die halbe Schichtdicke</td></tr>
-<tr><td><b>Pulverbeschichten</b></td><td>60–120 µm</td><td>Robuster Barriereschutz; unterrostet bei Beschädigung (kein kathodischer Schutz)</td></tr>
-<tr><td><b>Brünieren</b></td><td>&lt; 1 µm</td><td>Nur mit Öl wirksam; maßneutral — Werkzeuge und Lehren</td></tr>
-<tr><td><b>Chemisch Nickel</b></td><td>10–50 µm</td><td>Sehr gleichmäßig, auch in Bohrungen; hart, teurer</td></tr>
-<tr><td><b>Opferanode</b></td><td>—</td><td>Kathodischer Schutz durch unedleres Metall; Boote, Boiler — regelmäßig tauschen</td></tr>
-</tbody>
-</table></div>
+<figure>
+<svg class="dg k" viewBox="0 0 360 206" role="img" aria-label="Spannungsreihe in Seewasser von unedel nach edel">
+  <path class="w" d="M20,100 H344" style="stroke-width:3" />
+  <path class="hel" d="M24,150 H120 M32,143 L22,150 L32,157" /><path class="grl" d="M338,150 H242 M330,143 L340,150 L330,157" />
+  <g class="he"><circle cx="30" cy="100" r="7" /><circle cx="138" cy="100" r="7" /><circle cx="174" cy="100" r="7" /><circle cx="210" cy="100" r="7" /></g>
+  <g class="gr"><circle cx="264" cy="100" r="7" /><circle cx="282" cy="100" r="7" /><circle cx="300" cy="100" r="7" /><circle cx="336" cy="100" r="7" /></g>
+  <text x="14" y="84">Magnesium</text><text class="mi" x="138" y="84">Zink</text><text class="mi" x="168" y="124">Alu</text><text class="mi" x="210" y="84">Baustahl</text><text class="en" x="268" y="124">Messing</text><text class="mi" x="282" y="66">Kupfer</text><path class="w" d="M282,70 V91" style="stroke-width:1.2" /><text x="280" y="140">Edelstahl</text><path class="w" d="M300,109 V128" style="stroke-width:1.2" /><text class="en" x="352" y="84">Titan, CFK</text>
+  <text x="24" y="172">unedel, wird angefressen</text><text class="en" x="342" y="172">edel, bleibt</text>
+  <text class="l mi" x="180" y="196">Je weiter auseinander, desto schlimmer</text>
+</svg>
+<figcaption>Berühren sich zwei Metalle und kommt Wasser dazu, löst sich das linke auf. Werte in Seewasser: Magnesium −1,6 V, Zink −1,0 V, Alu −0,8 V, Baustahl −0,6 V, Edelstahl −0,1 V.</figcaption>
+</figure>
 
-<h2>Konstruktiver Korrosionsschutz</h2>
+<div class="bilder">
+  <figure><svg class="dg k" viewBox="0 0 220 110" role="img" aria-label="Kleine Edelstahlschraube in großer Aluplatte"><rect class="wa" x="16" y="48" width="188" height="28" /><path class="roh" d="M16,48 H204 V76 H16 Z" style="fill:none" /><rect class="gr" x="102" y="40" width="16" height="44" /><rect class="gr" x="92" y="32" width="36" height="12" /><text class="mi" x="110" y="102">geht meist gut</text></svg><figcaption><b>Kleine Edelstahlschraube, großes Aluteil</b>Der Angriff verteilt sich auf viel Fläche.</figcaption></figure>
+  <figure><svg class="dg k" viewBox="0 0 220 110" role="img" aria-label="Kleine Aluniete in großem Edelstahlblech"><rect class="gr" x="16" y="48" width="188" height="28" /><path class="roh" d="M16,48 H204 V76 H16 Z" style="fill:none" /><rect class="wa" x="102" y="40" width="16" height="44" /><rect class="wa" x="92" y="32" width="36" height="12" /><path class="badl" d="M88,26 L132,90 M132,26 L88,90" /><text class="mi" x="110" y="106">bald weg</text></svg><figcaption><b>Kleine Aluniete, großes Edelstahlblech</b>Der ganze Angriff trifft die kleine Niete.</figcaption></figure>
+</div>
+
+<h2>Rost erkennen und verhindern</h2>
+
+<Tab kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
+  ["Gleichmäßiger Rost auf der ganzen Fläche", "Feuchte und Luft", "Lack, Zink, Öl"],
+  ["Weißer oder brauner Fraß an der Berührstelle", "Zwei verschiedene Metalle, nass", "Kunststoffscheibe, Kleber oder Lack dazwischen"],
+  ["Rost im Spalt oder unter der Dichtung", "Wasser steht, kein Sauerstoff", "Spalt schließen oder weit öffnen"],
+  ["Kleine tiefe Löcher im Edelstahl", "Salz oder Chlor", "1.4404 statt 1.4301, abspülen"],
+  ["Braune Punkte auf neuem Edelstahl", "Eisenstaub von Bürste oder Flex", "Beizen, eigene Werkzeuge"],
+  ["Feine Risse, plötzlicher Bruch", "Zugspannung plus passendes Medium", "Spannung abbauen, anderes Material"],
+  ["Rost neben der Schweißnaht", "Chrom ist gebunden", "Sorten mit wenig Kohlenstoff: 1.4404, 1.4571"],
+]} />
+
 <div class="gb">
-  <div class="gb-col good"><h4>Richtig</h4>
+  <div class="gb-col good"><h4>Richtig bauen</h4>
     <ul>
-      <li>Wasser ablaufen lassen: geneigte Flächen, Ablauflöcher an den tiefsten Stellen</li>
-      <li>Spalte vermeiden oder verschließen (durchgehende Naht statt Heftpunkte)</li>
-      <li>Metalle mit Kunststoffscheibe, Klebstoff oder Beschichtung trennen</li>
-      <li>Kanten brechen — Beschichtungen reißen an scharfen Kanten auf</li>
-      <li>Edelstahl nach dem Schweißen beizen und passivieren</li>
+      <li>Flächen schräg stellen, unten ein Loch zum Ablaufen</li>
+      <li>Durchgehende Naht statt einzelner Punkte</li>
+      <li>Kanten brechen: An scharfen Kanten reißt jeder Lack.</li>
+      <li>Edelstahl nach dem Schweißen beizen</li>
     </ul>
   </div>
-  <div class="gb-col bad"><h4>Falsch</h4>
+  <div class="gb-col bad"><h4>Fehler</h4>
     <ul>
-      <li>Nach unten offene Hohlprofile ohne Ablauf</li>
-      <li>Edelstahl mit einer Bürste bearbeiten, die vorher an normalem Stahl war (Fremdrost)</li>
-      <li>Aluminium direkt gegen Kohlefaser oder Edelstahl im Freien</li>
-      <li>Beschichtung als einzige Maßnahme bei bekannter Beschädigungsgefahr</li>
-      <li>Hochfeste Schrauben galvanisch verzinken ohne anschließendes Tempern</li>
+      <li>Hohlprofil, in dem Wasser stehen bleibt</li>
+      <li>Alu draußen direkt an Edelstahl oder Kohlefaser</li>
+      <li>Hochfeste Schrauben (12.9) galvanisch verzinken: Wasserstoff macht sie spröde.</li>
     </ul>
   </div>
 </div>
+
+<h2>Welche Beschichtung?</h2>
+
+<Tab kopf={["Schutz", "Dicke", "Gut zu wissen"]} zeilen={[
+  ["Galvanisch verzinkt", "5 bis 25 µm", "Normale Schrauben. Reicht drinnen."],
+  ["Feuerverzinkt", "50 bis 150 µm", "Jahrzehnte draußen. Maße ändern sich."],
+  ["Eloxiert, nur Alu", "5 bis 25 µm, hart bis 60 µm", "Hart, isoliert Strom. Etwa die Hälfte wächst nach außen."],
+  ["Pulverbeschichtet", "60 bis 120 µm", "Robust. Bei Kratzern rostet es darunter weiter."],
+  ["Brüniert", "unter 1 µm", "Schützt nur mit Öl. Maß bleibt gleich."],
+  ["Chemisch Nickel", "10 bis 50 µm", "Überall gleich dick, auch in Bohrungen"],
+  ["Opferanode", "aufgeschraubt", "Boot und Boiler. Regelmäßig tauschen."],
+]} />
 
 <div class="srcs">
   <div class="sh">Quellen zu diesem Abschnitt</div>
   <ul>
-    <li>DIN EN ISO 4885 — Wärmebehandlung von Eisenwerkstoffen: Begriffe und Verfahren; DIN EN 10083 — Vergütungsstähle mit Anlassschaubildern.</li>
-    <li>DIN EN 515 — Aluminium-Zustandsbezeichnungen; DIN EN 1999-1-1 (Eurocode 9) — Abminderung in der Wärmeeinflusszone.</li>
-    <li>DIN EN ISO 8044 (Korrosionsbegriffe), DIN EN ISO 12944 (Beschichtungssysteme, Korrosivitätskategorien C1–C5), DIN EN ISO 1461 (Feuerverzinken), DIN EN ISO 4042 (galvanische Überzüge, Wasserstoffversprödung), DIN EN ISO 7599 (Eloxal).</li>
-    <li>Berns/Theisen, <i>Eisenwerkstoffe — Stahl und Gusseisen</i>, Springer; Wendler-Kalsch/Gräfen, <i>Korrosionsschadenkunde</i>, Springer.</li>
+    <li>DIN EN ISO 4885: Wärmebehandlung, Begriffe und Verfahren. DIN EN 10083: Vergütungsstähle.</li>
+    <li>DIN EN 1999-1-1 (Eurocode 9): Abminderung neben der Schweißnaht bei Aluminium.</li>
+    <li>DIN EN ISO 8044, 12944, 1461 und 4042: Korrosion, Beschichtung, Feuerverzinken, galvanische Überzüge.</li>
+    <li>Roloff/Matek: Maschinenelemente mit Tabellenbuch.</li>
   </ul>
 </div>
