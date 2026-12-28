@@ -1,0 +1,105 @@
+/* ============================================================================
+   Zusatz-Bausteine für Survival, Wetter, Pflanzen, Physik und Reinigen:
+   Farben für Wasser, Wärme und Grün, animierte Schaubilder, Balken, Regler.
+   Baut auf den Variablen aus _mecha.css auf. Farben und Bewegung stehen nur hier.
+   ========================================================================== */
+.mx-mecha{
+  --wasser:#2b7fc0; --wasser-hell:#cfe5f6; --warm:#cf5a24; --warm-hell:#f9ddcd;
+  --gruen:#3b8549; --gruen-hell:#d6ecd8; --erde:#8a6544; --erde-hell:#e8dccd; --sonne:#d99a12; --sonne-hell:#fbe9b7;
+}
+@media screen and (prefers-color-scheme:dark){
+  .mx-mecha{
+    --wasser:#6db3ea; --wasser-hell:#1f3a50; --warm:#ee8a5b; --warm-hell:#4a2a1c;
+    --gruen:#76bf84; --gruen-hell:#21402a; --erde:#c09a76; --erde-hell:#3d3026; --sonne:#ecbb4d; --sonne-hell:#4a3a14;
+  }
+}
+
+/* ---- Schaubilder: höchstens 400 breit gezeichnet, damit Schrift auf dem Handy lesbar bleibt */
+.mx-mecha svg.k{max-width:520px}
+.mx-mecha svg.k text{font-family:var(--sans);font-size:12.5px;fill:var(--text);stroke:none}
+.mx-mecha svg.k text.l{fill:var(--muted);font-size:11.5px}
+.mx-mecha svg.k .mi{text-anchor:middle}
+.mx-mecha svg.k .en{text-anchor:end}
+.mx-mecha svg.k .wa{fill:var(--wasser-hell);stroke:none} .mx-mecha svg.k .waf{fill:var(--wasser);stroke:none}
+.mx-mecha svg.k .wal{stroke:var(--wasser);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mx-mecha svg.k .he{fill:var(--warm-hell);stroke:none} .mx-mecha svg.k .hef{fill:var(--warm);stroke:none}
+.mx-mecha svg.k .hel{stroke:var(--warm);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mx-mecha svg.k .gr{fill:var(--gruen-hell);stroke:var(--gruen);stroke-width:1.5} .mx-mecha svg.k .grf{fill:var(--gruen);stroke:none}
+.mx-mecha svg.k .grl{stroke:var(--gruen);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mx-mecha svg.k .er{fill:var(--erde-hell);stroke:none} .mx-mecha svg.k .erf{fill:var(--erde);stroke:none}
+.mx-mecha svg.k .erl{stroke:var(--erde);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mx-mecha svg.k .so{fill:var(--sonne-hell);stroke:var(--sonne);stroke-width:1.5} .mx-mecha svg.k .sof{fill:var(--sonne);stroke:none}
+.mx-mecha svg.k .sol{stroke:var(--sonne);stroke-width:2.2;fill:none;stroke-linecap:round}
+.mx-mecha svg.k .fl0{fill:var(--surface-2);stroke:none}
+.mx-mecha svg.k .roh{fill:var(--surface);stroke:var(--text);stroke-width:1.6;stroke-linejoin:round}
+
+.mx-mecha .bilder{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:.7rem 0 1rem}
+.mx-mecha .bilder figure{margin:0;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);
+  padding:12px 14px 14px;box-shadow:var(--shadow-sm)}
+.mx-mecha .bilder figcaption{text-align:left;font-size:13px;color:var(--muted);line-height:1.55;margin-top:6px}
+.mx-mecha .bilder figcaption b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
+
+/* ---- Bewegung */
+@keyframes w-fluss{to{stroke-dashoffset:-28}}
+@keyframes w-dreh{to{transform:rotate(360deg)}}
+@keyframes w-hub{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--h,-12px))}}
+@keyframes w-blink{0%,45%{opacity:1}50%,95%{opacity:.15}100%{opacity:1}}
+@keyframes w-steig{0%{transform:translateY(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(var(--h,-60px));opacity:0}}
+@keyframes w-puls{0%,100%{transform:scale(1)}50%{transform:scale(var(--s,1.12))}}
+@keyframes w-quer{0%{transform:translateX(0)}100%{transform:translateX(var(--x,40px))}}
+.mx-mecha svg .fluss{stroke-dasharray:8 6;animation:w-fluss 1.4s linear infinite}
+.mx-mecha svg .fluss.r{animation-direction:reverse}
+.mx-mecha svg .dreh{animation:w-dreh var(--t,6s) linear infinite;transform-box:fill-box;transform-origin:center}
+.mx-mecha svg .hub{animation:w-hub var(--t,2.4s) ease-in-out infinite}
+.mx-mecha svg .blink{animation:w-blink var(--t,1s) steps(1) infinite}
+.mx-mecha svg .steig{animation:w-steig var(--t,3s) linear infinite}
+.mx-mecha svg .puls{animation:w-puls var(--t,2s) ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.mx-mecha svg .quer{animation:w-quer var(--t,3s) linear infinite}
+.mx-mecha svg .d1{animation-delay:-.7s} .mx-mecha svg .d2{animation-delay:-1.4s} .mx-mecha svg .d3{animation-delay:-2.1s}
+@media (prefers-reduced-motion:reduce){
+  .mx-mecha svg :is(.fluss,.dreh,.hub,.blink,.steig,.puls,.quer){animation:none;opacity:1}
+}
+@media print{.mx-mecha svg :is(.fluss,.dreh,.hub,.blink,.steig,.puls,.quer){animation:none;opacity:1}}
+
+/* ---- Balken */
+.mx-mecha .balken{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);
+  padding:14px 16px;box-shadow:var(--shadow-sm)}
+.mx-mecha .balken .bt{font-weight:650;font-size:14px;margin-bottom:8px}
+.mx-mecha .balken dl{margin:0}
+.mx-mecha .balken .bz{display:grid;grid-template-columns:minmax(110px,30%) 1fr;gap:4px 12px;align-items:center;padding:4px 0}
+.mx-mecha .balken dt{font-size:13px}
+.mx-mecha .balken dd{margin:0;display:grid;grid-template-columns:1fr minmax(84px,auto);gap:10px;align-items:center}
+.mx-mecha .balken .bb{height:12px;border-radius:4px;background:var(--track);overflow:hidden}
+.mx-mecha .balken .bb i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.mx-mecha .balken i.wasser{background:var(--wasser)} .mx-mecha .balken i.warm{background:var(--warm)}
+.mx-mecha .balken i.gruen{background:var(--gruen)} .mx-mecha .balken i.sonne{background:var(--sonne)}
+.mx-mecha .balken i.rot{background:var(--bad)}
+.mx-mecha .balken .bw{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mx-mecha .balken figcaption{text-align:left;font-size:12.5px;color:var(--muted);margin-top:8px}
+@media(max-width:560px){.mx-mecha .balken .bz{grid-template-columns:1fr}}
+
+/* ---- Regler */
+.mx-mecha .regler .rfelder{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px 20px}
+.mx-mecha .regler label{margin:0}
+.mx-mecha .regler .rl{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--text)}
+.mx-mecha .regler output{font-weight:650;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.mx-mecha .regler input[type=range]{width:100%;padding:0;height:32px;background:none;border:none;accent-color:var(--accent);cursor:pointer}
+.mx-mecha .regler input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:none}
+.mx-mecha .regler .hint{font-size:13px}
+
+/* ---- Monatskalender (Gemüse) */
+.mx-mecha .monate td,.mx-mecha .monate th{padding:7px 4px;text-align:center}
+.mx-mecha .monate th:first-child,.mx-mecha .monate td:first-child{text-align:left;padding-left:13px;white-space:nowrap}
+.mx-mecha .monate span{display:block;height:16px;border-radius:4px;font-size:10.5px;line-height:16px;font-weight:650;color:var(--surface)}
+.mx-mecha .monate .v{background:var(--sonne)} .mx-mecha .monate .p{background:var(--gruen)} .mx-mecha .monate .e{background:var(--warm)}
+@media(max-width:620px){
+  /* Der Kalender lebt von seinen Spalten: hier wird gescrollt statt gestapelt. */
+  .mx-mecha .tbl-wrap.monate{overflow-x:auto;border:1px solid var(--border);background:var(--surface)}
+  .mx-mecha .tbl-wrap.monate table{min-width:520px!important;border-collapse:collapse}
+  .mx-mecha .tbl-wrap.monate thead{position:static;width:auto;height:auto;clip:auto;overflow:visible}
+  .mx-mecha .tbl-wrap.monate tbody tr{display:table-row;box-shadow:none;border:none}
+  .mx-mecha .tbl-wrap.monate tbody td{display:table-cell;padding:6px 2px;text-align:center;border-top:1px solid var(--border)!important}
+  .mx-mecha .tbl-wrap.monate tbody td:empty{display:table-cell}
+  .mx-mecha .tbl-wrap.monate tbody td[data-l]::before{display:none}
+  .mx-mecha .tbl-wrap.monate tbody td:first-child{border-bottom:none!important;margin:0;text-align:left;padding:6px 8px 6px 12px;font-size:13px;position:sticky;left:0;background:var(--surface)}
+}

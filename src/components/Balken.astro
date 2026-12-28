@@ -1,0 +1,26 @@
+---
+/* Balkendiagramm als HTML: bleibt auf dem Handy lesbar und ist durchsuchbar.
+   werte: { n: Name, v: Zahl, t: Beschriftung, f?: Farbklasse } · log: logarithmische Skala */
+interface Wert { n: string; v: number; t: string; f?: string; }
+interface Props { titel: string; werte: Wert[]; log?: boolean; hinweis?: string; }
+const { titel, werte, log = false, hinweis } = Astro.props;
+const max = Math.max(...werte.map((w) => w.v));
+const min = Math.min(...werte.map((w) => w.v));
+const breite = (v: number) => {
+  if (!log) return Math.max(1, (v / max) * 100);
+  const lo = Math.log10(min) - 0.3;
+  return ((Math.log10(v) - lo) / (Math.log10(max) - lo)) * 100;
+};
+---
+<figure class="balken">
+  <div class="bt">{titel}</div>
+  <dl>
+    {werte.map((w) => (
+      <div class="bz">
+        <dt>{w.n}</dt>
+        <dd><span class="bb"><i class={w.f || ""} style={`width:${breite(w.v).toFixed(1)}%`}></i></span><span class="bw">{w.t}</span></dd>
+      </div>
+    ))}
+  </dl>
+  {(hinweis || log) && <figcaption>{log && "Skala logarithmisch: Jeder gleiche Schritt nach rechts bedeutet ein Vielfaches. "}{hinweis}</figcaption>}
+</figure>
