@@ -1,6 +1,7 @@
 ---
 import "./_style.css";
-import Bars from "../../components/Bars.astro";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
 const W = { o: "#e8862e", g: "#3f9d58", b: "#3b7dd8", n: "#8a5a35" };
 const B = [["ws", W.o], ["", W.o], ["ws", W.g], ["", W.b], ["ws", W.b], ["", W.g], ["ws", W.n], ["", W.n]];
 const N = ["weiß/orange", "orange", "weiß/grün", "blau", "weiß/blau", "grün", "weiß/braun", "braun"];
@@ -49,26 +50,24 @@ const N = ["weiß/orange", "orange", "weiß/grün", "blau", "weiß/blau", "grün
 
 <h2>Was heißt das in Sekunden?</h2>
 <p>So lange dauert es, 100 GB zu kopieren, also zum Beispiel eine volle Speicherkarte mit Videos. Gerechnet mit rund 94 Prozent der Nennrate.</p>
-<Bars label="Kopierzeit für 100 GB" rows={[
-  { l: "100 Mbit/s", v: 142, t: "2 h 22 min", c: "bad" },
-  { l: "WLAN, gut (600 Mbit/s)", v: 22, t: "22 min", c: "mid" },
-  { l: "1 Gbit/s", v: 14.2, t: "14 min" },
-  { l: "2,5 Gbit/s", v: 5.7, t: "6 min", c: "ok" },
-  { l: "10 Gbit/s", v: 1.4, t: "1,5 min", c: "ok" },
+<Balken titel="Kopierzeit für 100 GB" werte={[
+  { n: "100 Mbit/s", v: 142, t: "2 h 22 min", f: "rot" },
+  { n: "WLAN, gut (600 Mbit/s)", v: 22, t: "22 min", f: "sonne" },
+  { n: "1 Gbit/s", v: 14.2, t: "14 min" },
+  { n: "2,5 Gbit/s", v: 5.7, t: "6 min", f: "gruen" },
+  { n: "10 Gbit/s", v: 1.4, t: "1,5 min", f: "gruen" },
 ]} />
 <p class="note">Eine einzelne Festplatte schafft etwa 150 bis 250 MB/s. Mehr als 2,5 Gbit/s bringt also erst mit SSDs oder mehreren Platten etwas.</p>
 <div class="warn"><b>Verbindung läuft nur mit 100 Mbit/s?</b> Fast immer ist eine der acht Adern unterbrochen. 100 Mbit/s braucht nur vier, Gigabit alle acht. Anderes Kabel probieren, dann die Dose neu auflegen.</div>
 
 <h2>PoE: Strom übers Netzwerkkabel</h2>
 <p>Ein Kabel für Daten und Strom. Ideal für Access Points an der Decke und Kameras draußen. Der Switch fragt erst ab, ob das Gerät PoE kann. Normale Geräte bekommen also keinen Strom ab.</p>
-<div class="tbl-wrap"><table>
-<thead><tr><th>Name</th><th>Standard</th><th>Switch liefert</th><th>Am Gerät kommt an</th><th>Reicht für</th></tr></thead>
-<tbody>
-<tr><td>PoE</td><td>802.3af</td><td class="numcell">15,4 W</td><td class="numcell">12,95 W</td><td>Kamera, Telefon, einfacher Access Point</td></tr>
-<tr><td>PoE+</td><td>802.3at</td><td class="numcell">30 W</td><td class="numcell">25,5 W</td><td>Aktuelle Access Points, schwenkbare Kameras</td></tr>
-<tr><td>PoE++ Typ 3</td><td>802.3bt</td><td class="numcell">60 W</td><td class="numcell">51 W</td><td>Schnelle Wi-Fi-7-Access-Points, kleine Switches</td></tr>
-<tr><td>PoE++ Typ 4</td><td>802.3bt</td><td class="numcell">90 W</td><td class="numcell">71,3 W</td><td>Bildschirme, Mini-PCs</td></tr>
-</tbody></table></div>
+<Tab kopf={["Name", "Switch liefert", "Am Gerät kommt an", "Reicht für"]} zeilen={[
+  ["PoE (802.3af)", "15,4 W", "12,95 W", "Kamera, Telefon, einfacher Access Point"],
+  ["PoE+ (802.3at)", "30 W", "25,5 W", "Aktuelle Access Points, schwenkbare Kameras"],
+  ["PoE++ Typ 3 (802.3bt)", "60 W", "51 W", "Schnelle Access Points mit Wi-Fi 7, kleine Switches"],
+  ["PoE++ Typ 4 (802.3bt)", "90 W", "71,3 W", "Bildschirme, Mini-PCs"],
+]} />
 <div class="calc" data-hl="poe">
   <h4>Reicht das PoE-Budget des Switches?</h4>
   <div class="row">

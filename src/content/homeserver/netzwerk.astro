@@ -1,38 +1,46 @@
-<div class="kurz"><b>Was der Server vom Netz wissen muss, steht hier: feste Adresse, Ports, Reverse Proxy.</b> Alles rund um Router, WLAN, Kabel und getrennte Netze hat ein eigenes Modul: <a href="heimnetz.html">Heimnetz &amp; WLAN</a>.</div>
+---
+import "../_homelab.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+---
+<div class="kurz"><b>Die Adresse ist das Haus, der Port die Wohnungstür.</b> Ein Reverse Proxy nimmt dir das Merken der Türnummern ab: Du rufst einen Namen auf, er bringt dich zum richtigen Dienst.</div>
+
+<h2>So arbeitet ein Reverse Proxy</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 214" role="img" aria-label="Das Handy ruft filme, fotos oder akten auf. Der Reverse Proxy auf Port 443 leitet zum passenden Dienst: Jellyfin auf 8096, Immich auf 2283, Paperless auf 8000">
+  <rect class="box" x="4" y="76" width="74" height="56" rx="8" /><text class="lblb" x="41" y="109" text-anchor="middle">Handy</text>
+  <path class="w" d="M82 104h36M111 99l8 5-8 5" />
+  <rect class="accs" x="124" y="58" width="88" height="92" rx="8" /><text class="lblb" x="168" y="92" text-anchor="middle">Reverse</text><text class="lblb" x="168" y="109" text-anchor="middle">Proxy</text><text class="lbl" x="168" y="130" text-anchor="middle">Port 443</text>
+  {[["filme.", "Jellyfin", "8096", 4], ["fotos.", "Immich", "2283", 76], ["akten.", "Paperless", "8000", 148]].map(([n, t, p, y]) => (
+    <g><path class="wt" d={`M214 104L254 ${(y as number) + 28}`} /><rect class="box" x="258" y={y as number} width="98" height="56" rx="8" /><text class="lblb" x="307" y={(y as number) + 24} text-anchor="middle">{t}</text><text class="lbl" x="307" y={(y as number) + 43} text-anchor="middle">Port {p}</text></g>
+  ))}
+</svg>
+<figcaption>Aufruf im Browser: <code>filme.home.example.de</code>. Der Name entscheidet, wohin es geht. Die Verbindung ist mit HTTPS verschlüsselt.</figcaption>
+</figure>
+<Wahl zeilen={[
+  { wenn: "Du fängst an und klickst lieber", dann: "Nginx Proxy Manager" },
+  { wenn: "Du magst kurze Textdateien", dann: "Caddy", warum: "HTTPS geht von selbst" },
+  { wenn: "Du hast viele Container und willst neue automatisch einbinden", dann: "Traefik", warum: "Angaben stehen an jedem Container" },
+]} />
+<p>Namen und Zertifikate ohne offenen Port einrichten: <a href="heimnetz.html#dns">DNS und HTTPS</a>.</p>
+
+<h2>Wichtige Ports</h2>
+<Tab kopf={["Port", "Dienst", "Ins Internet öffnen?"]} zeilen={[
+  ["22", "SSH, Fernwartung", '<span class="b bad">nein</span>'],
+  ["53", "DNS, etwa AdGuard oder Pi-hole", '<span class="b bad">nein</span>'],
+  ["80 und 443", "HTTP und HTTPS, gehören dem Reverse Proxy", '<span class="b mid">nur wenn nötig</span>'],
+  ["445", "SMB, Dateifreigabe", '<span class="b bad">niemals</span>'],
+  ["1883", "MQTT, Smart Home", '<span class="b bad">nein</span>'],
+  ["2049", "NFS, Freigabe zwischen Servern", '<span class="b bad">niemals</span>'],
+  ["8006", "Proxmox, Verwaltung", '<span class="b bad">niemals</span>'],
+  ["8123", "Home Assistant", '<span class="b bad">nein</span>'],
+  ["51820 (UDP)", "WireGuard. Antwortet Fremden gar nicht", '<span class="b ok">ja, falls gebraucht</span>'],
+]} />
+<div class="tip"><b>Port schon belegt?</b> <code>sudo ss -tulpn</code> zeigt, wer ihn hat. Bei Docker nur die linke Zahl ändern: <code>8081:80</code> statt <code>8080:80</code>.</div>
 
 <h2>Drei Dinge zuerst</h2>
-<ul>
-<li><b>Feste Adresse:</b> im Router zuweisen (DHCP-Reservierung), nicht am Server. Wie du die Adressen sinnvoll aufteilst, zeigt der <a href="heimnetz.html#plan">IP-Plan</a></li>
-<li><b>Kabel statt WLAN:</b> stabiler, schneller, weniger Verzögerung</li>
-<li><b>Namen statt Zahlen:</b> <a href="heimnetz.html#dns">eigene Domain mit HTTPS</a>, ohne etwas ins Internet zu öffnen</li>
+<ul class="check">
+<li><b>Feste Adresse</b> im Router reservieren, siehe <a href="heimnetz.html#plan">IP-Plan</a></li>
+<li><b>Kabel</b> statt WLAN, siehe <a href="heimnetz.html#kabel">Kabel</a></li>
+<li><b>Prüfen, ob du eine eigene IPv4 hast.</b> Bei vielen Kabel- und Glasfaseranschlüssen teilst du sie mit anderen, dann klappen Portfreigaben nicht. <a href="heimnetz.html#router">So prüfst du es</a></li>
 </ul>
-
-<h2>Ports verstehen</h2>
-<p>Die IP-Adresse ist das Haus, der Port die Wohnungstür. Hinter jeder Tür wohnt genau ein Dienst.</p>
-<div class="tbl-wrap"><table>
-<thead><tr><th>Port</th><th>Dienst</th><th>Bemerkung</th><th>Ins Internet?</th></tr></thead>
-<tbody>
-<tr><td>22</td><td>SSH</td><td>Fernwartung, nur mit Schlüssel</td><td><span class="b bad">nein</span></td></tr>
-<tr><td>53</td><td>DNS</td><td>AdGuard, Pi-hole. Konflikt mit systemd-resolved möglich</td><td><span class="b bad">nein</span></td></tr>
-<tr><td>80, 443</td><td>HTTP, HTTPS</td><td>Gehören dem Reverse Proxy</td><td><span class="b mid">nur wenn wirklich nötig</span></td></tr>
-<tr><td>445</td><td>SMB</td><td>Dateifreigabe</td><td><span class="b bad">niemals</span></td></tr>
-<tr><td>1883</td><td>MQTT</td><td>Smart Home</td><td><span class="b bad">nein</span></td></tr>
-<tr><td>2049</td><td>NFS</td><td>Freigabe zwischen Servern</td><td><span class="b bad">niemals</span></td></tr>
-<tr><td>8006</td><td>Proxmox</td><td>Verwaltung</td><td><span class="b bad">niemals</span></td></tr>
-<tr><td>8123</td><td>Home Assistant</td><td>Oberfläche</td><td><span class="b bad">nein</span></td></tr>
-<tr><td>51820 (UDP)</td><td>WireGuard</td><td>Antwortet Fremden gar nicht</td><td><span class="b ok">ja, falls gebraucht</span></td></tr>
-</tbody></table></div>
-<div class="tip"><b>Port schon belegt?</b> <code>ss -tulpn</code> zeigt, wer ihn hat. Bei Docker nur die linke Zahl ändern: <code>8081:80</code> statt <code>8080:80</code>.</div>
-
-<h2>Reverse Proxy</h2>
-<p>Ein Türsteher vor allen Web-Apps. Er schaut auf den Namen und leitet weiter: <code>filme.home.example.de</code> geht zu Jellyfin. Du hast überall HTTPS und musst dir keine Portnummern merken.</p>
-<div class="tbl-wrap"><table>
-<thead><tr><th>Proxy</th><th>Bedienung</th><th>Stärke</th><th>Für wen</th></tr></thead>
-<tbody>
-<tr><td>Nginx Proxy Manager</td><td>im Browser</td><td>Klickbar, Zertifikate eingebaut</td><td>Zum Anfangen</td></tr>
-<tr><td>Caddy</td><td>eine kurze Textdatei</td><td>HTTPS automatisch, sehr schlank</td><td>Wer Textdateien mag</td></tr>
-<tr><td>Traefik</td><td>Labels an den Containern</td><td>Erkennt neue Container selbst</td><td>Viele Container, Erfahrung vorhanden</td></tr>
-</tbody></table></div>
-
-<h2>Anschluss ohne eigene IPv4</h2>
-<p>Bei vielen Kabel- und Glasfaseranschlüssen (DS-Lite, CGNAT) teilen sich mehrere Kunden eine Adresse. Portfreigaben klappen dann nicht. <a href="heimnetz.html#router">So prüfst du es</a>, und unter <a href="#zugriff">Fernzugriff</a> steht, was trotzdem geht.</p>

@@ -5,22 +5,20 @@ import "./_style.css";
 
 <h2>Server reagiert nicht: was tun?</h2>
 <figure>
-<svg class="dg l" viewBox="0 0 560 330" role="img" aria-label="Entscheidungsweg: Ping, dann SSH, dann Bildschirm, dann Hardware">
-  {[
-    ["Antwortet er auf Ping?", "SSH probieren. Klappt das, Dienst prüfen: docker ps, journalctl -p err", "ja"],
-    ["Leuchtet die Netzwerk-LED?", "System hängt. Bildschirm anschließen, Meldung fotografieren", "ja"],
-    ["Startet er mit Bildschirm?", "Meldung lesen. Oft: volle Platte oder Fehler in /etc/fstab", "ja"],
-    ["Geht überhaupt etwas an?", "RAM neu stecken, alles Unnötige abziehen, erneut starten", "ja"],
-  ].map(([q, a], i) => (
-    <g>
-      <rect class="accs" x="6" y={6 + i * 74} width="216" height="48" rx="8" /><text class="lblb" x="114" y={35 + i * 74} text-anchor="middle">{q}</text>
-      <path class="good" d={`M222 ${30 + i * 74}H258`} /><text class="lbl" x="240" y={24 + i * 74} text-anchor="middle">ja</text>
-      <rect class="box" x="258" y={6 + i * 74} width="296" height="48" rx="8" />
-      {(() => { const w = String(a).split(" "); let l1 = ""; while (w.length && (l1 + " " + w[0]).length < 43) l1 += (l1 ? " " : "") + w.shift(); return <Fragment><text class="lbl" x="270" y={(w.length ? 26 : 35) + i * 74}>{l1}</text><text class="lbl" x="270" y={43 + i * 74}>{w.join(" ")}</text></Fragment>; })()}
-      <path class="badl" d={`M40 ${54 + i * 74}V${80 + i * 74}`} /><text class="lbl" x="50" y={71 + i * 74}>nein</text>
-    </g>
-  ))}
-  <text class="lblb" x="6" y="320">Netzteil und Steckdose tauschen. Die Daten sind meist noch heil.</text>
+<svg class="dg m" viewBox="0 0 360 352" role="img" aria-label="Entscheidungsweg: Ping, dann SSH, dann Bildschirm, dann Hardware">
+  <rect class="accs" x="4" y="4" width="352" height="54" rx="8" /><text class="lblb" x="16" y="26">Antwortet er auf Ping?</text><text class="lbl" x="16" y="46"><tspan class="lblb">Ja:</tspan> SSH probieren, dann Dienst prüfen</text>
+  <path class="badl" d="M30 58V78" />
+  <text class="lbl" x="40" y="73">nein</text>
+  <rect class="accs" x="4" y="80" width="352" height="54" rx="8" /><text class="lblb" x="16" y="102">Leuchtet die Netzwerk-LED?</text><text class="lbl" x="16" y="122"><tspan class="lblb">Ja:</tspan> System hängt: Bildschirm anschließen</text>
+  <path class="badl" d="M30 134V154" />
+  <text class="lbl" x="40" y="149">nein</text>
+  <rect class="accs" x="4" y="156" width="352" height="54" rx="8" /><text class="lblb" x="16" y="178">Startet er mit Bildschirm?</text><text class="lbl" x="16" y="198"><tspan class="lblb">Ja:</tspan> Meldung lesen: Platte voll? fstab?</text>
+  <path class="badl" d="M30 210V230" />
+  <text class="lbl" x="40" y="225">nein</text>
+  <rect class="accs" x="4" y="232" width="352" height="54" rx="8" /><text class="lblb" x="16" y="254">Geht überhaupt etwas an?</text><text class="lbl" x="16" y="274"><tspan class="lblb">Ja:</tspan> RAM neu stecken, Unnötiges abziehen</text>
+  <path class="badl" d="M30 286V306" />
+  <text class="lbl" x="40" y="301">nein</text>
+  <rect class="box" x="4" y="308" width="352" height="40" rx="8" />  <text class="lblb" x="16" y="333">Netzteil und Steckdose tauschen</text>
 </svg>
 </figure>
 

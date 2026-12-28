@@ -70,7 +70,8 @@ src/content.config.ts      schaltet Astros Auto-Collections für src/content/ ab
 src/styles/app.css         Design-Tokens, Shell, Palette, Dashboard, Panels,
                            Modul-Workspace, Content-System (.mx-sys)
 src/content/_homelab.css   Codeblöcke, Balken und Checklisten der Homelab-Module (.mx-homelab)
-src/components/Bars.astro  Balkendiagramm als Liste (Homelab)
+src/components/Wahl.astro   Auswahlhilfe „wenn, dann“
+src/components/Werte.astro  Zwei bis sechs große Zahlen
 public/assets/mod-homelab.js  Homelab-Rechner: data-hl="raid|strom|usv|subnetz|poe|ki"
 public/assets/mod-<id>.js  Funktions-JS einzelner Module (Rechner, Tabellen, Folds)
 public/assets/palette.js   globale Suche (⌘K): Registry-Treffer + Pagefind-Volltext

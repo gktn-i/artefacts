@@ -1,45 +1,54 @@
-<h2>Troubleshooting: Standardvorgehen</h2>
-<div class="steps">
-<div class="step"><h4>Was hat sich geändert?</h4>90 % der Probleme folgen auf ein Update, eine Config-Änderung oder volle Platten.</div>
-<div class="step"><h4>Von unten nach oben prüfen</h4>Strom → Netzwerk (<code>ping</code>) → Host erreichbar (SSH) → Dienst läuft (<code>docker ps</code>) → Logs.</div>
-<div class="step"><h4>Logs lesen</h4><code>docker compose logs -f</code> bzw. <code>journalctl -u dienst -e</code>, die Fehlermeldung sagt fast immer, was los ist.</div>
-<div class="step"><h4>Fehlermeldung wörtlich suchen</h4>(GitHub Issues des Projekts zuerst), jemand hatte das Problem schon.</div>
-<div class="step"><h4>Eine Änderung pro Versuch</h4>Dann testen. Wildes Rumprobieren macht’s schlimmer und undokumentierbar.</div>
-</div>
+---
+import "../_homelab.css";
+import Tab from "../../components/Tab.astro";
+const W = [
+  ["Hat er Strom?", "Lampen, Lüfter"],
+  ["Ist er im Netz?", "ping server01"],
+  ["Komme ich hinein?", "ssh server01"],
+  ["Ist die Platte voll?", "df -h"],
+  ["Läuft der Dienst?", "docker ps -a"],
+  ["Was sagt er selbst?", "docker compose logs"],
+];
+---
+<div class="kurz"><b>Frag zuerst: Was hat sich zuletzt geändert?</b> Meist war es ein Update, eine Einstellung oder eine volle Platte. Findest du nichts, prüfe von unten nach oben: Strom, Netz, Server, Platte, Dienst, Meldungen.</div>
 
-<h2>Häufige Probleme</h2>
-<div class="tbl-wrap">
-<table>
-<thead><tr><th>Symptom</th><th>Erste Checks</th><th>Typische Ursache</th></tr></thead>
-<tbody>
-<tr><td>Dienst nicht erreichbar</td><td><code>docker ps</code>, richtige IP:Port?, <code>ss -tulpn</code></td><td>Container down, Port-Mapping falsch, Firewall, falsche URL</td></tr>
-<tr><td>Container startet immer neu (Restart-Loop)</td><td><code>docker logs &lt;name&gt;</code></td><td>Fehlende Env-Variable, kaputte Config, Rechte auf Volume, Port belegt</td></tr>
-<tr><td>„Permission denied“ auf Dateien</td><td><code>ls -l</code> auf dem Host, PUID/PGID im Compose</td><td>Container-User ≠ Datei-Besitzer</td></tr>
-<tr><td>Platte voll</td><td><code>df -h</code>, <code>docker system df</code>, <code>ncdu /</code></td><td>Alte Images, Log-Wildwuchs, Downloads, Backups aufs falsche Ziel</td></tr>
-<tr><td>Alles langsam</td><td><code>htop</code>, <code>docker stats</code>, <code>iostat</code>, SMART</td><td>RAM voll (Swap!), ein Container frisst CPU, sterbende Platte</td></tr>
-<tr><td>Nach Update kaputt</td><td>Changelog/Breaking Changes, Logs</td><td>Major-Update mit Migrationsschritt → Rollback auf Snapshot/altes Tag, Anleitung lesen</td></tr>
-<tr><td>Kein Internet im ganzen Netz</td><td>Läuft Pi-hole/AdGuard? Router-DNS?</td><td>DNS-Server down = „Internet kaputt“; Fallback-DNS im Router hinterlegen</td></tr>
-<tr><td>Server nach Stromausfall aus</td><td>BIOS-Einstellung</td><td>„Restore on AC Power Loss“ nicht auf Power On</td></tr>
-<tr><td>Von unterwegs nicht erreichbar</td><td>VPN verbunden? DynDNS aktuell? CGNAT?</td><td>DS-Lite/CGNAT ohne öffentliche IPv4 → Tailscale nutzen</td></tr>
-</tbody></table>
-</div>
+<h2>Von unten nach oben prüfen</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 330" role="img" aria-label="Sechs Prüfungen der Reihe nach: Strom, Netz, Zugang, Platte, Dienst, Meldungen. Bei nein dort suchen, bei ja weiter">
+  {W.map(([t, s], i) => <g><rect class={i === 5 ? "accs" : "box"} x="4" y={4 + i * 54} width="352" height="42" rx="8" /><text class="lblb" x="18" y={30 + i * 54}>{i + 1}. {t}</text><text class="lbl" x="342" y={30 + i * 54} text-anchor="end">{s}</text>{i < 5 && <path class="wt" d={`M30 ${46 + i * 54}v11`} />}</g>)}
+</svg>
+<figcaption>Bei Nein liegt der Fehler dort. Bei Ja weiter zur nächsten Frage.</figcaption>
+</figure>
 
-<h2>Diagnose-Werkzeugkasten</h2>
-<div class="tbl-wrap">
-<table>
-<thead><tr><th>Befehl</th><th>Zeigt</th></tr></thead>
-<tbody>
-<tr><td><code>htop</code></td><td>CPU, RAM, Prozesse live</td></tr>
-<tr><td><code>df -h</code> / <code>ncdu /pfad</code></td><td>Plattenfüllstand / was den Platz frisst</td></tr>
-<tr><td><code>ss -tulpn</code></td><td>Offene Ports + welcher Prozess lauscht</td></tr>
-<tr><td><code>journalctl -e</code> / <code>-u ssh</code></td><td>Systemlogs (Ende) / eines Dienstes</td></tr>
-<tr><td><code>docker compose logs -f</code></td><td>Container-Logs live</td></tr>
-<tr><td><code>ping</code> / <code>dig name</code> / <code>traceroute</code></td><td>Erreichbarkeit / DNS-Auflösung / Netzwerkpfad</td></tr>
-<tr><td><code>smartctl -a /dev/sda</code></td><td>Gesundheit einer Platte</td></tr>
-<tr><td><code>sensors</code></td><td>Temperaturen</td></tr>
-<tr><td><code>uptime</code> / <code>free -h</code></td><td>Last &amp; Laufzeit / RAM-Belegung</td></tr>
-</tbody></table>
-</div>
+<h2>Du siehst, das hilft</h2>
+<Tab kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
+  ["Dienst öffnet sich nicht", "Container aus, falscher Port, Firewall", "<code>docker ps -a</code>, dann <code>sudo ss -tulpn</code>"],
+  ["Container startet immer neu", "Einstellung fehlt, Port belegt, keine Rechte", "<code>docker compose logs</code>, die letzten Zeilen lesen"],
+  ["„Permission denied“", "Dateien gehören einem anderen Benutzer", "<code>ls -ln</code> zeigt die Nummer. PUID und PGID gleich setzen"],
+  ["Platte voll", "Alte Images, Protokolle, Backup am falschen Ort", '<code>docker system df</code>, <code>sudo ncdu -x /</code>. <a href="server-praxis.html#notfall">Platz schaffen</a>'],
+  ["Alles langsam", "Speicher voll, ein Dienst läuft heiß, Platte stirbt", "<code>htop</code>, <code>docker stats</code>, <code>sudo smartctl -a /dev/sda</code>"],
+  ["Nach dem Update kaputt", "Neue Hauptversion verlangt Handarbeit", '<a href="#sicherheit">Zurück zur alten Version</a>, dann Hinweise lesen'],
+  ["Ganzes Internet weg", "Eigener DNS-Server ausgefallen", 'Im Router vorübergehend einen anderen eintragen. <a href="heimnetz.html#fehler">Netz einkreisen</a>'],
+  ["Aus nach Stromausfall", "BIOS startet nicht selbst", "„Restore on AC Power Loss“ auf „Power On“"],
+  ["Von unterwegs nicht erreichbar", "VPN aus oder keine eigene IPv4", '<a href="#zugriff">Tailscale nehmen</a>'],
+]} />
 
-<p>Fachwörter wie Reverse Proxy, VLAN oder CGNAT stehen im <a href="glossar.html">Glossar</a>, Filter „Homelab“.</p>
+<h2>Befehle zum Nachsehen</h2>
+<Tab kopf={["Ich will wissen", "Befehl"]} zeilen={[
+  ["Wer verbraucht Prozessor und Speicher?", "<code>htop</code>, <code>free -h</code>"],
+  ["Wie voll sind die Platten?", "<code>df -h</code>"],
+  ["Welcher Port gehört wem?", "<code>sudo ss -tulpn</code>"],
+  ["Was ist seit dem Start passiert?", "<code>journalctl -b -p err</code>"],
+  ["Was meldet ein Systemdienst?", "<code>journalctl -u ssh -e</code>"],
+  ["Klappt die Namensauflösung?", "<code>dig example.de</code>"],
+  ["Wie warm ist es?", "<code>sensors</code>"],
+]} />
+<p>Mehr Befehle: <a href="server-praxis.html#linux">Linux</a>.</p>
 
+<h2>Wenn du nicht weiterkommst</h2>
+<ul>
+<li><b>Meldung wörtlich suchen,</b> zuerst in den „Issues“ des Projekts auf GitHub</li>
+<li><b>Immer nur eine Sache ändern,</b> dann testen. Was nichts bringt, wieder zurückstellen</li>
+<li><b>Beim Fragen angeben:</b> Version, Compose-Datei und Meldungen. Passwörter vorher entfernen</li>
+</ul>
+<p>Fachwörter stehen im <a href="glossar.html">Glossar</a>, Filter „Homelab“.</p>

@@ -1,57 +1,56 @@
-<h2>Beliebte Dienste nach Kategorie</h2>
-<p>Bewährte, aktiv gepflegte Projekte. <span class="b ok">Empfehlung</span> = guter Standard-Startpunkt der Kategorie.</p>
+---
+import "../_homelab.css";
+import Tab from "../../components/Tab.astro";
+---
+<div class="kurz"><b>Hier steht für jeden Zweck ein guter Standard und die Alternative dazu.</b> Fang mit etwas an, das ausfallen darf. Passwörter und Fotos kommen erst, wenn das Backup steht.</div>
 
-<div class="grid">
-<div class="card"><div class="ct">📊 Monitoring &amp; Dashboard</div><ul>
-<li><b>Uptime Kuma</b> <span class="b ok">Empfehlung</span>: prüft, ob Dienste laufen; alarmiert per Push</li>
-<li><b>Homepage / Homarr</b>: Startseite mit allen Diensten</li>
-<li><b>Beszel / Netdata</b>: CPU, RAM, Disk, Temperatur</li>
-<li><b>Scrutiny</b>: SMART-Werte aller Platten im Blick</li>
-<li><b>Dozzle</b>: Container-Logs im Browser</li></ul></div>
-<div class="card"><div class="ct">🛡️ DNS &amp; Adblock</div><ul>
-<li><b>AdGuard Home</b> <span class="b ok">Empfehlung</span>: Adblock + DNS, moderne UI</li>
-<li><b>Pi-hole</b>: der Klassiker, riesige Community</li>
-<li>Tipp: als DNS im Router eintragen → wirkt für alle Geräte; zweite Instanz = Ausfallsicherheit</li></ul></div>
-<div class="card"><div class="ct">🎬 Medien</div><ul>
-<li><b>Jellyfin</b> <span class="b ok">Empfehlung</span>: Filme/Serien/Musik, komplett frei</li>
-<li><b>Plex</b>: polierter, aber Konto/Abo-Modell</li>
-<li><b>Navidrome</b>: Musik; <b>Audiobookshelf</b>: Hörbücher/Podcasts</li>
-<li>iGPU durchreichen für Transcoding (QuickSync)</li></ul></div>
-<div class="card"><div class="ct">📷 Fotos</div><ul>
-<li><b>Immich</b> <span class="b ok">Empfehlung</span>: Google-Photos-Ersatz: Auto-Upload, Gesichter, Karte</li>
-<li>Braucht ordentlich RAM (ML-Features) + <b>diszipliniertes Backup</b> (DB + Originale)</li>
-<li><b>PhotoPrism</b>: Alternative ohne Multi-User-Fokus</li></ul></div>
-<div class="card"><div class="ct">☁️ Dateien &amp; Sync</div><ul>
-<li><b>Nextcloud</b>: Cloud-Komplettpaket (Dateien, Kalender, Kontakte)</li>
-<li><b>Syncthing</b> <span class="b ok">Empfehlung</span>: schlanker Geräte-Sync ohne Server-Konto</li>
-<li><b>Samba/SMB</b>: klassische Netzwerkfreigabe für PCs</li>
-<li><b>FileBrowser</b>: simples Web-Dateimanagement</li></ul></div>
-<div class="card"><div class="ct">📄 Dokumente</div><ul>
-<li><b>Paperless-ngx</b> <span class="b ok">Empfehlung</span>: Dokumente scannen, OCR, verschlagworten, wiederfinden</li>
-<li>Papierkram-Gamechanger; Export/Backup einplanen</li>
-<li><b>Stirling-PDF</b>: PDF-Werkzeugkasten im Browser</li></ul></div>
-<div class="card"><div class="ct">🔑 Passwörter</div><ul>
-<li><b>Vaultwarden</b>: Bitwarden-Server, alle Bitwarden-Apps kompatibel</li>
-<li><span class="b bad">Kritisch</span>: nur per VPN erreichbar machen, Backups mehrfach + getestet</li>
-<li>Notfallzugriff bedenken: Export/Notfallblatt im Safe</li></ul></div>
-<div class="card"><div class="ct">🏠 Smart Home</div><ul>
-<li><b>Home Assistant</b> <span class="b ok">Empfehlung</span>: Standard für lokale Automatisierung</li>
-<li>Am rundesten als <b>HAOS-VM</b> (Proxmox) statt Container (Add-ons!)</li>
-<li>Zigbee/Thread per USB-Stick (in VM durchreichen)</li></ul></div>
-<div class="card"><div class="ct">🔧 Sonstiges</div><ul>
-<li><b>Gitea/Forgejo</b>: eigener Git-Server (Compose-Dateien!)</li>
-<li><b>ntfy / Gotify</b>: Push-Benachrichtigungen vom Server aufs Handy</li>
-<li><b>*arr-Stack</b> (Sonarr/Radarr), Medienverwaltung</li>
-<li><b>Frigate</b>: Kamera-NVR mit Objekterkennung</li></ul></div>
-</div>
+<h2>Welcher Dienst wofür?</h2>
+<h3>Fotos, Filme, Musik</h3>
+<Tab kopf={["Zweck", "Nimm", "Alternative", "Gut zu wissen"]} zeilen={[
+  ["Fotos", "Immich", "PhotoPrism", "Lädt vom Handy automatisch hoch und erkennt Gesichter. Braucht viel Speicher, Datenbank mitsichern"],
+  ["Filme und Serien", "Jellyfin", "Plex", "Jellyfin ist komplett frei, Plex braucht ein Konto"],
+  ["Musik", "Navidrome", "Jellyfin", "Läuft mit vielen Handy-Apps"],
+  ["Hörbücher und Podcasts", "Audiobookshelf", "Jellyfin", "Merkt sich die Stelle auf jedem Gerät"],
+]} />
+<h3>Dateien und Dokumente</h3>
+<Tab kopf={["Zweck", "Nimm", "Alternative", "Gut zu wissen"]} zeilen={[
+  ["Ordner abgleichen", "Syncthing", "Nextcloud", "Gleicht direkt zwischen Geräten ab. Löschen wird auch abgeglichen"],
+  ["Dateien, Kalender, Kontakte", "Nextcloud", "Einzelne Dienste", "Kann viel, braucht dafür mehr Pflege"],
+  ["Ordner im Heimnetz", '<a href="server-praxis.html#freigaben">Samba (SMB)</a>', "NFS", "Erscheint am PC wie ein Laufwerk"],
+  ["Papierkram", "Paperless-ngx", "Ordner mit Suche", "Liest Scans und macht sie durchsuchbar"],
+  ["PDF bearbeiten", "Stirling-PDF", "Programm am PC", "Teilen, drehen, zusammenfügen im Browser"],
+]} />
+<h3>Netz, Haus, Sicherheit</h3>
+<Tab kopf={["Zweck", "Nimm", "Alternative", "Gut zu wissen"]} zeilen={[
+  ["Werbung blocken", "AdGuard Home", "Pi-hole", "Fällt er aus, wirkt das ganze Internet kaputt. Zweite Instanz einplanen"],
+  ["Smart Home", '<a href="smart-home.html#zentrale">Home Assistant</a>', "Hersteller-Apps", "Läuft als eigene VM am rundesten"],
+  ["Passwörter", "Vaultwarden", "Bitwarden-Cloud", "Nur per VPN erreichbar machen, mehrfach sichern"],
+  ["Kameras", "Frigate", "Rekorder vom Hersteller", "Erkennt Personen und Tiere, braucht Rechenleistung"],
+]} />
+<h3>Den Server selbst im Blick</h3>
+<Tab kopf={["Zweck", "Nimm", "Alternative", "Gut zu wissen"]} zeilen={[
+  ["Läuft alles?", "Uptime Kuma", "Gatus", "Prüft jeden Dienst und meldet Ausfälle"],
+  ["Auslastung", "Beszel", "Netdata", "Prozessor, Speicher und Platten als Kurve"],
+  ["Meldungen aufs Handy", "ntfy", "Gotify", "Ein Kanal für Backup, Platten und Ausfälle"],
+  ["Startseite", "Homepage", "Homarr", "Alle Dienste auf einen Blick"],
+  ["Eigenes Git", "Forgejo", "Gitea", "Guter Ort für deine Compose-Dateien"],
+]} />
 
-<div class="tip"><b>Zum Loslegen:</b> Fertige Compose-Dateien für AdGuard, Uptime Kuma, Jellyfin, Vaultwarden und Paperless stehen unter <a href="server-praxis.html#rezepte">Compose-Rezepte</a>.</div>
+<h2>Womit anfangen?</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 214" role="img" aria-label="Zuerst Uptime Kuma und AdGuard, dann Jellyfin, nach dem Backup Immich und Paperless, zuletzt Vaultwarden">
+  {[["Darf ausfallen", "Uptime Kuma, ntfy, Jellyfin", "goodf"], ["Stört, wenn es ausfällt", "AdGuard Home, Home Assistant", "accf"], ["Darf nie verloren gehen", "Immich, Paperless, Vaultwarden", "badf"]].map(([t, s, c], i) => (
+    <g><rect class="box" x="4" y={4 + i * 72} width="352" height="56" rx="8" /><circle class={c} cx="26" cy={32 + i * 72} r="7" /><text class="lblb" x="46" y={28 + i * 72}>{t}</text><text class="lbl" x="46" y={47 + i * 72}>{s}</text></g>
+  ))}
+</svg>
+<figcaption>Von oben nach unten einrichten. Vor der roten Stufe muss das <a href="#backup">Backup</a> geprüft sein.</figcaption>
+</figure>
+<div class="tip"><b>Fertig zum Kopieren:</b> AdGuard, Uptime Kuma, Jellyfin, Vaultwarden und Paperless stehen unter <a href="server-praxis.html#rezepte">Compose-Rezepte</a>.</div>
 
-<h2>Sinnvolle Startreihenfolge</h2>
-<div class="steps">
-<div class="step"><h4>Uptime Kuma + ntfy</h4>Monitoring zuerst, du merkst sofort, wenn später etwas ausfällt.</div>
-<div class="step"><h4>AdGuard Home / Pi-hole</h4>Sofort spürbarer Nutzen fürs ganze Netz, geringes Risiko.</div>
-<div class="step"><h4>Jellyfin oder Immich</h4>Der größte Aha-Effekt: eigene Filme oder Fotos überall.</div>
-<div class="step"><h4>Paperless / Nextcloud / Syncthing</h4>Dokumente und Dateien, sobald Backup-Routine steht.</div>
-<div class="step"><h4>Vaultwarden / Home Assistant</h4>Kritisches zuletzt, wenn Betrieb, Backup und VPN sicher sitzen.</div>
-</div>
+<h2>Einen neuen Dienst prüfen</h2>
+<ul class="check">
+<li>Gab es in den letzten Monaten neue Versionen?</li>
+<li>Gibt es eine offizielle Compose-Datei?</li>
+<li>Wo liegen die Daten, und wie bekomme ich sie wieder heraus?</li>
+<li>Braucht er wirklich Zugriff auf das ganze Netz oder den Docker-Socket?</li>
+</ul>

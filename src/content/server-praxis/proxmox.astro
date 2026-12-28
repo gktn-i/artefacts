@@ -11,12 +11,13 @@ const cmd = [
 
 <h2>Aufbau, der sich bewährt hat</h2>
 <figure>
-<svg class="dg l" viewBox="0 0 560 262" role="img" aria-label="Unten Hardware, darauf Proxmox, darauf eine Docker-VM, eine Home-Assistant-VM, ein DNS-Container und eine Test-VM">
-  <rect class="box" x="6" y="208" width="548" height="44" rx="8" /><text class="lblb" x="280" y="235" text-anchor="middle">Hardware: Prozessor, RAM, SSD, Netzwerk</text>
-  <rect class="accs" x="6" y="152" width="548" height="48" rx="8" /><text class="lblb" x="280" y="173" text-anchor="middle">Proxmox VE</text><text class="lbl" x="280" y="191" text-anchor="middle">hier selbst nichts installieren</text>
-  {[["VM: Docker-Host", ["Immich", "Paperless", "Jellyfin"]], ["VM: Home Assistant", ["HAOS", "Zigbee-Stick", "per USB"]], ["LXC: DNS", ["AdGuard Home", "startet zuerst", "256 MB RAM"]], ["VM: Test", ["zum Kaputt-", "machen", ""]]].map(([t, l], i) => (
-    <g><rect class="box" x={6 + i * 139} y="8" width="131" height="136" rx="8" /><text class="lblb" x={71 + i * 139} y="34" text-anchor="middle" style="font-size:12.5px">{t}</text>{(l as string[]).map((s, k) => <text class="lbl" x={71 + i * 139} y={66 + k * 22} text-anchor="middle">{s}</text>)}</g>
-  ))}
+<svg class="dg m" viewBox="0 0 360 234" role="img" aria-label="Unten Hardware, darauf Proxmox, darauf eine Docker-VM, eine Home-Assistant-VM, ein DNS-Container und eine Test-VM">
+  <rect class="box" x="4" y="4" width="172" height="52" rx="8" /><text class="lblb" x="90" y="27" text-anchor="middle">VM: Docker</text><text class="lbl" x="90" y="46" text-anchor="middle">Immich, Jellyfin</text>
+  <rect class="box" x="184" y="4" width="172" height="52" rx="8" /><text class="lblb" x="270" y="27" text-anchor="middle">VM: Home Assistant</text><text class="lbl" x="270" y="46" text-anchor="middle">Zigbee-Stick per USB</text>
+  <rect class="box" x="4" y="64" width="172" height="52" rx="8" /><text class="lblb" x="90" y="87" text-anchor="middle">LXC: DNS</text><text class="lbl" x="90" y="106" text-anchor="middle">startet zuerst</text>
+  <rect class="box" x="184" y="64" width="172" height="52" rx="8" /><text class="lblb" x="270" y="87" text-anchor="middle">VM: Test</text><text class="lbl" x="270" y="106" text-anchor="middle">zum Kaputtmachen</text>
+  <rect class="accs" x="4" y="126" width="352" height="52" rx="8" /><text class="lblb" x="180" y="149" text-anchor="middle">Proxmox VE</text><text class="lbl" x="180" y="168" text-anchor="middle">hier selbst nichts installieren</text>
+  <rect class="box" x="4" y="186" width="352" height="40" rx="8" /><text class="lblb" x="180" y="211" text-anchor="middle">Hardware: Prozessor, RAM, SSD, Netz</text>
 </svg>
 </figure>
 
@@ -33,7 +34,7 @@ const cmd = [
 <tr><td>Nimm es für</td><td>Docker-Host, Home Assistant, Windows, alles Heikle</td><td>DNS, kleine Einzeldienste, Jellyfin mit iGPU</td></tr>
 </tbody></table></div>
 
-<h2>Gute Einstellungen für eine Linux-VM</h2>
+<h3>Gute Einstellungen für eine Linux-VM</h3>
 <div class="flist">
 <div class="frow hd"><span>Einstellung</span><span>Wert</span><span>Warum</span></div>
 <div class="frow"><span class="fn">Maschine, BIOS</span><span class="fe">q35, OVMF (UEFI)</span><span class="fx">Aktueller Stand, nötig fürs Durchreichen von PCIe</span></div>
@@ -57,7 +58,7 @@ const cmd = [
 <h2>Befehle für die Shell</h2>
 {cmd.map(([t, r]) => <Fragment><h3>{t}</h3><div class="tbl-wrap"><table><thead><tr><th>Befehl</th><th>Macht</th></tr></thead><tbody>{r.map(([c, d]) => <tr><td><code>{c}</code></td><td>{d}</td></tr>)}</tbody></table></div></Fragment>)}
 
-<h2>Grafikeinheit für Jellyfin nutzen</h2>
+<h3>Grafikeinheit für Jellyfin nutzen</h3>
 <div class="gb">
 <div class="gb-col good"><h4>In einen LXC (einfach)</h4><ul><li>Container, Ressourcen, Hinzufügen, Gerätedurchreichung</li><li>Pfad <code>/dev/dri/renderD128</code></li><li>Als GID die Nummer der Gruppe <code>render</code> aus dem Container eintragen: <code>getent group render</code></li><li>Proxmox und andere Container können sie weiter benutzen</li></ul></div>
 <div class="gb-col"><h4>In eine VM (exklusiv)</h4><ul><li>VT-d oder AMD-Vi im BIOS einschalten</li><li>Prüfen: <code>dmesg | grep -e DMAR -e IOMMU</code></li><li>VM, Hardware, PCI-Gerät hinzufügen</li><li>Der Bildschirm am Server bleibt danach schwarz</li></ul></div>

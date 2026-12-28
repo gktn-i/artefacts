@@ -1,46 +1,44 @@
 ---
 import "./_style.css";
-import Bars from "../../components/Bars.astro";
-/* 2,4-GHz-Kanäle: Mitte = 2407 + 5·Kanal, Breite 20 MHz. x = (f − 2395) · 5.6 */
-const X = (f: number) => (f - 2398) * 5.9;
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
+/* 2,4-GHz-Kanäle: Mitte = 2407 + 5·Kanal, Breite 20 MHz. x = (f − 2399) · 4.3 */
+const X = (f: number) => (f - 2399) * 4.3;
 ---
 <div class="kurz"><b>Schlechtes WLAN löst man selten mit einem stärkeren Router.</b> Es hilft fast immer ein zweiter Sender an der richtigen Stelle, der am Kabel hängt. Danach kommt der Kanal, ganz zum Schluss die WLAN-Generation.</div>
 
 <h2>Die drei Frequenzbänder</h2>
-<div class="tbl-wrap"><table>
-<thead><tr><th>Band</th><th>Reichweite</th><th>Tempo</th><th>Störungen</th><th>Wofür</th></tr></thead>
-<tbody>
-<tr><td>2,4 GHz</td><td><span class="b ok">weit</span></td><td><span class="b bad">langsam</span></td><td>viele: Nachbarn, Zigbee, Bluetooth, Mikrowelle</td><td>Smart-Home-Geräte, Garten, dicke Wände</td></tr>
-<tr><td>5 GHz</td><td><span class="b mid">mittel</span></td><td><span class="b ok">schnell</span></td><td>mäßig, teils Pausen wegen Wetterradar</td><td>Standard für Handy, Laptop, TV</td></tr>
-<tr><td>6 GHz</td><td><span class="b bad">kurz</span></td><td><span class="b ok">sehr schnell</span></td><td>kaum</td><td>Im selben Raum wie der Access Point. Verlangt WPA3.</td></tr>
-</tbody></table></div>
+<Tab kopf={["Band", "Reichweite", "Tempo", "Gut für"]} zeilen={[
+  ["2,4 GHz", '<span class="b ok">weit</span>', '<span class="b bad">langsam</span>', "Smart Home, Garten, dicke Wände. Viele Störer: Nachbarn, Bluetooth, Mikrowelle"],
+  ["5 GHz", '<span class="b mid">mittel</span>', '<span class="b ok">schnell</span>', "Handy, Laptop, TV. Manche Kanäle pausieren wegen Wetterradar"],
+  ["6 GHz", '<span class="b bad">kurz</span>', '<span class="b ok">sehr schnell</span>', "Im selben Raum wie der Sender. Kaum gestört, verlangt WPA3"],
+]} />
 
 <h3>Was in der Praxis ankommt</h3>
 <p>Grobe Erfahrungswerte für ein aktuelles Handy mit zwei Antennen. Auf der Packung stehen viel höhere Zahlen, weil dort alle Bänder und Antennen zusammengezählt werden.</p>
-<Bars label="WLAN-Tempo in der Praxis" max={1600} rows={[
-  { l: "2,4 GHz, mit Nachbarn", v: 80, t: "50–100 Mbit/s", c: "bad" },
-  { l: "5 GHz, eine Wand", v: 400, t: "300–500 Mbit/s", c: "mid" },
-  { l: "5 GHz, gleicher Raum", v: 750, t: "600–900 Mbit/s" },
-  { l: "6 GHz (160 MHz), gleicher Raum", v: 1500, t: "1,2–1,7 Gbit/s", c: "ok" },
+<Balken titel="WLAN-Tempo in der Praxis" werte={[
+  { n: "2,4 GHz, mit Nachbarn", v: 80, t: "50 bis 100 Mbit/s", f: "rot" },
+  { n: "5 GHz, eine Wand", v: 400, t: "300 bis 500 Mbit/s", f: "sonne" },
+  { n: "5 GHz, gleicher Raum", v: 750, t: "600 bis 900 Mbit/s" },
+  { n: "6 GHz (160 MHz), gleicher Raum", v: 1500, t: "1,2 bis 1,7 Gbit/s", f: "gruen" },
 ]} />
 
 <h2>Kanäle bei 2,4 GHz</h2>
 <figure>
-<svg class="dg l" viewBox="0 0 560 190" role="img" aria-label="Kanäle 1, 6 und 11 liegen nebeneinander, Kanal 3 überlappt mit 1 und 6">
-  <line class="wt" x1="8" y1="140" x2="552" y2="140" />
+<svg class="dg m" viewBox="0 0 360 166" role="img" aria-label="Kanäle 1, 6 und 11 liegen nebeneinander, Kanal 3 überlappt mit 1 und 6">
+  <line class="wt" x1="4" y1="140" x2="356" y2="140" />
   {[1, 6, 11].map((k) => {
     const c = 2407 + 5 * k;
-    return <g><path class="accs" d={`M${X(c - 11)} 140 Q${X(c - 10)} 42 ${X(c - 6)} 42 H${X(c + 6)} Q${X(c + 10)} 42 ${X(c + 11)} 140Z`} /><text class="lblb" x={X(c + (k === 1 ? -5 : k === 6 ? 5 : 0))} y="100" text-anchor="middle">Kanal {k}</text></g>;
+    return <g><path class="accs" d={`M${X(c - 11)} 140 Q${X(c - 10)} 42 ${X(c - 6)} 42 H${X(c + 6)} Q${X(c + 10)} 42 ${X(c + 11)} 140Z`} /><text class="lblb" x={X(c + (k === 1 ? -5 : k === 6 ? 5 : 0))} y="100" text-anchor="middle">{k}</text></g>;
   })}
   <path class="badl" stroke-dasharray="5 4" d={`M${X(2411)} 140 Q${X(2412)} 26 ${X(2416)} 26 H${X(2428)} Q${X(2432)} 26 ${X(2433)} 140`} />
-  <text class="lbl" x={X(2422)} y="16" text-anchor="middle">Kanal 3 stört beide Nachbarn</text>
+  <text class="lbl" x={X(2422)} y="16" text-anchor="middle">Kanal 3 stört 1 und 6</text>
   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((k) => <text class="lbl" x={X(2407 + 5 * k)} y="160" text-anchor="middle">{k}</text>)}
-  <text class="lbla" x="280" y="184" text-anchor="middle">Nimm 1, 6 oder 11. Und immer 20 MHz Breite.</text>
 </svg>
-<figcaption>Zwei Netze auf demselben Kanal wechseln sich ab. Zwei halb überlappende Netze stören sich nur.</figcaption>
+<figcaption><b>Nimm 1, 6 oder 11, immer mit 20 MHz Breite.</b> Zwei Netze auf demselben Kanal wechseln sich ab. Zwei halb überlappende Netze stören sich nur.</figcaption>
 </figure>
 
-<h2>Kanäle bei 5 und 6 GHz</h2>
+<h3>Kanäle bei 5 und 6 GHz</h3>
 <div class="tbl-wrap"><table>
 <thead><tr><th>Kanäle</th><th>Besonderheit</th><th>Empfehlung</th></tr></thead>
 <tbody>
@@ -58,12 +56,12 @@ const X = (f: number) => (f - 2398) * 5.9;
 </div>
 <h3>Was Wände schlucken</h3>
 <p>Dämpfung bei 5 GHz, grobe Richtwerte. Je 3 dB weniger halbiert sich die Leistung.</p>
-<Bars label="Dämpfung in Dezibel bei 5 GHz" rows={[
-  { l: "Rigips, Holztür", v: 4, t: "ca. 4 dB", c: "ok" },
-  { l: "Ziegelwand", v: 10, t: "ca. 10 dB", c: "mid" },
-  { l: "Betonwand", v: 20, t: "ca. 20 dB", c: "bad" },
-  { l: "Stahlbetondecke", v: 28, t: "25 dB und mehr", c: "bad" },
-  { l: "Wärmeschutzglas", v: 28, t: "25 dB und mehr", c: "bad" },
+<Balken titel="Dämpfung in Dezibel bei 5 GHz" werte={[
+  { n: "Rigips, Holztür", v: 4, t: "ca. 4 dB", f: "gruen" },
+  { n: "Ziegelwand", v: 10, t: "ca. 10 dB", f: "sonne" },
+  { n: "Betonwand", v: 20, t: "ca. 20 dB", f: "rot" },
+  { n: "Stahlbetondecke", v: 28, t: "25 dB und mehr", f: "rot" },
+  { n: "Wärmeschutzglas", v: 28, t: "25 dB und mehr", f: "rot" },
 ]} />
 
 <h2>Repeater, Mesh, Access Point</h2>
@@ -78,7 +76,7 @@ const X = (f: number) => (f - 2398) * 5.9;
 </tbody></table></div>
 <div class="note">„Mesh“ heißt nur, dass sich die Sender absprechen und Geräte weiterreichen. Auch Access Points am Kabel können ein Mesh bilden. Das ist die beste Kombination.</div>
 
-<h2>Empfang richtig ablesen</h2>
+<h3>Empfang richtig ablesen</h3>
 <div class="tbl-wrap"><table>
 <thead><tr><th>Signalstärke</th><th>Bedeutung</th><th>Reicht für</th></tr></thead>
 <tbody>

@@ -1,28 +1,48 @@
-<h2>Fernzugriff: die Rangfolge</h2>
-<p>Grundsatz: <b>So wenig wie möglich öffentlich erreichbar machen.</b> Für privaten Zugriff reicht fast immer ein VPN.</p>
-<div class="tbl-wrap">
-<table>
-<thead><tr><th>#</th><th>Methode</th><th>Sicherheit</th><th>Aufwand</th><th>Offener Port?</th><th>Bewertung</th></tr></thead>
-<tbody>
-<tr><td>1</td><td><b>Tailscale / ZeroTier / NetBird</b> (Overlay-VPN)</td><td><span class="b ok">hoch</span></td><td>minimal</td><td>nein</td><td>Erste Wahl: App installieren, einloggen, fertig. Geht auch hinter CGNAT. Tailscale ist privat kostenlos (bis 6 Personen, beliebig viele eigene Geräte)</td></tr>
-<tr><td>2</td><td><b>WireGuard selbst gehostet</b> (Server/Router, z. B. FritzBox)</td><td><span class="b ok">hoch</span></td><td>mittel</td><td>1× UDP</td><td>Ohne Drittanbieter; braucht öffentliche IP + DynDNS</td></tr>
-<tr><td>3</td><td><b>Cloudflare Tunnel</b></td><td><span class="b ok">hoch</span></td><td>gering</td><td>nein</td><td>Für einzelne Web-Apps, die wirklich öffentlich sein sollen; Traffic läuft über Cloudflare, Video-Streaming per ToS unerwünscht</td></tr>
-<tr><td>4</td><td><b>Port-Forwarding + Reverse Proxy</b></td><td><span class="b mid">nur gehärtet</span></td><td>hoch</td><td>80/443</td><td>Nur wenn öffentlich nötig (z. B. Nextcloud für Familie): 2FA, fail2ban/CrowdSec, Updates strikt, ggf. Geo-Block</td></tr>
-<tr><td>entfällt</td><td><b>Direkt exponierte Dienste</b> (SMB, RDP, SSH-Passwort, Datenbanken, Docker-API)</td><td><span class="b bad">nie</span></td><td>entfällt</td><td>entfällt</td><td>Niemals. Werden innerhalb von Minuten gescannt und angegriffen</td></tr>
-</tbody></table>
+---
+import "../_homelab.css";
+import Tab from "../../components/Tab.astro";
+---
+<div class="kurz"><b>Nimm Tailscale.</b> App auf Server, Handy und Laptop installieren, anmelden, fertig. Du erreichst alles wie zuhause, ohne einen Port am Router zu öffnen.</div>
+
+<h2>Welcher Weg passt?</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 330" role="img" aria-label="Entscheidung: Nur du und deine Familie? Dann VPN. Ohne fremden Anbieter und mit eigener öffentlicher Adresse: WireGuard, sonst Tailscale. Sollen Fremde zugreifen: Cloudflare Tunnel oder Reverse Proxy">
+  <rect class="box" x="60" y="4" width="240" height="44" rx="22" /><text class="lblb" x="180" y="31" text-anchor="middle">Wer soll zugreifen?</text>
+  <path class="w" d="M120 48v26M115 68l5 7 5-7M270 48v26M265 68l5 7 5-7" />
+  <text class="lbl" x="112" y="66" text-anchor="end">nur wir</text><text class="lbl" x="280" y="66">jeder</text>
+  <rect class="box" x="4" y="78" width="204" height="60" rx="10" /><text class="lblb" x="106" y="103" text-anchor="middle">Ohne fremden Dienst</text><text class="lbl" x="106" y="123" text-anchor="middle">mit eigener IPv4?</text>
+  <rect class="box" x="222" y="78" width="134" height="60" rx="10" /><text class="lblb" x="289" y="103" text-anchor="middle">Eine Web-App</text><text class="lbl" x="289" y="123" text-anchor="middle">für alle offen</text>
+  <path class="w" d="M54 138v36M49 168l5 7 5-7M160 138v36M155 168l5 7 5-7M289 138v36M284 168l5 7 5-7" />
+  <text class="lbl" x="46" y="160" text-anchor="end">nein</text><text class="lbl" x="169" y="160">ja</text>
+  <rect class="accs" x="4" y="178" width="100" height="62" rx="8" /><text class="lblb" x="54" y="205" text-anchor="middle">Tailscale</text><text class="lbl" x="54" y="224" text-anchor="middle">erste Wahl</text>
+  <rect class="box" x="112" y="178" width="98" height="62" rx="8" /><text class="lblb" x="161" y="205" text-anchor="middle">WireGuard</text><text class="lbl" x="161" y="224" text-anchor="middle">1 Port</text>
+  <rect class="box" x="222" y="178" width="134" height="62" rx="8" /><text class="lblb" x="289" y="205" text-anchor="middle">Cloudflare Tunnel</text><text class="lbl" x="289" y="224" text-anchor="middle">kein Port offen</text>
+  <rect class="box" x="4" y="262" width="352" height="58" rx="8" /><circle class="badf" cx="24" cy="291" r="7" /><text class="lblb" x="42" y="286">Niemals direkt öffnen:</text><text class="lbl" x="42" y="306">SMB, RDP, Datenbank, Proxmox</text>
+</svg>
+</figure>
+<Tab kopf={["Weg", "Aufwand", "Offener Port", "Gut zu wissen"]} zeilen={[
+  ['Tailscale <span class="b ok">Tipp</span>', "10 Minuten", "keiner", "Geht auch ohne eigene IPv4. Privat kostenlos für bis zu 6 Personen und beliebig viele eigene Geräte. Ähnlich: NetBird, ZeroTier"],
+  ["WireGuard", "mittel", "1 (UDP)", "Steckt in der FritzBox. Braucht eine öffentliche Adresse und DynDNS, also einen Namen, der ihr folgt"],
+  ["Cloudflare Tunnel", "gering", "keiner", "Der Verkehr läuft über Cloudflare. Für Video-Streaming nicht gedacht"],
+  ["Portfreigabe + Reverse Proxy", "hoch", "80 und 443", "Nur mit zweitem Faktor, schnellen Updates und Schutz vor Rateversuchen"],
+]} />
+
+<h2>Tailscale einrichten</h2>
+<div class="steps">
+<div class="step"><h4>Auf dem Server installieren</h4>Paket nach <a href="https://tailscale.com/download/linux">Anleitung für dein Linux</a> einrichten, dann <code>sudo tailscale up</code>. Der Befehl zeigt einen Link zum Anmelden.</div>
+<div class="step"><h4>Auf dem Handy anmelden</h4>App laden, dasselbe Konto nehmen, einschalten.</div>
+<div class="step"><h4>Testen</h4>WLAN am Handy ausschalten und den Dienst über den Namen des Servers aufrufen, etwa <code>http://server01:8096</code>.</div>
+<div class="step"><h4>Das ganze Heimnetz erreichen</h4>Die Funktion „Subnet Router“ macht auch Geräte ohne Tailscale erreichbar, etwa den Drucker.</div>
+<div class="step"><h4>Ablauf der Anmeldung abschalten</h4>In der Verwaltung beim Server „Disable key expiry“ wählen. Sonst sperrst du dich nach einigen Monaten aus.</div>
 </div>
 
-<div class="tip"><b>Standard-Empfehlung:</b> Tailscale auf Server + Handy + Laptop. Damit erreichst du alles von unterwegs, als wärst du zuhause, ohne einen einzigen offenen Port. „Subnet Router“-Funktion aktivieren, dann ist das ganze Heimnetz erreichbar.</div>
-
-<h2>Wenn doch etwas öffentlich sein muss</h2>
+<h2>Wenn etwas öffentlich sein muss</h2>
 <ul class="check">
-<li>Nur über Reverse Proxy mit HTTPS (Let's Encrypt), nie App-Port direkt forwarden</li>
-<li>2FA in der App aktivieren, oder Login davor schalten (Authelia/Authentik)</li>
-<li>fail2ban oder CrowdSec auf die Proxy-Logs ansetzen</li>
-<li>App aktuell halten, öffentliche Dienste haben Update-Priorität</li>
-<li>Eigenes Docker-Netz / VLAN: öffentlicher Dienst kommt nicht an interne Dienste</li>
-<li>Monitoring: Login-Fehlversuche &amp; ungewöhnlichen Traffic im Blick behalten</li>
-<li>Regelmäßig fragen: „Muss das noch öffentlich sein?“, sonst zurückbauen</li>
+<li>Nur über den <a href="#netzwerk">Reverse Proxy</a> mit HTTPS, nie den Port der App selbst öffnen</li>
+<li>Zweiten Faktor einschalten oder eine Anmeldung davorsetzen (Authelia, Authentik)</li>
+<li>Rateversuche sperren mit fail2ban oder CrowdSec</li>
+<li>Updates für diesen Dienst sofort einspielen</li>
+<li>In ein eigenes Netz stellen, damit er nicht an die anderen Dienste kommt</li>
+<li>Alle paar Monate fragen, ob es noch öffentlich sein muss</li>
 </ul>
-
-<div class="stop"><b>Vaultwarden, Paperless, Home Assistant &amp; Co. enthalten dein digitales Leben.</b> Solche Dienste möglichst nur per VPN erreichbar machen, nicht öffentlich, auch wenn es bequemer wäre.</div>
+<div class="stop"><b>Passwörter, Dokumente und Haussteuerung bleiben hinter dem VPN.</b> Bequemer wäre es anders, aber ein Einbruch dort trifft dein ganzes Leben.</div>

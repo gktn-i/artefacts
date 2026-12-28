@@ -10,7 +10,7 @@ import "./_style.css";
 <tr><td>Home Assistant OS auf eigenem Gerät</td><td><span class="b ok">ja</span></td><td>per Klick</td><td>Am zuverlässigsten: läuft weiter, auch wenn du am Server bastelst</td></tr>
 <tr><td>Home Assistant OS als VM</td><td><span class="b ok">ja</span></td><td>per Klick</td><td>Du hast schon Proxmox. Schnappschuss vor jedem Update</td></tr>
 <tr><td>Container (Docker)</td><td><span class="b bad">nein</span></td><td>neues Image</td><td>Du willst MQTT, Zigbee2MQTT und Co. selbst als Container betreiben</td></tr>
-<tr><td>Core, Supervised</td><td>–</td><td>–</td><td><span class="b bad">Nicht mehr neu aufsetzen.</span> Seit Ende 2025 ohne Unterstützung</td></tr>
+<tr><td>Core, Supervised</td><td>entfällt</td><td>entfällt</td><td><span class="b bad">Nicht mehr neu aufsetzen.</span> Seit Ende 2025 ohne Unterstützung</td></tr>
 </tbody></table></div>
 
 <h2>VM-Einstellungen in Proxmox</h2>
@@ -27,15 +27,16 @@ import "./_style.css";
 
 <h2>So hängt alles zusammen</h2>
 <figure>
-<svg class="dg l" viewBox="0 0 560 232" role="img" aria-label="Geräte melden Zustände an Integrationen, daraus werden Entitäten, die Automationen und Dashboard nutzen">
-  {[["Zigbee", 14], ["WLAN", 64], ["Matter", 114], ["Wetter, Kalender", 164]].map(([t, y]) => (
-    <g><rect class="box" x="6" y={y} width="130" height="38" rx="8" /><text class="lbl" x="71" y={Number(y) + 24} text-anchor="middle">{t}</text><path class="wt" d={`M136 ${Number(y) + 19}H168L196 108`} /></g>
-  ))}
-  <rect class="accs" x="196" y="74" width="150" height="70" rx="8" /><text class="lblb" x="271" y="103" text-anchor="middle">Entitäten</text><text class="lbl" x="271" y="123" text-anchor="middle">licht.kueche = an</text>
-  <path class="acc" d="M346 92H392V52H404M346 126H392V166H404" />
-  <rect class="box" x="404" y="26" width="150" height="54" rx="8" /><text class="lblb" x="479" y="49" text-anchor="middle">Dashboard</text><text class="lbl" x="479" y="67" text-anchor="middle">anzeigen, schalten</text>
-  <rect class="box" x="404" y="138" width="150" height="54" rx="8" /><text class="lblb" x="479" y="161" text-anchor="middle">Automation</text><text class="lbl" x="479" y="179" text-anchor="middle">wenn, dann</text>
-  <text class="lbla" x="280" y="224" text-anchor="middle">Jeder Wert ist eine Entität. Alles andere baut darauf auf.</text>
+<svg class="dg m" viewBox="0 0 360 238" role="img" aria-label="Geräte melden Zustände an Integrationen, daraus werden Entitäten, die Automationen und Dashboard nutzen">
+  <rect class="box" x="4" y="4" width="82" height="38" rx="8" /><text class="lblb" x="45" y="28" text-anchor="middle">Zigbee</text>
+  <rect class="box" x="94" y="4" width="82" height="38" rx="8" /><text class="lblb" x="135" y="28" text-anchor="middle">WLAN</text>
+  <rect class="box" x="184" y="4" width="82" height="38" rx="8" /><text class="lblb" x="225" y="28" text-anchor="middle">Matter</text>
+  <rect class="box" x="274" y="4" width="82" height="38" rx="8" /><text class="lblb" x="315" y="28" text-anchor="middle">Wetter</text>
+  <path class="wt" d="M45 42V56H315V42M135 42V56M225 42V56M180 56V74" />
+  <rect class="accs" x="60" y="74" width="240" height="58" rx="8" /><text class="lblb" x="180" y="100" text-anchor="middle">Entitäten</text><text class="lbl" x="180" y="119" text-anchor="middle">licht.kueche = an</text>
+  <path class="acc" d="M120 132V160M240 132V160" />
+  <rect class="box" x="4" y="160" width="170" height="54" rx="8" /><text class="lblb" x="89" y="184" text-anchor="middle">Dashboard</text><text class="lbl" x="89" y="203" text-anchor="middle">anzeigen, schalten</text>
+  <rect class="box" x="186" y="160" width="170" height="54" rx="8" /><text class="lblb" x="271" y="184" text-anchor="middle">Automation</text><text class="lbl" x="271" y="203" text-anchor="middle">wenn, dann</text>
 </svg>
 </figure>
 <div class="flist">

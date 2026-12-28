@@ -1,19 +1,24 @@
 ---
 import "./_style.css";
-const X = (f: number) => (f - 2398) * 6.3;
+const X = (f: number) => (f - 2398) * 4.2;
 ---
 <div class="kurz"><b>Instabiles Zigbee hat fast immer eine von drei Ursachen:</b> Der Funkstick steckt direkt am Rechner, es gibt zu wenige Geräte mit Steckdose, oder WLAN und Zigbee senden auf derselben Frequenz. Das gilt für Thread genauso.</div>
 
 <h2>Wie das Mesh funktioniert</h2>
 <figure>
-<svg class="dg l" viewBox="0 0 560 244" role="img" aria-label="Koordinator in der Mitte, Geräte mit Steckdose leiten weiter, Batteriegeräte hängen an ihnen">
-  <path class="acc" d="M280 60L140 110M280 60L420 110M140 110L280 160M420 110L280 160" />
-  <path class="wt" stroke-dasharray="4 4" d="M140 110L50 60M140 110L56 176M420 110L510 60M420 110L504 176M280 160L200 208M280 160L360 208" />
-  <circle class="accs" cx="280" cy="52" r="34" /><text class="lblb" x="280" y="56" text-anchor="middle">Stick</text>
-  <circle class="box" cx="140" cy="110" r="30" /><text class="lbl" x="140" y="106" text-anchor="middle">Steck-</text><text class="lbl" x="140" y="121" text-anchor="middle">dose</text>
-  <circle class="box" cx="420" cy="110" r="30" /><text class="lbl" x="420" y="114" text-anchor="middle">Lampe</text>
-  <circle class="box" cx="280" cy="156" r="30" /><text class="lbl" x="280" y="152" text-anchor="middle">Steck-</text><text class="lbl" x="280" y="167" text-anchor="middle">dose</text>
-  {[[50, 56, "Fenster"], [56, 180, "Klima"], [510, 56, "Taster"], [504, 180, "Wasser"], [200, 214, "Tür"], [360, 214, "Bewegung"]].map(([x, y, t]) => <g><circle class="f" cx={x} cy={Number(y) + 4} r="5" /><text class="lbl" x={x} y={Number(y) > 100 ? Number(y) + 24 : Number(y) - 6} text-anchor="middle">{t}</text></g>)}
+<svg class="dg m" viewBox="0 0 360 300" role="img" aria-label="Koordinator in der Mitte, Geräte mit Steckdose leiten weiter, Batteriegeräte hängen an ihnen">
+  <path class="acc" d="M180 44L84 120M180 44L276 120M84 120L180 190M276 120L180 190" />
+  <path class="wt" d="M84 120L34 60M84 120L34 200M276 120L326 60M276 120L326 200M180 190L110 256M180 190L250 256" stroke-dasharray="4 4" />
+  <circle class="accs" cx="180" cy="40" r="36" /><text class="lblb" x="180" y="45" text-anchor="middle">Stick</text>
+  <circle class="box" cx="84" cy="120" r="36" /><text class="lblb" x="84" y="125" text-anchor="middle">Dose</text>
+  <circle class="box" cx="276" cy="120" r="36" /><text class="lblb" x="276" y="125" text-anchor="middle">Lampe</text>
+  <circle class="box" cx="180" cy="190" r="36" /><text class="lblb" x="180" y="195" text-anchor="middle">Dose</text>
+  <circle class="f" cx="34" cy="60" r="5" /><text class="lbl" x="34" y="48" text-anchor="middle">Fenster</text>
+  <circle class="f" cx="34" cy="200" r="5" /><text class="lbl" x="34" y="222" text-anchor="middle">Klima</text>
+  <circle class="f" cx="326" cy="60" r="5" /><text class="lbl" x="326" y="48" text-anchor="middle">Taster</text>
+  <circle class="f" cx="326" cy="200" r="5" /><text class="lbl" x="326" y="222" text-anchor="middle">Wasser</text>
+  <circle class="f" cx="110" cy="256" r="5" /><text class="lbl" x="110" y="278" text-anchor="middle">Tür</text>
+  <circle class="f" cx="250" cy="256" r="5" /><text class="lbl" x="250" y="278" text-anchor="middle">Bewegung</text>
 </svg>
 <figcaption>Durchgezogen: Geräte mit Steckdose reichen Nachrichten weiter. Gestrichelt: Batteriegeräte tun das nicht, sie schlafen fast immer.</figcaption>
 </figure>
@@ -27,14 +32,13 @@ const X = (f: number) => (f - 2398) * 6.3;
 
 <h2>Kanäle: WLAN und Zigbee teilen sich die Luft</h2>
 <figure>
-<svg class="dg l" viewBox="0 0 560 208" role="img" aria-label="WLAN-Kanäle 1, 6 und 11 als breite Blöcke, Zigbee-Kanäle 11 bis 26 als schmale Striche. 15, 20 und 25 liegen in den Lücken">
-  {[1, 6, 11].map((k) => { const c = 2407 + 5 * k; return <g><rect class="accs" x={X(c - 10)} y="24" width={20 * 6.3} height="56" rx="6" /><text class="lblb" x={X(c)} y="57" text-anchor="middle">WLAN {k}</text></g>; })}
+<svg class="dg m" viewBox="0 0 360 176" role="img" aria-label="WLAN-Kanäle 1, 6 und 11 als breite Blöcke, Zigbee-Kanäle 11 bis 26 als schmale Striche. 15, 20 und 25 liegen in den Lücken">
+  {[1, 6, 11].map((k) => { const c = 2407 + 5 * k; return <g><rect class="accs" x={X(c - 10)} y="24" width={20 * 4.2} height="56" rx="6" /><text class="lblb" x={X(c)} y="57" text-anchor="middle">WLAN {k}</text></g>; })}
   {Array.from({ length: 16 }, (_, i) => i + 11).map((k) => {
     const f = 2405 + 5 * (k - 11); const g = [15, 20, 25].includes(k);
-    return <g><rect class={g ? "goodf" : "box"} x={X(f) - 6} y="96" width="12" height="52" rx="3" /><text class={g ? "lblb" : "lbl"} x={X(f)} y="166" text-anchor="middle">{k}</text></g>;
+    return <g><rect class={g ? "goodf" : "box"} x={X(f) - 5} y="96" width="10" height="52" rx="3" />{(g || k === 11 || k === 26) && <text class={g ? "lblb" : "lbl"} x={X(f)} y="168" text-anchor="middle">{k}</text>}</g>;
   })}
   <text class="lbl" x="4" y="14">2,4 GHz</text>
-  <text class="lbla" x="280" y="198" text-anchor="middle">Zigbee 15, 20 und 25 liegen in den Lücken.</text>
 </svg>
 </figure>
 <div class="tbl-wrap"><table>

@@ -1,41 +1,53 @@
-<h2>Betriebssystem wählen</h2>
-<div class="tbl-wrap">
-<table>
-<thead><tr><th>System</th><th>Typ</th><th>Schwierigkeit</th><th>Kosten</th><th>Stark bei</th><th>Bedenken</th></tr></thead>
-<tbody>
-<tr><td><b>Proxmox VE</b></td><td>Hypervisor (VMs + LXC)</td><td><span class="b mid">mittel</span></td><td>kostenlos</td><td>Flexibilität, Snapshots, Backups, alles auf einem Gerät</td><td>Storage/NAS-Funktionen nur per VM/Umweg</td></tr>
-<tr><td><b>Debian/Ubuntu Server + Docker</b></td><td>Pures Linux</td><td><span class="b mid">mittel</span></td><td>kostenlos</td><td>Schlank, maximale Kontrolle, wenig Overhead</td><td>Alles selbst bauen (Backup, Monitoring)</td></tr>
-<tr><td><b>TrueNAS</b></td><td>NAS-OS (ZFS-first)</td><td><span class="b mid">mittel</span></td><td>kostenlos</td><td>Storage, ZFS, Freigaben, Snapshots</td><td>Apps weniger flexibel als pures Docker. Aktuell ist Version 27 (Dezember 2026)</td></tr>
-<tr><td><b>Unraid</b></td><td>NAS-OS</td><td><span class="b ok">leicht</span></td><td>Lizenz ab 49 $, ohne Plattenlimit 109 $</td><td>Gemischte Plattengrößen, einfache UI, große Community</td><td>Kostenpflichtig, Parity statt klassischem RAID</td></tr>
-<tr><td><b>OpenMediaVault</b></td><td>NAS-OS (Debian-Basis)</td><td><span class="b ok">leicht</span></td><td>kostenlos</td><td>Leichtes NAS auf schwacher Hardware (auch Pi)</td><td>Weniger poliert, Docker via Plugin</td></tr>
-<tr><td><b>Synology DSM / QNAP QTS</b></td><td>Hersteller-OS</td><td><span class="b ok">leicht</span></td><td>im NAS enthalten</td><td>„Einschalten und läuft“, gute Apps</td><td>Gebunden an Hersteller-Hardware, weniger Lerneffekt</td></tr>
-</tbody></table>
-</div>
+---
+import "../_homelab.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+const V = [
+  { t: "VM", s: "eigener Rechner", x: 2, l: ["App", "System", "Kernel"] },
+  { t: "LXC", s: "eigenes System", x: 122, l: ["App", "System"] },
+  { t: "Docker", s: "nur die App", x: 242, l: ["App + Zubehör"] },
+];
+---
+<div class="kurz"><b>Nur Dienste betreiben: Debian mit Docker. Auch virtuelle Maschinen: Proxmox. Vor allem Speicher: TrueNAS oder Unraid.</b> Alle vier sind gute Entscheidungen, und du kannst später wechseln, solange deine Daten im Backup liegen.</div>
 
-<div class="tip"><b>Empfehlung:</b> Ein Gerät für alles → <b>Proxmox</b> (unten Docker-VM/LXC, daneben Test-VMs, eingebaute Backups). Nur Container, so einfach wie möglich → <b>Debian + Docker</b>. Storage im Mittelpunkt → <b>TrueNAS</b> oder <b>Unraid</b>.</div>
+<h2>Welches System passt?</h2>
+<Wahl zeilen={[
+  { wenn: "Du willst Dienste und sonst nichts", dann: "Debian + Docker", warum: "Schlank. Backup und Überwachung richtest du selbst ein" },
+  { wenn: "Du willst virtuelle Maschinen, Schnappschüsse und Raum zum Testen", dann: "Proxmox VE", warum: "Kostenlos. Dateifreigaben brauchen einen Umweg" },
+  { wenn: "Sichere Datenspeicherung steht im Mittelpunkt", dann: "TrueNAS", warum: "Kostenlos, arbeitet mit ZFS. Aktuell ist Version 27 (Dezember 2026)" },
+  { wenn: "Du willst verschieden große Platten mischen", dann: "Unraid", warum: "Ab 49 $, ohne Plattenlimit 109 $. Schreibt langsamer als ein RAID" },
+  { wenn: "Ein schwaches Gerät oder ein Pi soll NAS werden", dann: "OpenMediaVault", warum: "Kostenlos, schlichte Oberfläche" },
+  { wenn: "Es soll ohne Basteln laufen", dann: "Synology oder QNAP", warum: "System ist im gekauften NAS dabei und läuft offiziell nur dort" },
+]} />
 
-<h2>VM vs. LXC vs. Docker</h2>
-<div class="tbl-wrap">
-<table>
-<thead><tr><th>Technik</th><th>Isolation</th><th>Overhead</th><th>Wofür</th></tr></thead>
-<tbody>
-<tr><td><b>VM</b> (virtuelle Maschine)</td><td>voll (eigener Kernel)</td><td>hoch (RAM fest reserviert)</td><td>Fremde OS, Home Assistant OS, unsichere Experimente, Firewall</td></tr>
-<tr><td><b>LXC</b> (System-Container)</td><td>mittel (teilt Kernel)</td><td>sehr gering</td><td>Leichte Linux-Dienste unter Proxmox (Pi-hole, kleine Tools)</td></tr>
-<tr><td><b>Docker</b> (App-Container)</td><td>App-Ebene</td><td>gering</td><td>Standard für Self-Hosting-Apps, fast jede App liefert ein Image</td></tr>
-</tbody></table>
-</div>
-<div class="note"><b>Bewährtes Proxmox-Muster:</b> Eine Debian-VM als „Docker-Host“ für alle App-Container + einzelne LXC/VMs für Sonderfälle. Docker direkt im LXC geht, macht aber gern Probleme bei Updates.</div>
+<h2>VM, LXC oder Docker?</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 236" role="img" aria-label="Eine VM bringt App, eigenes System und eigenen Kernel mit. LXC bringt App und eigenes System mit. Docker bringt nur die App mit Zubehör mit. Alle stehen auf dem Kernel des Servers">
+  {V.map((v) => (
+    <g>
+      <text class="lblb" x={v.x + 58} y="14" text-anchor="middle">{v.t}</text>
+      {v.l.map((z, i) => { const y = 178 - (v.l.length - i) * 46; return <g><rect class={i === 0 ? "accs" : "box"} x={v.x + 2} y={y} width="112" height="40" rx="6" /><text class="lbl" x={v.x + 58} y={y + 25} text-anchor="middle">{z}</text></g>; })}
+    </g>
+  ))}
+  <rect class="box" x="4" y="184" width="352" height="40" rx="6" /><text class="lblb" x="180" y="209" text-anchor="middle">Kernel und Hardware des Servers</text>
+</svg>
+<figcaption>Je höher der Stapel, desto stärker getrennt, aber auch desto mehr Speicherverbrauch.</figcaption>
+</figure>
+<Tab kopf={["Technik", "Trennung", "Verbrauch", "Typisch für"]} zeilen={[
+  ["VM", '<span class="b ok">stark</span>', "hoch, Speicher ist fest vergeben", "Home Assistant OS, Windows, Experimente"],
+  ["LXC", '<span class="b mid">mittel</span>', "sehr gering", "Kleine Linux-Dienste unter Proxmox"],
+  ["Docker", '<span class="b mid">mittel</span>', "gering", "Fast alle Dienste zum Selbsthosten"],
+]} />
+<div class="tip"><b>Bewährt unter Proxmox:</b> eine Debian-VM für alle Docker-Dienste, dazu einzelne VMs für Sonderfälle. Docker direkt in LXC läuft, macht aber bei Updates gern Ärger. Einrichtung: <a href="server-praxis.html#proxmox">Proxmox</a>.</div>
 
-<h2>Grund-Setup direkt nach der Installation</h2>
+<h2>Direkt nach der Installation</h2>
 <ul class="check">
-<li>System-Updates einspielen (<code>apt update &amp;&amp; apt full-upgrade</code>)</li>
-<li>Feste IP vergeben, am besten als <b>DHCP-Reservierung im Router</b> (überlebt Neuinstallationen)</li>
-<li>Eigenen Admin-User anlegen, <code>sudo</code> statt root-Arbeit</li>
-<li>SSH-Key hinterlegen, danach <b>Passwort-Login und Root-Login deaktivieren</b></li>
-<li>Zeitzone + NTP prüfen (<code>timedatectl</code>), wichtig für Logs, Zertifikate, Backups</li>
-<li>Hostname sinnvoll setzen (z. B. <code>server01</code>)</li>
-<li>Firewall aktivieren (<code>ufw</code>: nur SSH + benötigte Ports erlauben)</li>
-<li><code>fail2ban</code> installieren (blockt Brute-Force auf SSH)</li>
-<li>Automatische Sicherheitsupdates: <code>unattended-upgrades</code> (nur Security-Repo)</li>
-<li>SMART-Monitoring aktivieren (<code>smartd</code>) + Mail/Push bei Fehlern</li>
+<li><b>Updates:</b> <code>sudo apt update &amp;&amp; sudo apt full-upgrade</code></li>
+<li><b>Feste Adresse:</b> im Router reservieren, nicht am Server eintragen</li>
+<li><b>Eigener Benutzer:</b> mit <code>sudo</code> arbeiten statt als root</li>
+<li><b>Anmeldung per Schlüssel:</b> danach das Passwort-Login abschalten, siehe <a href="server-praxis.html#ssh">SSH</a></li>
+<li><b>Uhrzeit prüfen:</b> <code>timedatectl</code>. Falsche Zeit macht Zertifikate und Protokolle unbrauchbar</li>
+<li><b>Sicherheitsupdates automatisch:</b> Paket <code>unattended-upgrades</code></li>
+<li><b>Platten überwachen:</b> <code>smartd</code> mit Meldung aufs Handy, siehe <a href="server-praxis.html#monitoring">Überwachung</a></li>
 </ul>
+<div class="warn"><b>Firewall und Docker:</b> Veröffentlichte Docker-Ports umgehen <code>ufw</code>. Wer einen Dienst nur lokal braucht, schreibt <code>127.0.0.1:8080:80</code> in die Compose-Datei.</div>

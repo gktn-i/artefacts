@@ -1,6 +1,6 @@
 ---
 import "./_style.css";
-import Bars from "../../components/Bars.astro";
+import Balken from "../../components/Balken.astro";
 const caddyfile = String.raw`*.home.example.de {
 	tls {
 		dns cloudflare {env.CF_API_TOKEN}
@@ -25,18 +25,26 @@ const caddyfile = String.raw`*.home.example.de {
 
 <h2>Was beim Aufruf passiert</h2>
 <figure>
-<svg class="dg l" viewBox="0 0 560 238" role="img" aria-label="Browser fragt DNS nach der Adresse, bekommt die IP des Reverse Proxys, spricht ihn verschlüsselt an, der leitet zur App weiter">
+<svg class="dg m" viewBox="0 0 360 300" role="img" aria-label="Browser fragt DNS nach der Adresse, bekommt die IP des Reverse Proxys, spricht ihn verschlüsselt an, der leitet zur App weiter">
   <defs><marker id="dnsar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" class="accf" /></marker></defs>
-  <rect class="box" x="6" y="92" width="110" height="54" rx="8" /><text class="lblb" x="61" y="124" text-anchor="middle">Browser</text>
-  <rect class="box" x="214" y="8" width="150" height="54" rx="8" /><text class="lblb" x="289" y="31" text-anchor="middle">Eigener DNS</text><text class="lbl" x="289" y="49" text-anchor="middle">AdGuard, Pi-hole</text>
-  <rect class="accs" x="214" y="136" width="150" height="54" rx="8" /><text class="lblb" x="289" y="159" text-anchor="middle">Reverse Proxy</text><text class="lbl" x="289" y="177" text-anchor="middle">Caddy, NPM</text>
-  <rect class="box" x="440" y="92" width="114" height="42" rx="8" /><text class="lblb" x="497" y="118" text-anchor="middle">Immich</text>
-  <rect class="box" x="440" y="146" width="114" height="42" rx="8" /><text class="lblb" x="497" y="172" text-anchor="middle">Jellyfin</text>
-  <path class="acc" d="M80 92V28H208" marker-end="url(#dnsar)" /><text class="lbl" x="86" y="20">1 Wo ist fotos…?</text>
-  <path class="wt" stroke-dasharray="4 4" d="M214 50H102V88" /><text class="lbl" x="110" y="68">2 Auf 10.0.20.5</text>
-  <path class="acc" d="M80 146V174H208" marker-end="url(#dnsar)" /><text class="lbl" x="88" y="194">3 HTTPS, Port 443</text>
-  <text class="lbl" x="408" y="152">4</text><path class="acc" d="M364 156H402V113H434" marker-end="url(#dnsar)" />
-  <text class="lbla" x="280" y="226" text-anchor="middle">Alle Namen zeigen auf den Proxy. Er schaut auf den Namen und verteilt.</text>
+  <rect class="box" x="4" y="8" width="120" height="50" rx="8" /><text class="lblb" x="64" y="38" text-anchor="middle">Browser</text>
+  <rect class="box" x="216" y="8" width="140" height="50" rx="8" /><text class="lblb" x="286" y="30" text-anchor="middle">Eigener DNS</text><text class="lbl" x="286" y="49" text-anchor="middle">AdGuard</text>
+  <path class="acc" d="M126 24H210" marker-end="url(#dnsar)" />
+  <path class="wt" d="M214 44H130" marker-end="url(#dnsar)" stroke-dasharray="4 4" />
+  <text class="lblb" x="170" y="18" text-anchor="middle">1</text>
+  <text class="lblb" x="170" y="62" text-anchor="middle">2</text>
+  <path class="acc" d="M64 60V110" marker-end="url(#dnsar)" />
+  <text class="lblb" x="74" y="92">3</text>
+  <rect class="accs" x="4" y="116" width="120" height="54" rx="8" /><text class="lblb" x="64" y="140" text-anchor="middle">Reverse Proxy</text><text class="lbl" x="64" y="159" text-anchor="middle">Caddy</text>
+  <path class="acc" d="M126 143H170V112H210" marker-end="url(#dnsar)" />
+  <path class="acc" d="M170 143V166H210" marker-end="url(#dnsar)" />
+  <text class="lblb" x="148" y="136" text-anchor="middle">4</text>
+  <rect class="box" x="216" y="90" width="140" height="44" rx="8" /><text class="lblb" x="286" y="117" text-anchor="middle">Immich</text>
+  <rect class="box" x="216" y="144" width="140" height="44" rx="8" /><text class="lblb" x="286" y="171" text-anchor="middle">Jellyfin</text>
+  <text class="lbl" x="4" y="214">1  Wo ist fotos.home…?</text>
+  <text class="lbl" x="4" y="236">2  Auf 10.0.20.5, das ist der Proxy</text>
+  <text class="lbl" x="4" y="258">3  Aufruf mit HTTPS, Port 443</text>
+  <text class="lbl" x="4" y="280">4  Der Name entscheidet, wohin</text>
 </svg>
 </figure>
 
@@ -65,10 +73,10 @@ const caddyfile = String.raw`*.home.example.de {
 
 <h2>Zertifikate laufen immer kürzer</h2>
 <p>Let’s Encrypt verkürzt die Laufzeit schrittweise. Von Hand erneuern ist damit endgültig keine Option mehr. Dein Proxy macht das automatisch, du brauchst nur eine Warnung, falls es einmal klemmt.</p>
-<Bars label="Laufzeit von Let's-Encrypt-Zertifikaten in Tagen" rows={[
-  { l: "bis Februar 2027", v: 90, t: "90 Tage" },
-  { l: "ab 10. Februar 2027", v: 64, t: "64 Tage" },
-  { l: "ab 16. Februar 2028", v: 45, t: "45 Tage" },
+<Balken titel="Laufzeit von Let's-Encrypt-Zertifikaten in Tagen" werte={[
+  { n: "bis Februar 2027", v: 90, t: "90 Tage" },
+  { n: "ab 10. Februar 2027", v: 64, t: "64 Tage" },
+  { n: "ab 16. Februar 2028", v: 45, t: "45 Tage" },
 ]} />
 <div class="tip"><b>Prüfen:</b> Steht irgendwo ein fester Erneuerungsabstand von 60 Tagen (alte Skripte, Cronjobs)? Dann umstellen. Faustregel: nach zwei Dritteln der Laufzeit erneuern. Uptime Kuma kann vor dem Ablauf warnen.</div>
 

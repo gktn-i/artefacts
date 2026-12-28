@@ -1,62 +1,72 @@
-<h2>Konzepte in 30 Sekunden</h2>
-<div class="grid">
-<div class="card"><div class="ct">Image</div><div class="cd">Bauplan/Vorlage einer App (z. B. <code>jellyfin/jellyfin:12.4</code>). Unveränderlich, wird aus Registry geladen.</div></div>
-<div class="card"><div class="ct">Container</div><div class="cd">Laufende Instanz eines Images. Wegwerfbar, alles Wichtige liegt in Volumes/Mounts.</div></div>
-<div class="card"><div class="ct">Volume / Bind Mount</div><div class="cd">Persistente Daten. Bind Mount (<code>./data:/config</code>) = Ordner auf dem Host, leicht zu sichern, Standard im Homelab.</div></div>
-<div class="card"><div class="ct">Netzwerk</div><div class="cd">Container im selben Docker-Netz erreichen sich per Namen (<code>http://jellyfin:8096</code>), ohne Port-Freigabe.</div></div>
-</div>
-
-<h2>Compose als Standard</h2>
-<p>Jeder Dienst als <code>compose.yaml</code>: deklarativ, versionierbar, selbstdokumentierend. Nie Container per Hand mit langen <code>docker run</code>-Befehlen starten.</p>
-<h3>Bewährte Ordnerstruktur</h3>
-<pre><code>/opt/stacks/
-├── jellyfin/
-│   ├── compose.yaml
-│   ├── .env            ← Secrets, nicht in Git
-│   └── config/         ← AppData (Bind Mount)
-├── immich/
-│   ├── compose.yaml
-│   └── ...
-└── proxy/
-    └── compose.yaml</code></pre>
-<h3>Beispiel compose.yaml</h3>
-<pre><code>services:
+---
+import "../_homelab.css";
+import Tab from "../../components/Tab.astro";
+const compose = `services:
   jellyfin:
-    image: jellyfin/jellyfin:12.4   # Version pinnen statt :latest
-    restart: unless-stopped
+    image: jellyfin/jellyfin:12.4      # feste Version
+    restart: unless-stopped            # startet nach Neustart wieder
     ports:
-      - "8096:8096"
+      - "8096:8096"                    # Server:Container
     volumes:
-      - ./config:/config
-      - /srv/medien:/media:ro          # Medien nur lesend
+      - ./config:/config               # Einstellungen
+      - /srv/medien:/media:ro          # Filme, nur lesen
     environment:
       - TZ=Europe/Berlin
     devices:
-      - /dev/dri:/dev/dri              # iGPU für Hardware-Transcoding</code></pre>
+      - /dev/dri:/dev/dri              # Grafikchip fürs Umrechnen`;
+const tree = `/opt/stacks/
+├── jellyfin/
+│   ├── compose.yaml   Bauplan
+│   ├── .env           Passwörter, nie in Git
+│   └── config/        Daten des Dienstes
+└── immich/
+    ├── compose.yaml
+    └── ...`;
+---
+<div class="kurz"><b>Docker packt jeden Dienst samt Zubehör in einen eigenen Container.</b> Was laufen soll, steht in einer Textdatei namens <code>compose.yaml</code>. Container kannst du jederzeit löschen und neu bauen, deine Daten liegen außerhalb.</div>
 
-<h2>Wichtige Befehle</h2>
-<div class="tbl-wrap">
-<table>
-<thead><tr><th>Befehl</th><th>Macht</th></tr></thead>
-<tbody>
-<tr><td><code>docker compose up -d</code></td><td>Stack starten / Änderungen anwenden</td></tr>
-<tr><td><code>docker compose pull &amp;&amp; docker compose up -d</code></td><td>Update: neue Images ziehen + neu erstellen</td></tr>
-<tr><td><code>docker compose logs -f [dienst]</code></td><td>Logs live ansehen (erster Schritt bei Problemen)</td></tr>
-<tr><td><code>docker compose down</code></td><td>Stack stoppen und Container entfernen (Daten bleiben)</td></tr>
-<tr><td><code>docker ps</code></td><td>Laufende Container + Status/Ports</td></tr>
-<tr><td><code>docker exec -it &lt;name&gt; bash</code></td><td>Shell im Container öffnen</td></tr>
-<tr><td><code>docker system df</code> / <code>docker image prune -a</code></td><td>Speicherverbrauch anzeigen / alte Images aufräumen</td></tr>
-<tr><td><code>docker stats</code></td><td>CPU/RAM-Verbrauch je Container live</td></tr>
-</tbody></table>
-</div>
+<h2>Das Prinzip</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 216" role="img" aria-label="Aus dem Image, der Vorlage, entsteht der Container, die laufende App. Die Daten liegen in einem Ordner auf dem Server und bleiben erhalten, wenn der Container gelöscht wird">
+  <rect class="box" x="4" y="12" width="136" height="62" rx="8" /><text class="lblb" x="72" y="38" text-anchor="middle">Image</text><text class="lbl" x="72" y="57" text-anchor="middle">die Vorlage</text>
+  <path class="w" d="M146 43h64M203 38l8 5-8 5" /><text class="lbl" x="178" y="32" text-anchor="middle">up -d</text>
+  <rect class="accs" x="218" y="12" width="138" height="62" rx="8" /><text class="lblb" x="287" y="38" text-anchor="middle">Container</text><text class="lbl" x="287" y="57" text-anchor="middle">die laufende App</text>
+  <path class="w" d="M287 80v44M282 118l5 7 5-7M282 86l5-7 5 7" />
+  <rect class="box" x="164" y="132" width="192" height="72" rx="8" /><text class="lblb" x="260" y="158" text-anchor="middle">Ordner auf dem Server</text><text class="lbl" x="260" y="177" text-anchor="middle">bleibt immer erhalten,</text><text class="lbl" x="260" y="193" text-anchor="middle">gehört ins Backup</text>
+  <text class="lbl" x="4" y="150">Weg damit und</text><text class="lbl" x="4" y="167">neu bauen: nur</text><text class="lbl" x="4" y="184">der Container</text>
+</svg>
+</figure>
 
-<h2>Best Practices</h2>
-<ul>
-<li><b>Versionen pinnen:</b> <code>image: app:1.2</code> statt <code>:latest</code> → Updates werden bewusst und Rollback ist möglich</li>
-<li><b><code>restart: unless-stopped</code></b> überall, Container starten nach Reboot automatisch</li>
-<li><b>PUID/PGID setzen</b> (linuxserver.io-Images): Container schreibt Dateien als dein User, nicht als root</li>
-<li><b>Ports sparsam mappen:</b> nur veröffentlichen, was gebraucht wird; interne Kommunikation über Docker-Netze; hinter Reverse Proxy reicht oft <b>gar kein</b> Port-Mapping</li>
-<li><b>Secrets in <code>.env</code></b>, nicht in die Compose-Datei; Compose-Dateien in Git sichern</li>
-<li><b>Updates mitbekommen:</b> <b>Diun</b> oder <b>What’s Up Docker</b> melden neue Versionen, du spielst sie bewusst ein. Watchtower wird seit Dezember 2025 nicht mehr gepflegt</li>
-<li><b>Verwaltung per UI</b> gefällig? <b>Dockge</b> (compose-treu, empfehlenswert) oder Portainer</li>
+<h2>Eine Compose-Datei lesen</h2>
+<pre><code>{compose}</code></pre>
+<Tab kopf={["Zeile", "Links vom Doppelpunkt", "Rechts vom Doppelpunkt"]} zeilen={[
+  ["<code>8096:8096</code>", "Port am Server. Diesen änderst du, wenn er belegt ist", "Port im Container. Bleibt, wie er ist"],
+  ["<code>./config:/config</code>", "Ordner auf dem Server", "Ordner, den die App im Container sieht"],
+]} />
+<h3>Ordnung halten</h3>
+<pre><code>{tree}</code></pre>
+<p>Ein Ordner je Dienst, alles darin. So sicherst oder verschiebst du einen Dienst als Ganzes. Fertige Dateien: <a href="server-praxis.html#rezepte">Compose-Rezepte</a>.</p>
+
+<h2>Befehle für den Alltag</h2>
+<p>Immer im Ordner des Dienstes ausführen.</p>
+<Tab kopf={["Ich will", "Befehl"]} zeilen={[
+  ["starten oder Änderungen anwenden", "<code>docker compose up -d</code>"],
+  ["aktualisieren", "<code>docker compose pull &amp;&amp; docker compose up -d</code>"],
+  ["sehen, was schiefläuft", "<code>docker compose logs -f</code>"],
+  ["stoppen, Daten bleiben", "<code>docker compose down</code>"],
+  ["sehen, was läuft", "<code>docker ps</code>"],
+  ["in den Container schauen", "<code>docker compose exec dienst sh</code>"],
+  ["Verbrauch sehen", "<code>docker stats</code>"],
+  ["Platz schaffen", "<code>docker system df</code> zeigt, <code>docker image prune -a</code> löscht ungenutzte Images"],
+]} />
+<div class="stop"><b>Vorsicht mit <code>down -v</code>:</b> Das kleine <code>-v</code> löscht auch die benannten Docker-Volumes, also Daten.</div>
+
+<h2>Gute Gewohnheiten</h2>
+<ul class="check">
+<li><b>Feste Version statt <code>latest</code>:</b> dann bestimmst du, wann ein Update kommt, und kannst zurück</li>
+<li><b>Passwörter in <code>.env</code></b>, nicht in die Compose-Datei</li>
+<li><b>Nur nötige Ports öffnen:</b> Container im selben Docker-Netz erreichen sich über den Namen, etwa <code>http://jellyfin:8096</code></li>
+<li><b>PUID und PGID setzen,</b> wenn das Image es anbietet. Dann gehören die Dateien dir und nicht root</li>
+<li><b>Neue Versionen melden lassen:</b> Diun oder What’s Up Docker. Watchtower wird seit Dezember 2025 nicht mehr gepflegt</li>
+<li><b>Lieber klicken?</b> Dockge zeigt deine Compose-Dateien im Browser</li>
 </ul>
