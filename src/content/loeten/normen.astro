@@ -1,0 +1,31 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Wer Elektronik in der EU verkauft, muss bleifrei löten</b> und braucht CE, RoHS-Nachweis und WEEE-Registrierung. Für eigene Geräte und eigene Reparaturen gilt das nicht. Das hier ist eine Übersicht, keine Rechtsberatung.</div>
+
+<h2>Womit löten</h2>
+<Wahl zeilen={[
+  { wenn: "Neues Produkt zum Verkauf", dann: "Bleifrei, SAC305, dazu No-Clean oder sauber gewaschen" },
+  { wenn: "Eigenes Projekt, Prototyp", dann: "Bleihaltig ist erlaubt" },
+  { wenn: "Gerät für andere reparieren", dann: "Wie das Original, im Zweifel bleifrei" },
+  { wenn: "Hochtemperatur, Medizin, Militär", dann: "Ausnahmen prüfen", warum: "Es gibt sie, sie sind aber eng und teils befristet" },
+]} />
+
+<h2>Pflichten beim Verkauf in der EU</h2>
+<Tab min={460} kopf={["Regel", "Worum es geht", "Was du tust"]} zeilen={[
+  ["RoHS (2011/65/EU, ergänzt durch 2015/863)", "Höchstens 0,1 % Blei je Werkstoff, dazu weitere Stoffe", "Bleifrei löten, Nachweise der Bauteile sammeln"],
+  ["CE", "Du erklärst, dass alle passenden Richtlinien erfüllt sind (EMV, Niederspannung, Funk, RoHS)", "Technische Unterlagen, Konformitätserklärung, dann Zeichen anbringen"],
+  ["WEEE (2012/19/EU)", "Rücknahme von Elektroschrott", "Vor dem Verkauf registrieren, durchgestrichene Mülltonne aufs Gerät"],
+  ["REACH (EG 1907/2006)", "Gefährliche Stoffe, auch Blei und Teile von Flussmitteln", "Sicherheitsdatenblätter lesen, gelistete Stoffe meiden"],
+]} />
+<div class="warn"><b>Lies vor dem Verkauf den aktuellen Gesetzestext</b> oder frag eine Prüfstelle. Fristen und Ausnahmen ändern sich.</div>
+
+<h2>Wann eine Lötstelle gut genug ist</h2>
+<Tab min={420} kopf={["Standard", "Sagt dir"]} zeilen={[
+  ["IPC-A-610", "Wie eine fertige Lötstelle aussehen muss, mit Bildern"],
+  ["J-STD-001", "Wie gelötet werden muss: Material, Ablauf, Schulung"],
+  ["J-STD-004", 'Wie Flussmittel eingeteilt wird. <a href="#flux">Code lesen</a>'],
+]} />
+<p>IPC kennt drei Klassen: 1 für einfache Konsumgeräte, 2 für Geräte, die lange zuverlässig laufen sollen (üblich beim Verkauf), 3 für Medizin, Luftfahrt und Militär.</p>

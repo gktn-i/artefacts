@@ -1,0 +1,51 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { rect, pfad, text, haken, kreuz } from "../../lib/loetbild.mjs";
+const paar = (x) => [rect("roh", x, 30, 160, 26, 2), rect("gr", x, 116, 160, 26, 2), ...[38, 122].map((d) => rect("erf", x + d - 18, 56, 36, 6) + rect("erf", x + d - 18, 110, 36, 6))];
+const ball = (x) => pfad(`M${x - 15} 62h30q14 24 0 48h-30q-14-24 0-48z`, "accs");
+---
+<div class="kurz"><b>Fehler kommt und geht mit Wärme, Druck oder Lage? Dann ist oft eine Lötkugel unter dem Chip gerissen.</b> Vergleiche die Messwerte mit einem heilen Gerät. Ein Durchgang, der piept, schließt den Riss nicht aus.</div>
+
+<Schaltung breite={370} hoehe={190} titel="Links zwei gesunde Lötkugeln zwischen Chip und Platine. Rechts hat eine Kugel einen Haarriss direkt über dem Pad der Platine" teile={[
+  ...paar(10), ball(48), ball(132), text(90, 48, "Chip", "m"), text(90, 134, "Platine", "m"), haken(12, 18), text(36, 22, "gesund"),
+  ...paar(200), ball(238), ball(322), pfad("M300 107l8-4l7 4l8-4l7 4l8-4l8 3", "badl"), text(280, 48, "Chip", "m"), text(280, 134, "Platine", "m"), kreuz(202, 18), text(224, 22, "gerissen"), text(322, 164, "Haarriss am Pad", "m"), text(90, 164, "liegt überall an", "m"),
+]}>Die Bruchflächen berühren sich noch. Deshalb misst man kalt oft ganz normale Werte.</Schaltung>
+
+<h2>Passt das Bild?</h2>
+<div class="gb">
+<div class="gb-col good"><h4>Spricht für einen Riss</h4><ul>
+<li>Läuft nur kalt oder nur warm</li>
+<li>Reagiert auf Druck, Biegen oder Lage</li>
+<li>Begann nach Sturz oder vielen Heizzyklen (Konsole, Gaming-Laptop)</li>
+<li>Nach dem Erhitzen ging es wieder, für kurze Zeit</li>
+<li>Nur eine Funktion fehlt, etwa Speicher oder WLAN</li>
+</ul></div>
+<div class="gb-col bad"><h4>Spricht dagegen</h4><ul>
+<li>Versorgung hat Kurzschluss: eher Chip oder Kondensator</li>
+<li>Spannung, Takt oder Reset fehlen schon vor dem Chip</li>
+<li>Rost, Flüssigkeit, defekter Stecker oder Flexkabel</li>
+</ul></div>
+</div>
+
+<h2>Messen</h2>
+<div class="steps">
+<div class="step"><h4>Akku und Netzteil ab</h4>Warten, bis Restspannung weg ist.</div>
+<div class="step"><h4>Diodentest gegen Masse</h4>Rote Spitze an Masse, schwarze an die Messpunkte des Signals, so ist es bei Platinen üblich. Beide Male gleich messen, dann zählt nur der Vergleich.</div>
+<div class="step"><h4>Vergleichen</h4>Mit heilem Gerät, Nachbarleitungen im selben Bus oder Boardview. Deutlich höher oder „OL“ heißt: Kontakt offen.</div>
+<div class="step"><h4>Leitung zum Chip verfolgen</h4>Vom Stecker oder Speicher bis zum letzten erreichbaren Punkt am Chip. Ist bis dort alles gut, bleibt die Kugel als Verdacht.</div>
+<div class="step"><h4>Mit begrenztem Strom starten</h4>Labornetzteil statt Akku. 0 mA: Chip startet nicht. Strom normal und dann Abbruch: eher ein Wärmeproblem.</div>
+</div>
+
+<h2>Fehler auslösen</h2>
+<Tab min={440} kopf={["Test", "So geht es", "Vorsicht"]} zeilen={[
+  ["Wärme", "100 bis 130 °C, 30 % Luft, aus 3 bis 5 cm auf den Chip. Ändert sich der Fehler, ist das ein starker Hinweis", "Akku raus, Labornetzteil nehmen"],
+  ["Kälte", "Kältespray auf einzelne Chips, zeigt welcher reagiert", "Kondenswasser, Treibgas brennt"],
+  ["Druck", "Mit Kunststoffstab ganz leicht auf die Mitte", "Zu viel macht den Schaden endgültig"],
+  ["Biegen", "Ausgebaute Platine minimal verwinden", "Letztes Mittel, macht neue Risse"],
+  ["Röntgen", "Zeigt Brücken, Hohlräume, fehlende Kugeln", "Feine Risse sieht man oft nicht"],
+  ["Ausbauen", "Matte, zerklüftete Kugel oder blanker Pad-Abdruck beweist es", "Danach immer neue Kugeln nötig"],
+]} />
+<div class="warn"><b>Erst das Billige ausschließen.</b> Prüfe Versorgung, Takt, Reset, Stecker und Kleinteile neben dem Chip. Erst dann <a href="#reballing">BGA ausbauen</a>.</div>

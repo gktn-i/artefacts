@@ -1,97 +1,62 @@
-<div class="kurz"><b>THT-Grundmuster:</b> Spitze an Pad+Pin anlegen → 1 s warten → Lot zugeben → Lot weg → Spitze weg. Ziel: konkave Kehle, kein Ball.</div>
-<h2><span class="b b-kolben">Lötkolben</span> THT löten</h2>
-<p>THT steht für Through-Hole Technology: bedrahtete Bauteile durch Bohrungen. Der einfachste Einstieg.</p>
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { rect, pfad, text, haken, kreuz } from "../../lib/loetbild.mjs";
+/* Schnitt durch die durchkontaktierte Platine, Beinchen in der Mitte bei x */
+const schnitt = (x) => [rect("gr", x - 52, 100, 42, 30), rect("gr", x + 10, 100, 42, 30),
+  rect("erf", x - 28, 95, 18, 5), rect("erf", x + 10, 95, 18, 5), rect("erf", x - 28, 130, 18, 5), rect("erf", x + 10, 130, 18, 5), rect("erf", x - 12, 95, 3, 40), rect("erf", x + 9, 95, 3, 40)];
+const bein = (x) => rect("roh", x - 5, 45, 10, 112);
+---
+<div class="kurz"><b>Spitze an Pad und Bein, 1 bis 2 Sekunden warten, Lot von der anderen Seite zugeben.</b> Erst Lot weg, dann Spitze. Gut ist eine Lotkehle, die nach innen gewölbt ist. 310 °C bleihaltig, 340 °C bleifrei.</div>
+
+<h2>Gut oder schlecht?</h2>
+<Schaltung breite={370} hoehe={205} titel="Schnitt durch drei Lötstellen: gut mit nach innen gewölbter Kehle und gefülltem Loch, kalt mit aufsitzender Kugel ohne Verbindung zum Pad, zu viel Lot als pralle Halbkugel" teile={[
+  ...schnitt(62), pfad("M36 95Q56 90 57 58h10Q68 90 88 95L71 100v30L86 135Q68 138 67 148h-10Q56 138 38 135L53 130v-30z", "accs"), bein(62),
+  ...schnitt(185), pfad("M185 48a24 22 0 0 1 14 40q-14 8-28 0a24 22 0 0 1 14-40z", "accs"), bein(185),
+  ...schnitt(308), pfad("M280 95C268 60 290 46 308 46S348 60 336 95L317 100v30L334 135Q316 140 313 148h-10Q300 140 282 135L299 130v-30z", "accs"), rect("roh", 303, 146, 10, 11),
+  haken(12, 24), text(34, 29, "gut"), kreuz(135, 24), text(155, 29, "kalt"), kreuz(258, 24), text(278, 29, "zu viel"),
+  text(62, 178, "Kehle hohl,", "m"), text(62, 196, "Loch gefüllt", "m"), text(185, 178, "Kugel berührt", "m"), text(185, 196, "das Pad nicht", "m"), text(308, 178, "Bein nicht", "m"), text(308, 196, "zu sehen", "m"),
+]}>Platine von der Seite aufgeschnitten. Entscheidend ist die Form, nicht der Glanz: Bleifreies Lot ist von Natur aus matter.</Schaltung>
+<p><b>Kalte Stelle retten:</b> Flussmittel dazu, Pad und Bein zusammen erwärmen, neu aufschmelzen. Zu viel Lot nimmst du mit <a href="#entloeten">Entlötlitze</a> ab.</p>
+
+<h2>Schritt für Schritt</h2>
 <div class="steps">
-<div class="step"><b>Spitze vorbereiten.</b> Kolben aus dem Halter, in der Messingwolle abstreifen, einen Hauch Lot auf die Spitze schmelzen. Glänzt sie silbrig? Weiter. Kolben zurück in den Halter.</div>
-<div class="step"><b>Bauteil einsetzen.</b> Beinchen von oben durch die Bohrungen stecken, bis das Bauteil aufliegt. Platine umdrehen, beide Beinchen leicht nach außen biegen (~30°): jetzt fällt nichts mehr raus.</div>
-<div class="step"><b>Lot bereit halten.</b> Lotdraht in die eine Hand, Kolben in die andere. Beide gleichzeitig zur Lötstelle führen, ohne dass sie sich schon berühren.</div>
-<div class="step"><b>Spitze anlegen und warten.</b> Spitze so an die Stelle drücken, dass sie Pad <b>und</b> Beinchen gleichzeitig berührt. 1–2 Sekunden nur halten: noch kein Lot.</div>
-<div class="step"><b>Lot zugeben.</b> Lotdraht von der gegenüberliegenden Seite an Pad + Beinchen drücken (nicht an die Spitze). Schmilzt er nicht sofort: 1 Sekunde länger warten, dann nochmal.</div>
-<div class="step"><b>Fließen lassen.</b> So viel Draht nachschieben, bis das Loch gefüllt ist und sich eine kleine konkave Kehle ums Beinchen bildet. Das dauert 1–2 Sekunden.</div>
-<div class="step"><b>Lösen, in dieser Reihenfolge:</b> Erst den Lotdraht wegziehen. Spitze noch ~1 Sekunde dranlassen, damit alles glatt verläuft. Dann Spitze weg, Kolben in den Halter.</div>
-<div class="step"><b>Erstarren lassen.</b> 2–3 Sekunden nichts bewegen, nicht pusten. Erst dann die Platine anfassen.</div>
-<div class="step"><b>Beinchen kürzen.</b> Mit dem Seitenschneider knapp über der Kehle abschneiden. Abgeschnittene Enden fliegen: mit dem Finger abdecken oder wegdrehen.</div>
+<div class="step"><h4>Bauteil einstecken</h4>Polung prüfen. Platine umdrehen und die Beinchen etwa 30° nach außen biegen.</div>
+<div class="step"><h4>Spitze verzinnen und anlegen</h4>Sie berührt Pad und Bein zugleich. 1 bis 2 Sekunden nur halten.</div>
+<div class="step"><h4>Lot zugeben</h4>Gegenüber der Spitze an Pad und Bein. Schmilzt es nicht, eine Sekunde länger warten. Nachschieben, bis das Loch voll ist.</div>
+<div class="step"><h4>Lot weg, dann Spitze weg</h4>Die Spitze bleibt noch 1 Sekunde, damit alles glatt verläuft.</div>
+<div class="step"><h4>Nicht bewegen</h4>2 bis 3 Sekunden, nicht pusten.</div>
+<div class="step"><h4>Bein kürzen</h4>Knapp über der Kehle abschneiden. Finger über das Ende halten, es fliegt sonst weg.</div>
 </div>
+<div class="warn"><b>Elkos, Dioden, LEDs und ICs sind gepolt.</b> Elko: Streifen und kurzes Bein sind Minus. LED: langes Bein ist Plus. Diode: Ring ist Minus (Kathode). IC: Kerbe oder Punkt zeigt Pin 1.</div>
 
-<div class="gb">
-<div class="gb-col good"><h4>✓ Gute Lötstelle</h4>
-<svg class="sk" viewBox="0 0 230 140" role="img" aria-label="Querschnitt einer guten THT-Lötstelle mit konkaver Kehle">
-  <rect class="pcb" x="15" y="95" width="200" height="22" rx="2"/>
-  <rect class="lead" x="110" y="18" width="10" height="99" rx="1"/>
-  <rect class="pad" x="78" y="90" width="74" height="6" rx="2"/>
-  <path class="sold" d="M82,95 C100,92 106,68 108,48 L122,48 C124,68 130,92 148,95 Z"/>
-  <text class="mark-ok" x="25" y="34">✓</text>
-  <text class="lbl" x="115" y="133" text-anchor="middle">konkave Kehle · voll benetzt</text>
-</svg>
+<h2>In welcher Reihenfolge bestücken</h2>
+<p>Von flach nach hoch. Sonst liegt die Platine beim Umdrehen schief und Teile fallen heraus.</p>
+<ol>
+<li>Drahtbrücken, liegende Widerstände, Dioden</li>
+<li>IC-Sockel, Keramikkondensatoren</li>
+<li>Transistoren, kleine Elkos, Stiftleisten</li>
+<li>Große Elkos, Relais, Trafos, Kühlkörper</li>
+<li>Klemmen, Buchsen, Taster (am Gehäuse ausrichten)</li>
+<li>ICs zum Schluss in die Sockel stecken</li>
+</ol>
+<p><b>Stecker und Leisten gerade bekommen:</b> nur einen Eckpin löten, Sitz prüfen, Pin noch einmal erwärmen und geraderücken. Dann den Rest.</p>
+
+<h2>Wenn das Pad nicht heiß wird</h2>
+<Tab min={440} kopf={["Platine", "Erkennen", "Was tun"]} zeilen={[
+  ["Durchkontaktiert", "Loch innen metallisch, Pad auf beiden Seiten", "Von einer Seite löten, bis Lot auf der anderen erscheint"],
+  ["Einseitig", "Pad nur auf einer Seite", "Kürzer und kühler, das Pad löst sich leicht. Nie am Bauteil ziehen"],
+  ["Pad direkt an großer Kupferfläche", "Keine Stege um das Pad", "Größere Spitze, Platine vorwärmen, erst dann mehr Grad"],
+  ["Pad mit vier schmalen Stegen", "Wärmefalle", "Lötet sich normal"],
+]} />
+
+<h2>Eigenheiten einzelner Teile</h2>
 <ul>
-<li>Konkave, geschlossene Kehle: das Lot ist auf Pad <b>und</b> Beinchen geflossen</li>
-<li>Glänzend bei bleihaltigem Lot, satiniert bis leicht matt bei bleifrei, <b>beides in Ordnung</b></li>
-<li>Kontur von Pad und Beinchen noch erkennbar, kein Klumpen</li>
+<li><b>Elko:</b> verträgt Hitze schlecht, zügig löten. Falsch gepolt kann er platzen.</li>
+<li><b>TO-220:</b> Die Metallfahne ist oft mit einem Bein verbunden. Belegung aus dem Datenblatt nehmen.</li>
+<li><b>DIP-IC:</b> zwei Ecken schräg gegenüber zuerst. Besser einen Sockel löten.</li>
+<li><b>Stiftleiste:</b> Der Kunststoff wird weich, zwischen den Pins kurz warten.</li>
+<li><b>Quarz:</b> Metallgehäuse nicht auf blanke Bahnen setzen, es macht dort einen Kurzschluss.</li>
 </ul>
-</div>
-<div class="gb-col bad"><h4>✗ Kalte / schlechte Stelle</h4>
-<svg class="sk" viewBox="0 0 230 140" role="img" aria-label="Querschnitt einer kalten THT-Lötstelle: kugeliger Klumpen ohne Benetzung">
-  <rect class="pcb" x="15" y="95" width="200" height="22" rx="2"/>
-  <rect class="lead" x="110" y="18" width="10" height="99" rx="1"/>
-  <rect class="pad" x="78" y="90" width="74" height="6" rx="2"/>
-  <ellipse class="sold" cx="115" cy="70" rx="26" ry="21"/>
-  <path class="crack" d="M97,78 L108,68 L104,58"/>
-  <text class="mark-bad" x="25" y="34">✗</text>
-  <text class="lbl" x="115" y="133" text-anchor="middle">Kugel: sitzt auf, benetzt nicht</text>
-</svg>
-<ul>
-<li>Kugelig oder klumpig: das Lot sitzt auf, statt zu benetzen</li>
-<li>Körnige, rissige Oberfläche, Ränder heben sich ab</li>
-<li>Rettung: frisches Flussmittel dazu, beide Teile richtig erwärmen, neu aufschmelzen</li>
-</ul>
-</div>
-</div>
-<div class="note"><b>Merke:</b> Mattigkeit allein ist kein Fehlerzeichen, bleifreies Lot ist von Natur aus matter. Entscheidend sind <b>Form und Benetzung</b>: konkav und geschlossen = gut, kugelig und aufgesetzt = nacharbeiten.</div>
-<div class="warn"><b>Polung beachten:</b> Elkos, Dioden, LEDs und ICs sind gepolt. Markierung prüfen, bevor du lötest. Falsch herum kann das Bauteil sofort zerstören.</div>
-
-<h3>Bestückungs-Reihenfolge</h3>
-<p>Immer von <b>flach nach hoch</b>: sonst liegt die Platine beim Umdrehen auf bereits bestückten Teilen auf und alles verrutscht.</p>
-<div class="tbl-wrap"><table style="min-width:640px">
-<thead><tr><th>#</th><th>Bauteilgruppe</th><th>Warum an dieser Stelle</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>Drahtbrücken, liegende Widerstände, Dioden</td><td>Flachste Teile: Platine liegt beim Wenden plan</td></tr>
-<tr><td>2</td><td>IC-Sockel, Keramikkondensatoren</td><td>Noch flach; Sockel <b>statt</b> IC direkt löten schützt den Chip</td></tr>
-<tr><td>3</td><td>Transistoren, kleine Elkos, Stift-/Buchsenleisten</td><td>Mittelhoch</td></tr>
-<tr><td>4</td><td>Große Elkos, Trafos, Relais, Kühlkörper</td><td>Hoch und schwer: zuletzt</td></tr>
-<tr><td>5</td><td>Mechanik: Klemmen, Buchsen, Taster</td><td>Bestimmen die Gehäusepassung; zum Schluss ausrichten</td></tr>
-<tr><td>6</td><td>ICs in die Sockel stecken</td><td>Erst nach allen Lötarbeiten: kein Hitzestress, kein ESD</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Trick beim Ausrichten:</b> Bei Steckern und Leisten <b>einen</b> Eckpin tacken, dann prüfen ob das Teil plan und gerade sitzt, notfalls diesen einen Pin nochmal erwärmen und geraderücken, erst danach alle übrigen Pins löten.</div>
-
-<h3>Durchkontaktiert oder nicht: der Unterschied</h3>
-<div class="tbl-wrap"><table style="min-width:700px">
-<thead><tr><th>Platinenart</th><th>Woran erkennbar</th><th>Was das fürs Löten heißt</th></tr></thead>
-<tbody>
-<tr><td><b>Durchkontaktiert (PTH)</b></td><td>Bohrung innen metallisch, Pad auf <b>beiden</b> Seiten</td><td>Lot steigt durch die Bohrung. Von einer Seite löten reicht, wenn es oben austritt. Sehr haltbar</td></tr>
-<tr><td><b>Einseitig / nicht durchkontaktiert</b></td><td>Pad nur auf einer Seite, Bohrung innen blank</td><td>Nur die Padseite trägt. Pads lösen sich leicht: <b>weniger Hitze, kürzer</b>, nicht am Bauteil ziehen</td></tr>
-<tr><td><b>Mit Massefläche am Pad</b></td><td>Pad hängt an großer Kupferfläche</td><td>Zieht die Wärme weg. Größere Spitze, kurz vorwärmen: <b>nicht</b> einfach heißer stellen</td></tr>
-<tr><td><b>Mit Wärmefalle (Thermal Relief)</b></td><td>Pad über vier schmale Stege an der Fläche</td><td>Genau dafür gebaut: lötet sich normal</td></tr>
-</tbody>
-</table></div>
-
-<h3>THT entlöten</h3>
-<div class="steps">
-<div class="step"><b>Flux auf die Lötstelle.</b> Altes Lot ist oxidiert und fließt sonst zäh.</div>
-<div class="step"><b>Frisches Lot zugeben.</b> Klingt falsch, ist aber richtig: es mischt sich mit dem alten und macht das Ganze wieder flüssig und saugfähig.</div>
-<div class="step"><b>Absaugen.</b> Entlötpumpe direkt aufsetzen und auslösen, während das Lot flüssig ist, oder Entlötlitze flach auflegen und in <b>einem</b> Zug abziehen.</div>
-<div class="step"><b>Beinchen lösen.</b> Pin mit der Spitze kurz erwärmen und gleichzeitig mit einer Nadel oder dem Bauteil leicht bewegen, bis er frei im Loch sitzt.</div>
-<div class="step"><b>Mehrpolige Bauteile:</b> Nie an einem Pin ziehen. Entweder alle Pins nacheinander freilegen, oder die Beinchen abkneifen und einzeln herausziehen, wenn das Bauteil ohnehin defekt ist.</div>
-<div class="step"><b>Loch freimachen.</b> Rest-Lot mit der Pumpe entfernen, dann mit einer Nadel bei erwärmtem Lot durchstoßen.</div>
-</div>
-<div class="warn"><b>Häufigster Schaden beim Entlöten:</b> Am Bauteil ziehen, während das Lot noch fest ist. Bei einseitigen Platinen reißt dabei das Pad samt Leiterbahn ab. Immer erst prüfen, ob der Pin wirklich frei ist.</div>
-
-<h3>Bauteil-Besonderheiten</h3>
-<div class="grid">
-<div class="card"><div class="ct">Elko</div><div class="cd">Minusstreifen am Gehäuse, kürzeres Bein = Minus.</div><ul><li>Verträgt Hitze schlecht: zügig löten</li><li>Falsch gepolt kann er aufplatzen</li></ul></div>
-<div class="card"><div class="ct">LED / Diode</div><div class="cd">Kathode markiert (Ring bzw. abgeflachte Seite), längeres Bein = Anode.</div><ul><li>Nie ohne Vorwiderstand betreiben</li></ul></div>
-<div class="card"><div class="ct">DIP-IC</div><div class="cd">Kerbe oder Punkt = Pin 1.</div><ul><li>Zwei diagonale Eckpins tacken, ausrichten, dann Rest</li><li>Besser: Sockel löten, IC danach stecken</li></ul></div>
-<div class="card"><div class="ct">Transistor TO-92 / TO-220</div><div class="cd">Pinbelegung aus dem Datenblatt: nicht raten.</div><ul><li>Bei TO-220 die Kühlfahne prüfen: oft mit einem Anschluss verbunden</li></ul></div>
-<div class="card"><div class="ct">Stift-/Buchsenleiste</div><div class="cd">Viele Pins in einer Reihe.</div><ul><li>Eckpin tacken → ausrichten → Rest löten</li><li>Kunststoffkörper verzieht sich bei zu viel Hitze</li></ul></div>
-<div class="card"><div class="ct">Quarz / Kristall</div><div class="cd">Metallgehäuse, ungepolt.</div><ul><li>Gehäuse liegt oft auf Masse: Kurzschlussgefahr zu Bahnen darunter</li></ul></div>
-</div>
+<p>Bauteil wieder ausbauen: <a href="#entloeten">Entlöten</a>.</p>

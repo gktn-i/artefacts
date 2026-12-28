@@ -1,0 +1,53 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { rect, pfad, text, haken, kreuz } from "../../lib/loetbild.mjs";
+---
+<div class="kurz"><b>Kauf zwei: einen No-Clean-Stift für Beinchen und Pinreihen, ein klebriges No-Clean-Gel für SMD und Heißluft.</b> Flussmittel entfernt die Oxidhaut, erst dann haftet Lot am Metall.</div>
+
+<Schaltung breite={360} hoehe={140} titel="Links ohne Flussmittel: Lot steht als Kugel auf dem oxidierten Pad. Rechts mit Flussmittel: Lot verläuft flach auf dem Pad" teile={[
+  rect("gr", 10, 88, 150, 20, 2), rect("erf", 40, 80, 90, 8), pfad("M40 80h90", "badl"), pfad("M72 78a22 22 0 1 1 26 0z", "accs"), kreuz(14, 22), text(34, 27, "ohne"), text(85, 130, "Lot perlt ab", "m"),
+  rect("gr", 200, 88, 150, 20, 2), rect("erf", 230, 80, 90, 8), pfad("M230 80Q275 50 320 80z", "accs"), haken(204, 22), text(228, 27, "mit"), text(275, 130, "Lot verläuft", "m"),
+]} />
+
+<h2>Welches Flussmittel</h2>
+<Wahl zeilen={[
+  { wenn: "Bedrahtete Teile, Kabel, Pinreihen ziehen", dann: "Flüssig, aus Stift oder Flasche", warum: "Kester 951 (No-Clean). Kräftiger bei angelaufenem Draht: Kester 186 (RMA)" },
+  { wenn: "SMD setzen, Heißluft, BGA", dann: "Klebriges Gel aus der Spritze", warum: "Chip Quik SMD291 oder NC191, MG Chemicals 8341, AMTECH NC-559. Hält das Bauteil fest" },
+  { wenn: "0201, BGA-Kugeln, Reparaturdraht unterm Mikroskop", dann: "Dünnes Gel, oft „Nano-Flux“ genannt", warum: "Kriecht unter den Chip, hält aber keine Bauteile fest" },
+  { wenn: "Alte, stark oxidierte Stellen", dann: "RMA oder RA, danach reinigen", warum: "AMTECH RMA-223, MG Chemicals 8342" },
+  { wenn: "Litze auffrischen, billig verzinnen", dann: "Festes Kolophonium", warum: "Heiße Spitze oder Litze kurz eintauchen, danach mit IPA reinigen" },
+]} />
+
+<h2>Was muss danach runter?</h2>
+<Tab min={420} kopf={["Typ", "Rest", "Womit"]} zeilen={[
+  ["No-Clean flüssig", "Darf bleiben", "IPA 99 %, etwa vor Schutzlack"],
+  ["No-Clean Gel", "Kleine Mengen dürfen bleiben, große runter", "IPA 99 % und Pinsel"],
+  ["Kolophonium, RMA, RA", "Muss runter", "IPA 99 % oder Flux-Entferner"],
+  ["Wasserlöslich (OA)", "Muss sofort runter, greift Kupfer an", "Warmes demineralisiertes Wasser"],
+  ["Unbekannt, ohne Etikett", "Muss runter", "IPA 99 %, dann Flux-Entferner"],
+]} />
+<p>So wird es sauber: <a href="#finish">Platine reinigen</a>.</p>
+
+<h2>Den Code lesen: ROL0, ROM1</h2>
+<p>Der Code nach J-STD-004 steht im Datenblatt und sagt mehr als der Name auf der Spritze.</p>
+<Tab min={420} kopf={["Stelle", "Sagt", "Werte"]} zeilen={[
+  ["1 und 2", "Woraus", "RO Kolophonium, RE Kunstharz, OR organisch, IN anorganisch (Säure, nicht für Elektronik)"],
+  ["3", "Wie stark", "L schwach, M mittel, H stark"],
+  ["4", "Halogenide", "0 praktisch keine, 1 enthält welche"],
+]} />
+<ul>
+<li><b>L</b> darf meist auf der Platine bleiben. <b>M und H</b> abwaschen.</li>
+<li><b>MG Chemicals 8341</b> ist ROL1: No-Clean, aber nicht halogenfrei (unter 0,5 %). Der Hersteller empfiehlt das Reinigen trotzdem.</li>
+<li><b>MG Chemicals 8342</b> klingt ähnlich, ist aber RA und muss runter.</li>
+</ul>
+<div class="stop"><b>Nie Lötwasser oder Lötfett vom Klempner.</b> Die Säure frisst Leiterbahnen und Bauteilbeine noch Monate später.</div>
+
+<h2>Beim Kauf</h2>
+<ul>
+<li><b>AMTECH</b> wird oft gefälscht. Chip Quik, Kester und MG Chemicals gibt es im Fachhandel echt.</li>
+<li><b>Nano-Flux</b> ist kein eigener Stoff, sondern dünnes No-Clean-Gel. Achte auf Datum, Sicherheitsdatenblatt und dichte Spritze. Gegen starke Oxidation ist es zu schwach.</li>
+</ul>
+<div class="srcs"><div class="sh">Quellen</div><a href="https://www.mouser.com/datasheet/3/293/1/tds_8341.pdf">MG Chemicals 8341, Datenblatt</a> (ROL1, Halogenide unter 0,5 %). Einteilung nach IPC J-STD-004.</div>

@@ -1,0 +1,63 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { rect, pfad, kreis, text } from "../../lib/loetbild.mjs";
+const plus = (x, y) => pfad(`M${x - 6} ${y}h12M${x} ${y - 6}v12`, "hel");
+const minus = (x, y) => pfad(`M${x - 6} ${y}h12`, "wal");
+---
+<div class="kurz"><b>Buchstabe = Bauteil, Zahl = laufende Nummer.</b> R1 ist der Widerstand Nummer 1, nicht 1 Ohm. Den Wert findest du im Aufdruck, im Schaltplan oder in der Stückliste.</div>
+
+<h2>Wo ist Plus?</h2>
+<Schaltung breite={370} hoehe={270} titel="Polung bei SMD-Teilen: Tantal Strich ist Plus, SMD-Elko dunkle Markierung ist Minus und abgeschrägte Sockelecken sind Plus, Diode Strich ist Kathode, IC Punkt ist Pin 1" teile={[
+  rect("so", 30, 36, 110, 56, 4), rect("f", 34, 36, 14, 56), plus(14, 64), minus(158, 64), text(85, 22, "Tantal", "m"), text(90, 70, "476 16V", "m"), text(85, 114, "Strich = Plus", "m"),
+  pfad("M246 38l-12 12v34l12 12h70v-58z", "roh"), kreis("roh", 280, 67, 27), pfad("M294 44A27 27 0 0 1 294 90z", "f"), plus(218, 67), minus(334, 67), text(278, 22, "SMD-Elko", "m"), text(278, 116, "Ecken schräg = Plus,", "m"), text(278, 134, "dunkel = Minus", "m"),
+  rect("roh", 34, 168, 102, 44, 3), rect("f", 112, 168, 10, 44), plus(16, 190), minus(156, 190), text(85, 156, "Diode", "m"), text(85, 236, "Strich = Kathode (Minus)", "m"),
+  rect("roh", 226, 172, 104, 40, 3), ...[0, 1, 2, 3].map((i) => rect("erf", 238 + i * 23, 163, 10, 9) + rect("erf", 238 + i * 23, 212, 10, 9)), kreis("f", 238, 202, 3.5), text(278, 156, "IC", "m"), text(214, 226, "1", "m"), text(278, 246, "Punkt = Pin 1, dann", "m"), text(278, 264, "gegen den Uhrzeiger", "m"),
+]}>Beim Tantal ist der Strich Plus, bei fast allen anderen Minus.</Schaltung>
+<div class="warn"><b>Bei SMD-LEDs ist die Markierung nicht einheitlich.</b> Meist zeigt sie die Kathode. Vor dem Löten mit dem Diodentest prüfen: Leuchtet sie, liegt die rote Spitze an Plus.</div>
+
+<h2>Widerstand oder Kondensator?</h2>
+<ul>
+<li><b>Schwarz mit Zahl:</b> Widerstand. Unter Größe 0603 fehlt der Aufdruck oft.</li>
+<li><b>Beige, braun oder grau, ohne Aufdruck:</b> Keramikkondensator. Den Wert musst du <a href="messen-fehlersuche.html#lcrp1">messen</a> oder in der Stückliste suchen.</li>
+<li>Beide sind ungepolt.</li>
+</ul>
+
+<h2>Zahlencode lesen</h2>
+<p>Letzte Ziffer = Zahl der Nullen. Beim Widerstand in Ohm, beim Kondensator in Pikofarad.</p>
+<Tab min={440} kopf={["Aufdruck", "Rechnung", "Als Widerstand", "Als Kondensator"]} zeilen={[
+  ["101", "10 und 1 Null", "100 Ω", "100 pF"],
+  ["102", "10 und 2 Nullen", "1 kΩ", "1 nF"],
+  ["103", "10 und 3 Nullen", "10 kΩ", "10 nF"],
+  ["104", "10 und 4 Nullen", "100 kΩ", "100 nF, steht an fast jedem Chip"],
+  ["220", "22 und keine Null", "22 Ω, nicht 220", "22 pF"],
+  ["224", "22 und 4 Nullen", "220 kΩ", "220 nF"],
+  ["331", "33 und 1 Null", "330 Ω", "330 pF"],
+  ["472", "47 und 2 Nullen", "4,7 kΩ", "4,7 nF"],
+]} />
+<ul>
+<li><b>R steht fürs Komma:</b> 4R7 = 4,7 Ω, R100 = 0,1 Ω.</li>
+<li><b>Vier Ziffern</b> (1 %): 1002 = 100 und 2 Nullen = 10 kΩ.</li>
+<li><b>0 oder 000:</b> Drahtbrücke mit 0 Ω.</li>
+<li><b>Zwei Ziffern und Buchstabe</b> (EIA-96), etwa 01C = 10 kΩ: Tabelle nötig oder einfach messen.</li>
+<li><b>Kondensator mit zwei Ziffern:</b> direkt pF, 47 = 47 pF.</li>
+<li><b>Buchstabe dahinter:</b> J ±5 %, K ±10 %, M ±20 %.</li>
+<li><b>Folie und Elko</b> tragen den Wert im Klartext, etwa 100n oder 470 µF 25 V.</li>
+</ul>
+
+<h2>Kürzel auf der Platine</h2>
+<Tab min={340} kopf={["Kürzel", "Bauteil"]} zeilen={[
+  ["R · RV, VR, POT", "Widerstand · Potentiometer"], ["C · L", "Kondensator · Spule"], ["D, LED · Q", "Diode, LED · Transistor, MOSFET"],
+  ["U, IC · Y, X, XTAL", "Chip · Quarz"], ["J, P, CN · JP", "Stecker · Lötbrücke, Jumper"], ["SW, S · K, RY", "Taster, Schalter · Relais"],
+  ["F · TH, RT", "Sicherung · Thermistor"], ["TP · BT, BAT", "Messpunkt · Batterie"], ["T, TR · M", "Trafo · Motor"], ["LS, SP · ANT, E", "Lautsprecher, Summer · Antenne"],
+]} />
+
+<h2>Stückliste und Platine zusammenbringen</h2>
+<p>Kürzel auf der Platine suchen, in der Stückliste (BOM) nachschlagen, dort stehen Wert und Gehäuse. Beispiele:</p>
+<ul>
+<li><b>0805 331:</b> Widerstand 330 Ω, Größe 0805</li>
+<li><b>SOT-23 J3Y:</b> NPN-Transistor 8050</li>
+<li><b>1206 4148:</b> Diode 1N4148, Größe 1206</li>
+</ul>
+<p>Steht nur ein kurzer Code auf dem Chip, such nach „SMD marking“ und dem Code und vergleiche das Gehäuse. Ob das Datenblatt passt: <a href="bauteile-module.html#datenblatt">Datenblatt lesen</a>.</p>

@@ -1,0 +1,59 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { rect, pfad, pfeil, text, haken, kreuz } from "../../lib/loetbild.mjs";
+const litze = (x, y, b) => rect("erf", x, y, b, 8, 1) + pfad(Array.from({ length: Math.floor(b / 8) }, (_, i) => `M${x + i * 8} ${y}l8 8M${x + i * 8 + 8} ${y}l-8 8`).join(""), "wt");
+---
+<div class="kurz"><b>Flussmittel darauf, ein kurzes Stück Litze (1 bis 2 cm) flach auflegen, breite Spitze oben drauf.</b> Wenn das Lot einzieht, Litze und Spitze zusammen abheben. Nie kalt abreißen, sonst geht das Pad mit.</div>
+
+<h2>Lötbrücke entfernen</h2>
+<Schaltung breite={370} hoehe={235} titel="Drei Bilder von oben: Brücke zwischen zwei Pins, Litze mit Lötspitze darauf saugt das Lot auf, danach sind die Pins getrennt" teile={[
+  ...[0, 125, 250].map((x, n) => [rect("gr", x + 5, 30, 110, 120, 4), ...[0, 1, 2].map((i) => rect("roh", x + 23 + i * 30, 40, 14, 100, 1)), ...[0, 1, 2].map((i) => rect("accs", x + 21 + i * 30, 84, 18, 44, 3))].join("")),
+  rect("accs", 38, 92, 28, 26, 5), litze(141, 102, 88), pfad("M168 108l20-4l24 82h-34z", "roh"), pfeil(202, 78, 202, 98, "hel"),
+  text(60, 18, "1 Brücke", "m"), text(185, 18, "2 Litze, Spitze", "m"), text(310, 18, "3 sauber", "m"), haken(302, 172),
+  text(60, 178, "Flussmittel", "m"), text(60, 196, "darauf", "m"), text(195, 208, "auf der Litze heizen,", "m", true), text(195, 226, "nicht daneben", "m", true),
+]}>Bei kleinen Brücken reicht oft schon Flussmittel und ein Strich mit sauberer, heißer Spitze.</Schaltung>
+<div class="steps">
+<div class="step"><h4>Flussmittel auftragen</h4>Auf die Stelle und auf die Litze. Bei altem Lot etwas frisches Lot dazugeben, dann fließt es leichter.</div>
+<div class="step"><h4>Litze flach auflegen</h4>Etwa so breit wie die Lötstelle. Für eine einzelne Brücke schräg ansetzen oder spitz zuschneiden.</div>
+<div class="step"><h4>Spitze auf die Litze setzen</h4>Leicht andrücken und warten, bis die Litze silbern wird. 320 bis 350 °C bleihaltig, 340 bis 370 °C bleifrei.</div>
+<div class="step"><h4>In einem Zug wegziehen</h4>Nicht schrubben. Litze und Spitze zusammen abheben.</div>
+<div class="step"><h4>Volles Stück abschneiden</h4>Gefüllte Litze saugt nicht mehr.</div>
+</div>
+
+<h2>Warum die Litze kurz sein muss</h2>
+<Schaltung breite={370} hoehe={130} titel="Kurze Litze: Wärme bleibt am Pad. Lange Litze: Wärme fließt über das Kupfer weg" teile={[
+  rect("gr", 10, 88, 140, 18, 2), rect("erf", 56, 80, 48, 8), litze(54, 72, 52), pfad("M66 72h26l8-34h-42z", "roh"), haken(12, 30), text(80, 124, "1 bis 2 cm", "m"),
+  rect("gr", 200, 88, 160, 18, 2), rect("erf", 216, 80, 48, 8), litze(214, 72, 146), pfad("M226 72h26l8-34h-42z", "roh"), kreuz(196, 30), pfeil(275, 58, 345, 58, "hel"), text(312, 46, "Wärme weg", "m"), text(280, 124, "lang: wird nur heiß", "m"),
+]} />
+<p><b>Litze saugt nicht?</b> Kürzer schneiden, Flussmittel dazu, breitere Spitze. Erst danach 10 bis 20 °C mehr.</p>
+<Tab min={420} kopf={["Breite", "Nummer und Farbe", "Gut für"]} zeilen={[
+  ["0,8 mm", "1, weiß", "Feine Pins, 0402, einzelne BGA-Pads"],
+  ["1,5 mm", "2, gelb", "SMD und bedrahtete Pads. Zuerst kaufen"],
+  ["2,0 mm", "3, grün", "Pinreihen, BGA-Flächen. Als zweite kaufen"],
+  ["2,8 mm", "4, blau", "Große Pads, Abschirmbleche"],
+  ["3,7 mm", "5, braun", "Sehr große Flächen"],
+]} />
+<p>Nummern und Farben stammen von Chemtronics Soder-Wick, viele Marken nutzen sie auch.</p>
+
+<h2>Bauteil ausbauen</h2>
+<Wahl zeilen={[
+  { wenn: "Bedrahtetes Teil, wenige Beine", dann: "Entlötpumpe oder Litze", warum: "Frisches Lot dazu, schmelzen, sofort absaugen. Der Rückstoß der Pumpe kann Pads lösen, nicht für SMD" },
+  { wenn: "Bedrahtetes Teil ist sowieso kaputt", dann: "Beine abkneifen, einzeln ziehen" },
+  { wenn: "Viele bedrahtete Pins, oft", dann: "Entlötstation mit Vakuum", warum: "Teuer, die Nadel verstopft gern" },
+  { wenn: "SMD-Widerstand oder Kondensator", dann: "Beide Enden zugleich flüssig halten", warum: "Schnell abwechselnd erwärmen oder einen großen Lottropfen über beide Pads legen, dann abschieben" },
+  { wenn: "IC mit sichtbaren Pins, ohne Heißluft", dann: "Low-Melt-Legierung, etwa Chip Quik SMD1", warum: "Schmilzt bei 58 °C und hält das Altlot flüssig. Kolben auf 250 bis 300 °C. SMD1 enthält Blei, es gibt auch eine bleifreie" },
+  { wenn: "IC heil abnehmen, QFN, viele Pins", dann: '<a href="#heissluft">Heißluft</a>', warum: "Alle Pins werden zugleich flüssig" },
+]} />
+<div class="warn"><b>Low-Melt restlos entfernen.</b> Zwei bis drei Mal frisches Lot einarbeiten und mit Litze abziehen. Bleibt etwas zurück, wird die neue Lötstelle spröde und schmilzt schon bei kleiner Wärme.</div>
+
+<h2>Bedrahtetes Bauteil ohne Schaden lösen</h2>
+<div class="steps">
+<div class="step"><h4>Flussmittel und frisches Lot dazu</h4>Beides macht altes Lot wieder flüssig.</div>
+<div class="step"><h4>Absaugen</h4>Lot schmelzen, Pumpe direkt daneben auslösen.</div>
+<div class="step"><h4>Bein freiwackeln</h4>Kurz erwärmen und mit der Pinzette bewegen. Erst ziehen, wenn sich jedes Bein bewegt.</div>
+<div class="step"><h4>Loch freimachen</h4>Rest absaugen oder bei flüssigem Lot eine Nadel durchstecken. Edelstahl nimmt kein Lot an.</div>
+</div>
+<div class="stop"><b>Nie ziehen, solange Lot fest ist.</b> Bei einseitigen Platinen reißt das Pad mit der Leiterbahn ab. Beim Absaugen spritzt Lot, trag eine Schutzbrille.</div>
