@@ -151,4 +151,48 @@ export const RECHNER = {
       set: [["jetzt", "transform", `translate(${(70 + h * 12.5).toFixed(1)} 0)`]],
     };
   },
+
+  daempfung({ d }) {
+    const D = d, pts = [];
+    let max = 0;
+    for (let i = 0; i <= 120; i++) {
+      const t = i / 6;
+      let y;
+      if (D < 1) { const w = Math.sqrt(1 - D * D); y = 1 - Math.exp(-D * t) * (Math.cos(w * t) + (D / w) * Math.sin(w * t)); }
+      else if (D === 1) y = 1 - Math.exp(-t) * (1 + t);
+      else { const w = Math.sqrt(D * D - 1), a = D - w, b = D + w; y = 1 - (b * Math.exp(-a * t) - a * Math.exp(-b * t)) / (b - a); }
+      max = Math.max(max, y);
+      pts.push(`${(40 + i * 2.75).toFixed(1)} ${(170 - y * 80).toFixed(1)}`);
+    }
+    const u = Math.max(0, (max - 1) * 100);
+    return {
+      out: `Dämpfung ${de(D, 2)}: ${u < 0.5 ? "schießt nicht über das Ziel" : `schießt ${de(u)} % über das Ziel`}`,
+      hint: D < 0.4 ? "Schwingt lange nach. Zu wenig gedämpft." : D < 0.65 ? "Schnell, aber mit deutlichem Überschwingen." : D <= 0.8 ? "Der übliche Zielwert: schnell und fast ohne Überschwingen."
+        : D <= 1.05 ? "Schnellster Weg ganz ohne Überschwingen." : "Kriecht langsam ans Ziel.",
+      set: [["kurve", "d", "M" + pts.join("L")]],
+    };
+  },
+
+  abtasten({ ms }) {
+    const T = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 60000][ms], f = (x) => (x >= 1000 ? `${de(x / 1000, x < 10000 ? 1 : 0)} s` : x >= 1 ? `${de(x, x < 10 ? 1 : 0)} ms` : `${de(x * 1000)} µs`);
+    return { out: `Alle ${f(T / 20)} bis ${f(T / 10)} messen und rechnen`, hint: `Die Strecke braucht ${f(T)} bis 95 %. Zehn- bis zwanzigmal so oft messen reicht. Viel öfter bringt nur mehr Rauschen in den D-Anteil.` };
+  },
+
+  geber({ striche, unter, steigung, spiel }) {
+    const n = (striche * 4 * unter) / steigung, um = 1000 / n;
+    return {
+      out: `${de(n)} Schritte pro mm, also rechnerisch ${de(um, um < 1 ? 2 : 1)} µm`,
+      hint: spiel > um * 2 ? `Das Spiel von ${de(spiel)} µm ist viel größer. Genauer als ${de(spiel)} µm wird die Achse beim Richtungswechsel nicht, egal wie fein der Geber ist.`
+        : "Das Spiel ist kleiner als zwei Schritte. Hier lohnt sich eher ein feinerer Geber.",
+    };
+  },
+
+  zylinder({ d, bar }) {
+    const F = (bar * 1e5 * Math.PI * Math.pow(d / 1000, 2)) / 4;
+    return {
+      out: `Drückt mit etwa ${de(F * 0.9)} N, hebt also rund ${de((F * 0.9) / G)} kg`,
+      hint: `Ohne Reibung wären es ${de(F)} N, 10 % sind abgezogen. Plane nur ${de(F * 0.6)} N ein, dann bleibt Reserve für Druckschwankungen. Beim Einfahren ist die Kraft etwas kleiner, weil die Stange Fläche wegnimmt.`,
+      set: [["kolben", "height", (d * 1.1).toFixed(0)], ["kolben", "y", (70 - d * 0.55).toFixed(0)], ["rohr", "height", (d * 1.1 + 8).toFixed(0)], ["rohr", "y", (66 - d * 0.55).toFixed(0)]],
+    };
+  },
 };

@@ -1,144 +1,52 @@
 ---
 import "../_mecha.css";
-import Profiles from "../../components/Profiles.astro";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
+import Kurve from "../../components/Kurve.astro";
 ---
+<div class="kurz"><b>Genau und langsam: Schrittmotor. Einfach nur drehen: Gleichstrommotor. Schnell und lange: BLDC.</b> Kraft ab Stillstand mit hoher Genauigkeit liefert ein Servoantrieb mit FOC, kostet aber am meisten.</div>
 
-<div class="kurz"><b>Die Motorwahl entscheidet über den halben Antriebsstrang.</b> Drei Fragen führen fast immer zur Antwort: Braucht es genaue Positionierung? Wie hoch ist die Drehzahl? Darf ein Geber mit ins Spiel? Erst danach zählen Drehmoment und Preis.</div>
+<h2>Welcher Motor passt</h2>
+<Wahl zeilen={[
+  { wenn: "3D-Drucker, kleine CNC, Achse mit bekannter Last", dann: "Schrittmotor", warum: "Positioniert ohne Sensor. Bei Überlast verliert er Schritte, ohne es zu melden" },
+  { wenn: "Rad, Förderband, langsam und kräftig", dann: "Getriebemotor", warum: "Gleichstrommotor mit Untersetzung, hat Spiel" },
+  { wenn: "Werkzeug, Lüfter, billig", dann: "Bürstenmotor (DC)", warum: "Dreht sofort, die Bürsten nutzen sich ab" },
+  { wenn: "Klappe, Greifer, Ruder", dann: "Modellbau-Servo", warum: "Regler, Getriebe und Sensor sind drin, meist nur 90 bis 180°" },
+  { wenn: "Propeller, Pumpe, E-Bike", dann: "BLDC", warum: "Keine Bürsten, hohe Drehzahl, braucht einen passenden Regler" },
+  { wenn: "Roboterarm, schnelle genaue Achse", dann: "BLDC oder PMSM mit FOC und Encoder", warum: "Volle Kraft schon im Stillstand" },
+  { wenn: "Große Pumpe, Säge, Lüfter am Netz", dann: "Asynchronmotor", warum: "Robust, Drehzahl über einen Frequenzumrichter" },
+  { wenn: "Extrem schnell und genau, Geld spielt keine Rolle", dann: "Linearmotor" },
+]} />
 
-<h2>Eignungsprofil: Stärken und Schwächen</h2>
-<p class="lede">Wofür jeder Motortyp gebaut ist — und wo er einen ausbremst. Sechs Kriterien mit je fünf Punkten, daneben die drei Sätze, die die Entscheidung tragen. Spalten sind sortierbar.</p>
-<Profiles
-  label="Motortyp"
-  criteria={["Präzision", "Kraft im Stand", "Drehzahl", "Kompakt", "Einfach", "Günstig"]}
-  items={[
-    {
-      name: "Bürsten-Gleichstrommotor",
-      tag: "PWM + H-Brücke",
-      scores: [1, 2, 4, 3, 5, 5],
-      pro: "PWM und H-Brücke genügen; billig, überall verfügbar, dreht sofort los.",
-      con: "Bürsten verschleißen und funken; Position nur mit Geber.",
-      use: "Fahrantriebe, Werkzeuge, alles, was einfach drehen soll.",
-    },
-    {
-      name: "Getriebemotor",
-      tag: "DC + Untersetzung",
-      scores: [2, 4, 2, 3, 5, 4],
-      pro: "Hohes Moment bei kleiner Drehzahl, ohne eigene Getriebeauslegung.",
-      con: "Getriebespiel begrenzt die Positionierung; jede Stufe kostet Wirkungsgrad.",
-      use: "Räder, Förderbänder, langsame Achsen.",
-    },
-    {
-      name: "Schrittmotor",
-      tag: "offen, ohne Geber",
-      scores: [4, 5, 2, 2, 4, 4],
-      pro: "Positioniert ohne Geber, volles Haltemoment im Stand, ein Treiber für alles.",
-      con: "Verliert bei Überlast stumm Schritte; Moment fällt mit der Drehzahl; im Stand fließt dauernd Strom.",
-      use: "3D-Drucker, CNC, Positionierachsen mit planbarer Last.",
-    },
-    {
-      name: "Modellbau-Servo",
-      tag: "Regler eingebaut",
-      scores: [3, 3, 1, 5, 5, 4],
-      pro: "Regler, Getriebe und Geber im Gehäuse; ein PWM-Pin genügt.",
-      con: "Nur Stellbereich statt Dauerdrehung, Kunststoffgetriebe verschleißt, zittert um den Sollwert.",
-      use: "Klappen, Greifer, Ruder, kleine Gelenke.",
-    },
-    {
-      name: "BLDC (blockkommutiert)",
-      tag: "Hall oder sensorlos",
-      scores: [3, 2, 5, 5, 2, 3],
-      pro: "Höchste Drehzahl und Leistungsdichte, keine Bürsten, praktisch wartungsfrei.",
-      con: "Braucht einen Kommutierungsregler; sensorlos kein Moment im Stand.",
-      use: "Propeller, Lüfter, Pumpen, Spindeln, E-Bikes.",
-    },
-    {
-      name: "PMSM mit FOC",
-      tag: "Servoantrieb",
-      scores: [5, 5, 5, 4, 1, 1],
-      pro: "Volles Moment ab Stillstand, sehr gleichmäßig, bester Wirkungsgrad, mit Absolutgeber hochgenau.",
-      con: "Regler, Strommessung und Encoder nötig; die teuerste Kette.",
-      use: "Servoachsen, Robotergelenke, Werkzeugmaschinen, Fahrzeugantriebe.",
-    },
-    {
-      name: "Asynchronmotor",
-      tag: "Netz oder Umrichter",
-      scores: [2, 1, 4, 2, 3, 4],
-      pro: "Robust, günstig je Kilowatt, läuft direkt am Netz, keine Magnete.",
-      con: "Schwer; Drehzahl nur mit Frequenzumrichter, Positionierung nur mit Geber und Vektorregelung.",
-      use: "Pumpen, Lüfter, Kompressoren, Spindeln ab einigen hundert Watt.",
-    },
-    {
-      name: "Linearmotor",
-      tag: "Direktantrieb",
-      scores: [5, 4, 5, 3, 1, 1],
-      pro: "Keine Spindel, kein Spiel, höchste Beschleunigung, Messung direkt am Abtrieb.",
-      con: "Teuer, hält ohne Strom nicht, Streufeld zieht Späne an, braucht Kühlung.",
-      use: "Bestückungsautomaten, Messmaschinen, Präzisionsachsen.",
-    },
-  ]}
-  labels={{"use": "Nimm ihn für"}}
-  note="Punkte sind Einordnungen typischer Vertreter (5 = sehr gut), keine Messwerte. Sie helfen bei der Vorauswahl — entschieden wird am Datenblatt."
-/>
+<h2>Kraft fällt mit der Drehzahl</h2>
+<Kurve titel="Drehmoment über Drehzahl, vereinfacht" x={{ min: 0, max: 100, name: "Drehzahl", ticks: [[0, "0"], [100, "schnell"]] }} y={{ min: 0, max: 110, name: "", ticks: [[100, "voll"]] }}
+  linien={[
+    { fn: (x) => x < 14 ? 100 : 100 * Math.exp(-(x - 14) / 26), f: "hel", n: "Schrittmotor", an: [32, 60] },
+    { fn: (x) => 88 - 0.88 * x, f: "sol", n: "Bürstenmotor", an: [5, 72] },
+    { fn: (x) => x < 72 ? 100 : 100 - (x - 72) * 2.2, f: "grl", n: "Servo mit FOC", an: [40, 90] },
+  ]} alt="Der Schrittmotor hat im Stand volle Kraft und verliert sie früh. Der Bürstenmotor fällt gleichmäßig ab. Der Servoantrieb hält die Kraft bis weit in hohe Drehzahlen."
+  text="Darum zählt beim Schrittmotor nicht das Haltemoment auf dem Etikett, sondern der Wert bei deiner Drehzahl im Datenblatt." />
+<Balken titel="Wie viel vom Strom wird Bewegung (guter Fall)" werte={[
+  { n: "PMSM mit FOC", v: 96, t: "90 bis 96 %", f: "gruen" }, { n: "Asynchronmotor", v: 95, t: "85 bis 95 %", f: "gruen" }, { n: "BLDC", v: 92, t: "85 bis 92 %", f: "gruen" }, { n: "Bürstenmotor", v: 75, t: "50 bis 75 %", f: "sonne" }, { n: "Getriebemotor", v: 70, t: "40 bis 70 %", f: "sonne" }, { n: "Schrittmotor", v: 60, t: "30 bis 60 %", f: "warm" },
+]} />
 
-<h2>Der Vergleich in Zahlen</h2>
-<div class="tbl-wrap"><table style="min-width:940px">
-<thead><tr><th data-s="text">Motortyp</th><th>Ansteuerung</th><th>Positionierung</th><th>Drehzahl</th><th>Wirkungsgrad</th><th>Wartung</th><th>Typischer Einsatz</th></tr></thead>
-<tbody>
-<tr><td><b>Bürsten-Gleichstrommotor</b></td><td>PWM plus H-Brücke</td><td>nur mit Geber</td><td>hoch</td><td>50–75 %</td><td>Bürstenverschleiß</td><td>Billige Antriebe, Modellbau, Werkzeuge</td></tr>
-<tr><td><b>Getriebemotor</b></td><td>wie oben</td><td>nur mit Geber</td><td>niedrig, hohes Moment</td><td>40–70 %</td><td>Getriebespiel</td><td>Fahrantriebe, Fördereinrichtungen</td></tr>
-<tr><td><b>Schrittmotor</b></td><td>Schrittsequenz mit Stromregelung</td><td><b>ohne Sensor</b>, solange nicht überlastet</td><td>niedrig bis mittel</td><td>30–60 %</td><td>gering</td><td>3D-Drucker, CNC, Positionierachsen</td></tr>
-<tr><td><b>Modellbau-Servo</b></td><td>Pulsbreite 1,0–2,0 ms bei 50 Hz (Mitte 1,5 ms)</td><td>eingebaut, Stellbereich typ. 90–180°</td><td>gering</td><td>—</td><td>Getriebeverschleiß</td><td>Modellbau, Klappen, einfache Achsen</td></tr>
-<tr><td><b>BLDC (blockkommutiert)</b></td><td>elektronisch, mit Hall-Sensoren oder sensorlos</td><td>nur mit Geber</td><td>sehr hoch</td><td>85–92 %</td><td>praktisch keine</td><td>Drohnen, Lüfter, Pumpen, E-Bikes</td></tr>
-<tr><td><b>PMSM mit FOC</b></td><td>feldorientierte Regelung</td><td>mit Absolutgeber sehr genau</td><td>hoch</td><td>90–96 %</td><td>keine</td><td>Servoantriebe, Werkzeugmaschinen, Fahrzeugantriebe</td></tr>
-<tr><td><b>Asynchronmotor</b></td><td>direkt am Netz oder über Frequenzumrichter</td><td>nur mit Geber</td><td>hoch</td><td>85–95 %</td><td>sehr gering</td><td>Pumpen, Lüfter, Werkzeugmaschinen-Spindeln</td></tr>
-<tr><td><b>Linearmotor</b></td><td>wie PMSM</td><td>direkt, ohne Umsetzung</td><td>sehr hohe Beschleunigung</td><td>hoch</td><td>keine</td><td>Bestückungsautomaten, Präzisionsachsen</td></tr>
-</tbody>
-</table></div>
+<h2>Schrittmotor ohne Ärger</h2>
+<Tab kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
+  ["Position stimmt plötzlich nicht mehr", "Schritte verloren", "Langsamer beschleunigen, mehr Reserve oder Modell mit Encoder"],
+  ["Rattert bei einer bestimmten Drehzahl", "Resonanz, oft bei 100 bis 300 Schritten pro Sekunde", "Mikroschritt einschalten, zügig durchfahren"],
+  ["Heiß, obwohl er nur steht", "Voller Strom im Stillstand", "Stromabsenkung im <a href='#treiber'>Treiber</a> aktivieren"],
+  ["Schwach bei hoher Drehzahl", "Spannung zu niedrig", "Mehr Volt am Treiber, der begrenzt den Strom selbst"],
+]} />
+<p>Üblich sind 200 Schritte je Umdrehung, also 1,8° pro Schritt. Mikroschritte machen den Lauf leise, aber kaum genauer. NEMA 17 und NEMA 23 sagen nur, wie groß der Flansch ist, nicht wie stark der Motor ist.</p>
 
-<h2>Schrittmotor im Detail</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Bauformen</div><div class="cd">Hybrid-Schrittmotoren mit 1,8° (200 Vollschritte/U) sind der Standard, 0,9°-Typen (400 Schritte/U) gibt es für höhere Auflösung. NEMA 17 und NEMA 23 bezeichnen nur das Flanschmaß, nicht die Leistung.</div></div>
-  <div class="card"><div class="ct">Mikroschritt</div><div class="cd">Zwischenpositionen durch anteilige Ströme in beiden Wicklungen. Verbessert vor allem die Laufruhe; die <b>Positioniergenauigkeit</b> steigt deutlich weniger, weil das rückstellende Moment je Mikroschritt entsprechend klein wird.</div></div>
-  <div class="card"><div class="ct">Drehmomentabfall</div><div class="cd">Mit steigender Drehzahl fällt das Moment, weil die Wicklungsinduktivität den Stromaufbau bremst und die Gegen-EMK steigt. Deshalb arbeiten Treiber mit weit höherer Spannung als der Nennspannung des Motors und regeln den Strom (Chopper).</div></div>
-  <div class="card"><div class="ct">Schrittverlust</div><div class="cd">Bei Überlast verliert der Motor Schritte — ohne jede Rückmeldung, die Position ist danach falsch. Gegenmittel: Reserve einplanen, Rampen fahren, oder Encoder ergänzen (Closed-Loop-Schrittmotor).</div></div>
-  <div class="card"><div class="ct">Resonanzen</div><div class="cd">In einem mittleren Drehzahlbereich (oft um 100–300 Schritte/s) gerät das Rotor-Last-System in Resonanz und verliert Schritte. Mikroschritt, Dämpfer oder zügiges Durchfahren helfen.</div></div>
-  <div class="card"><div class="ct">Haltemoment kostet Strom</div><div class="cd">Ein Schrittmotor zieht im Stillstand vollen Strom. Bei längeren Pausen absenken (Standstill Current Reduction) — sonst wird er ohne mechanische Arbeit heiß.</div></div>
-</div>
-
-<h2>BLDC und PMSM</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th>Aspekt</th><th>Blockkommutierung (6-Schritt)</th><th>Feldorientierte Regelung (FOC)</th></tr></thead>
-<tbody>
-<tr><td><b>Stromform</b></td><td>Rechteck, jeweils zwei Phasen bestromt</td><td>Sinus, alle drei Phasen</td></tr>
-<tr><td><b>Rundlauf</b></td><td>Drehmomentwelligkeit spürbar</td><td>sehr gleichmäßig</td></tr>
-<tr><td><b>Rechenaufwand</b></td><td>gering</td><td>Clarke- und Park-Transformation, zwei Stromregler, meist 10–20 kHz Regeltakt</td></tr>
-<tr><td><b>Positionsinformation</b></td><td>drei Hall-Sensoren oder Gegen-EMK</td><td>Encoder oder Beobachter, hochauflösend</td></tr>
-<tr><td><b>Moment bei Stillstand</b></td><td>schlecht (sensorlos gar nicht)</td><td>volles Moment</td></tr>
-<tr><td><b>Wirkungsgrad</b></td><td>gut</td><td>am besten</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>FOC ist erreichbar geworden.</b> Was früher einen DSP und Wochen Entwicklung brauchte, läuft heute auf einem STM32G4 oder ESP32 mit fertigen Bibliotheken. <a href="https://simplefoc.com/">SimpleFOC</a> ist quelloffen, gut dokumentiert und arbeitet mit gängigen Treiberboards. Der Ablauf Schritt für Schritt: <a href="#treiber">Motortreiber &amp; Ansteuerung</a>.</div>
-
-<h2>Motorkennwerte lesen</h2>
-<div class="flist">
-  <div class="frow hd"><span>Kennwert</span><span>Bedeutung</span><span>Fallstrick</span></div>
-  <div class="frow"><span class="fn">Nennmoment M_N</span><span class="fe">dauerhaft abgebbares Moment</span><span class="fx">Gilt nur bei der angegebenen Kühlung und Umgebungstemperatur</span></div>
-  <div class="frow"><span class="fn">Haltemoment</span><span class="fe">Moment im Stillstand (Schrittmotor)</span><span class="fx">Fällt mit der Drehzahl stark ab — immer die Drehmomentkurve ansehen</span></div>
-  <div class="frow"><span class="fn">Spitzenmoment</span><span class="fe">kurzzeitig, für Beschleunigung</span><span class="fx">Zeitbegrenzt; Dauerbetrieb dort zerstört den Motor</span></div>
-  <div class="frow"><span class="fn">Momentkonstante k_M</span><span class="fe">Nm je Ampere</span><span class="fx">Im SI-Maß zahlengleich mit k_E in V·s/rad</span></div>
-  <div class="frow"><span class="fn">Spannungskonstante k_E</span><span class="fe">V je 1000 min⁻¹</span><span class="fx">Bestimmt die Leerlaufdrehzahl bei gegebener Spannung</span></div>
-  <div class="frow"><span class="fn">Drehzahlkonstante K_v</span><span class="fe">min⁻¹ je Volt</span><span class="fx">Kehrwert von k_E; es gilt k_M ≈ 9,55/K_v in Nm/A — hohe K_v heißt viel Drehzahl und wenig Moment je Ampere</span></div>
-  <div class="frow"><span class="fn">Rotorträgheitsmoment J</span><span class="fe">kg·m²</span><span class="fx">Entscheidend für die Beschleunigung; siehe <a href="#auslegung">Trägheitsanpassung</a></span></div>
-  <div class="frow"><span class="fn">Wicklungswiderstand</span><span class="fe">Ω je Phase</span><span class="fx">Bestimmt die Verluste im Stillstand</span></div>
-</div>
-
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li>Rolf Fischer, <i>Elektrische Maschinen</i>, Hanser — das deutschsprachige Standardwerk.</li>
-    <li>Duane Hanselman, <i>Brushless Permanent Magnet Motor Design</i> — für BLDC und PMSM.</li>
-    <li>Trinamic/Analog Devices, <i>Stepper Motor Application Notes</i> — Chopper-Verfahren, StealthChop, StallGuard.</li>
-    <li><a href="https://simplefoc.com/">SimpleFOC</a> — quelloffene FOC-Bibliothek mit sehr guter Dokumentation.</li>
-    <li>Texas Instruments, <i>Field Oriented Control of Permanent Magnet Motors</i> (BPRA073) und die InstaSPIN-Unterlagen.</li>
-  </ul>
-</div>
+<h2>Was auf dem Datenblatt zählt</h2>
+<Tab kopf={["Angabe", "Bedeutet", "Vorsicht"]} zeilen={[
+  ["Nennmoment", "Kraft im Dauerbetrieb", "Gilt nur mit der angegebenen Kühlung"],
+  ["Spitzenmoment", "Kurz zum Beschleunigen", "Dauerhaft zerstört es den Motor"],
+  ["Haltemoment", "Schrittmotor im Stand", "Fällt mit der Drehzahl stark"],
+  ["K_v", "Umdrehungen pro Minute und Volt, ohne Last", "Hoch heißt schnell und schwach. Drehmoment je Ampere = 9,55 / K_v"],
+  ["Trägheit J", "Wie schwer er zu beschleunigen ist", "Soll zur Last passen, siehe <a href='#auslegung'>Antrieb berechnen</a>"],
+]} />
+<div class="tip"><b>FOC zu Hause:</b> <a href="https://simplefoc.com/">SimpleFOC</a> läuft auf STM32 und ESP32 und ist gut erklärt. FOC steuert alle drei Spulen so, dass die Kraft immer im besten Winkel zieht. Das läuft ruhig und stark, auch im Stand.</div>

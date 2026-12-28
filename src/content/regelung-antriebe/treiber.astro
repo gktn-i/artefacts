@@ -1,157 +1,54 @@
 ---
 import "../_mecha.css";
-import Profiles from "../../components/Profiles.astro";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+import Kette from "../../components/Kette.astro";
+import Bild from "../../components/Bild.astro";
 ---
+<div class="kurz"><b>Stell zuerst die Strombegrenzung ein: 70 bis 85 % vom Nennstrom des Motors.</b> Für Schrittmotoren in der Wohnung nimm einen TMC2209, er ist fast lautlos. Zieh nie ein Motorkabel ab, solange der Treiber an ist.</div>
 
-<div class="kurz"><b>Der Treiber ist die Stufe zwischen Logik und Leistung — und die häufigste Fehlerquelle im Antriebsstrang.</b> Drei Dinge entscheiden über Erfolg: Strombegrenzung, Schaltzeitpunkt und ein Layout, das Störungen nicht in die Steuerung zurückkoppelt.</div>
+<h2>Welcher Treiber passt</h2>
+<Wahl zeilen={[
+  { wenn: "Kleiner Gleichstrommotor", dann: "TB6612FNG oder DRV8871" },
+  { wenn: "Großer Gleichstrommotor", dann: "BTS7960" },
+  { wenn: "Schrittmotor, leise", dann: "TMC2209", warum: "Bis 29 V, 1,4 A dauerhaft. Erkennt den Anschlag ohne Schalter" },
+  { wenn: "Schrittmotor, billig, Lärm egal", dann: "A4988 oder DRV8825", warum: "1 bis 1,5 A, mit Kühlung etwa 2 A" },
+  { wenn: "Großer Schrittmotor (NEMA 23, 34)", dann: "TMC5160", warum: "Bis 60 V, Strom je nach Modul" },
+  { wenn: "Verlorener Schritt wäre teuer", dann: "Schrittmotor mit Encoder (Closed Loop)" },
+  { wenn: "BLDC mit FOC", dann: "DRV8313 oder DRV8323", warum: "Drei Halbbrücken mit Schutz" },
+  { wenn: "Drehstrommotor am Netz", dann: "Frequenzumrichter" },
+]} />
 
-<h2>Die Treiberklassen</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th data-s="text">Klasse</th><th>Für</th><th>Beispiele</th><th>Merkmale</th></tr></thead>
-<tbody>
-<tr><td><b>Einfache H-Brücke</b></td><td>Bürsten-Gleichstrommotoren</td><td>DRV8871, TB6612FNG, BTS7960</td><td>Vier Schalter, PWM plus Richtung. Auf Strombegrenzung und Übertemperaturschutz achten</td></tr>
-<tr><td><b>Schrittmotortreiber</b></td><td>Schrittmotoren</td><td>A4988, DRV8825, TMC2209, TMC5160</td><td>Zwei H-Brücken mit Chopper-Stromregelung, Mikroschritt, Step/Dir-Schnittstelle</td></tr>
-<tr><td><b>Dreiphasen-Gatetreiber</b></td><td>BLDC und PMSM</td><td>DRV8313, DRV8323, L6234</td><td>Drei Halbbrücken mit Bootstrap-Versorgung, einstellbarer Totzeit, Überstromschutz</td></tr>
-<tr><td><b>Frequenzumrichter</b></td><td>Asynchron- und Synchronmotoren</td><td>Industriegeräte</td><td>Gleichrichter, Zwischenkreis, Wechselrichter; Regelverfahren U/f oder vektoriell</td></tr>
-<tr><td><b>Servoverstärker</b></td><td>PMSM mit Geber</td><td>Industriegeräte</td><td>Kaskade Strom-Drehzahl-Position, Feldbus, Sicherheitsfunktionen (etwa STO, sicher abgeschaltetes Moment)</td></tr>
-</tbody>
-</table></div>
+<h2>Wie eine H-Brücke die Richtung wechselt</h2>
+<Bild h={210} alt="Vier Schalter um einen Motor. Zwei gegenüberliegende sind zu, der Strom fließt quer durch den Motor. Die anderen beiden drehen die Richtung um." text="Q1 und Q4 zu: vorwärts. Q2 und Q3 zu: rückwärts. Q1 und Q3 gleichzeitig wären ein Kurzschluss.">
+  <path class="w" d="M90 20H290M90 20V44M290 20V44M90 84V126M290 84V126M90 166V190M290 166V190M90 190H290" /><text x="196" y="14" class="mi">+</text><text class="mi" x="190" y="206">Masse</text>
+  <path class="hel fluss" d="M90 20V105H290V190" />
+  <g class="accs"><rect x="68" y="44" width="44" height="40" rx="5" /><rect x="268" y="126" width="44" height="40" rx="5" /></g><g class="box"><rect x="268" y="44" width="44" height="40" rx="5" /><rect x="68" y="126" width="44" height="40" rx="5" /></g>
+  <g class="mi"><text x="90" y="69">Q1</text><text x="290" y="69">Q2</text><text x="90" y="151">Q3</text><text x="290" y="151">Q4</text></g><text class="en" x="60" y="69">zu</text><text x="322" y="151">zu</text>
+  <circle class="box" cx="190" cy="105" r="28" /><text class="mi fett" x="190" y="110">M</text>
+</Bild>
+<p>Beim Umschalten braucht es eine winzige Pause (Totzeit), damit nie beide Schalter einer Seite leiten. Fertige Treiber machen das selbst.</p>
 
-<svg class="dg m" viewBox="0 0 620 200" role="img" aria-label="H-Brücke: vier Schalter, Motor in der Mitte, Stromweg über Q1 und Q4">
-  <path class="w" d="M120,30 H440 M120,170 H440" />
-  <text class="lbl" x="114" y="34" text-anchor="end">+U_B</text>
-  <text class="lbl" x="114" y="174" text-anchor="end">GND</text>
-  <path class="w" d="M180,30 V55 M380,30 V55 M180,155 V170 M380,155 V170 M180,105 V125 M380,105 V125" />
-  <rect class="box" x="150" y="55" width="60" height="30" rx="4" /><text class="lbl" x="180" y="74" text-anchor="middle">Q1</text>
-  <rect class="box" x="350" y="55" width="60" height="30" rx="4" /><text class="lbl" x="380" y="74" text-anchor="middle">Q2</text>
-  <rect class="box" x="150" y="125" width="60" height="30" rx="4" /><text class="lbl" x="180" y="144" text-anchor="middle">Q3</text>
-  <rect class="box" x="350" y="125" width="60" height="30" rx="4" /><text class="lbl" x="380" y="144" text-anchor="middle">Q4</text>
-  <circle class="box" cx="280" cy="105" r="24" /><text class="lbl" x="280" y="110" text-anchor="middle">M</text>
-  <path class="acc" d="M180,85 V105 H252" /><path class="accf" d="M256,105 l-8,-4 v8 z" />
-  <path class="acc" d="M304,105 H380 V125" /><path class="accf" d="M380,129 l-4,-8 h8 z" />
-  <text class="lbla" x="460" y="64">Q1 + Q4 ein → Rechtslauf</text>
-  <text class="lbl" x="460" y="88">Q2 + Q3 ein → Linkslauf</text>
-  <text class="lbl" x="460" y="112">Q1 + Q3 zugleich =</text>
-  <text class="lbl" x="460" y="128" style="fill:var(--bad)">Brückenkurzschluss</text>
-  <text class="lbl" x="460" y="152">→ Totzeit zwischen</text>
-  <text class="lbl" x="460" y="168">den Flanken nötig</text>
-</svg>
-<p class="note">Die <b>Totzeit</b> (Dead Time) zwischen dem Ausschalten des einen und dem Einschalten des anderen Schalters eines Brückenzweigs ist Pflicht — sonst leiten beide für Nanosekunden gleichzeitig. Integrierte Treiber erzeugen sie selbst, bei diskretem Aufbau muss der Timer sie liefern.</p>
-
-<h2>Strombegrenzung — der wichtigste Parameter</h2>
+<h2>In Betrieb nehmen</h2>
 <div class="steps">
-  <div class="step"><h4>Warum sie nötig ist</h4>Ein stehender Motor ist elektrisch fast ein Kurzschluss: Nur der Wicklungswiderstand begrenzt. 1 Ω an 24 V bedeutet 24 A — weit über dem Nennstrom.</div>
-  <div class="step"><h4>Wie sie funktioniert</h4>Der Treiber misst den Strom über einen Shunt und schaltet ab, sobald der Sollwert erreicht ist; nach fester Zeit wieder ein. Das ist das Chopper-Verfahren.</div>
-  <div class="step"><h4>Einstellen beim Schrittmotortreiber</h4>Bei A4988 und DRV8825 über Potentiometer und Referenzspannung V_ref. Die Formel unterscheidet sich je Modul — den Wert immer nachmessen, nicht raten. Startwert: 70–85 % des Motornennstroms.</div>
-  <div class="step"><h4>Erwärmung prüfen</h4>Nach zehn Minuten Betrieb: Motor deutlich über 80 °C oder Treiber zu heiß zum Anfassen heißt zu viel Strom. Motoren dürfen warm werden — die Grenze setzen oft benachbarte Kunststoffteile.</div>
-  <div class="step"><h4>Beim eigenen Treiber</h4>Überstromabschaltung <b>in Hardware</b>: Komparator auf den Shunt, direkt auf den Break-Eingang des Timers. Software allein reagiert bei einem Kurzschluss zu langsam.</div>
+<div class="step"><h4>Schließe alles stromlos an</h4>Motor, Elko direkt an den Treiber, Masse gemeinsam. Prüfe die Richtung des Moduls, falsch herum ist es sofort kaputt.</div>
+<div class="step"><h4>Stell den Strom ein</h4>Bei A4988 und DRV8825 am Poti, gemessen als V_ref. Die Formel steht beim Modul, sie ist je nach Hersteller anders. Beim TMC2209 geht es per UART.</div>
+<div class="step"><h4>Lass den Motor 10 Minuten laufen</h4>Motor über 80 °C oder Treiber zu heiß zum Anfassen: Strom senken oder besser kühlen.</div>
+<div class="step"><h4>Aktiviere die Stromabsenkung im Stand</h4></div>
+<div class="step"><h4>Stell die PWM auf 16 bis 25 kHz</h4>Bei Gleichstrom- und BLDC-Motoren. Darunter pfeift es, darüber wird der Treiber heißer.</div>
 </div>
+<div class="stop"><b>Motorkabel nie unter Strom abziehen.</b> Die Spule erzeugt dann eine Spannungsspitze, die den Treiber zerstört. Das ist der häufigste Grund für tote Schrittmotortreiber.</div>
+<p>Warum die Strombegrenzung so wichtig ist: Ein stehender Motor ist fast ein Kurzschluss. 1 Ω an 24 V wären 24 A.</p>
 
-<h2>Schrittmotortreiber im Vergleich</h2>
-<div class="tbl-wrap"><table style="min-width:920px">
-<thead><tr><th data-s="text">Treiber</th><th>Strom</th><th>Spannung</th><th>Mikroschritt</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>A4988</b></td><td>1 A, mit Kühlung bis 2 A</td><td>bis 35 V</td><td>bis 1/16</td><td>Der Klassiker: billig, laut, wenig Spannungsreserve</td></tr>
-<tr><td><b>DRV8825</b></td><td>1,5 A, mit Kühlung bis 2,2 A</td><td>8,2–45 V</td><td>bis 1/32</td><td>Etwas kräftiger als A4988, ähnliches Verhalten</td></tr>
-<tr><td><b>TMC2208 / TMC2209</b></td><td>1,4 A effektiv, 2 A Spitze</td><td>bis 29 V</td><td>bis 1/256 interpoliert</td><td>StealthChop (leise), StallGuard beim TMC2209 (sensorlose Anschlagerkennung). UART-Konfiguration</td></tr>
-<tr><td><b>TMC5160</b></td><td>Gate-Treiber für <b>externe</b> MOSFETs — fertige Module typisch 3 A effektiv, mit größeren FETs deutlich mehr</td><td>bis 60 V</td><td>bis 1/256</td><td>Rampengenerator im Chip, SPI. Für große Achsen; der Treiber übernimmt die Bewegungsplanung</td></tr>
-<tr><td><b>Closed-Loop-Module</b></td><td>je nach Typ</td><td>je nach Typ</td><td>—</td><td>Encoder am Motor, Schrittverluste werden nachgeregelt — Einfachheit des Schrittmotors mit der Sicherheit eines Servoantriebs</td></tr>
-</tbody>
-</table></div>
-<h3>Welcher Treiber wofür</h3>
-<Profiles
-  label="Treiber"
-  criteria={["Strom & Spannung", "Laufruhe", "Einfach", "Funktionen", "Günstig"]}
-  items={[
-    {
-      name: "A4988",
-      tag: "der Klassiker",
-      scores: [2, 1, 5, 1, 5],
-      pro: "Billig, überall erhältlich, Step/Dir und fertig.",
-      con: "Laut, nur 1/16 Mikroschritt, wenig Spannungsreserve, wird schnell heiß.",
-      use: "Erste Versuche, unkritische Achsen, Ersatz im Altgerät.",
-    },
-    {
-      name: "DRV8825",
-      tag: "A4988 mit Reserve",
-      scores: [3, 2, 5, 1, 5],
-      pro: "Etwas mehr Strom und bis 45 V, 1/32 Mikroschritt.",
-      con: "Gleiche Bauart, gleiches Pfeifen; Mikroschrittfehler bei kleinen Strömen.",
-      use: "Wo ein A4988 zu schwach ist und Lautstärke egal.",
-    },
-    {
-      name: "TMC2209",
-      tag: "leise, UART",
-      scores: [3, 5, 4, 4, 4],
-      pro: "StealthChop nahezu lautlos, StallGuard für sensorloses Referenzieren, per UART konfigurierbar.",
-      con: "Bis 29 V; StealthChop kostet Moment bei hoher Drehzahl; die UART-Verdrahtung will sauber gemacht sein.",
-      use: "3D-Drucker, Laborgeräte, alles im Wohnraum.",
-    },
-    {
-      name: "TMC5160",
-      tag: "externe MOSFETs, SPI",
-      scores: [5, 5, 2, 5, 2],
-      pro: "Bis 60 V, Strom nur durch die FETs begrenzt, Rampengenerator im Chip übernimmt die Bewegungsplanung.",
-      con: "SPI-Konfiguration mit vielen Registern; Modulqualität streut stark.",
-      use: "Große Achsen, NEMA 23/34, hohe Zwischenkreisspannung.",
-    },
-    {
-      name: "Closed-Loop-Modul",
-      tag: "Schrittmotor + Encoder",
-      scores: [4, 4, 3, 4, 2],
-      pro: "Encoder am Motor regelt Schrittverluste nach; Alarm statt stiller Fehlposition.",
-      con: "Teurer, größer, Abstimmung nötig; ersetzt keinen echten Servoantrieb.",
-      use: "CNC-Achsen, bei denen ein verlorener Schritt teuer ist.",
-    },
-  ]}
-  labels={{"use": "Nimm ihn für"}}
-  note="Punkte sind Einordnungen typischer Vertreter (5 = sehr gut), keine Messwerte. Sie helfen bei der Vorauswahl — entschieden wird am Datenblatt."
-/>
-<div class="stop"><b>Nie einen Motor bei eingeschaltetem Treiber abstecken.</b> Die Wicklungsinduktivität erzeugt beim Trennen eine Spannungsspitze, die den Treiber zerstört — die mit Abstand häufigste Todesursache von Schrittmotortreibern. Ebenso: Treiber nicht verkehrt herum aufstecken, das überlebt kaum einer.</div>
+<h2>Wenn es stört oder ausfällt</h2>
+<Tab kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
+  ["Treiber geht beim Bremsen aus", "Der Motor speist Energie zurück, die Spannung steigt", "Bremswiderstand oder größerer Elko"],
+  ["Position springt", "Encoderkabel neben Motorkabel", "Trennen, Motorkabel verdrillen und schirmen"],
+  ["Mikrocontroller startet neu", "Motorstrom fließt über die Signalmasse", "Beide Massen nur an einem Punkt verbinden, am besten am Shunt"],
+  ["Eigene Brücke wird heiß oder schwingt", "Kein Gate-Widerstand", "10 bis 47 Ω an jedes Gate, Elko direkt an die Brücke"],
+]} />
 
-<h2>PWM richtig einstellen</h2>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th data-s="num">Frequenz</th><th>Wirkung</th><th>Bewertung</th></tr></thead>
-<tbody>
-<tr><td><b>&lt; 1 kHz</b></td><td>Hörbares Brummen, sichtbare Drehmomentwelligkeit</td><td>Nur bei Lüftern und unkritischen Anwendungen</td></tr>
-<tr><td><b>1–15 kHz</b></td><td>Mitten im Hörbereich — es pfeift</td><td>Der ungünstigste Bereich; wenn möglich meiden</td></tr>
-<tr><td><b>16–25 kHz</b></td><td>Für die meisten Ohren nicht mehr hörbar</td><td>Der übliche Kompromiss bei Motoren</td></tr>
-<tr><td><b>&gt; 30 kHz</b></td><td>Sicher unhörbar, aber deutlich mehr Schaltverluste</td><td>Bei kleinen Strömen und guten MOSFETs sinnvoll</td></tr>
-</tbody>
-</table></div>
-<div class="grid2">
-  <div class="card"><div class="ct">Auflösung gegen Frequenz</div><div class="cd">Beide teilen sich denselben Timer-Zähler: Bei 100 MHz Timertakt und 20 kHz PWM bleiben 5000 Stufen, also gut 12 Bit. Mehr Auflösung braucht einen schnelleren oder hochauflösenden Timer (etwa HRTIM beim STM32G4).</div></div>
-  <div class="card"><div class="ct">Center-Aligned zählen</div><div class="cd">Der zentrierte Zählmodus erzeugt ein symmetrisches Signal mit weniger Oberwellen — und liefert in der Zählermitte den sauberen Triggerzeitpunkt für die Strommessung.</div></div>
-</div>
-
-<h2>Feldorientierte Regelung — der Ablauf</h2>
-<div class="steps">
-  <div class="step"><h4>Ströme messen</h4>Zwei der drei Phasenströme genügen, der dritte folgt aus der Summe null. Gemessen wird per Shunt, synchron zur PWM-Mitte.</div>
-  <div class="step"><h4>Clarke-Transformation</h4>Aus drei Phasenströmen werden zwei orthogonale Komponenten (α, β) im statorfesten System.</div>
-  <div class="step"><h4>Park-Transformation</h4>Mit dem Rotorwinkel entstehen daraus <b>i_d</b> (feldbildend) und <b>i_q</b> (momentbildend) im rotorfesten System. Ab hier sind es aus Sicht des Reglers Gleichgrößen.</div>
-  <div class="step"><h4>Zwei PI-Regler</h4>Einer regelt i_d auf null (kein unnötiger Feldstrom), einer i_q auf den Momentsollwert. Weil es Gleichgrößen sind, genügt ein einfacher <a href="#pid">PI-Regler</a>.</div>
-  <div class="step"><h4>Rücktransformation und Modulation</h4>Inverse Park, dann Raumzeigermodulation (SVPWM) auf die drei Halbbrücken. SVPWM nutzt die Zwischenkreisspannung rund 15 % besser aus als reine Sinusmodulation.</div>
-  <div class="step"><h4>Alles in einem Regeltakt</h4>Typisch 10–20 kHz, synchron zur PWM — der ganze Ablauf muss in unter 50 µs fertig sein. Auf einem Cortex-M4 mit FPU gut machbar.</div>
-</div>
-
-<h2>Layout und Störungen</h2>
-<ul>
-  <li><b>Leistungs- und Signalmasse getrennt führen</b> und an genau einem Punkt verbinden — am besten am Shunt.</li>
-  <li><b>Motorleitungen verdrillen</b> und möglichst schirmen: Sie führen steile Flanken und strahlen kräftig ab.</li>
-  <li><b>Zwischenkreiskondensator direkt an der Brücke</b>, nicht am Netzteil. Der pulsförmige Strom muss auf kürzestem Weg fließen.</li>
-  <li><b>Gate-Widerstände</b> nicht weglassen: 10–47 Ω dämpfen die Schwingung und senken die Störabstrahlung deutlich.</li>
-  <li><b>Encoderleitung getrennt von der Motorleitung führen</b> — eine gestörte Encoderleitung erzeugt Positionssprünge, die wie Software-Fehler aussehen.</li>
-  <li><b>Bremswiderstand vorsehen</b>, wenn Massen abgebremst werden. Sonst treibt die zurückgespeiste Energie die Zwischenkreisspannung hoch, bis der Treiber abschaltet oder stirbt.</li>
-  <li>Grundlagen zu Schirmung, Filter und Entstörung: <a href="elektronik-theorie.html#emv">Elektrotechnik → EMV</a>.</li>
-</ul>
-
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li>Trinamic/Analog Devices, Datenblätter TMC2209 und TMC5160 — StealthChop, SpreadCycle, StallGuard, externe Gate-Treiberstufe.</li>
-    <li>Texas Instruments, <i>Motor Drive Fundamentals</i> und die DRV83xx-Anwendungsberichte.</li>
-    <li>ST, <i>AN5397 — FOC with STM32</i> und die Dokumentation des Motor Control SDK.</li>
-    <li><a href="https://simplefoc.com/">SimpleFOC</a> — quelloffene Umsetzung mit erklärten Schritten.</li>
-    <li><a href="https://vesc-project.com/">VESC Project</a> — offener Motorregler für BLDC und PMSM, sehr lehrreicher Quelltext.</li>
-  </ul>
-</div>
+<h2>Wie FOC in jedem Takt rechnet</h2>
+<Kette teile={[{ n: "Messen", t: "zwei Ströme und Winkel" }, { n: "Umrechnen", t: "in Kraft und Magnetfeld" }, { n: "Regeln", t: "zwei PI-Regler" }, { n: "Ausgeben", t: "drei PWM-Signale" }]} zurueck="Das Ganze läuft 10.000- bis 20.000-mal pro Sekunde, im Takt der PWM." />
+<p>Der Trick: Aus Sicht des Rotors sind Kraft und Magnetfeld gleichbleibende Werte (i_q und i_d). Deshalb reicht ein einfacher <a href="#pid">PI-Regler</a>. i_d wird auf null gehalten, i_q ist das gewünschte Drehmoment. Die Umrechnungen heißen Clarke und Park, die Ausgabe SVPWM.</p>
