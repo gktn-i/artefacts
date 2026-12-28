@@ -1,0 +1,54 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+const f = "font-size:14px";
+/* [Schritt, Text A, Klasse A, Text B, Klasse B, läuft] */
+const z = [
+  ["Laden", "Version 1", "gr", "Version 2 …", "wa", 0],
+  ["Testen", "Version 1", "accs", "Version 2", "gr", 1],
+  ["Klappt", "Version 1", "accs", "Version 2", "gr", 1],
+  ["Klappt nicht", "Version 1", "gr", "fehlerhaft", "he", 0],
+];
+---
+<div class="kurz"><b>Zwei Plätze im Flash, die neue Firmware meldet sich nach dem Start selbst als gut.</b> Bleibt die Meldung aus, startet wieder die alte. So macht ein abgebrochenes Update das Gerät nicht kaputt.</div>
+
+<h2>So läuft ein sicheres Update</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 380 250" role="img" aria-label="Zwei Plätze A und B. Während des Ladens läuft Version 1 auf A. Danach startet Version 2 auf B zur Probe. Klappt es, bleibt B. Klappt es nicht, startet wieder A">
+<text class="mi" x="168" y="16" style={f + ";font-weight:650"}>Platz A</text><text class="mi" x="300" y="16" style={f + ";font-weight:650"}>Platz B</text>
+{z.map(([n, a, ka, b, kb, l], i) => (<g>
+<text x="0" y={52 + i * 58} style={f}>{n}</text>
+<rect class={ka} x="108" y={28 + i * 58} width="120" height="42" rx="5" /><text class="mi" x="168" y={l === 0 ? 45 + i * 58 : 54 + i * 58} style={f}>{a}</text>
+<rect class={kb} x="240" y={28 + i * 58} width="120" height="42" rx="5" /><text class="mi" x="300" y={l === 1 ? 45 + i * 58 : 54 + i * 58} style={f}>{b}</text>
+<text class="mi" x={l ? 300 : 168} y={62 + i * 58} style={f + ";font-weight:650"}>läuft</text>
+</g>))}
+</svg>
+</figure>
+<div class="steps">
+<div class="step"><h4>Strom sichern</h4>Vor dem Schreiben Akkustand prüfen und die Erkennung von Unterspannung (Brownout) einschalten.</div>
+<div class="step"><h4>Ganz laden, dann prüfen</h4>In den freien Platz schreiben. Danach Prüfsumme und Signatur kontrollieren, vorher nichts umschalten.</div>
+<div class="step"><h4>Mit einem einzigen Schreibvorgang umschalten</h4>Ein kleiner Eintrag sagt, welcher Platz startet. Er darf nicht halb geschrieben sein können.</div>
+<div class="step"><h4>Zur Probe starten</h4>Ein Watchdog läuft mit, falls die neue Version hängt.</div>
+<div class="step"><h4>Bestätigen</h4>Die neue Firmware prüft das Wichtigste, vor allem ob sie das nächste Update laden könnte. Erst dann bestätigt sie sich.</div>
+<div class="step"><h4>Alte Versionen sperren</h4>Ein Zähler in geschütztem Speicher verhindert, dass jemand eine Version mit bekannter Lücke zurückspielt.</div>
+</div>
+<div class="warn"><b>Prüfsumme ist keine Signatur.</b> Die Prüfsumme findet Übertragungsfehler, nur die Signatur hält fremde Firmware ab. <a href="homeserver-101.html#krypto">Signaturen erklärt</a></div>
+
+<h2>Welcher Bootloader</h2>
+<Wahl zeilen={[
+  { wenn: "Update nur am Tisch mit Kabel", dann: "Der Bootloader im Chip", warum: "UART, USB-DFU oder I²C. Kostet nichts und ist als Rettung immer da" },
+  { wenn: "ESP32 über WLAN", dann: "OTA aus ESP-IDF oder ArduinoOTA", warum: "Zwei Plätze sind vorgesehen. Den Rückfall musst du in ESP-IDF einschalten: <code>CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE</code>" },
+  { wenn: "Zephyr, nRF und viele andere", dann: "MCUboot", warum: "Fertig, frei, mit Signatur und zwei Plätzen" },
+  { wenn: "Flash reicht nicht für zwei Versionen", dann: "Externer Flash als Zwischenlager", warum: "Ein Baustein mehr, dafür bleibt der interne Flash frei" },
+  { wenn: "Weder Platz noch externer Flash", dann: "Eigener Bootloader mit einem Platz", warum: "Bricht es ab, läuft das Gerät erst wieder nach einem neuen Versuch über den Bootloader" },
+]} />
+<p>Die Anwendung muss wissen, dass sie nicht am Anfang des Flash liegt: <a href="#speicherbild">Linker-Skript anpassen</a>.</p>
+
+<div class="srcs">
+<div class="sh">Quellen</div>
+<ul>
+<li><a href="https://docs.mcuboot.com/">MCUboot</a>, Aufbau, Signaturen und Tauschverfahren</li>
+<li><a href="https://docs.espressif.com/projects/esp-idf/">ESP-IDF</a>, Over The Air Updates</li>
+</ul>
+</div>

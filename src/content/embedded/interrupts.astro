@@ -1,94 +1,101 @@
 ---
 import "../_mecha.css";
----
-
-<div class="kurz"><b>Ein Interrupt unterbricht das laufende Programm — genau dort, wo man es am wenigsten erwartet.</b> Deshalb sind fast alle sporadischen, nicht reproduzierbaren Fehler in Firmware Interrupt-Probleme: geteilte Daten ohne Schutz, zu lange Routinen oder eine Prioritätsvergabe, die niemand durchdacht hat.</div>
-
-<h2>Der Ablauf</h2>
-<div class="steps">
-  <div class="step"><h4>Ereignis tritt auf</h4>Peripherie setzt ein Flag und meldet es dem Interrupt-Controller (NVIC bei Cortex-M).</div>
-  <div class="step"><h4>Prozessor sichert den Kontext</h4>Bei Cortex-M werden acht Register automatisch auf den Stack gelegt — deshalb ist die Latenz deterministisch (12 Takte bei M3/M4/M7, 15 beim M0+) und es braucht keinen Assembler-Vorspann.</div>
-  <div class="step"><h4>Handler läuft</h4>Der Vektor zeigt auf die Funktion. Sie sollte kurz sein und keine blockierenden Aufrufe enthalten.</div>
-  <div class="step"><h4>Flag löschen</h4>Sonst wird die Routine sofort erneut aufgerufen. Bei manchen Controllern muss nach dem Löschen zurückgelesen werden, damit der Schreibvorgang die Peripherie erreicht hat, bevor der Handler endet.</div>
-  <div class="step"><h4>Kontext wiederherstellen</h4>Rücksprung ins unterbrochene Programm. Bei Tail-Chaining wird direkt der nächste anstehende Interrupt bedient, ohne zwischendurch zurückzukehren.</div>
-</div>
-
-<h2>Prioritäten</h2>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th>Ebene</th><th>Beispiel</th><th>Regel</th></tr></thead>
-<tbody>
-<tr><td><b>Höchste</b></td><td>Überstromabschaltung, Not-Halt, Motor-Break</td><td>Muss immer durchkommen, Routine extrem kurz</td></tr>
-<tr><td><b>Hoch</b></td><td>Regelkreis-Tick, Encoder, ADC-Abschluss</td><td>Feste Periode, harte Frist</td></tr>
-<tr><td><b>Mittel</b></td><td>Kommunikation: UART, SPI, CAN, DMA</td><td>Puffer füllen und leeren, keine Verarbeitung</td></tr>
-<tr><td><b>Niedrig</b></td><td>Tastenabfrage, Display, Protokollierung</td><td>Kann warten; gehört meist ohnehin ins Hauptprogramm</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Bei ARM Cortex-M ist die niedrigere Zahl die höhere Priorität.</b> Priorität 0 ist die höchste. Und: Nur die oberen Bits des Prioritätsregisters sind implementiert — bei vier Bit sind das 16 Stufen, die Werte 0, 16, 32 usw. Wer 0, 1, 2 schreibt, bekommt möglicherweise dieselbe Stufe. Bei Verwendung eines RTOS gibt es zusätzlich eine Grenze, unterhalb derer keine RTOS-Aufrufe erlaubt sind (<code>configMAX_SYSCALL_INTERRUPT_PRIORITY</code> bei FreeRTOS).</div>
-
-<h2>Geteilte Daten sicher übergeben</h2>
-<div class="grid2">
-  <div class="card"><div class="ct">Was <code>volatile</code> leistet</div><div class="cd">Es verhindert, dass der Compiler Zugriffe wegoptimiert oder in Register zwischenspeichert. Ohne <code>volatile</code> kann eine Schleife, die auf ein von der ISR gesetztes Flag wartet, endlos laufen, weil der Compiler das Flag nur einmal liest.</div></div>
-  <div class="card"><div class="ct">Was <code>volatile</code> <b>nicht</b> leistet</div><div class="cd">Es macht Zugriffe nicht atomar. Ein <code>volatile uint32_t</code> auf einem 8-Bit-Controller wird in vier Schritten gelesen — der Interrupt kann mittendrin zuschlagen. Und es ordnet keine Speicherzugriffe über mehrere Variablen hinweg.</div></div>
-</div>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th>Muster</th><th>Wann</th><th>Umsetzung</th></tr></thead>
-<tbody>
-<tr><td><b>Einzelnes Flag</b></td><td>ISR meldet ein Ereignis</td><td><code>volatile bool</code>; in der Hauptschleife prüfen und zurücksetzen</td></tr>
-<tr><td><b>Kritischer Abschnitt</b></td><td>Mehrere zusammengehörige Werte</td><td>Interrupts kurz sperren (<code>__disable_irq()</code> / BASEPRI), Daten kopieren, wieder freigeben. So kurz wie irgend möglich</td></tr>
-<tr><td><b>Ringpuffer</b></td><td>Datenstrom von der ISR ins Hauptprogramm</td><td>Ein Schreiber, ein Leser, Größe als Zweierpotenz. Dann sind ohne jede Sperre nur zwei Indizes nötig</td></tr>
-<tr><td><b>Doppelpuffer</b></td><td>Ganze Datensätze, z. B. vom ADC per DMA</td><td>ISR füllt Puffer A, Hauptprogramm liest Puffer B, dann Tausch</td></tr>
-<tr><td><b>Atomare Operation</b></td><td>Zähler erhöhen</td><td>Bei Cortex-M3 aufwärts LDREX/STREX bzw. die C11-Atomics; alternativ Interrupts kurz sperren</td></tr>
-<tr><td><b>RTOS-Queue</b></td><td>ISR an Task</td><td><code>xQueueSendFromISR()</code> — nie die normale Variante aus einer ISR aufrufen</td></tr>
-</tbody>
-</table></div>
-
-<h2>Der Ringpuffer — das Muster, das man einmal richtig baut</h2>
-<div class="card">
-<pre style="font-family:var(--mono);font-size:12.2px;line-height:1.6;overflow-x:auto;margin:0"><code>#define RB_SIZE 256                 /* Zweierpotenz! */
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+const f = "font-size:14px";
+const pre = "font-family:var(--mono);font-size:12.5px;line-height:1.6;overflow-x:auto;margin:0";
+const ring = `#define RB_SIZE 256  /* 2, 4, 8 … */
 static volatile uint8_t  rb[RB_SIZE];
-static volatile uint16_t rb_w = 0, rb_r = 0;
+static volatile uint16_t rb_w, rb_r;
 
-/* nur aus der ISR aufgerufen */
-static inline void rb_put(uint8_t c)
-&#123;
-    uint16_t next = (rb_w + 1u) &amp; (RB_SIZE - 1u);
-    if (next != rb_r) &#123;            /* voll -&gt; Zeichen verwerfen */
-        rb[rb_w] = c;
-        rb_w = next;
-    &#125;
-&#125;
+/* nur im Interrupt */
+static inline void rb_put(uint8_t c) {
+  uint16_t n = (rb_w + 1) % RB_SIZE;
+  if (n != rb_r) {   /* sonst voll */
+    rb[rb_w] = c;
+    rb_w = n;
+  }
+}
 
-/* nur aus dem Hauptprogramm aufgerufen */
-static inline int rb_get(void)
-&#123;
-    if (rb_r == rb_w) return -1;    /* leer */
-    uint8_t c = rb[rb_r];
-    rb_r = (rb_r + 1u) &amp; (RB_SIZE - 1u);
-    return c;
-&#125;</code></pre>
-</div>
-<p class="note">Warum das ohne Sperren funktioniert: Es gibt genau einen Schreiber für <code>rb_w</code> (die ISR) und genau einen für <code>rb_r</code> (das Hauptprogramm). Jeder liest nur den Index des anderen. Solange die Indizes einzeln atomar geschrieben werden — bei 16 Bit auf einem 32-Bit-Controller gegeben —, kann nichts durcheinandergeraten. Die Zweierpotenz macht aus dem Modulo eine UND-Verknüpfung.</p>
+/* nur in der Hauptschleife */
+static inline int rb_get(void) {
+  if (rb_r == rb_w) return -1;
+  uint8_t c = rb[rb_r];
+  rb_r = (rb_r + 1) % RB_SIZE;
+  return c;
+}`;
+---
+<div class="kurz"><b>Im Interrupt nur das Nötigste: Daten sichern, Flag löschen, raus.</b> Gerechnet wird in der Hauptschleife. Alles, was beide benutzen, braucht <code>volatile</code> und meist zusätzlich Schutz.</div>
 
-<h2>Typische Fehler und ihre Symptome</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th>Symptom</th><th>Wahrscheinliche Ursache</th><th>Prüfung</th></tr></thead>
-<tbody>
-<tr><td>Programm hängt in der ISR fest</td><td>Interrupt-Flag nicht gelöscht</td><td>Debugger anhalten, Rücksprungadresse ansehen</td></tr>
-<tr><td>Werte springen sporadisch</td><td>Mehrbyte-Variable ohne Schutz geteilt</td><td>Kritischen Abschnitt einbauen und beobachten, ob es verschwindet</td></tr>
-<tr><td>Alles wird langsam, wenn Daten ankommen</td><td>Verarbeitung in der ISR statt im Hauptprogramm</td><td>GPIO-Pin am Anfang und Ende der ISR umschalten, am Oszilloskop messen</td></tr>
-<tr><td>Hard Fault nach längerer Laufzeit</td><td>Stacküberlauf — ISR verschachteln sich tiefer als vorgesehen</td><td>Stack mit Muster vorbelegen und prüfen, wie weit es überschrieben wurde</td></tr>
-<tr><td>Eine Aufgabe kommt nie dran</td><td>Eine hochpriore Quelle löst dauernd aus</td><td>Interruptzähler je Quelle mitzählen und ausgeben</td></tr>
-<tr><td>Fehler nur mit Optimierung</td><td>Fehlendes <code>volatile</code></td><td>Mit <code>-O0</code> gegentesten; verschwindet der Fehler, ist es fast sicher das</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Das nützlichste Messwerkzeug:</b> Am Anfang der ISR einen GPIO-Pin auf High setzen, am Ende auf Low. Am Oszilloskop oder Logikanalysator sieht man dann sofort, wie lange die Routine läuft, wie oft sie aufgerufen wird und ob sich Interrupts verschachteln. Diese zwei Zeilen Code beantworten mehr Fragen als jede Simulation.</div>
+<h2>Was der Reihe nach passiert</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 380 176" role="img" aria-label="Zeitachse: Das Hauptprogramm läuft, ein UART-Interrupt unterbricht es, ein wichtigerer Timer-Interrupt unterbricht den UART. Danach läuft erst UART weiter, dann das Hauptprogramm">
+<text x="0" y="29" style={f}>Timer</text><text x="0" y="71" style={f}>UART</text><text x="0" y="113" style={f}>Haupt-</text><text x="0" y="129" style={f}>schleife</text>
+<path class="gd" d="M62 40h310M62 82h310M62 132h310" />
+<rect class="hef" x="196" y="12" width="44" height="26" rx="3" />
+<rect class="waf" x="136" y="54" width="60" height="26" rx="3" /><rect class="waf" x="240" y="54" width="44" height="26" rx="3" />
+<rect class="gr" x="64" y="102" width="70" height="28" rx="3" /><rect class="gr" x="290" y="102" width="82" height="28" rx="3" />
+<path class="w" d="M134 144v-90M196 144v-6" style="stroke-dasharray:3 3" />
+<path class="w" d="M134 140v8M196 140v8M290 140v8" />
+<text class="mi" x="126" y="164" style={f}>Byte da</text><text class="mi" x="206" y="164" style={f}>Timer da</text><text class="mi" x="306" y="164" style={f}>alles erledigt</text>
+</svg>
+<figcaption>Wichtigeres unterbricht Unwichtigeres. Bis der Interrupt anläuft, vergehen beim Cortex-M3 und M4 nur 12 Takte, beim M0+ 15. Der Prozessor sichert dabei acht Register selbst.</figcaption>
+</figure>
+<div class="warn"><b>Flag löschen nicht vergessen.</b> Sonst startet der Interrupt sofort wieder und das Programm hängt. Bei manchen Chips das Register danach einmal zurücklesen, damit das Löschen rechtzeitig ankommt.</div>
+
+<h2>Wer darf wen unterbrechen</h2>
+<ul>
+<li><b>Höchste:</b> Überstrom, Not-Halt. Muss immer durchkommen, extrem kurz.</li>
+<li><b>Hoch:</b> Takt der Regelung, Drehgeber, ADC fertig. Feste Frist.</li>
+<li><b>Mittel:</b> UART, SPI, CAN, DMA. Nur Puffer füllen und leeren.</li>
+<li><b>Niedrig:</b> Tasten, Display, Log. Meist besser gleich in die Hauptschleife.</li>
+</ul>
+<ul>
+<li><b>Beim Cortex-M ist 0 die höchste Priorität.</b> Große Zahl heißt unwichtig.</li>
+<li><b>Stufen richtig setzen:</b> Nur die oberen Bits zählen, bei 4 Bit gibt es 16 Stufen. <code>NVIC_SetPriority()</code> nimmt 0 bis 15 und schiebt selbst. Wer direkt ins Register schreibt, braucht 0, 16, 32 und so weiter.</li>
+<li><b>Mit FreeRTOS:</b> Interrupts, die FreeRTOS-Funktionen aufrufen, dürfen nicht wichtiger sein als <code>configMAX_SYSCALL_INTERRUPT_PRIORITY</code>.</li>
+</ul>
+
+<h2>Daten sicher übergeben</h2>
+<Wahl zeilen={[
+  { wenn: "Nur melden, dass etwas passiert ist", dann: "<code>volatile bool</code>", warum: "Die Hauptschleife prüft und löscht es" },
+  { wenn: "Mehrere Werte, die zusammengehören", dann: "Interrupts kurz sperren, kopieren, freigeben", warum: "<code>__disable_irq()</code> oder BASEPRI, nur für wenige Befehle" },
+  { wenn: "Zähler, den beide ändern", dann: "<code>stdatomic.h</code>", warum: "Unteilbar ab Cortex-M3. Beim M0+ stattdessen kurz sperren" },
+  { wenn: "Laufend Bytes, etwa vom UART", dann: "Ringpuffer" },
+  { wenn: "Ganze Blöcke vom ADC", dann: "Doppelpuffer mit DMA", warum: "Einer wird gefüllt, der andere gelesen, dann Tausch" },
+  { wenn: "An eine Aufgabe in FreeRTOS", dann: "<code>xQueueSendFromISR()</code>", warum: "Im Interrupt immer die Variante mit <code>FromISR</code>" },
+]} />
+<p><b>Was <code>volatile</code> kann:</b> Der Compiler liest die Variable jedes Mal neu. <b>Was es nicht kann:</b> den Zugriff unteilbar machen. Ein 8-Bit-Chip liest 32 Bit in vier Schritten, dazwischen kann der Interrupt zuschlagen.</p>
+
+<h2>Ringpuffer zum Übernehmen</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 112" role="img" aria-label="Ringpuffer mit acht Fächern. Drei sind voll. Der Lesezeiger steht am ersten vollen, der Schreibzeiger am ersten freien Fach. Vom letzten Fach geht es zurück zum ersten">
+{Array.from({ length: 8 }, (_, i) => <rect class={i > 1 && i < 5 ? "accs" : "roh"} x={9 + i * 44} y="36" width="44" height="32" />)}
+{["H", "a", "l"].map((c, i) => <text class="mi" x={119 + i * 44} y="57" style={f}>{c}</text>)}
+<path class="w" d="M119 22v10M114 26l5 7 5-7M251 22v10M246 26l5 7 5-7" />
+<text class="mi" x="119" y="16" style={f}>Lesen</text><text class="mi" x="251" y="16" style={f}>Schreiben</text>
+<path class="w" d="M339 72v14H31v-13M26 80l5-8 5 8" /><text class="mi" x="185" y="106" style={f}>am Ende wieder vorn weiter</text>
+</svg>
+</figure>
+<div class="card"><pre style={pre}><code>{ring}</code></pre></div>
+<p><code>rb_get()</code> liefert −1, wenn nichts da ist. Die Größe ist eine Zweierpotenz, dann ist <code>%</code> auf jedem Chip schnell. Es geht ohne Sperre, weil jeder Zeiger nur an einer Stelle geändert wird. Ein Fach bleibt immer frei, sonst sähen „voll“ und „leer“ gleich aus. Laufen Schreiber und Leser auf <b>zwei Kernen</b> (ESP32-S3, RP2350), nimm die Queue aus dem SDK.</p>
+
+<h2>Fehler erkennen</h2>
+<Tab min={560} kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
+  ["Programm hängt im Interrupt", "Flag nicht gelöscht", "Mit dem Debugger anhalten und nachsehen"],
+  ["Werte springen ab und zu", "Mehrere Bytes ohne Schutz geteilt", "Beim Kopieren sperren und sehen, ob es verschwindet"],
+  ["Alles wird zäh, wenn Daten kommen", "Es wird im Interrupt gerechnet", "Dauer messen, Arbeit in die Hauptschleife verlegen"],
+  ["Absturz erst nach Stunden", "Stack läuft über, Interrupts verschachteln sich", "Stack mit Muster füllen und später nachsehen, wie viel übrig ist"],
+  ["Eine Aufgabe kommt nie dran", "Eine wichtige Quelle löst dauernd aus", "Aufrufe je Interrupt zählen und ausgeben"],
+  ["Fehler nur mit Optimierung", "<code>volatile</code> fehlt", "Mit <code>-O0</code> gegenprüfen"],
+]} />
+<div class="tip"><b>Dauer messen:</b> Am Anfang des Interrupts einen Pin auf High, am Ende auf Low. Das Oszilloskop zeigt, wie lange und wie oft er läuft.</div>
 
 <div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li>Joseph Yiu, <i>The Definitive Guide to Arm Cortex-M</i> — Kapitel zu NVIC, Prioritäten und Latenz.</li>
-    <li>ARM, <i>Cortex-M Programming Guide to Memory Barrier Instructions</i> (DAI0321).</li>
-    <li><a href="https://www.freertos.org/Documentation/RTOS_book.html">Mastering the FreeRTOS Real Time Kernel</a>, Kapitel Interrupt Management.</li>
-    <li><a href="https://interrupt.memfault.com/blog/cortex-m-fault-debug">Interrupt: How to debug a HardFault on an ARM Cortex-M MCU</a>.</li>
-  </ul>
+<div class="sh">Quellen</div>
+<ul>
+<li>Joseph Yiu, <i>The Definitive Guide to Arm Cortex-M</i>. ARM DAI0321, Memory Barrier Instructions</li>
+<li><a href="https://www.freertos.org/Documentation/RTOS_book.html">Mastering the FreeRTOS Real Time Kernel</a>, Interrupt Management</li>
+</ul>
 </div>

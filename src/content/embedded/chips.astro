@@ -1,0 +1,54 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
+---
+<div class="kurz"><b>Für WLAN im Haus reicht der ESP32-C3, für Matter, Thread und Zigbee der ESP32-C6.</b> Displays laufen am besten auf dem S3 oder S31. Ohne Funk ist der RP2350 der Allrounder.</div>
+
+<Balken log titel="Arbeitsspeicher (RAM) im Chip" werte={[
+  { n: "ATmega328P (Arduino Uno R3)", v: 2, t: "2 kB" },
+  { n: "STM32G474", v: 128, t: "128 kB" },
+  { n: "nRF54L15", v: 256, t: "256 kB" },
+  { n: "RP2040", v: 264, t: "264 kB" },
+  { n: "ESP32-C3", v: 400, t: "400 kB" },
+  { n: "ESP32-C6, S3, S31", v: 512, t: "512 kB" },
+  { n: "RP2350", v: 520, t: "520 kB" },
+  { n: "ESP32-P4", v: 768, t: "768 kB" },
+]} hinweis="WLAN belegt davon einen guten Teil. Für Bilder gibt es bei ESP32 und RP2350 zusätzlich PSRAM." />
+
+<h2>Die Familien im Vergleich</h2>
+<Tab min={720} kopf={["Familie", "Kern und Takt", "Speicher und Funk", "Stark und schwach"]} zeilen={[
+  ["RP2040, RP2350", "RP2040: 2 × Cortex-M0+, 133 MHz. RP2350: 2 × M33 oder 2 × RISC-V, 150 MHz", "264 oder 520 kB RAM, Flash meist extern. Funk nur auf den W-Boards", "Sehr gutes Handbuch, billig, PIO. Schwach: ADC, Tiefschlaf"],
+  ["ESP32-Familie", "Xtensa oder RISC-V, 96 bis 400 MHz", "272 bis 768 kB RAM, oft PSRAM dazu. Funk eingebaut, außer beim P4", "Billig, riesige Gemeinde. Schwach: Analogteil, hoher Strom beim Senden"],
+  ["STM32", "Cortex-M0+ bis M85, 32 bis 800 MHz", "16 kB bis 4 MB Flash. Funk nur bei WB, WBA und WL", "Riesige Auswahl, genaue Timer, schnelle ADCs, lange lieferbar. Schwach: HAL und CubeMX brauchen Einarbeitung"],
+  ["nRF52, nRF54", "Cortex-M4F oder M33, 64 bis 320 MHz", "Bis 2 MB Speicher. BLE, Thread, Zigbee, Matter", "Maßstab beim Strom sparen. Schwach: steiler Einstieg, teurere Boards"],
+  ["AVR", "8 Bit, bis 20 MHz (AVR-DA 24 MHz)", "2 bis 256 kB Flash, kein Funk", "Leicht zu durchschauen, läuft mit 5 V. Für Neues meist zu schwach"],
+  ["PIC, SAM", "8 Bit bis Cortex-M7, 32 bis 300 MHz", "Breit gefächert, Funk teils", "Sehr lange lieferbar, guter Analogteil"],
+  ["CH32V, GD32V", "RISC-V, 48 bis 144 MHz", "16 bis 256 kB Flash, Funk teils", "Extrem billig. Schwach: Doku und Werkzeuge"],
+  ["i.MX RT", "Cortex-M7 oder M33, bis 1 GHz", "Flash extern, kein Funk", "Sehr schnell und trotzdem pünktlich"],
+]} />
+
+<h2>Welcher ESP32</h2>
+<ul>
+<li><b>ESP32-C3:</b> einfache, billige WLAN-Sensoren. 1 × 160 MHz, 400 kB RAM, WLAN 4, BLE.</li>
+<li><b>ESP32-C6:</b> Hausautomation und Matter. 1 × 160 MHz, 512 kB, WLAN 6, BLE, Thread, Zigbee.</li>
+<li><b>ESP32-C5:</b> wenn 2,4 GHz überfüllt ist. 1 × 240 MHz, 384 kB, WLAN 6 mit 2,4 und 5 GHz, BLE, Thread, Zigbee.</li>
+<li><b>ESP32-S3:</b> Displays, Ton, Kamera, viel PSRAM. 2 × 240 MHz, 512 kB, WLAN 4, BLE.</li>
+<li><b>ESP32-S31:</b> Displays und Ton, in Serie erst seit Juli 2026. 2 × 320 MHz, 512 kB, WLAN 6, BLE, Bluetooth Classic, Thread, Zigbee.</li>
+<li><b>ESP32-P4:</b> große Displays, Kamera, Video. 2 × 400 MHz, 768 kB. Kein Funk, dafür braucht er einen zweiten Chip.</li>
+<li><b>ESP32-H2:</b> sparsame Funksensoren. 1 × 96 MHz, 320 kB, BLE, Thread, Zigbee, kein WLAN.</li>
+</ul>
+<p>Der alte ESP32 ohne Zusatz kann als einer der wenigen auch Bluetooth Classic, etwa für Lautsprecher (A2DP).</p>
+
+<div class="warn"><b>RP2350 in Ausführung A2:</b> Der interne Pull-down hält den Pin nicht sicher auf Low (Fehler E9). Hilfe: 8,2 kΩ oder weniger nach Masse. Ab Ausführung A4 behoben.</div>
+
+<div class="srcs">
+<div class="sh">Quellen, Stand Dezember 2026</div>
+<ul>
+<li><a href="https://www.espressif.com/en/products/socs">Espressif, Übersicht der Chips</a>, <a href="https://www.espressif.com/en/news/ESP32_S31_Mass_Production">Serienstart ESP32-S31</a></li>
+<li><a href="https://www.raspberrypi.com/news/rp2350-a4-rp2354-and-a-new-hacking-challenge/">Raspberry Pi, RP2350 A4 und Fehler E9</a>, <a href="https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf">RP2350 Datenblatt</a></li>
+<li><a href="https://www.nordicsemi.com/Products/nRF54L">Nordic, nRF54L-Reihe</a></li>
+<li><a href="https://www.st.com/en/microcontrollers-microprocessors.html">STMicroelectronics, STM32-Auswahl</a></li>
+</ul>
+</div>

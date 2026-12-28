@@ -1,50 +1,67 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+const f = "font-size:14px";
 ---
+<div class="kurz"><b>Zum Ausprobieren Arduino oder MicroPython, für ein fertiges Gerät das SDK des Herstellers.</b> Zephyr lohnt sich, wenn dieselbe Firmware auf mehreren Boards laufen soll.</div>
 
-<div class="kurz"><b>Firmware ist der Teil, in dem alles zusammenläuft.</b> Die Elektronik gibt vor, was möglich ist, die Regelungstechnik, was passieren soll — und hier wird daraus ein Gerät, das startet, arbeitet, sich meldet und sich aktualisieren lässt. Es ist auch der Teil, in dem die meiste Entwicklungszeit steckt.</div>
+<h2>Welche Umgebung passt</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 384 232" role="img" aria-label="Schichten von oben nach unten: dein Programm, darunter Arduino oder MicroPython, darunter das Hersteller-SDK, darunter die Register, ganz unten der Chip. Je tiefer, desto mehr Kontrolle und mehr Arbeit">
+<rect class="wa" x="50" y="4" width="250" height="38" rx="5" /><text class="mi" x="175" y="28" style={f}>Dein Programm</text>
+<rect class="accs" x="50" y="50" width="164" height="38" rx="5" /><text class="mi" x="132" y="74" style={f}>Arduino, MicroPython</text>
+<rect class="accs" x="50" y="96" width="208" height="38" rx="5" /><text class="mi" x="154" y="120" style={f}>Hersteller-SDK, Zephyr</text>
+<rect class="accs" x="50" y="142" width="250" height="38" rx="5" /><text class="mi" x="175" y="166" style={f}>Register</text>
+<rect class="er" x="50" y="188" width="250" height="38" rx="5" /><text class="mi" x="175" y="212" style={f}>Chip</text>
+<path class="wal" d="M236 42v50M230 85l6 8 6-8M280 42v96M274 131l6 8 6-8" />
+<path class="hel" d="M26 20v196M19 207l7 10 7-10" />
+<text class="mi" x="344" y="70" style={f}>schnell</text><text class="mi" x="344" y="87" style={f}>fertig</text>
+<text class="mi" x="344" y="164" style={f}>volle</text><text class="mi" x="344" y="181" style={f}>Kontrolle</text>
+</svg>
+<figcaption>Dein Programm darf Schichten überspringen. Auf ESP32, RP2350 und STM32 steckt das Hersteller-SDK schon unter Arduino, beides lässt sich mischen.</figcaption>
+</figure>
+<Wahl zeilen={[
+  { wenn: "Idee testen, Sensor ausprobieren", dann: "Arduino oder MicroPython", warum: "In Minuten läuft etwas. Zeitverhalten und Stromverbrauch hast du schlecht im Griff" },
+  { wenn: "Gerät, das bleiben oder verkauft werden soll", dann: "SDK des Herstellers", warum: "Voller Zugriff auf Timer, DMA und Schlafmodi, gut dokumentiert" },
+  { wenn: "Eine Firmware für mehrere Boards, oft mit Funk", dann: "Zephyr", warum: "Mehrere Tage bis Wochen Einarbeitung" },
+  { wenn: "Ein kurzer Interrupt, der auf den Takt genau sein muss", dann: "Register direkt", warum: "Nur diese eine Stelle, den Rest mit dem SDK" },
+]} />
 
-<h2>Wo was steht</h2>
-<div class="map">
-  <a href="#mcus"><div class="mt"><span class="i">🔎</span>Mikrocontroller: Familien &amp; Auswahl</div><div class="md">Welche Familien es gibt, wofür sie taugen, was man realistisch wählt.</div></a>
-  <a href="#toolchain"><div class="mt"><span class="i">🔧</span>Toolchain &amp; Build</div><div class="md">Compiler, Linker, Flash-Werkzeuge, SDK-Landschaft, Arduino gegen HAL gegen Register.</div></a>
-  <a href="#peripherie"><div class="mt"><span class="i">🔌</span>Peripherie</div><div class="md">GPIO, Timer, PWM, ADC, DMA — was die Hardware ohne die CPU erledigt.</div></a>
-  <a href="#interrupts"><div class="mt"><span class="i">⚡</span>Interrupts</div><div class="md">Prioritäten, Latenz, geteilte Daten, atomare Zugriffe, typische Fehler.</div></a>
-  <a href="elektronik-grundlagen.html#protokolle"><div class="mt"><span class="i">🚌</span>Bussysteme</div><div class="md">I²C, SPI, UART, CAN, USB — Auswahl, Verdrahtung, Fehlersuche.</div></a>
-  <a href="#rtos"><div class="mt"><span class="i">🧵</span>RTOS</div><div class="md">FreeRTOS und Zephyr, Tasks, Queues, Semaphore, Stackdimensionierung.</div></a>
-  <a href="#speicherbild"><div class="mt"><span class="i">🗺️</span>Speicherbild</div><div class="md">Linker-Skript, Sektionen, Startup, Bootloader, OTA-Updates.</div></a>
-  <a href="#debug"><div class="mt"><span class="i">🐞</span>Debuggen</div><div class="md">SWD, Breakpoints, Hard Fault analysieren, Logging, Logikanalysator.</div></a>
-  <a href="#strom"><div class="mt"><span class="i">🔋</span>Stromsparen</div><div class="md">Schlafmodi, Aufwachquellen, Messung, realistische Laufzeitrechnung.</div></a>
-  <a href="#cpraxis"><div class="mt"><span class="i">📝</span>C-Praxis</div><div class="md">volatile, static, Registerzugriffe, die Fallen im Detail.</div></a>
-</div>
+<h2>Die Umgebungen im Einzelnen</h2>
+<ul>
+<li><b>Arduino</b> für fast alle Chips. Die größte Sammlung fertiger Bibliotheken. Bauen mit Arduino IDE oder PlatformIO.</li>
+<li><b>ESP-IDF</b> für die ESP32-Familie. FreeRTOS ist fest eingebaut, Einstellungen über <code>menuconfig</code>. Bauen mit <code>idf.py</code>.</li>
+<li><b>Pico SDK</b> für RP2040 und RP2350. Schlank, mit Assembler für die PIO-Blöcke. Bauen mit CMake.</li>
+<li><b>STM32Cube</b> für STM32. CubeMX erzeugt den Startcode aus einem Bild der Pins. HAL ist bequem, LL kleiner und schneller. Bauen mit CubeIDE, CMake oder Make.</li>
+<li><b>nRF Connect SDK</b> für Nordic nRF. Baut auf Zephyr auf, sehr vollständig bei Funk. Bauen mit <code>west</code>.</li>
+<li><b>Zephyr</b> für Hunderte Boards. Eigener Zweig mit langer Pflege (LTS) für Produkte. Bauen mit <code>west</code>.</li>
+<li><b>MicroPython und CircuitPython</b> für ESP32, RP2, nRF und STM32. Befehle direkt eintippen, nichts zu bauen. Zu langsam für alles, was auf Mikrosekunden ankommt.</li>
+</ul>
 
-<h2>Die drei Ebenen, auf denen man arbeiten kann</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th>Ebene</th><th>Beispiel</th><th>Vorteil</th><th>Grenze</th></tr></thead>
-<tbody>
-<tr><td><b>Ökosystem-Bibliothek</b></td><td>Arduino, MicroPython, CircuitPython</td><td>In Minuten zum ersten Ergebnis, riesige Bibliothekssammlung</td><td>Verdeckt, was wirklich passiert; Timing und Stromverbrauch schwer im Griff</td></tr>
-<tr><td><b>Hersteller-SDK / HAL</b></td><td>STM32Cube HAL, ESP-IDF, nRF Connect SDK, Pico SDK</td><td>Voller Zugriff auf die Peripherie, ordentlich dokumentiert, produktionstauglich</td><td>Umfangreich, herstellerspezifisch, Einarbeitung nötig</td></tr>
-<tr><td><b>Register direkt</b></td><td>Zugriff über die CMSIS-Header</td><td>Volle Kontrolle, minimaler Code, exaktes Timing</td><td>Jedes Detail selbst; nur sinnvoll für kritische Stellen</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Ein pragmatischer Weg:</b> Idee im Ökosystem prüfen, fürs fertige Gerät auf das Hersteller-SDK wechseln, Register nur dort direkt, wo es nötig ist (enge ISRs, exaktes Timing). Das Referenzhandbuch des eigenen Controllers einmal durchblättern — nicht lesen, nur wissen, was drinsteckt.</div>
-
-<h2>Wie ein Projekt typischerweise verläuft</h2>
+<h2>In dieser Reihenfolge anfangen</h2>
 <div class="steps">
-  <div class="step"><h4>Board zum Leben erwecken</h4>Versorgung prüfen, Takt konfigurieren, eine LED blinken lassen, serielle Ausgabe zum Laufen bringen. Erst wenn das steht, lohnt alles andere.</div>
-  <div class="step"><h4>Peripherie einzeln in Betrieb nehmen</h4>Jeden Sensor, jeden Aktor für sich testen — mit einem minimalen Programm. Wer alles gleichzeitig aufbaut, sucht Fehler in einem Suchraum, der zu groß ist.</div>
-  <div class="step"><h4>Struktur festlegen</h4>Was läuft im Interrupt, was im Hauptprogramm, was periodisch? Wo liegen die geteilten Daten? Diese Entscheidung im Nachhinein zu ändern ist teuer.</div>
-  <div class="step"><h4>Funktion aufbauen</h4>Zustandsautomaten statt verschachtelter Wartezeiten. Alles Zeitgesteuerte über einen zentralen Systemtick.</div>
-  <div class="step"><h4>Robust machen</h4>Watchdog, Brownout, Plausibilitätsprüfungen, definiertes Verhalten bei Sensorausfall, Fehlerprotokoll im Flash.</div>
-  <div class="step"><h4>Wartbar machen</h4>Versionsnummer, Diagnoseausgabe, Update-Weg, Dokumentation der Pinbelegung.</div>
+<div class="step"><h4>Board zum Leben bringen</h4>Versorgung messen, Takt einstellen, LED blinken lassen, serielle Ausgabe holen.</div>
+<div class="step"><h4>Jedes Bauteil einzeln testen</h4>Ein kleines Programm je Sensor und Motor. Alles auf einmal macht die Fehlersuche endlos.</div>
+<div class="step"><h4>Aufteilen</h4>Festlegen, was im Interrupt läuft, was in der Hauptschleife und welche Daten beide benutzen. Später umbauen ist teuer.</div>
+<div class="step"><h4>Funktion bauen</h4>Zustände statt Warteschleifen mit <code>delay()</code>. Alles Zeitliche hängt an einem gemeinsamen Millisekundenzähler.</div>
+<div class="step"><h4>Robust machen</h4>Watchdog, Erkennung von Unterspannung (Brownout), Verhalten bei Sensorausfall, Fehlerspeicher im Flash.</div>
+<div class="step"><h4>Pflegbar machen</h4>Versionsnummer, Diagnoseausgabe, <a href="#update">Update-Weg</a>, Liste der Pins.</div>
 </div>
+
+<h2>Kconfig und Devicetree</h2>
+<p>Zwei Arten von Einstellungsdateien, die in Zephyr zusammengehören. ESP-IDF nutzt nur Kconfig.</p>
+<ul>
+<li><b>Kconfig sagt, welche Software hineinkommt:</b> Netzwerk ja oder nein, wie viel Log, wie große Puffer.</li>
+<li><b>Devicetree sagt, welche Hardware da ist:</b> welcher Sensor an welchem Bus mit welcher Adresse hängt, an welchem Pin die LED sitzt.</li>
+</ul>
+<p>Für eine neue Boardversion änderst du dann nur eine Overlay-Datei statt vieler <code>#ifdef</code>. Für ein einzelnes Bastelprojekt ist das zu viel Aufwand.</p>
 
 <div class="srcs">
-  <div class="sh">Grundlage dieses Moduls</div>
-  <ul>
-    <li>Elecia White, <i>Making Embedded Systems</i>, 2. Auflage, O'Reilly.</li>
-    <li>Joseph Yiu, <i>The Definitive Guide to Arm Cortex-M</i> (verschiedene Ausgaben je Kern).</li>
-    <li><a href="https://interrupt.memfault.com/">Interrupt — Memfault Engineering Blog</a>: sehr fundierte Artikel zu Debugging, Fault-Analyse, Bootloadern und Firmware-Betrieb.</li>
-    <li>Referenzhandbuch und Datenblatt des jeweiligen Controllers — die einzige verbindliche Quelle.</li>
-  </ul>
+<div class="sh">Quellen</div>
+<ul>
+<li><a href="https://docs.espressif.com/projects/esp-idf/">ESP-IDF</a>, <a href="https://docs.zephyrproject.org/">Zephyr</a>, <a href="https://www.raspberrypi.com/documentation/microcontrollers/">Raspberry Pi Pico</a>: offizielle Dokumentation</li>
+<li>Elecia White, <i>Making Embedded Systems</i>, 2. Auflage, O'Reilly</li>
+<li><a href="https://interrupt.memfault.com/">Interrupt</a>, Blog von Memfault zu Firmware</li>
+</ul>
 </div>

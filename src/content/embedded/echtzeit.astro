@@ -1,0 +1,83 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+const f = "font-size:14px";
+const gut = [14, 16, 14, 15], schlecht = [6, 8, 52, 7];
+---
+<div class="kurz"><b>Echtzeit heißt pünktlich, nicht schnell.</b> Immer in 10 ms fertig ist Echtzeit. Meistens 0,1 ms und manchmal 50 ms ist es nicht, egal wie schnell der Prozessor ist.</div>
+
+<figure>
+<svg class="dg k" viewBox="0 0 380 170" role="img" aria-label="Oben antwortet ein System jedes Mal kurz vor der Frist, unten ein System meist schneller, aber einmal zu spät">
+{[0, 1, 2, 3].map((i) => (<g>
+<path class="w" d={`M${66 + i * 78} 22v116`} /><path class="hel" d={`M${104 + i * 78} 22v116`} style="stroke-dasharray:4 5" />
+<rect class="grf" x={67 + i * 78} y="32" width={gut[i] * 1.8} height="26" rx="2" />
+<rect class={schlecht[i] > 30 ? "hef" : "waf"} x={67 + i * 78} y="92" width={schlecht[i] * 1.1} height="26" rx="2" />
+</g>))}
+<text x="0" y="50" style={f}>pünktlich</text><text x="0" y="103" style={f}>meist</text><text x="0" y="119" style={f}>schnell</text>
+<text x="62" y="14" style={f}>Start</text><text x="106" y="14" style={f}>Frist</text><text class="mi" x="252" y="160" style={f}>zu spät</text>
+</svg>
+<figcaption>Durchgezogene Linie: Aufgabe startet. Gestrichelt: spätestens fertig. Oben ist Echtzeit, unten nicht.</figcaption>
+</figure>
+<ul>
+<li><b>Hart:</b> Zu spät heißt Schaden, vielleicht Verletzte. Airbag, Not-Halt, Motorsteuerung.</li>
+<li><b>Fest:</b> Zu spät ist wertlos, aber harmlos. Ein verspätetes Videobild fällt einfach weg.</li>
+<li><b>Weich:</b> Zu spät ist schlechter, aber noch brauchbar. Die Anzeige reagiert träge.</li>
+</ul>
+
+<h2>Prioritäten festlegen</h2>
+<ul>
+<li><b>Kürzester Takt, höchste Priorität.</b> Die Regel heißt Rate Monotonic. Sie gilt für Aufgaben mit festem Takt, die sich gegenseitig unterbrechen dürfen.</li>
+<li><b>Höchstens 69 % auslasten.</b> Bis dahin ist bewiesen, dass alle Fristen halten, wenn die Aufgaben nicht aufeinander warten. Mit zwei Aufgaben sind es 82 %, mit drei 78 %.</li>
+</ul>
+<p><b>Beispiel:</b> Regelung 0,2 ms alle 1 ms, Funk 2 ms alle 10 ms, Anzeige 20 ms alle 100 ms. 20 % + 20 % + 20 % = 60 %, passt.</p>
+<p>Formel: <span class="formula">Σ (Rechenzeit / Takt) ≤ n × (2<sup>1/n</sup> − 1)</span> mit n Aufgaben.</p>
+
+<h2>Vier Fehler, wenn mehrere warten</h2>
+<Tab min={560} kopf={["Fehler", "Was passiert", "Das hilft"]} zeilen={[
+  ["Wettlauf (Race Condition)", "Zwei ändern dieselbe Variable, der Zufall entscheidet. Zeigt sich oft erst nach Tagen", 'Mutex oder kurz sperren, am besten gar nicht teilen'],
+  ["Verklemmung (Deadlock)", "A wartet auf B und B auf A", "Mutexe immer in derselben Reihenfolge nehmen, mit Zeitgrenze warten"],
+  ["Vorrang verdreht (Prioritätsinversion)", "Eine unwichtige Aufgabe hält auf, was eine wichtige braucht", "Mutex mit Prioritätsvererbung"],
+  ["Verhungern (Starvation)", "Eine unwichtige Aufgabe kommt nie dran", "Wichtige Aufgaben kurz halten, weniger auslasten"],
+]} />
+<h3>Verdrehter Vorrang im Bild</h3>
+<figure>
+<svg class="dg k" viewBox="0 0 380 176" role="img" aria-label="Die unwichtige Aufgabe hält den Mutex. Die wichtige wartet darauf. Eine mittlere verdrängt die unwichtige, darum wartet die wichtige lange">
+<text x="0" y="30" style={f}>wichtig</text><text x="0" y="76" style={f}>mittel</text><text x="0" y="122" style={f}>unwichtig</text>
+<path class="gd" d="M72 38h304M72 84h304M72 130h304" />
+<rect class="grf" x="74" y="106" width="44" height="23" rx="2" /><rect class="hef" x="118" y="14" width="14" height="23" rx="2" />
+<path class="hel" d="M134 26h178" style="stroke-dasharray:4 5" /><text class="mi" x="222" y="18" style={f}>wartet auf den Mutex</text>
+<rect class="grf" x="132" y="106" width="22" height="23" rx="2" /><rect class="waf" x="154" y="60" width="130" height="23" rx="2" />
+<rect class="grf" x="284" y="106" width="28" height="23" rx="2" /><rect class="hef" x="312" y="14" width="60" height="23" rx="2" />
+<path class="w" d="M90 134v10M298 134v10" /><text class="mi" x="106" y="160" style={f}>nimmt Mutex</text><text class="mi" x="296" y="160" style={f}>gibt ihn frei</text>
+</svg>
+<figcaption>Die mittlere Aufgabe blockiert die wichtige, obwohl sie den Mutex gar nicht braucht. Mit Vererbung läuft die unwichtige kurz mit hoher Priorität und gibt ihn sofort frei. Bekannt vom Mars Pathfinder 1997.</figcaption>
+</figure>
+<p>FreeRTOS und Zephyr vererben beim <b>Mutex</b> von selbst, beim Semaphor nicht.</p>
+
+<h2>Wer entscheidet, was läuft</h2>
+<ul>
+<li><b>Kooperativ:</b> Jede Aufgabe gibt freiwillig ab. Pünktlich nur, wenn alle kurz bleiben.</li>
+<li><b>Reihum (Round Robin):</b> Jede bekommt gleich viel Zeit. Nicht pünktlich.</li>
+<li><b>Feste Priorität, verdrängend:</b> Die wichtigste bereite Aufgabe läuft sofort. <b>Pünktlich.</b> So arbeiten FreeRTOS und Zephyr.</li>
+<li><b>Nächste Frist zuerst (EDF):</b> Wer zuerst fertig sein muss, läuft. Pünktlich bis 100 % Auslastung, aber selten eingebaut.</li>
+<li><b>Linux normal (EEVDF):</b> verteilt Rechenzeit gerecht. Nicht pünktlich.</li>
+<li><b>Linux mit PREEMPT_RT:</b> Prioritäten mit SCHED_FIFO, meist einige 10 µs Verzug. Reicht für weich bis fest. Seit Kernel 6.12 (2024) fest dabei.</li>
+</ul>
+
+<h2>Prozess, Thread, Task</h2>
+<ul>
+<li><b>Prozess:</b> eigener, geschützter Speicher. Stürzt er ab, laufen die anderen weiter. Braucht eine MMU, also etwa Linux.</li>
+<li><b>Thread:</b> teilt den Speicher mit den anderen im selben Prozess. Schneller, aber ein Fehler trifft alle.</li>
+<li><b>Task im RTOS:</b> wie ein Thread, mit eigenem Stack und Priorität. Ohne eingerichtete MPU gibt es keinen Speicherschutz.</li>
+<li><b>Koroutine, Zustandsautomat:</b> meist ohne eigenen Stack, gibt freiwillig ab. Reicht oft.</li>
+</ul>
+
+<div class="srcs">
+<div class="sh">Quellen</div>
+<ul>
+<li>Liu und Layland, <i>Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment</i>, JACM 1973</li>
+<li>Glenn Reeves, <i>What Really Happened on Mars</i></li>
+<li>Tanenbaum, <i>Moderne Betriebssysteme</i>. Labrosse, <i>µC/OS-III: The Real-Time Kernel</i></li>
+</ul>
+</div>
