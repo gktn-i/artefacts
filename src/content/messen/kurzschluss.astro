@@ -1,0 +1,63 @@
+---
+import "../_mecha.css"; import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, nmos, spule, kondensator, masse, plus } from "../../lib/schaltzeichen.mjs";
+/* Messwerte entlang der Leitung: 20 mΩ am Fehler, 18 mΩ mehr je Schritt */
+const wert = [0, 1, 2, 3, 4].map((i) => (i <= 3 ? 20 + 18 * (3 - i) : 20));
+---
+<div class="kurz"><b>Bleiben Plus und Masse in beide Richtungen bei 0 Ω, ist es ein Kurzschluss. Nicht einschalten.</b> Finden: begrenzten Strom einspeisen und fühlen, was warm wird, oder mit 10 mΩ Auflösung entlang der Leitung messen.</div>
+
+<h2>Ist es wirklich einer</h2>
+<div class="steps">
+<div class="step"><h4>Strom weg, <a href="#entladen">Elkos entladen</a></h4>Gerät auf Ω, kleiner Bereich.</div>
+<div class="step"><h4>Schwarz an Masse, Rot an die Leitung</h4>Der Wert steigt oft noch, der Endwert zählt.</div>
+<div class="step"><h4>Spitzen tauschen</h4>Halbleiter zeigen dann einen anderen Wert. 0,0 Ω in beide Richtungen ist ein Kurzschluss.</div>
+</div>
+<p><b>Wenig Ω ist nicht immer schlecht:</b> Die Kernspannung einer CPU hat gesund oft nur 1 bis 20 Ω, große Chips auch weniger. <a href="#richtwerte">Vergleichswerte</a>.</p>
+
+<h2>Strom einspeisen, Wärme suchen</h2>
+<div class="steps">
+<div class="step"><h4>Netzteil einstellen, bevor du anschließt</h4>0,5 bis 1 V, höchstens die Nennspannung dieser Leitung. Limit 0,5 A, <a href="#netzteil">so geht es</a>.</div>
+<div class="step"><h4>Plus an die Leitung, Minus an Masse</h4>Das Netzteil geht in CC. Der Strom fließt durch das kaputte Bauteil.</div>
+<div class="step"><h4>Wärme suchen</h4>Wärmebildkamera, oder einen Tropfen Isopropanol verteilen: Wo er zuerst trocknet, ist es heiß. Mit dem Finger nur kurz tippen. Keine Funken, gut lüften.</div>
+<div class="step"><h4>Wird nichts warm: Limit langsam bis 2 A erhöhen</h4>Nur kurz und nicht unbeaufsichtigt. Dünne Leiterbahnen können durchbrennen.</div>
+</div>
+<div class="stop"><b>Nie ohne Strombegrenzung und nie mehr Spannung als die Leitung im Betrieb hat.</b> Sonst stirbt der Chip, den du retten willst.</div>
+
+<h2>Mit Milliohm einkreisen</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 200" role="img" aria-label="Fünf Messpunkte auf einer Leitung mit 74, 56, 38, 20 und 20 Milliohm. Am vierten Punkt sitzt der Kurzschluss, dahinter sinkt der Wert nicht weiter">
+{wert.map((v, i) => (<g><rect class={i === 3 ? "badf" : "accf"} x={22 + i * 70} y={130 - v * 1.35} width="44" height={v * 1.35} rx="3" /><text class="mi" x={44 + i * 70} y={122 - v * 1.35} style="font-size:14px">{v} mΩ</text><circle class="f" cx={44 + i * 70} cy="148" r="5" /></g>))}
+<path class="w" style="stroke-width:3" d="M16 148h340" /><path class="badl" style="stroke-width:3" d="M254 148v22" /><path class="badl" d="M242 170h24M247 175h14M251 180h6" /><text x="272" y="180" style="font-size:14px">Kurzschluss</text><text x="16" y="180" style="font-size:14px">3,3-V-Leitung</text>
+</svg>
+<figcaption>Kupfer hat selbst etwas Widerstand. Der kleinste Wert liegt am nächsten am Fehler. Dahinter bleibt er gleich.</figcaption>
+</figure>
+<ul>
+<li><b><a href="#dmm-tisch">Tischmultimeter</a></b> fest auf 500 Ω, Rate langsam, Spitzen zusammen, Rel drücken.</li>
+<li><b>Schwarz fest an einem Massepunkt lassen,</b> Rot an jeden Kondensator der Leitung. Unterschiede ab 10 bis 50 mΩ reichen.</li>
+<li><b>Feiner geht es mit Strom:</b> Netzteil mit Limit an die Leitung, dann mV messen. Auch hier wird der Wert zum Fehler hin kleiner.</li>
+<li><b>Handmultimeter</b> lösen das nicht auf, sie zeigen überall 0,1 Ω.</li>
+</ul>
+
+<h2>Leitung aufteilen</h2>
+<p>Ferritperlen, 0-Ω-Brücken und Spulen nacheinander auslöten und messen. Ist der Kurzschluss weg, sitzt er im Teil, den du gerade abgetrennt hast.</p>
+<ul>
+<li><b>Häufigster Täter:</b> ein gerissener Keramikkondensator, besonders nach Sturz oder verbogener Platine.</li>
+<li><b>Am Eingang:</b> Verpolschutzdiode, Schutzdiode, Eingangstransistor.</li>
+<li><b>Frisch gelötet:</b> Lötbrücke. Unter der Lupe suchen, mit Entlötlitze entfernen.</li>
+</ul>
+
+<h2>CPU-Versorgung (VRM)</h2>
+<Schaltung breite={360} hoehe={270} titel="Eine Phase der CPU-Versorgung: oberer Transistor von 12 Volt zum Schaltknoten, unterer vom Schaltknoten nach Masse, dann Spule zur Kernspannung" teile={[
+  plus(110, 40, "12 V"), leitung("M110 40v15"), nmos(70, 80), leitung("M110 105v45"), nmos(70, 175), leitung("M110 200v20"), masse(110, 220), knoten(110, 128), leitung("M110 128h60"), spule(170, 128, "r"), leitung("M220 128h80M260 128v22"), knoten(260, 128), kondensator(260, 150, "u"), masse(260, 200),
+  text(60, 60, "oben", "e"), text(60, 160, "unten", "e"), text(120, 118, "Knoten"), text(302, 118, "CPU, 1 V", "m"), text(195, 156, "Spule", "m"),
+]}>Eine von mehreren Phasen. Alle Spulen hängen am selben Ausgang, deshalb sieht ein Fehler zuerst nach allen aus.</Schaltung>
+<Wahl zeilen={[
+  ["Knoten gegen Masse 0 Ω, tiefer als an der CPU-Leitung", "Unterer Transistor durchgebrannt", "Beim Start schließt der obere dann 12 V kurz, das Netzteil schaltet sofort ab"],
+  ["Knoten gegen 12 V 0 Ω", "Oberer Transistor durchgebrannt", "Nicht einschalten: 12 V liegen an der CPU, sie ist oft schon defekt"],
+  ["Eine Spule bleibt unter Last kalt", "Treiber oder Transistor dieser Phase tot", "Die anderen werden heißer. Manche Regler schalten bei wenig Last Phasen absichtlich ab"],
+  ["Kernspannung zu niedrig oder schwankt", "Phase ausgefallen oder Rückmeldung gestört", "Hinter der Spule gegen Masse messen"],
+  ["Alles misst gut, aber keine Spannung", "Einschaltsignal (EN) am Regler fehlt", "Der Fehler liegt davor"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+<p>Phasen einzeln mit mΩ-Auflösung vergleichen. Sicher ist es erst, wenn du die Spule einseitig auslötest. Transistor prüfen: <a href="#bauteile-pruefen">MOSFET messen</a>.</p>

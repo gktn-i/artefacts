@@ -168,6 +168,28 @@ export const RECHNER = {
         : "Zu viel für einen Linearregler. Nimm einen Schaltregler.")
         + (ein - aus < 1.3 ? " Achtung, wenig Luft: Nur ein LDO mit kleinem Spannungsabfall schafft das." : "")
         + " Der Schaltregler ist mit 90 % Wirkungsgrad gerechnet.",
+  /* ---- Messen ---- */
+  entladen({ u, c, r }) {
+    const ohm = { 1: 100, 2: 1000, 3: 4700, 4: 10000 }[r];
+    const sek = ohm * c * 1e-6 * Math.log(u);
+    const watt = (u * u) / ohm;
+    const joule = 0.5 * c * 1e-6 * u * u;
+    const zeit = sek < 1 ? "unter 1 Sekunde" : sek < 90 ? `etwa ${de(Math.ceil(sek))} Sekunden` : `etwa ${de(sek / 60, 1)} Minuten`;
+    const rat = watt > 20 ? " Viel zu viel für normale Widerstände: größeren Wert nehmen."
+      : watt > 1 ? " Dafür einen Leistungswiderstand mit 5 bis 10 W nehmen." : " Ein kleiner Widerstand reicht.";
+    return {
+      out: `${zeit[0].toUpperCase()}${zeit.slice(1)} bis unter 1 V`,
+      hint: `Im ersten Moment ${de(watt, watt < 10 ? 1 : 0)} W am Widerstand, gespeichert sind ${de(joule, joule < 10 ? 2 : 0)} Joule.${rat}`,
+    };
+  },
+
+  messfehler({ wert, prozent, digits, schritt }) {
+    const s = { 1: 0.0001, 2: 0.001, 3: 0.01 }[schritt];
+    const f = (wert * prozent) / 100 + digits * s;
+    const n = { 1: 4, 2: 3, 3: 2 }[schritt];
+    return {
+      out: `Der echte Wert liegt zwischen ${de(wert - f, n)} und ${de(wert + f, n)} V`,
+      hint: `Abweichung höchstens ±${de(f * 1000, 1)} mV: ${de(wert * prozent * 10, 1)} mV durch die Prozent, ${de(digits * s * 1000, 1)} mV durch die Digits.`,
     };
   },
 };

@@ -1,0 +1,51 @@
+---
+import "../_mecha.css"; import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+const kette = [["Netzteil am Stecker", "12,1 V", 1], ["Hinter der Buchse", "12,1 V", 1], ["Hinter Sicherung und Verpolschutz", "11,8 V", 1], ["Hinter dem Hauptregler", "0 V", 0], ["Am Chip", "0 V", 0]];
+---
+<div class="kurz"><b>Folge der Spannung vom Stecker zum Chip.</b> Zwischen der letzten Stelle mit Spannung und der ersten ohne sitzt der Fehler. Vor dem Einschalten immer Plus gegen Masse auf Kurzschluss messen.</div>
+<div class="stop"><b>Hat das Gerät ein 230-V-Kabel ohne Steckernetzteil, ist innen Netzspannung.</b> PC-Netzteil, manche Konsole, Fernseher: nicht öffnen, wenn du damit keine Erfahrung hast. Miss nur auf der Seite mit Kleinspannung. <a href="#sicherheit">Mehr dazu</a>.</div>
+
+<h2>Erst ohne Messgerät</h2>
+<ul>
+<li><b>Lebt etwas?</b> LED, Lüfter, Geräusch? Dann ist es eher Display oder Software.</li>
+<li><b>Netzteil tauschen:</b> gleiche Spannung, gleiche Polung, mindestens gleich viel Ampere.</li>
+<li><b>Kabel und Buchse:</b> geknickt, locker, Pins verbogen oder grün?</li>
+<li><b>Restspannung weg:</b> Netzteil und Akku ab, Einschaltknopf 30 Sekunden halten, neu versuchen.</li>
+<li><b>Hinsehen:</b> schwarze Stellen, gewölbte Elkos, gerissene Lötstellen, Geruch.</li>
+</ul>
+
+<h2>Der Spannung folgen</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 296" role="img" aria-label="Messpunkte von oben nach unten: Stecker 12,1 Volt, hinter der Buchse 12,1, hinter Sicherung und Verpolschutz 11,8, hinter dem Regler 0, am Chip 0. Der Fehler sitzt am Regler oder dahinter">
+<path class="grl" style="stroke-width:4" d="M22 26v120" /><path class="badl" style="stroke-width:4;stroke-dasharray:6 6" d="M22 146v128" />
+{kette.map(([t, v, ok], i) => (<g><circle class={ok ? "grf" : "badf"} cx="22" cy={26 + i * 60} r="12" /><text class="mi" x="22" y={31 + i * 60} style="font-size:14px;font-weight:700;fill:var(--surface)">{i + 1}</text><rect class="roh" x="44" y={6 + i * 60} width="322" height="40" rx="6" /><text x="56" y={31 + i * 60} style="font-size:14px">{t}</text><text class="en" x="356" y={31 + i * 60} style="font-size:15px;font-weight:700">{v}</text></g>))}
+</svg>
+<figcaption>Beispiel: Zwischen 3 und 4 verschwindet die Spannung. Also Regler, sein Einschaltsignal oder ein Kurzschluss an seinem Ausgang.</figcaption>
+</figure>
+<figure>
+<svg class="dg k" viewBox="0 0 340 110" role="img" aria-label="Hohlstecker von vorn: innen meist Plus, außen Minus. Rote Spitze innen, schwarze außen">
+<circle class="roh" cx="60" cy="55" r="40" /><circle class="fl0" cx="60" cy="55" r="26" /><circle class="w" cx="60" cy="55" r="26" /><circle class="w" cx="60" cy="55" r="10" />
+<path class="badl" d="M64 55H150" /><circle class="badf" cx="62" cy="55" r="5" /><path class="w" d="M84 85H150" /><circle class="f" cx="84" cy="85" r="5" />
+<text x="158" y="60" style="font-size:14px">innen meist Plus: Rot</text><text x="158" y="90" style="font-size:14px">außen: Schwarz</text><text x="158" y="28" style="font-size:14px">Hohlstecker von vorn</text>
+</svg>
+<figcaption>Das Zeichen auf dem Netzteil zeigt, ob Plus innen liegt. USB-C-Netzteile geben ohne Gerät keine Spannung aus.</figcaption>
+</figure>
+<div class="steps">
+<div class="step"><h4>Aus: Plus gegen Masse messen</h4>Ω oder Diodentest, an Eingang und Reglerausgang. 0 heißt <a href="#kurzschluss">Kurzschluss</a>, dann nicht einschalten.</div>
+<div class="step"><h4>Aus: Sicherung und Einschaltknopf prüfen</h4>Sicherung piept, Knopf piept beim Drücken. Sicherung durch? Die Ursache liegt meist dahinter.</div>
+<div class="step"><h4>An: Punkte 1 bis 3 auf V⎓</h4>Am Stecker ja, dahinter nein: Lötstelle der Buchse gebrochen. Akku weit unter Nennspannung: Manche Geräte starten dann nicht.</div>
+<div class="step"><h4>An: Hauptspannung messen</h4>Meist 5 oder 3,3 V, erlaubt ±5 %. Fehlt sie: Regler, Spule und Transistoren prüfen.</div>
+<div class="step"><h4>An: alle weiteren Spannungen</h4>1,8 V, 1,2 V, Kern. Eine fehlt: deren Regler. Alle fehlen: gemeinsames Einschaltsignal oder die Hauptspannung bricht ein.</div>
+<div class="step"><h4>Startet ein Regler nicht: EN und FB messen</h4>EN muss High sein. Ist es Low, liegt die Ursache davor. FB liegt im Betrieb auf der Referenz aus dem Datenblatt, oft 0,6 bis 1,25 V.</div>
+<div class="step"><h4>Erst dann Reset, Takt und Bus</h4>Reset High, I²C-Leitungen in Ruhe High, Takt mit dem <a href="#oszilloskop">Oszilloskop</a>.</div>
+</div>
+
+<h2>Masse finden und kleine Pins treffen</h2>
+<Wahl zeilen={[
+  { wenn: "Masse für Schwarz", dann: "Metall der USB-Buchse, Abschirmblech, Minus eines großen Elkos, Testpunkt GND", warum: "Schraublöcher auch oft. Zwei Punkte gegeneinander prüfen: Piept es, ist es dieselbe Masse" },
+  { wenn: "Pin ist zu klein", dann: "Am nächsten Testpunkt, Via oder Bauteilende messen", warum: "Dort ist mehr Platz als am Chip" },
+  { wenn: "Spitze rutscht ab", dann: "Schwarz festklemmen, Platine einspannen, Nadelspitze nehmen", warum: "Ein Abrutscher verbindet zwei Pins und kann das Gerät zerstören" },
+  { wenn: "Bauteile ab 0603 und kleiner", dann: "Lupe oder Mikroskop", warum: '<a href="loeten-referenz.html#mikroskop">Einrichten</a>' },
+]} />
+<p>Werte zum Vergleichen: <a href="#richtwerte">Richtwerte auf der Platine</a>.</p>

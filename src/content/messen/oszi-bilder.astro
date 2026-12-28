@@ -1,0 +1,60 @@
+---
+import "../_mecha.css"; import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+/* Alle Kurven: t von 0 bis 1 über 290 px, Wert 0 bis 1 über 70 px, Nulllinie y=100 */
+const W = 290, X0 = 5;
+const kurve = (f, n = 580, y0 = 100, h = 70) => "M" + Array.from({ length: n + 1 }, (_, i) => `${(X0 + (i / n) * W).toFixed(1)} ${(y0 - h * f(i / n)).toFixed(1)}`).join("L");
+const T = 0.5, frac = (t) => (t / T) % 1;
+const pwm = (d) => (t) => (((t / 0.25) % 1) < d ? 1 : 0);
+/* Rechteck mit Ausgleichsvorgang: a > 0 Überschwingen, a < 0 rund */
+const tast = (a) => (t) => { const p = frac(t), hoch = p < 0.5, u = (hoch ? p : p - 0.5) / 0.07; return hoch ? 1 + a * Math.exp(-u) : -a * Math.exp(-u); };
+const kling = (t) => { const p = frac(t), hoch = p < 0.5, u = hoch ? p : p - 0.5; const r = 0.4 * Math.exp(-u / 0.07) * Math.cos(u * 170); return hoch ? 1 - r : r; };
+const rc = (t) => { const p = frac(t); return p < 0.55 ? 1 - Math.exp(-p / 0.16) : (1 - Math.exp(-0.55 / 0.16)) * Math.exp(-(p - 0.55) / 0.008); };
+const ripple = (t) => { const p = (t / 0.2) % 1; const d = p < 0.35 ? p / 0.35 : 1 - (p - 0.35) / 0.65; const s = p < 0.03 || (p > 0.35 && p < 0.38) ? 0.35 : 0; return 0.3 + 0.35 * d + s; };
+const einbruch = (t) => (t < 0.3 ? 0.85 : t < 0.55 ? 0.85 - 0.6 * (1 - Math.exp(-(t - 0.3) / 0.04)) : 0.85 - 0.6 * Math.exp(-(t - 0.55) / 0.06));
+const brumm = (t) => 0.5 + 0.32 * Math.sin(2 * Math.PI * 2 * t) + ((t * 40) % 1 < 0.5 ? 0.08 : -0.08);
+/* Aliasing: 19 Schwingungen, 21 Abtastungen je Bild ergeben scheinbar 2 */
+const echt = (t) => 0.5 + 0.45 * Math.sin(2 * Math.PI * 19 * t);
+const punkte = Array.from({ length: 22 }, (_, i) => i / 21);
+const schein = "M" + punkte.map((t) => `${(X0 + t * W).toFixed(1)} ${(100 - 70 * echt(t)).toFixed(1)}`).join("L");
+const bilder = [
+  { a: "Drei Rechtecke übereinander: gerade, überschwingend und mit runden Ecken", h: 270, t: "Tastkopf abgleichen", c: "Oben richtig. Mitte: überkompensiert. Unten: unterkompensiert. Am Schräubchen drehen, bis es wie oben aussieht.", k: [kurve(tast(0), 580, 80, 55), kurve(tast(0.3), 580, 165, 55), kurve(tast(-0.35), 580, 250, 55)] },
+  { a: "Rechteck mit abklingender Schwingung an jeder Flanke", h: 130, t: "Klingeln an jeder Flanke", c: "Oft nur die lange Masseleitung am Tastkopf. Mit Massefeder nochmal messen. Bleibt es, fehlt der Abschluss oder die Masse auf der Platine ist schlecht.", k: [kurve(kling)] },
+  { a: "Signal steigt langsam in einem Bogen und fällt steil", h: 120, t: "Steigt langsam, fällt steil", c: "Typisch für I²C mit zu schwachem Pull-up oder langem Kabel. Kleineren Widerstand nehmen, etwa 2,2 kΩ.", k: [kurve(rc)] },
+  { a: "Kleine Dreieckwelle mit kurzen Spitzen", h: 120, t: "Ripple vom Schaltregler", c: "Im Takt des Reglers ist er normal. Schwankt die Spannung im Takt der Last, ist Regler oder Elko am Limit.", k: [kurve(ripple)] },
+  { a: "Gerade Linie mit einem tiefen Einbruch", h: 120, t: "Spannung bricht kurz ein", c: "Ursache vieler Neustarts, etwa beim Senden mit WLAN. Mehr Kapazität am Verbraucher, dickere Leitung, stärkere Quelle.", k: [kurve(einbruch)] },
+  { a: "Kleines Rechteck reitet auf einer langsamen großen Welle", h: 120, t: "50-Hz-Welle unter allem", c: "Masseklemme sitzt nicht oder das Kabel fängt Netzbrummen ein. Eine Welle dauert 20 ms.", k: [kurve(brumm)] },
+];
+---
+<div class="kurz"><b>Sieht das Bild merkwürdig aus, zuerst den Tastkopf verdächtigen.</b> Lange Masseleitung, 1× statt 10× und fehlender Abgleich erzeugen Fehler, die es in der Schaltung gar nicht gibt.</div>
+
+<h2>So sieht es aus</h2>
+<div class="bilder">
+{bilder.map((b) => (<figure><svg class="dg k" viewBox={`0 0 300 ${b.h}`} role="img" aria-label={b.a}>{b.k.map((d) => <path class="acc" d={d} />)}</svg><figcaption><b>{b.t}</b>{b.c}</figcaption></figure>))}
+<figure><svg class="dg k" viewBox="0 0 300 120" role="img" aria-label="Eine schnelle Schwingung wird zu selten abgetastet, die verbundenen Messpunkte ergeben eine langsame Welle"><path class="w" style="stroke-width:1;opacity:.45" d={kurve(echt, 1200)} /><path class="acc" d={schein} />{punkte.map((t) => <circle class="accf" cx={X0 + t * W} cy={100 - 70 * echt(t)} r="3" />)}</svg><figcaption><b>Falsche, langsame Welle (Aliasing)</b>Zu wenige Messpunkte für ein schnelles Signal (dünn). s/div kleiner stellen: Ändert sich die angezeigte Frequenz, war das Bild falsch.</figcaption></figure>
+<figure><svg class="dg k" viewBox="0 0 300 120" role="img" aria-label="PWM mit 30 Prozent Einschaltzeit und gestricheltem Mittelwert"><path class="acc" d={kurve(pwm(0.3))} /><path class="hel" style="stroke-dasharray:6 5" d={`M${X0} ${100 - 70 * 0.3}h${W}`} /></svg><figcaption><b>PWM mit 30 %</b>Gestrichelt ist der Mittelwert, den das Multimeter zeigt: 30 % von 5 V sind 1,5 V.</figcaption></figure>
+</div>
+
+<h2>Weitere Bilder</h2>
+<Wahl zeilen={[
+  ["Bild zappelt trotz Trigger", "Auf den Takt triggern, Level aus dem Rauschen schieben", "Bei Paketen Holdoff erhöhen"],
+  ["Rechteck ist auf allen Seiten rund", "Bandbreite zu klein", "20-MHz-Limit aus, Tastkopf auf 10×. Sonst ist das Gerät zu langsam"],
+  ["Nur Rauschen", "Masseklemme prüfen, V/div größer", "Zum Ansehen 20-MHz-Limit an"],
+  ["Alle Werte zehnmal zu klein oder zu groß", "Faktor am Tastkopf und im Menü verschieden", ""],
+  ["Signal bricht beim Antasten ein", "Tastkopf belastet die Schaltung", "10× nehmen, an einer niederohmigen Stelle messen"],
+  ["Läuft nur mit Tastkopf dran", "Echter Fehler in der Schaltung", "Der Tastkopf dämpft eine Schwingung oder verbindet eine fehlende Masse"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+
+<h2>Welche Messwerte gut sind</h2>
+<Wahl zeilen={[
+  ["Vpp, höchster minus tiefster Punkt", "Bei Logik etwa die Versorgungsspannung", "Deutlich weniger: Ausgang überlastet"],
+  ["Vmax", "Höchstens knapp über der Versorgung", "Mehr als 0,3 V darüber liegt bei vielen Chips schon über dem Grenzwert"],
+  ["Überschwingen", "Bis etwa 10 %", "Mehr: Masse, Abschluss oder Tastkopf"],
+  ["Ripple nach Linearregler", "Unter 10 mVpp", ""],
+  ["Ripple nach Schaltregler", "20 bis 100 mVpp", "Über 200 mVpp verdächtig"],
+  ["Anstiegszeit, 10 bis 90 %", "Kurz gegen die Bitdauer", "Zu lang: zu viel Kapazität oder schwacher Treiber"],
+  ["Frequenz mit Quarz", "Weniger als 0,1 % daneben", "Mehr Abweichung: falscher Quarz oder falsche Einstellung im Programm"],
+  ["Vavg", "Mittelwert, wie am Multimeter", "Bei PWM von 0 V aus: Tastgrad × Vpp"],
+  ["Vrms", "Effektivwert", "Für Leistung und Wechselspannung"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+<p>Spannung liest ein Oszilloskop nur auf 2 bis 3 % genau. Für genaue Werte das <a href="#dmm-tisch">Tischmultimeter</a> nehmen. Knöpfe und Einstellungen: <a href="#oszilloskop">Oszilloskop bedienen</a>.</p>

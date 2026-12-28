@@ -1,131 +1,92 @@
-<div class="kurz"><b>Das Tischgerät ist für Präzision und Geduld da.</b> Standardeinstellung an der Werkbank: <b>Rate langsam</b>, Auto-Range, vor kleinen Widerständen <b>Rel</b> nullen. Die <b>55 000 Counts</b> bedeuten im 5-V-Bereich 0,1 mV Auflösung und im 500-Ω-Bereich 10 mΩ — damit findet man Dinge, die ein Handgerät nicht einmal andeutet.</div>
+---
+import "../_mecha.css"; import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, schalter, kreis, plus, masse, kasten } from "../../lib/schaltzeichen.mjs";
+const soft = ["Bereich", "Funktion", "Rate", "Relativ", "Exit"];
+const tasten = [["V", "A", "Ω )))", "⊣⊢", "Freq", "Temp"], ["Run", "Math", "Range", "Rec", "Dual", "Util"]];
+const buchsen = [[50, "10 A"], [140, "µA mA"], [230, "COM"], [320, "ΩV⊣⊢°C"]];
+---
+<div class="kurz"><b>Rate langsam, Bereich automatisch, vor kleinen Widerständen Rel drücken.</b> Im 5-V-Bereich siehst du 0,1 mV, im 500-Ω-Bereich 10 mΩ. Nur an der Werkbank benutzen, nicht im Sicherungskasten.</div>
 
-<h2>Mein Tischmultimeter im Griff</h2>
-<p>Ein Bench-DMM hat <b>kein Drehrad</b>: eine Taste je Grundfunktion, alles Weitere über <b>Softkeys</b> neben dem Display, deren Bedeutung sich je nach Menü ändert. Wer dieses Prinzip einmal verstanden hat, findet sich auf jedem Tischgerät zurecht.</p>
+<h2>Frontplatte</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 344" role="img" aria-label="Tischmultimeter: Display mit Messwert und Menü, fünf Menütasten rechts daneben, darunter zwölf Funktionstasten und vier Buchsen: 10 Ampere, Mikroampere und Milliampere, COM sowie Ohm und Volt">
+<rect class="roh" x="4" y="4" width="362" height="336" rx="12" />
+<rect class="accs" x="18" y="18" width="300" height="140" rx="5" /><path class="wt" d="M232 24v128" />
+<text x="28" y="38" style="font-size:14px">DCV</text><text class="en" x="222" y="92" style="font-size:32px">5.0012</text><text class="en" x="222" y="116" style="font-size:14px">VDC</text><text class="l" x="28" y="146" style="font-size:14px">Auto 5 V, langsam</text>
+{soft.map((t, i) => (<g><text x="240" y={40 + i * 27} style="font-size:14px">{t}</text><rect class="f" x="328" y={29 + i * 27} width="24" height="13" rx="3" /></g>))}
+{tasten.map((r, j) => r.map((t, i) => (<g><rect class="roh" x={18 + i * 57} y={176 + j * 44} width="50" height="32" rx="4" /><text class="mi" x={43 + i * 57} y={197 + j * 44} style="font-size:14px">{t}</text></g>)))}
+{buchsen.map(([x, t]) => (<g><circle class="w" cx={x} cy="286" r="12" /><circle class="f" cx={x} cy="286" r="4" /><text class="mi" x={x} y="322" style="font-size:14px">{t}</text></g>))}
+</svg>
+<figcaption>Kein Drehrad: eine Taste je Messart. Die schwarzen Tasten rechts gehören zum Text daneben und wechseln mit dem Menü.</figcaption>
+</figure>
+<ul>
+<li><b>Kleine Zeile unten im Display lesen:</b> Sie zeigt Bereich, Rate und ob Rel an ist.</li>
+<li><b>Taste nochmal drücken:</b> zweite Funktion, etwa Ω, dann ))), dann Diode.</li>
+<li><b>Buchsen:</b> Schwarz in COM, Rot in ΩV. Für Strom Rot in µA mA oder 10 A, beide einzeln abgesichert.</li>
+<li><b>Chinesisches Menü?</b> Util, dann 语言 (Sprache), dann English.</li>
+</ul>
+<details><summary>Chinesische Menüwörter</summary>
+<ul>
+<li>量程 Bereich, 功能 Funktion, 速率 Rate, 自动 Auto</li>
+<li>相对值 Rel, 触发 Trigger, 关 Aus, 退出 Zurück, 切换 Umschalten</li>
+<li>直流电压 Gleichspannung, 交流电压 Wechselspannung</li>
+</ul>
+</details>
 
-<h3>Bedienelemente</h3>
-<svg class="sy sy-mid" style="max-width:500px" viewBox="-30 0 560 264" role="img" aria-label="Tischmultimeter von vorn: Display mit Hauptwert und Menuespalte, fuenf Softkeys, Tastenfeld und vier Buchsen, nummeriert eins bis fuenf"><rect class="w" x="12" y="10" width="476" height="212" rx="12"/><rect class="w" x="30" y="26" width="248" height="140" rx="5"/><text class="pin" x="40" y="42">DCV</text><text class="pin" x="220" y="42" text-anchor="end">55 000 Counts</text><text class="lbl" x="216" y="98" text-anchor="end" style="font-size:29px;fill:var(--accent-ink)">5.0012</text><text class="lbl" x="216" y="118" text-anchor="end" style="font-size:13px">VDC</text><text class="pin" x="40" y="150">Auto 5 V</text><text class="pin" x="140" y="150">Rate: langsam</text><path class="w" style="stroke-width:1" d="M228,30 V162"/><text class="pin" x="233" y="46">Bereich</text><text class="pin" x="233" y="72">Funktion</text><text class="pin" x="233" y="98">Rate</text><text class="pin" x="233" y="124">Relativ</text><text class="pin" x="233" y="150">Exit</text><rect class="f" x="288" y="34" width="20" height="12" rx="3"/><rect class="f" x="288" y="60" width="20" height="12" rx="3"/><rect class="f" x="288" y="86" width="20" height="12" rx="3"/><rect class="f" x="288" y="112" width="20" height="12" rx="3"/><rect class="f" x="288" y="138" width="20" height="12" rx="3"/><circle class="con" cx="-12" cy="96" r="11"/><text class="cot" x="-12" y="101" text-anchor="middle">1</text><circle class="con" cx="328" cy="92" r="11"/><text class="cot" x="328" y="97" text-anchor="middle">2</text><rect class="w" x="352" y="30" width="34" height="17" rx="3"/><text class="pin" x="369" y="42" text-anchor="middle">V</text><rect class="w" x="394" y="30" width="34" height="17" rx="3"/><text class="pin" x="411" y="42" text-anchor="middle">A</text><rect class="w" x="436" y="30" width="34" height="17" rx="3"/><text class="pin" x="453" y="42" text-anchor="middle">&#937; )))</text><rect class="w" x="352" y="56" width="34" height="17" rx="3"/><text class="pin" x="369" y="68" text-anchor="middle">&#8867;&#8866;</text><rect class="w" x="394" y="56" width="34" height="17" rx="3"/><text class="pin" x="411" y="68" text-anchor="middle">Freq</text><rect class="w" x="436" y="56" width="34" height="17" rx="3"/><text class="pin" x="453" y="68" text-anchor="middle">Temp</text><rect class="w" x="352" y="82" width="34" height="17" rx="3"/><text class="pin" x="369" y="94" text-anchor="middle">Run</text><rect class="w" x="394" y="82" width="34" height="17" rx="3"/><text class="pin" x="411" y="94" text-anchor="middle">Math</text><rect class="w" x="436" y="82" width="34" height="17" rx="3"/><text class="pin" x="453" y="94" text-anchor="middle">Range</text><rect class="w" x="352" y="108" width="34" height="17" rx="3"/><text class="pin" x="369" y="120" text-anchor="middle">Rec</text><rect class="w" x="394" y="108" width="34" height="17" rx="3"/><text class="pin" x="411" y="120" text-anchor="middle">Dual</text><rect class="w" x="436" y="108" width="34" height="17" rx="3"/><text class="pin" x="453" y="120" text-anchor="middle">Util</text><circle class="con" cx="411" cy="150" r="11"/><text class="cot" x="411" y="155" text-anchor="middle">3</text><circle class="w" cx="60" cy="192" r="11"/><circle class="w" cx="140" cy="192" r="11"/><circle class="w" cx="220" cy="192" r="11"/><circle class="w" cx="300" cy="192" r="11"/><text class="pin" x="60" y="212" text-anchor="middle">10 A</text><text class="pin" x="140" y="212" text-anchor="middle">&#181;A mA</text><text class="pin" x="220" y="212" text-anchor="middle">COM</text><text class="pin" x="300" y="212" text-anchor="middle">&#937; V &#8867;&#8866; &#176;C</text><circle class="con" cx="340" cy="192" r="11"/><text class="cot" x="340" y="197" text-anchor="middle">4</text><text class="pin" x="400" y="188">CAT I 1000 V</text><text class="pin" x="400" y="202">CAT II 600 V</text><circle class="con" cx="508" cy="195" r="11"/><text class="cot" x="508" y="200" text-anchor="middle">5</text><text class="lbl" x="-28" y="248">Hauptwert gro&#223; &#183; Nebeninfos klein &#183; Men&#252; mit Softkeys statt Drehrad</text></svg>
-<div class="tbl-wrap"><table style="min-width:780px">
-<thead><tr><th>#</th><th>Element</th><th>Was es tut</th><th>Wann du es anfasst</th></tr></thead>
-<tbody>
-<tr><td>①</td><td><b>Hauptanzeige</b> + Statuszeile</td><td>Großer Messwert, darunter Bereich („Auto 5 V"), Messrate und aktive Zusatzfunktionen</td><td><b>Immer mitlesen</b> — die Statuszeile sagt, wie der Wert entsteht</td></tr>
-<tr><td>②</td><td><b>Softkeys</b></td><td>Gehören zum Menütext <b>daneben</b> im Display; ihre Bedeutung wechselt</td><td>Bei jeder Einstellung. „Exit/Zurück" ist fast immer der unterste</td></tr>
-<tr><td>③</td><td><b>Funktionstasten</b></td><td>Eine Taste je Messart; nochmal drücken schaltet auf die zweite Funktion (Ω → ))) → Diode)</td><td>Statt Drehrad — danach im Display gegenprüfen</td></tr>
-<tr><td>④</td><td><b>Vier Buchsen</b></td><td>COM · ΩV⊣⊢°C · µA/mA · 10 A — zwei getrennte Strombuchsen, einzeln abgesichert</td><td>Nur beim Wechsel auf Strommessung</td></tr>
-<tr><td>⑤</td><td><b>Aufdruck der Messkategorie</b></td><td>Legt fest, wo das Gerät eingesetzt werden darf</td><td>Einmal lesen und merken — siehe „Grenzen"</td></tr>
-</tbody>
-</table></div>
+<h2>Einstellungen</h2>
+<Wahl zeilen={[
+  { wenn: "Rate", dann: "Langsam", warum: "Schnell nur, um Änderungen live zu sehen. Kostet Stellen und Ruhe" },
+  { wenn: "Range", dann: "Auto", warum: "Fest wählen, wenn die Anzeige zwischen zwei Bereichen springt oder „Auto 50 V“ steht und du bei 5 V misst" },
+  { wenn: "Rel", dann: "Aus", warum: "An vor jeder Messung im mΩ-Bereich oder um nur die Abweichung zu sehen" },
+  { wenn: "Math", dann: "Aus", warum: "Max/Min für Spitzen und Einbrüche, Mittelwert bei Rauschen, Grenzwert für Serien, dB" },
+  { wenn: "Dual", dann: "Aus", warum: "Zwei Größen zugleich, etwa V~ und Hz. Misst dafür halb so schnell" },
+  { wenn: "Rec", dann: "Aus", warum: "Zeichnet über Stunden auf: Drift, Ruhestrom, seltene Aussetzer" },
+  { wenn: "Run", dann: "Läuft", warum: "Anhalten friert den Wert ein, gut an schwer erreichbaren Stellen" },
+]} />
+<p><b>Kleinster Schritt je Bereich</b> (das Gerät zählt bis 55&nbsp;000):</p>
+<ul>
+<li><b>50 mV: 1 µV.</b> Spannungsabfall auf einer Leiterbahn</li>
+<li><b>500 mV: 10 µV.</b> Dioden, kleine Sensorsignale</li>
+<li><b>5 V: 0,1 mV.</b> Sind es 3,300 oder 3,285 V?</li>
+<li><b>50 V: 1 mV.</b> Netzteile, Akkupacks</li>
+<li><b>500 Ω: 10 mΩ.</b> Wo ein Kurzschluss näher liegt</li>
+<li><b>5 kΩ: 0,1 Ω.</b> Widerstände gegen den Aufdruck</li>
+</ul>
+<p>Der letzte Schritt taugt für Vergleiche, der <a href="#geraetewahl">echte Fehler</a> ist größer.</p>
 
-<h3>Alle Einstellungen</h3>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th>Einstellung</th><th>Werte</th><th>Standard an der Werkbank</th><th>Wofür ändern</th></tr></thead>
-<tbody>
-<tr><td><b>Funktion</b></td><td>V⎓ · V~ · A⎓ · A~ · Ω · ))) · Diode · Kapazität · Frequenz · Temperatur</td><td>V⎓</td><td>Zweitfunktion durch nochmaliges Drücken derselben Taste</td></tr>
-<tr><td><b>Range</b></td><td>Auto oder feste Stufen (50 mV / 500 mV / 5 V / 50 V / 500 V …)</td><td><b>Auto</b></td><td>Fest wählen, wenn die Anzeige zwischen zwei Bereichen springt oder du eine konstante Stellenzahl brauchst</td></tr>
-<tr><td><b>Rate</b> (Integrationszeit)</td><td>langsam · mittel · schnell</td><td><b>langsam</b></td><td>Schnell nur, wenn du Änderungen live sehen willst — kostet Stellen und Ruhe</td></tr>
-<tr><td><b>Rel / Relativ</b></td><td>an / aus, aktueller Wert wird zur Null</td><td>aus</td><td><b>Vor jeder mΩ-Messung</b>, und um nur die Abweichung vom Sollwert abzulesen</td></tr>
-<tr><td><b>Math</b></td><td>Max/Min · Mittelwert · Grenzwertvergleich (Pass/Fail) · dB</td><td>aus</td><td>Max/Min für Einschaltspitzen und kurze Einbrüche; Grenzwert für Serienprüfungen</td></tr>
-<tr><td><b>Dual</b></td><td>Zwei Größen gleichzeitig (z. B. V~ + Hz)</td><td>aus</td><td>Spart einen Messdurchgang, halbiert aber die Messrate</td></tr>
-<tr><td><b>Record</b></td><td>Messreihe über Zeit, im Gerät oder per Schnittstelle</td><td>aus</td><td>Langzeittests: Drift, Ruhestrom über Stunden, sporadische Einbrüche</td></tr>
-<tr><td><b>Run / Stop (Trigger)</b></td><td>laufend · angehalten · Einzelmessung</td><td>laufend</td><td>Wert einfrieren beim Antasten schwer erreichbarer Punkte</td></tr>
-<tr><td><b>Utility</b></td><td>Sprache · Piepton · Helligkeit · Schnittstelle · Kalibrierdatum</td><td>einmalig</td><td>Hier steht auch die <b>Sprachumstellung</b></td></tr>
-</tbody>
-</table></div>
-<div class="note">Startet das Gerät mit chinesischem Menü: <b>Utility → Language/语言 → English</b>. Vokabeln bis dahin: 量程 = Bereich · 功能 = Funktion · 速率 = Messrate · 自动 = Auto · 相对值 = Relativwert · 关 = Aus · 退出 = Exit/Zurück · 触发 = Trigger · 切换 = Umschalten · 交流电压 = Wechselspannung · 直流电压 = Gleichspannung.</div>
-
-<h3>Counts: was die 55 000 bedeuten</h3>
-<p>Was Counts sind — und warum <b>Auflösung ≠ Genauigkeit</b> — steht einmal zentral im Abschnitt <a class="goto" href="#messen">Messen</a>. Hier nur, was die 55 000 Counts <b>dieses Geräts</b> je Bereich konkret heißen:</p>
-<div class="tbl-wrap"><table style="min-width:740px">
-<thead><tr><th>Bereich</th><th>Anzeige bis</th><th>Kleinste Stufe</th><th>Damit findest du</th></tr></thead>
-<tbody>
-<tr><td>50 mV</td><td>55,000 mV</td><td><b>1 µV</b></td><td>Spannungsabfall über einer Leiterbahn, Shunt-Messungen</td></tr>
-<tr><td>500 mV</td><td>550,00 mV</td><td>10 µV</td><td>Diodenstrecken, kleine Sensorsignale</td></tr>
-<tr><td>5 V</td><td>5,5000 V</td><td><b>0,1 mV</b></td><td>Ob eine 3,3-V-Rail 3,300 oder 3,285 V hat</td></tr>
-<tr><td>50 V</td><td>55,000 V</td><td>1 mV</td><td>Netzteil-Ausgänge, Akkupacks</td></tr>
-<tr><td>500 Ω</td><td>550,00 Ω</td><td><b>10 mΩ</b></td><td>Kurzschluss-Ortung: welcher Punkt liegt <i>näher</i> dran</td></tr>
-<tr><td>5 kΩ</td><td>5,5000 kΩ</td><td>0,1 Ω</td><td>Widerstände genau gegen den Aufdruck prüfen</td></tr>
-</tbody>
-</table></div>
-<p class="note">Für <b>Vergleiche und Änderungen</b> ist die feine Auflösung exakt: ein Abfall von 3,3012 auf 3,2860 V ist real, auch wenn der Absolutwert leicht verschoben ist.</p>
-
-<h3>Werte ablesen und bewerten</h3>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th>Situation</th><th>Bedeutung</th><th>Was du tust</th></tr></thead>
-<tbody>
-<tr><td>Anzeige <b>5.0012 VDC</b>, darunter „Auto 5 V"</td><td>5,0012 V Gleichspannung, Auflösung hier 0,1 mV</td><td>Statuszeile bestätigt den Bereich — Wert ist verwendbar</td></tr>
-<tr><td>Derselbe Wert, darunter „Auto 50 V"</td><td>Anzeige nur noch 5.001 V — eine Stelle weniger</td><td>Mit <b>Range</b> in den 5-V-Bereich zwingen</td></tr>
-<tr><td>Letzte Stelle wandert um ±3–5</td><td>Normales Rauschen bei feiner Auflösung</td><td>Rate auf langsam, oder Math → Mittelwert</td></tr>
-<tr><td>Wert steht auffällig still</td><td>Eventuell <b>Run/Stop</b> aktiv</td><td>Statuszeile prüfen, bevor du dem Wert glaubst</td></tr>
-<tr><td>Ergebnis ist ein kleiner Differenzwert</td><td><b>Rel</b> ist noch an</td><td>Rel ausschalten — die häufigste Verwechslung am Tischgerät</td></tr>
-<tr><td>Widerstand zeigt 0,32 Ω an einer Leiterbahn</td><td>Das sind die <b>Messleitungen</b></td><td>Spitzen zusammenhalten, Rel drücken, neu messen</td></tr>
-<tr><td>µA-Wert schwankt stark</td><td>Die Schaltung wacht periodisch auf</td><td>Math → Max/Min oder Record über mehrere Minuten</td></tr>
-</tbody>
-</table></div>
-
-<h3>Workflows</h3>
-<h4>① Rail-Spannung exakt prüfen</h4>
+<h2>Drei Messungen, für die es da ist</h2>
+<h3>Versorgung genau prüfen</h3>
 <div class="steps">
-<div class="step"><b>V⎓</b>, Rate <b>langsam</b>, Range mit <b>Auto</b> starten.</div>
-<div class="step"><b>Schwarz an die Masse des Boards klemmen</b> — Krokoklemme, nicht halten. Der Bezugspunkt muss fest sein.</div>
-<div class="step"><b>Rot direkt am Pin des Verbrauchers</b> antasten, nicht am Reglerausgang. Der Unterschied zeigt den Spannungsabfall auf der Leitung.</div>
-<div class="step"><b>Bereich festhalten:</b> Zeigt die Statuszeile „Auto 50 V", mit <b>Range</b> auf 5 V stellen — sonst verschenkst du eine Stelle.</div>
-<div class="step"><b>Unter Last erneut messen.</b> Eine Rail, die unbelastet stimmt und unter Last einbricht, ist der klassische Fehler.</div>
-<div class="step"><b>Bewerten:</b> ±5 % ist normal, ±1 % ist gut. Mehr als 100 mV Unterschied zwischen Regler und Verbraucher deutet auf eine schlechte Verbindung.</div>
+<div class="step"><h4>Schwarz an die Masse der Platine klemmen</h4>V⎓, Rate langsam.</div>
+<div class="step"><h4>Rot direkt an den Pin des Verbrauchers</h4>Nicht an den Regler. Mehr als 100 mV Unterschied zwischen beiden heißt schlechte Verbindung.</div>
+<div class="step"><h4>Unter Last wiederholen</h4>±5 % sind normal, ±1 % ist gut. Bricht sie ein, ist Regler oder Quelle zu schwach.</div>
 </div>
-
-<h4>② Ruhestrom im µA-Bereich messen</h4>
+<h3>Ruhestrom messen</h3>
+<Schaltung breite={350} hoehe={175} titel="Ruhestrom messen: Das Strommessgerät liegt in der Plusleitung, ein Schalter überbrückt es beim Start" teile={[
+  plus(30, 90, "3,3 V"), leitung("M30 90h50M130 90h90M60 90v-50h20M130 40h20v50"), kreis(80, 90, "r", "A"), schalter(80, 40, "r"), knoten(60, 90), knoten(150, 90), kasten(220, 65, 110, 50, "Schaltung"), leitung("M275 115v20"), masse(275, 135), text(160, 34, "Brücke beim Start"), text(105, 128, "µA", "m"),
+]}>Beim Einschalten fließt viel mehr Strom als im Schlaf. Der Schalter führt ihn am Messgerät vorbei.</Schaltung>
 <div class="steps">
-<div class="step"><b>Rot in die µA/mA-Buchse</b>, Funktion A⎓, kleinster passender Bereich.</div>
-<div class="step"><b>Versorgungsleitung auftrennen</b> und das Gerät in Reihe legen — am besten über einen Schalter, den du überbrücken kannst.</div>
-<div class="step"><b>Beim Einschalten überbrücken:</b> Der Einschaltstrom ist ein Vielfaches des Ruhestroms und würde den µA-Bereich überfahren. Erst nach dem Hochlauf die Brücke öffnen.</div>
-<div class="step"><b>Rate langsam</b>, dann <b>Math → Max/Min</b> aktivieren und einige Minuten laufen lassen.</div>
-<div class="step"><b>Bewerten:</b> Interessant ist der <b>Mittelwert</b> über die Zeit, nicht der Momentanwert — Funkmodule wachen periodisch auf.</div>
-<div class="step"><b>Wenn die Schaltung nicht startet:</b> Bürdenspannung. Größeren Strombereich wählen oder mit Shunt + Spannungsmessung arbeiten.</div>
+<div class="step"><h4>Rot in µA mA, Gerät in die Plusleitung</h4>Schalter geschlossen.</div>
+<div class="step"><h4>Einschalten und Hochlauf abwarten</h4>Dann den Schalter öffnen.</div>
+<div class="step"><h4>Math, Max/Min einige Minuten laufen lassen</h4>Wichtig ist der Mittelwert. Funkmodule wachen immer wieder auf. Startet die Schaltung dabei neu, größeren Bereich nehmen.</div>
 </div>
+<h3>Lange aufzeichnen</h3>
+<p>Bereich fest wählen, denn Auto unterbricht die Reihe. Klemmen statt Spitzen. Rate langsam für Drift, schnell für Aussetzer. Rec starten und die Uhrzeit notieren.</p>
+<p><b>Strom und Spannung zugleich:</b> Tischgerät an die Spannung, Handgerät in Reihe. Fällt die Spannung, wenn der Strom steigt, ist Netzteil oder Leitung zu schwach. Kurzschluss orten: <a href="#kurzschluss">mit 10 mΩ Auflösung</a>.</p>
 
-<h4>③ Kurzschluss auf einer Rail orten (Milliohm-Methode)</h4>
-<p>Die Methode selbst — Referenzwert, Abtasten entlang der Rail, Eingrenzen, Gegenprobe mit dem Labornetzteil — steht ausführlich im Abschnitt <a class="goto" href="#fehlersuche">Fehlersuche</a>. Dieses Gerät liefert die Voraussetzung dafür:</p>
-<div class="steps">
-<div class="step"><b>Board stromlos</b>, Ω-Funktion, <b>500-Ω-Bereich fest</b> wählen — das ergibt die nötigen 10 mΩ Auflösung.</div>
-<div class="step"><b>Spitzen zusammenhalten, Rel drücken</b> — der Leitungswiderstand ist damit raus. Es geht um <b>Milliohm-Unterschiede</b>.</div>
-</div>
-
-<h4>④ Bauteilwerte gegen den Aufdruck prüfen</h4>
-<div class="steps">
-<div class="step"><b>Bauteil ausgelötet</b> auf eine isolierende Unterlage legen — nicht in der Hand halten.</div>
-<div class="step"><b>Ω oder Kapazität</b> wählen, Bereich passend fest einstellen.</div>
-<div class="step"><b>Rel nullen</b>, wenn der Wert unter etwa 10 Ω liegt.</div>
-<div class="step"><b>Ablesen und mit der Toleranz vergleichen</b> (Widerstände ±1 % oder ±5 %, Elkos ±20 %).</div>
-<div class="step"><b>Bei Halbleitern und Elkos</b> lieber den <a class="goto" href="#lcrp1">Komponententester</a> nehmen — der misst zusätzlich ESR und erkennt den Typ.</div>
-</div>
-
-<h4>⑤ Langzeitmessung aufzeichnen</h4>
-<div class="steps">
-<div class="step"><b>Funktion und Bereich fest einstellen</b> — Auto-Range würde die Messreihe unterbrechen.</div>
-<div class="step"><b>Rate wählen:</b> langsam für Drift und Temperaturgang, schnell für kurze Aussetzer.</div>
-<div class="step"><b>Record starten</b>, Startzeit notieren.</div>
-<div class="step"><b>Auf feste Verbindungen achten:</b> Klemmen statt Spitzen, Leitungen so legen, dass niemand daran hängenbleibt.</div>
-<div class="step"><b>Auswerten:</b> Max/Min zeigt die Extreme, der Verlauf zeigt, <b>wann</b> etwas passiert — das ist bei sporadischen Fehlern die eigentliche Information.</div>
-</div>
-
-<h4>⑥ Beide Multimeter gleichzeitig nutzen</h4>
-<div class="steps">
-<div class="step"><b>Tischgerät für Spannung</b> (parallel an der Rail), <b>Handgerät für Strom</b> (in Reihe) — so siehst du beides zur selben Zeit.</div>
-<div class="step"><b>Gemeinsame Masse beachten:</b> Beide COM-Eingänge sind schwebend, deshalb ist das gefahrlos möglich.</div>
-<div class="step"><b>Anwendung:</b> Spannungseinbruch bei steigendem Strom sichtbar machen — der schnellste Weg, ein überlastetes Netzteil oder einen zu dünnen Leiter zu erkennen.</div>
-</div>
-
-<h3>Fehler und Grenzen</h3>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th>Problem</th><th>Ursache</th><th>Lösung</th></tr></thead>
-<tbody>
-<tr><td>Anzeige springt zwischen zwei Bereichen</td><td>Messwert liegt genau an der Bereichsgrenze</td><td>Mit <b>Range</b> fest einstellen</td></tr>
-<tr><td>Widerstandswerte zu hoch und unruhig</td><td>Schlechte Klemmen, oxidierte Kontakte</td><td>Kontakte reinigen, Kelvin-Klemmen für kleine Werte</td></tr>
-<tr><td>Strombereich zeigt nichts</td><td>Sicherung der µA/mA- oder 10-A-Buchse defekt</td><td>Nur mit identischem Typ ersetzen (Strom, Spannung, Abschaltvermögen)</td></tr>
-<tr><td>Gerät misst stundenlang im A-Bereich weiter</td><td><b>Keine Abschaltautomatik</b> — Netzbetrieb</td><td>Bewusst zurückstellen; die A-Buchse nie „vergessen"</td></tr>
-<tr><td>Wert weicht vom Handgerät ab</td><td>Unterschiedliche Genauigkeitsklassen</td><td>Dem Tischgerät glauben — aber nur, wenn Bereich und Rate stimmen</td></tr>
-<tr><td>Brummen im mV-Bereich</td><td>Einstreuung über lange, offene Messleitungen</td><td>Leitungen kurz und nebeneinander führen, Rate langsam</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Die drei harten Grenzen dieses Geräts:</b> ① <b>Messkategorie</b> — mit „CAT I 1000 V / CAT II 600 V" gehört es an Elektronik und Steckdosen-Stromkreise, <b>nicht</b> in Verteilung oder Sicherungskasten. ② <b>Ortsfest</b> — für alles außerhalb der Werkbank ist das <a class="goto" href="#messen">Handmultimeter</a> zuständig. ③ <b>Keine Signalform</b> — auch 55 000 Counts zeigen keinen Ripple, keine Flanke und keinen Störimpuls; dafür das <a class="goto" href="#oszilloskop">Oszilloskop</a>.</div>
-<div class="note">Auch beim netzbetriebenen Tischgerät ist COM ein <b>schwebender</b> Eingang, keine Schutzerde. Zwei Multimeter gleichzeitig an verschiedenen Punkten sind deshalb unproblematisch — anders als beim Oszilloskop, dessen Masseklemme fest auf Erdpotential liegt.</div>
+<h2>Wenn der Wert komisch aussieht</h2>
+<Wahl zeilen={[
+  ["Wert viel zu klein, nahe null", "Rel ist noch an", "Der häufigste Irrtum an diesem Gerät"],
+  ["Wert steht völlig still", "Run/Stop ist angehalten", ""],
+  ["Eine Stelle fehlt", "Bereich zu groß, etwa Auto 50 V", "Mit Range auf 5 V stellen"],
+  ["Letzte Stelle wandert um 3 bis 5", "Normales Rauschen", "Rate langsam oder Mittelwert"],
+  ["Leiterbahn hat 0,3 Ω", "Das sind die Messleitungen", "Spitzen zusammen, Rel, neu messen"],
+  ["Widerstand zu hoch und unruhig", "Klemmen oder Kontakte schmutzig", "Reinigen, für wenige mΩ Kelvin-Klemmen"],
+  ["Millivolt schwanken", "Leitungen fangen Brummen ein", "Kurz und nebeneinander führen"],
+  ["µA schwanken stark", "Schaltung wacht regelmäßig auf", "Max/Min oder Rec"],
+  ["Strom zeigt nichts", "Sicherung der Buchse durch", "Nur mit gleichem Typ ersetzen"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+<div class="warn"><b>CAT I 1000 V, CAT II 600 V:</b> geeignet für Elektronik und Geräte mit Netzstecker, nicht für <a href="#sicherheit">Sicherungskasten und feste Leitungen</a>. Es schaltet sich nie selbst ab. Nach Strommessungen Rot zurückstecken.</div>
+<p>COM hat keine Verbindung zur Schutzerde. Anders als beim <a href="#oszilloskop">Oszilloskop</a> darfst du hier zwei Multimeter an verschiedene Punkte derselben Schaltung legen.</p>

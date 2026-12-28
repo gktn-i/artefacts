@@ -1,0 +1,54 @@
+---
+import "../_mecha.css"; import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Regler from "../../components/Regler.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, widerstand, elko, kreis } from "../../lib/schaltzeichen.mjs";
+/* e-Funktion: 1 tau = 54 px, voll = 150 px hoch */
+const px = (t) => 50 + t * 54, py = (t) => 170 - 150 * Math.exp(-t);
+const kurve = "M" + Array.from({ length: 56 }, (_, i) => `${px(i / 10).toFixed(1)} ${py(i / 10).toFixed(1)}`).join("L");
+---
+<div class="kurz"><b>Mit einem Widerstand entladen, nie mit dem Schraubendreher.</b> Bis 50 V 1 kΩ, am Netzteil 10 kΩ mit mindestens 10 W. Danach messen: Erst unter 1 V anfassen.</div>
+
+<h2>So gehst du vor</h2>
+<Schaltung breite={340} hoehe={190} titel="Widerstand und Multimeter liegen beide parallel zum Kondensator" teile={[
+  leitung("M70 40v35M70 125v30M70 40h210M70 155h210M170 40v35M170 125v30M280 40v35M280 125v30"), elko(70, 75, "u"), widerstand(170, 75, "u"), kreis(280, 75, "u", "V"),
+  knoten(170, 40), knoten(170, 155), text(50, 105, "Elko", "e"), text(186, 105, "1 kΩ"), text(170, 24, "Klemme", "m"), text(170, 180, "Klemme", "m"),
+]}>Widerstand mit isolierten Klemmen anschließen, Multimeter dazu. So siehst du, wie die Spannung fällt.</Schaltung>
+<div class="steps">
+<div class="step"><h4>Strom weg</h4>Stecker ziehen, Akku ab. Ausgeschaltet reicht nicht.</div>
+<div class="step"><h4>Spannung messen</h4>Multimeter auf V⎓, Rot an Plus, Schwarz an Minus. Nur die Griffe anfassen. Für Netzteile muss das Messgerät für mindestens 600 V Gleich zugelassen sein.</div>
+<div class="step"><h4>Widerstand anklemmen</h4>Mit isolierten Klemmen, nicht mit den Fingern halten. Er wird heiß.</div>
+<div class="step"><h4>Warten und nachmessen</h4>Unter 1 V ist gut. Klemme dranlassen: Große Elkos laden sich von allein wieder etwas auf.</div>
+</div>
+<div class="stop"><b>Ab etwa 60 V Gleich ist die Ladung selbst gefährlich.</b> Betroffen sind die Netzseite von Netzteilen (325 bis 400 V) und Fotoblitze (rund 300 V). Mikrowellen nicht öffnen: Dort sind es über 2000 V, der Schlag kann tödlich sein.</div>
+
+<h2>Wie lange es dauert</h2>
+<Regler rechner="entladen" titel="Zeit bis unter 1 V" felder={[
+  { k: "u", label: "Spannung am Anfang", min: 5, max: 400, step: 5, wert: 25, einheit: "V" },
+  { k: "c", label: "Kapazität", min: 10, max: 10000, step: 10, wert: 4700, einheit: "µF" },
+  { k: "r", label: "Widerstand", min: 1, max: 4, wert: 2, namen: ["100 Ω", "1 kΩ", "4,7 kΩ", "10 kΩ"] },
+]} />
+<figure>
+<svg class="dg k" viewBox="0 0 370 215" role="img" aria-label="Spannung beim Entladen: Nach einer Zeitkonstante sind noch 37 Prozent da, nach drei noch 5 Prozent, nach fünf unter 1 Prozent">
+<path class="w" d="M50 12v158h305" /><path class="acc" d={kurve} />
+{[1, 3, 5].map((t) => (<g><path class="gd" d={`M${px(t)} ${py(t)}V170`} /><circle class="accf" cx={px(t)} cy={py(t)} r="4" /><text class={t === 5 ? "mi" : ""} x={px(t) + (t === 5 ? 0 : 6)} y={py(t) - 8} style="font-size:14px">{t === 5 ? "unter 1 %" : `${Math.round(100 * Math.exp(-t))} %`}</text><text class="mi" x={px(t)} y="188" style="font-size:14px">{t} τ</text></g>))}
+<text class="en" x="44" y="26" style="font-size:14px">voll</text><text class="en" x="44" y="174" style="font-size:14px">0</text><text class="l mi" x="202" y="208" style="font-size:14px">Zeit, τ = R × C</text>
+</svg>
+<figcaption>Beispiel: 4700 µF über 1 kΩ ergibt τ = 4,7 s. Nach 5 τ, also rund 24 s, ist er praktisch leer.</figcaption>
+</figure>
+
+<h2>Womit entladen</h2>
+<Wahl zeilen={[
+  ["Widerstand", "Alles. Der Standard", "Leistung und Spannungsfestigkeit müssen passen. Das Ende zeigt nur das Messgerät"],
+  ["Glühlampe 230 V, 25 bis 60 W", "Elkos im Netzteil. Wird sichtbar dunkler", "Keine LED- oder Energiesparlampe"],
+  ["Entladestift", "Wenn du es oft brauchst", "Mindestens so viel Volt wie die Schaltung"],
+  ["LED mit 1 kΩ in Reihe", "Bis etwa 24 V, geht am Ende aus", "Rund 2 V bleiben übrig"],
+  ["Elektronische Last", "Genau und wiederholbar", "Höchste Spannung des Geräts beachten"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+<ul>
+<li><b>Viele Netzteile entladen sich selbst</b> über einen eingebauten Widerstand. Er kann defekt sein, also trotzdem messen.</li>
+<li><b>Das Multimeter entlädt nicht.</b> Mit 10 MΩ bräuchte ein 4700-µF-Elko für eine Zeitkonstante 13 Stunden.</li>
+<li><b>Direkt kurzschließen</b> macht Funken und spritzendes Metall und kann den Kondensator beschädigen.</li>
+<li><b>Harmlos</b> sind Kondensatoren bis einige µF an 3,3 oder 5 V.</li>
+</ul>

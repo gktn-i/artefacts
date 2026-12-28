@@ -1,0 +1,67 @@
+---
+import "../_mecha.css"; import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+const x = (v) => 16 + v * 460;
+const dio = [["Signal-Pin eines Chips", 0.3, 0.7], ["Leitung 5 V, 3,3 V, 1,8 V", 0.3, 0.6], ["Kern von CPU oder GPU (unter 1,2 V)", 0.05, 0.3], ["Eingang oder Akku", 0.3, 0.7]];
+/* Ohm logarithmisch 0,1 bis 10 000 */
+const lx = (o) => 16 + ((Math.log10(o) + 1) / 5) * 336;
+const ohm = [["Leitung 5 V oder 3,3 V", 5, 100, 5000], ["Kern 0,9 bis 1,2 V", 0.5, 1, 20], ["Motor, Endstufe 12 bis 48 V", 2, 30, 3000]];
+---
+<div class="kurz"><b>Nur 0,000 V im Diodentest ist für sich allein ein Beweis: Kurzschluss.</b> Alles andere brauchst du im Vergleich, am besten mit einer gleichen, heilen Platine und demselben Messgerät.</div>
+
+<h2>Diodentest gegen Masse</h2>
+<p>Strom weg, Elkos leer. Schwarz fest an Masse, Rot auf den Messpunkt.</p>
+<figure>
+<svg class="dg k" viewBox="0 0 370 262" role="img" aria-label="Übliche Werte im Diodentest: Signal-Pin 0,3 bis 0,7 Volt, Logikleitung 0,3 bis 0,6, Kernspannung 0,05 bis 0,3, Eingang 0,3 bis 0,7. Werte um null sind ein Kurzschluss">
+{dio.map(([n, a, b], i) => (<g><text x="16" y={18 + i * 54} style="font-size:14px">{n}</text><rect class="fl0" x="16" y={26 + i * 54} width="340" height="18" rx="4" /><rect class="grf" x={x(a)} y={26 + i * 54} width={x(b) - x(a)} height="18" rx="4" /><rect class="badf" x="16" y={26 + i * 54} width="6" height="18" /></g>))}
+<path class="w" d="M16 222h340" />{[0, 0.2, 0.4, 0.6].map((v) => <g><path class="w" d={`M${x(v)} 222v6`} /><text class="mi" x={x(v)} y="244" style="font-size:14px">{String(v).replace(".", ",")}</text></g>)}<text class="en" x="356" y="244" style="font-size:14px">Volt</text>
+</svg>
+<figcaption>Grün: üblich. Rot am linken Rand: Kurzschluss. Bei Kernspannungen ist wenig normal, erst unter 0,005 V wird es verdächtig.</figcaption>
+</figure>
+<Wahl zeilen={[
+  ["0,00 bis 0,05 V an einem Pin", "Kurzschluss im Chip oder auf der Leitung", "Außer der Pin gehört an Masse"],
+  ["OL, wo die gute Platine einen Wert zeigt", "Unterbrochen", "Kalte Lötstelle, gerissene Leiterbahn"],
+  ["Mehrere Pins mit gleichem Wert", "Oft dieselbe Leitung", 'Im <a href="elektronik-grundlagen.html#schaltplan">Schaltplan</a> prüfen'],
+  ["Gleicher Wert mit getauschten Spitzen", "Kein Halbleiter mehr", "Durchgebrannt oder ein Widerstand liegt daneben"],
+  ["Mit getauschten Spitzen OL", "Normal", ""],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+
+<h2>Widerstand gegen Masse</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 208" role="img" aria-label="Übliche Widerstände: 5 oder 3,3 Volt etwa 100 Ohm bis einige Kiloohm, verdächtig unter 5. Kernspannung 1 bis 20 Ohm, verdächtig unter 0,5. Motorversorgung einige zehn Ohm bis Kiloohm, verdächtig unter 2">
+{ohm.map(([n, s, a, b], i) => (<g><text x="16" y={18 + i * 54} style="font-size:14px">{n}</text><rect class="fl0" x="16" y={26 + i * 54} width="336" height="18" rx="4" /><rect class="badf" x="16" y={26 + i * 54} width={lx(s) - 16} height="18" rx="4" /><rect class="grf" x={lx(a)} y={26 + i * 54} width={lx(b) - lx(a)} height="18" rx="4" /></g>))}
+<path class="w" d="M16 168h336" />{[[0.1, "0,1"], [1, "1"], [10, "10"], [100, "100"], [1000, "1k"], [10000, "Ω"]].map(([v, t]) => <g><path class="w" d={`M${lx(v)} 168v6`} /><text class="mi" x={lx(v)} y="190" style="font-size:14px">{t}</text></g>)}
+</svg>
+<figcaption>Grün: üblich. Rot: verdächtig. Dazwischen entscheidet der Vergleich. Jeder Strich ist zehnmal so viel.</figcaption>
+</figure>
+
+<h2>Eingelötete Bauteile</h2>
+<Wahl zeilen={[
+  ["Sicherung, Diodentest", "Unter 0,005 V", "Über 0,05 V verdächtig, OL durchgebrannt"],
+  ["Spule oder Ferrit, Diodentest", "Bis 0,02 V, wie ein Draht", "Über 0,05 V verdächtig"],
+  ["Diode, Transistor", '<a href="#bauteile-pruefen">Wie ausgelötet</a>, aber rückwärts oft kein OL', "Weil anderes daneben liegt. Einseitig auslöten"],
+  ["Verpolschutz mit Schottky-Diode", "0,2 bis 0,4 V", "0,000 V: häufige Ursache für einen Kurzschluss am Eingang"],
+  ["Keramikkondensator", "Wie seine Leitung", "0,000 V oder wenige Ω: gerissen"],
+  ["Kapazität", "Summe aller Kondensatoren auf der Leitung", "Nur zum Vergleich zweier Platinen"],
+  ["Versorgung im Betrieb, V⎓", "Nennwert ±5 %, also 3,14 bis 3,47 V oder 4,75 bis 5,25 V", "0 V: Regler. Schwankt: Last oder Regler am Limit"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+
+<h2>Womit vergleichen</h2>
+<p>Vom besten zum schwächsten Vergleich:</p>
+<ol>
+<li><b>Heile Platine gleicher Version,</b> gleicher Punkt, gleiches Messgerät.</li>
+<li><b>Doppelte Teile auf derselben Platine:</b> Kanal A gegen B, USB 1 gegen 2, Phase gegen Phase.</li>
+<li><b>Eigene Notizen</b> vom heilen Gerät.</li>
+<li><b>Gleiche Pins an einem Chip,</b> etwa alle Datenleitungen. Zeigt Risse und kalte Stellen.</li>
+<li><b>Datenblatt oder Boardview,</b> für EN, FB und Referenz.</li>
+<li><b>Tabellen wie diese.</b> Sie zeigen nur die Größenordnung.</li>
+</ol>
+<div class="warn"><b>Zwei Messgeräte zeigen am selben Punkt Verschiedenes,</b> weil die Prüfspannung zwischen 1 und 3 V liegt. Auch Wärme, Restladung und eine andere Version der Platine verschieben die Werte.</div>
+
+<h2>Eigene Werte aufschreiben</h2>
+<p>Am heilen Gerät einmal messen, stromlos und entladen. Beim nächsten Defekt spart das Stunden.</p>
+<Tab min={560} kopf={["Gerät und Version", "Messpunkt", "Soll mit Messart", "Gemessen, Datum"]} zeilen={[
+  ["Beispiel Rev. B", "L3, Ausgang (1,8 V)", "0,38 V Diode gegen Masse", "0,002 V, 06.08.2026"],
+]} />
+<p>Messpunkte eindeutig nennen: „C412 Pad 1“, „U3 Pin 12“, „TP7“. Das benutzte Messgerät dazuschreiben.</p>

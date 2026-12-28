@@ -1,0 +1,74 @@
+---
+import "../_mecha.css"; import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, akzent, knoten, text, diode, nmos } from "../../lib/schaltzeichen.mjs";
+const spitze = (x, y, rot) => `<circle class="${rot ? "badf" : "f"}" cx="${x}" cy="${y}" r="6"/>`;
+const zeile = (y, rotLinks, wert) => spitze(28, y, rotLinks) + leitung(`M28 ${y}h42M120 ${y}h42`) + diode(70, y, "r") + spitze(162, y, !rotLinks) +
+  text(28, y - 14, rotLinks ? "Rot" : "Schwarz", "m") + text(162, y - 14, rotLinks ? "Schwarz" : "Rot", "m") +
+  `<rect class="accs" x="216" y="${y - 20}" width="112" height="40" rx="5"/><text x="272" y="${y + 6}" style="font-size:17px;text-anchor:middle">${wert}</text>`;
+/* Ersatzbild Transistor: Basis in der Mitte links, zwei Dioden */
+const zwei = (x, npn, name) => text(x + 50, 18, name, "m") + text(x, 104, "B", "m") + leitung(`M${x + 10} 100h40M${x + 50} 50v100`) + knoten(x + 50, 100) +
+  (npn ? diode(x + 50, 100, "o") + diode(x + 50, 100, "u") : diode(x + 50, 50, "u") + diode(x + 50, 150, "o")) + text(x + 50, 42, "C", "m") + text(x + 50, 168, "E", "m");
+---
+<div class="kurz"><b>Mit dem Diodentest: Ein heiles Bauteil zeigt in einer Richtung einen Wert, in der anderen OL.</b> Null in beide Richtungen heißt kaputt. Vorher Strom weg, am besten ein Bein auslöten.</div>
+
+<h2>Diode und LED</h2>
+<Schaltung breite={345} hoehe={150} titel="Diodentest: Rot an der Anode und Schwarz an der Kathode zeigt etwa 0,62 Volt, vertauscht zeigt OL" teile={[
+  zeile(45, true, "0.62 V"), zeile(120, false, "OL"),
+]}>Der Strich im Symbol ist am Bauteil der Ring, bei der LED die flache Seite. Dort liegt Schwarz.</Schaltung>
+<p>Fett steht der gute Wert mit Rot an der Anode, darunter das Bild bei einem Defekt.</p>
+<Wahl zeilen={[
+  ["Siliziumdiode (1N4148, 1N4007)", "0,55 bis 0,75 V", "0 V oder OL in beide Richtungen"],
+  ["Schottky-Diode", "0,15 bis 0,45 V", "0 V. Rückwärts ist statt OL auch ein hoher Restwert normal"],
+  ["Germaniumdiode, alte Geräte", "0,2 bis 0,4 V", "0 V"],
+  ["Z-Diode", "0,55 bis 0,75 V", 'Die Z-Spannung misst der <a href="#lcrp1">Komponententester</a>'],
+  ["LED rot, gelb, grün", "1,6 bis 2,2 V, leuchtet schwach", "OL in beide Richtungen"],
+  ["LED blau, weiß", "2,6 bis 3,4 V", "OL kann hier normal sein: Viele Messgeräte liefern nur 2 bis 3 V"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+
+<h2>Transistor (NPN und PNP)</h2>
+<Schaltung breite={300} hoehe={180} titel="Beim Messen verhält sich ein NPN-Transistor wie zwei Dioden von der Basis nach außen, ein PNP wie zwei Dioden zur Basis hin" teile={[zwei(40, true, "NPN"), zwei(200, false, "PNP")]}>So sieht das Messgerät einen Transistor: zwei Dioden an der Basis.</Schaltung>
+<ul>
+<li><b>NPN:</b> Rot an die Basis, Schwarz an C und dann an E: beide 0,55 bis 0,75 V.</li>
+<li><b>PNP:</b> Schwarz an die Basis, Rot an C und dann an E: ebenso.</li>
+<li><b>C gegen E:</b> in beide Richtungen OL. Ein kleiner Wert heißt durchgebrannt.</li>
+<li><b>Basis unbekannt?</b> Es ist das Bein, das zu den beiden anderen einen Wert zeigt.</li>
+</ul>
+
+<h2>MOSFET</h2>
+<Schaltung breite={300} hoehe={150} titel="N-Kanal-MOSFET mit eingebauter Diode von Source nach Drain" teile={[
+  nmos(80, 75), leitung("M120 50v-20M120 100v20M120 40h50M120 110h50M170 40v10M170 100v10"), knoten(120, 40), knoten(120, 110), diode(170, 100, "o"),
+  text(66, 80, "G", "e"), text(120, 22, "D", "m"), text(120, 138, "S", "m"), text(188, 72, "eingebaute"), text(188, 89, "Diode"),
+]}>N-Kanal: Die eingebaute Diode leitet von Source nach Drain. Darum gibt es nur eine Sperrrichtung.</Schaltung>
+<div class="steps">
+<div class="step"><h4>Gate entladen</h4>Gate und Source kurz verbinden. Sonst ist er vielleicht noch eingeschaltet und misst sich wie defekt.</div>
+<div class="step"><h4>Rot an S, Schwarz an D</h4>0,4 bis 0,7 V. Das ist die eingebaute Diode.</div>
+<div class="step"><h4>Rot an D, Schwarz an S</h4>OL. Fast 0 V in beide Richtungen ist der häufigste Schaden.</div>
+<div class="step"><h4>Gate gegen S und gegen D</h4>OL. Unter etwa 1 MΩ ist das Gate durchgeschlagen.</div>
+<div class="step"><h4>Schalten lassen</h4>Schwarz an S, mit Rot kurz ans Gate, dann Rot an D: Der Wert ist jetzt klein. Das klappt nur bei Typen, die ab 2 bis 3 V schalten. Danach Gate wieder entladen.</div>
+</div>
+<p><b>P-Kanal:</b> alles gleich, nur Rot und Schwarz getauscht.</p>
+
+<h2>Kondensator</h2>
+<ul>
+<li><b>Erst <a href="#entladen">entladen</a></b>, dann auf ⊣⊢ (Kapazität) messen. Bei Elkos Rot an Plus. Große brauchen mehrere Sekunden.</li>
+<li><b>Elko gut:</b> Aufdruck ±20 %. Viel weniger heißt ausgetrocknet.</li>
+<li><b>Keramik gut:</b> Aufdruck ±10 bis 20 %. Unter 1 nF messen viele Multimeter nicht mehr brauchbar.</li>
+<li><b>Schnelltest auf Ω:</b> Beim Elko steigt der Wert und endet bei OL oder sehr hoch. Bleibt er klein, hat er einen Kurzschluss. Keramik zeigt meist gleich OL.</li>
+</ul>
+<div class="warn"><b>Ein alter Elko kann die richtige Kapazität zeigen und trotzdem kaputt sein.</b> Sein Innenwiderstand (ESR) ist gestiegen. Den misst nur der <a href="#lcrp1">Komponententester</a> oder ein ESR-Messgerät.</div>
+
+<h2>Batterie, Sicherung, Spule, Widerstand</h2>
+<p>Fett steht der gute Wert, darunter der schlechte.</p>
+<Wahl zeilen={[
+  ["AA oder AAA, Alkali", "V⎓", "Neu etwa 1,6 V, brauchbar bis 1,3 V", "Unter 1,2 V leer"],
+  ["9-V-Block", "V⎓", "Neu gut 9 V", "Unter 7 V fast leer"],
+  ["Li-Ion-Zelle", "V⎓", "4,20 V voll, 3,6 bis 3,7 V halb, 3,0 V leer", "Unter 2,5 V: nicht mehr normal laden"],
+  ["Sicherung", "Ω", "Unter 1 Ω", "OL"],
+  ["Rückstellbare Sicherung (PTC)", "Ω", "Kalt 0,05 bis 2 Ω", "Über 10 Ω. Erst abkühlen lassen, dann urteilen"],
+  ["Widerstand", "Ω", "Aufdruck ±1 oder ±5 %", "Viel zu hoch oder OL"],
+  ["Ferritperle, Speicherdrossel", "Ω", "Bis 1 Ω, Drossel bis 0,1 Ω", "OL"],
+  ["Wicklung von Relais, Motor, Trafo", "Ω", "Einige Ω bis einige kΩ", "OL. Einen Schluss zwischen Windungen zeigt nur der Vergleich mit einer gleichen Wicklung"],
+].map(([wenn, art, dann, warum]) => ({ wenn: `${wenn}, ${art}`, dann, warum }))} />
+<p>Eingelötet gelten andere Werte: <a href="#richtwerte">Richtwerte auf der Platine</a>.</p>
