@@ -1,160 +1,86 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Schaltung from "../../components/Schaltung.astro";
+import { text, leitung, widerstand, kondensator, spule, knoten, masse, opv } from "../../lib/schaltzeichen.mjs";
+import { wort, achsen, strich, kurve, log, skala, punkt } from "../../lib/kurve.mjs";
+const F = log(0.01, 100, 50, 340), DB = skala(-60, 0, 150, 30), PH = skala(-180, 0, 110, 20);
+const db = (n) => (f) => Math.max(-60, -10 * Math.log10(1 + Math.pow(f, 2 * n)));
+const ph2 = (f) => { const w = (Math.atan2(1.4142 * f, 1 - f * f) * 180) / Math.PI; return -w; };
+/* Sprungantworten 2. Ordnung: Butterworth Q 0,707, Bessel Q 0,577, Tschebyscheff 1 dB Q 0,957, je auf ihre Eigenfrequenz */
+const T = skala(0, 12, 44, 340), S = skala(0, 1.2, 140, 20);
+const sprung = (q, k) => (t) => { const D = 1 / (2 * q), w = Math.sqrt(1 - D * D), x = t * k; return 1 - Math.exp(-D * x) * (Math.cos(w * x) + (D / w) * Math.sin(w * x)); };
 ---
+<div class="kurz"><b>Grenzfrequenz f = 1 / (2π × R × C).</b> Darunter lässt ein Tiefpass fast alles durch, genau dort noch 71 %, beim Zehnfachen nur noch 10 %. 10 kΩ und 100 nF ergeben 159 Hz.</div>
 
-<div class="kurz"><b>Ein Filter lässt bestimmte Frequenzen durch und dämpft andere — Rauschen ist das, was danach übrig bleibt.</b> Die Ordnung bestimmt die Steilheit (20 dB je Dekade und Ordnung), die Approximation den Charakter. Rauschen lässt sich nicht wegfiltern, nur die Bandbreite begrenzen und die Quelle vermeiden.</div>
-
-<h2>Bode-Diagramm und Dezibel</h2>
-<svg class="dg l" viewBox="-40 0 660 230" role="img" aria-label="Bode-Diagramm eines Tiefpasses erster Ordnung mit Amplituden- und Phasengang">
-  <path class="w" d="M50,20 V120 H580" />
-  <path class="gd" d="M50,40 H580 M50,60 H580 M50,80 H580 M50,100 H580 M170,20 V210 M290,20 V210 M410,20 V210 M500,20 V210" />
-  <path class="acc" d="M50,40 H262 C286,40 300,52 312,66 L580,110" />
-  <text class="lbl" x="44" y="44" text-anchor="end">0 dB</text>
-  <text class="lbl" x="44" y="64" text-anchor="end">−3</text>
-  <text class="lbl" x="44" y="84" text-anchor="end">−20</text>
-  <text class="lbl" x="44" y="104" text-anchor="end">−40</text>
-  <text class="lbla" x="290" y="16" text-anchor="middle">f_g</text>
-  <path class="gd" d="M290,20 V220" />
-  <text class="lbla" x="450" y="82">−20 dB / Dekade</text>
-  <path class="w" d="M50,140 V210 H580" />
-  <path class="midl" d="M50,148 H200 C250,148 260,175 290,178 C320,181 340,200 400,202 H580" />
-  <text class="lbl" x="44" y="152" text-anchor="end">0°</text>
-  <text class="lbl" x="44" y="182" text-anchor="end">−45°</text>
-  <text class="lbl" x="44" y="206" text-anchor="end">−90°</text>
-  <text class="lbl" x="588" y="124">f</text>
-  <text class="lbl" x="588" y="214">f</text>
-</svg>
-<ul>
-  <li><b>Beide Achsen logarithmisch</b>, Amplitude in Dezibel; eine Dekade ist Faktor 10 in der Frequenz.</li>
-  <li><b>Erste Ordnung:</b> −20 dB/Dekade (= −6 dB/Oktave), Phasendrehung insgesamt 90°, an f_g genau −3 dB und −45°.</li>
-  <li><b>Zweite Ordnung:</b> −40 dB/Dekade, 180° Phasendrehung. Genau diese Phasendrehung kostet in Regelkreisen Stabilität — siehe <a href="regelung-antriebe.html#stabilitaet">Regelung → Stabilität</a>.</li>
-</ul>
+<h2>So liest man die Kurve (Bode-Diagramm)</h2>
+<Schaltung breite={360} hoehe={188} titel="Dämpfung über Frequenz: erste Ordnung fällt 20 Dezibel je Zehnfaches der Frequenz, zweite Ordnung 40 Dezibel" teile={[
+  achsen(50, 150, 350, 12), strich(`M${F(1)} 150V30`), kurve(db(1), 0.01, 100, F, DB, "acc", 120, true), kurve(db(2), 0.01, 31.6, F, DB, "hel", 120, true), punkt(F(1), DB(-3)), ...[0, -20, -40, -60].map((v) => wort(46, DB(v) + 5, String(v).replace("-", "−"), "e", "l")), wort(58, 20, "dB", "l", "l"),
+  ...[[0.01, "0,01"], [0.1, "0,1"], [1, "f grenz"], [10, "10-fach"], [100, "100"]].map(([v, t]) => wort(F(v), 167, t, "m", "l")), wort(F(13), DB(-13), "1. Ordnung", "l", "accf"), wort(F(0.95), DB(-46), "2. Ordnung", "e", "hef"),
+]}>Beide Achsen zählen in Vielfachen, dann werden aus den Kurven Geraden.</Schaltung>
+<Schaltung breite={360} hoehe={140} titel="Phasenverschiebung über Frequenz: erste Ordnung bis minus 90 Grad, zweite Ordnung bis minus 180 Grad" teile={[
+  achsen(50, 110, 350, 8), kurve((f) => (-Math.atan(f) * 180) / Math.PI, 0.01, 100, F, PH, "acc", 90, true), kurve(ph2, 0.01, 100, F, PH, "hel", 90, true), punkt(F(1), PH(-45)), punkt(F(1), PH(-90), "hef"), wort(46, 25, "0°", "e", "l"), wort(46, PH(-90) + 5, "−90°", "e", "l"), wort(46, 115, "−180°", "e", "l"), wort(F(1), 128, "f grenz", "m", "l"), wort(F(14), PH(-68), "1. Ordnung", "l", "accf"), wort(F(1.1), PH(-150), "2. Ordnung", "e", "hef"),
+]}>Jedes Filter verzögert auch. In Regelkreisen kostet das <a href="regelung-antriebe.html#stabilitaet">Stabilität</a>.</Schaltung>
 <div class="calc" data-calc="db">
-  <h4>Dezibel umrechnen</h4>
+  <h4>Dezibel in Faktor umrechnen</h4>
   <div class="row">
-    <div><label>Wert in dB</label><input data-k="db" type="number" step="any" placeholder="-3" /></div>
-    <div><label>oder Faktor</label><input data-k="f" type="number" step="any" placeholder="0.707" /></div>
+    <div><label>dB<br /><input data-k="db" type="number" step="any" value="-3" /></label></div>
+    <div><label>oder Faktor<br /><input data-k="f" type="number" step="any" placeholder="0.707" /></label></div>
   </div>
   <div class="out" data-out></div>
   <div class="hint" data-hint hidden></div>
 </div>
+<p>Für Spannungen gilt dB = 20 × log₁₀(Faktor): −3 dB sind 71 %, −6 dB die Hälfte, −20 dB ein Zehntel, −40 dB ein Hundertstel.</p>
 
-<h2>Passive und aktive Filter</h2>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th data-s="text">Typ</th><th>Aufbau</th><th>Grenzfrequenz</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>RC-Tiefpass</b></td><td>R längs, C nach Masse</td><td>f_g = 1/(2πRC)</td><td>Das Arbeitspferd. Ausgangswiderstand frequenzabhängig — die nächste Stufe belastet ihn</td></tr>
-<tr><td><b>RC-Hochpass</b></td><td>C längs, R nach Masse</td><td>f_g = 1/(2πRC)</td><td>Koppelkondensator: blockt den Gleichanteil</td></tr>
-<tr><td><b>LC-Tiefpass</b></td><td>L längs, C nach Masse</td><td>f_g = 1/(2π√(LC))</td><td>−40 dB/Dekade, sehr verlustarm — Standard am Ausgang von Schaltreglern</td></tr>
-<tr><td><b>LC-Bandpass</b></td><td>Reihenschwingkreis quer oder Parallelschwingkreis längs</td><td>f₀ = 1/(2π√(LC))</td><td>Güte Q = f₀/B bestimmt die Schmalbandigkeit</td></tr>
-<tr><td><b>Pi-Filter</b></td><td>C – L – C</td><td>—</td><td>Dritte Ordnung, −60 dB/Dekade; Netzfilter und EMV-Entstörung</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Kaskadieren ist nicht Multiplizieren.</b> Zwei RC-Tiefpässe hintereinander ergeben nicht einfach −40 dB/Dekade bei derselben Grenzfrequenz — die zweite Stufe belastet die erste. Entweder die Stufenimpedanzen um Faktor 10 staffeln oder mit einem Impedanzwandler entkoppeln. Genau dafür gibt es aktive Filter.</div>
-<div class="grid2">
-  <div class="card"><div class="ct">Sallen-Key</div><div class="cd">Zwei R, zwei C, ein OPV als Folger — zweite Ordnung. Einfach und unkritisch, bei hoher Güte aber empfindlich gegen Bauteiltoleranzen. Der Standard für Antialiasing bis einige hundert Kilohertz.</div></div>
-  <div class="card"><div class="ct">Multiple Feedback (MFB)</div><div class="cd">Invertierend, unempfindlicher gegen die OPV-Grenzen bei höheren Frequenzen, gut für Bandpässe.</div></div>
-  <div class="card"><div class="ct">Zustandsvariablenfilter</div><div class="cd">Drei OPVs, liefert Tief-, Hoch- und Bandpass gleichzeitig; Güte und Frequenz getrennt einstellbar. Aufwendig, aber sehr robust.</div></div>
-  <div class="card"><div class="ct">Switched-Capacitor</div><div class="cd">Fertige ICs, Grenzfrequenz per Takt einstellbar. Preis: Taktreste im Signal und begrenzte Dynamik.</div></div>
+<h2>Einfache Filter aus zwei Bauteilen</h2>
+<div class="bilder">
+<Schaltung breite={250} hoehe={125} titel="RC-Tiefpass: Widerstand in Reihe, Kondensator nach Masse" teile={[leitung("M10 40H50M100 40H235M150 40v5"), widerstand(50, 40, "r"), knoten(150, 40), kondensator(150, 45, "u"), masse(150, 95), text(75, 24, "R", "m"), text(172, 75, "C")]}><b>RC-Tiefpass</b>Glätten, Entstören, vor dem ADC. f = 1 / (2πRC)</Schaltung>
+<Schaltung breite={250} hoehe={125} titel="RC-Hochpass: Kondensator in Reihe, Widerstand nach Masse" teile={[leitung("M10 40H50M100 40H235M150 40v5"), kondensator(50, 40, "r"), knoten(150, 40), widerstand(150, 45, "u"), masse(150, 95), text(75, 20, "C", "m"), text(166, 75, "R")]}><b>RC-Hochpass</b>Sperrt Gleichspannung, etwa zwischen zwei Audiostufen. f = 1 / (2πRC)</Schaltung>
+<Schaltung breite={250} hoehe={125} titel="LC-Tiefpass: Spule in Reihe, Kondensator nach Masse" teile={[leitung("M10 40H50M100 40H235M150 40v5"), spule(50, 40, "r"), knoten(150, 40), kondensator(150, 45, "u"), masse(150, 95), text(75, 24, "L", "m"), text(172, 75, "C")]}><b>LC-Tiefpass</b>Kaum Verluste, doppelt so steil. Am Ausgang von Schaltreglern. f = 1 / (2π√(LC))</Schaltung>
 </div>
+<ul>
+<li><b>Beispiel LC:</b> 10 µH und 100 µF ergeben 5 kHz. Ein Regler mit 500 kHz liegt beim 100-Fachen, sein Rippel wird rechnerisch 10 000-fach gedämpft (−80 dB). In echt weniger, weil Bauteile Nebenwirkungen haben.</li>
+<li><b>Bandpass:</b> Schwingkreis aus L und C. Güte Q = Mittenfrequenz / Bandbreite.</li>
+<li><b>Pi-Filter</b> (C, L, C): dritte Ordnung, 60 dB je Dekade. Netzfilter und Entstörung.</li>
+</ul>
+<div class="warn"><b>Zwei RC-Glieder hintereinander stören sich.</b> Das zweite belastet das erste, die Grenze rutscht nach unten. Das zweite zehnmal hochohmiger machen oder einen <a href="#opv">Spannungsfolger</a> dazwischensetzen.</div>
 
-<h2>Die Approximationen im Vergleich</h2>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th data-s="text">Charakteristik</th><th>Durchlassbereich</th><th>Flankensteilheit</th><th>Sprungantwort</th><th>Nimmt man für</th></tr></thead>
-<tbody>
-<tr><td><b>Butterworth</b></td><td>maximal flach, keine Welligkeit</td><td>mittel</td><td>leichtes Überschwingen</td><td>Der vernünftige Standard, wenn nichts dagegen spricht</td></tr>
-<tr><td><b>Bessel (Thomson)</b></td><td>flach</td><td>am flachsten</td><td>kein Überschwingen, konstante Gruppenlaufzeit</td><td>Impulse, Rechtecksignale, Regelkreise, Sensorsignale mit Sprüngen</td></tr>
-<tr><td><b>Tschebyscheff Typ I</b></td><td>definierte Welligkeit (0,1–3 dB)</td><td>steil</td><td>deutliches Über- und Nachschwingen</td><td>Wenn Trennschärfe zählt und die Zeitform egal ist</td></tr>
-<tr><td><b>Cauer / elliptisch</b></td><td>Welligkeit im Durchlass <em>und</em> im Sperrbereich</td><td>am steilsten</td><td>schlechteste Zeitantwort</td><td>Antialiasing mit knappem Frequenzabstand</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Die Regel dahinter:</b> Steilheit im Frequenzbereich wird immer mit Verhalten im Zeitbereich bezahlt. Ein sehr steiles Filter klingelt bei jedem Sprung nach. Wer Sensorsignale filtert und damit eine Regelung füttert, nimmt Bessel — dort ist die Gruppenlaufzeit über die Frequenz konstant, das Signal wird nur verzögert, nicht verformt.</div>
+<h2>Steil oder sauber: vier Filterarten</h2>
+<Schaltung breite={360} hoehe={165} titel="Antwort auf einen Sprung: Bessel kaum Überschwingen, Butterworth 4 Prozent, Tschebyscheff 13 Prozent" teile={[
+  achsen(44, 140, 350, 8), strich(`M44 ${S(1)}H340`), kurve(sprung(0.577, 1), 0, 12, T, S, "grl"), kurve(sprung(0.707, 1), 0, 12, T, S, "acc"), kurve(sprung(0.957, 1), 0, 12, T, S, "hel"), wort(40, S(1) + 5, "Ziel", "e", "l"), wort(350, 158, "Zeit", "e", "l"), wort(T(4.6), S(0.62), "Tschebyscheff", "l", "hef"), wort(T(4.6), S(0.42), "Butterworth", "l", "accf"), wort(T(4.6), S(0.22), "Bessel", "l", "grf"),
+]}>Zweite Ordnung, gleiche Eigenfrequenz. Je steiler ein Filter trennt, desto mehr schwingt es nach.</Schaltung>
+<ul>
+<li><b>Butterworth:</b> Unten ganz flach, mittlere Steilheit, schwingt leicht über. Der Normalfall.</li>
+<li><b>Bessel:</b> Flachste Flanke, verzögert alles gleich, verformt nicht. Für Impulse, Rechtecke, Regelungen, Sensoren.</li>
+<li><b>Tschebyscheff:</b> Steil, dafür 0,1 bis 3 dB Welligkeit und Nachschwingen. Zum Trennen von Frequenzen, wenn die Form egal ist.</li>
+<li><b>Cauer (elliptisch):</b> Am steilsten, wellig oben und unten. Bei knappem Abstand vor dem ADC.</li>
+</ul>
 
-<h2>Antialiasing und digitale Filter</h2>
+<h2>Aktive Filter mit OPV</h2>
+<Schaltung breite={350} hoehe={205} titel="Sallen-Key-Tiefpass zweiter Ordnung: zwei Widerstände in Reihe, ein Kondensator zurück vom Ausgang, einer nach Masse, OPV als Folger" teile={[
+  leitung("M5 95H20M70 95H95M145 95H200M270 110H340M310 110V160H190V125H200M80 95V45M80 40V45M80 45H140M190 45H310V110M170 95V130"), widerstand(20, 95, "r"), widerstand(95, 95, "r"), kondensator(140, 45, "r"), opv(200, 110, true), kondensator(170, 130, "u"), masse(170, 180), knoten(80, 95), knoten(170, 95), knoten(310, 110), text(45, 82, "R", "m"), text(120, 82, "R", "m"), text(165, 24, "C1", "m"), text(152, 162, "C2", "e"),
+]}>Sallen-Key, zweite Ordnung. Mit gleichen R und C1 = 2 × C2 ist es ein Butterworth-Filter mit f = 1 / (2π × R × √(C1 × C2)).</Schaltung>
+<ul>
+<li><b>Sallen-Key:</b> einfach, Standard bis einige 100 kHz.</li>
+<li><b>Multiple Feedback:</b> kehrt um, verträgt langsamere OPVs besser, gut als Bandpass.</li>
+<li><b>Zustandsvariablen-Filter:</b> drei OPVs, liefert Tief-, Hoch- und Bandpass zugleich, Frequenz und Güte getrennt einstellbar.</li>
+<li><b>Switched-Capacitor-IC:</b> Grenzfrequenz über einen Takt einstellbar, etwas Taktrest im Signal.</li>
+</ul>
+
+<h2>Filter vor dem ADC auslegen</h2>
 <div class="steps">
-  <div class="step"><h4>Nutzbandbreite festlegen</h4>Höchste Frequenz, die wirklich interessiert — beim Temperatursensor 1 Hz, bei Audio 20 kHz.</div>
-  <div class="step"><h4>Abtastrate wählen</h4>Mindestens das Doppelte, praktisch das 5- bis 10-Fache der Nutzbandbreite. Damit wird das Analogfilter deutlich einfacher.</div>
-  <div class="step"><h4>Filterordnung bestimmen</h4>Erforderliche Dämpfung bei f_s/2: rund 6 dB je Bit Auflösung — ein 12-Bit-ADC braucht also etwa 72 dB.</div>
-  <div class="step"><h4>Oversampling prüfen</h4>Oft billiger als ein hochordriges Filter: schneller abtasten, digital mitteln und dezimieren. Jede <b>Vervierfachung</b> der Abtastrate bringt 6 dB, also <b>1 Bit</b> effektive Auflösung — für 2 Bit braucht es Faktor 16.</div>
+<div class="step"><h4>Höchste nötige Frequenz festlegen</h4>Temperatur 1 Hz, Audio 20 kHz.</div>
+<div class="step"><h4>5- bis 10-mal so schnell abtasten</h4>Das Doppelte ist die <a href="#dsp">theoretische Grenze</a>. Mehr Abstand macht das Filter einfacher.</div>
+<div class="step"><h4>Dämpfung prüfen</h4>Bei der halben Abtastrate etwa 6 dB je Bit: 12 Bit brauchen 72 dB, 10 Bit 60 dB. Das gilt für Störungen in voller Signalhöhe, sonst reicht weniger.</div>
+<div class="step"><h4>Oder öfter messen</h4>Viermal so oft messen und mitteln bringt 1 Bit, 16-mal 2 Bit. Oft reicht dann ein RC-Glied.</div>
 </div>
-<div class="gb">
-  <div class="gb-col"><h4>FIR</h4><ul>
-    <li>Immer stabil, exakt lineare Phase möglich</li>
-    <li>Braucht viele Koeffizienten für steile Flanken</li>
-    <li>Einfachster Fall: gleitender Mittelwert</li>
-  </ul></div>
-  <div class="gb-col"><h4>IIR</h4><ul>
-    <li>Sehr wenige Koeffizienten für dieselbe Steilheit</li>
-    <li>Kann instabil werden, Phase nicht linear</li>
-    <li>Der Ein-Zeilen-Klassiker: <span class="formula">y += α·(x − y)</span> — ein digitaler RC-Tiefpass mit α = dt/(dt + RC)</li>
-  </ul></div>
-</div>
-<p class="note">Für Sensorwerte im Mikrocontroller ist der exponentiell gleitende Mittelwert meist die richtige Antwort: eine Zeile, keine Historie. Wo Ausreißer stören, wirkt ein <b>Medianfilter</b> über 3 oder 5 Werte besser als jeder Tiefpass. Delta-Sigma-Wandler machen das Oversampling intern — vor ihnen genügt oft ein simples RC-Glied, siehe <a href="#wandler">ADC &amp; DAC</a>. Mehr zur digitalen Seite: <a href="#dsp">Digitaltechnik → Signalverarbeitung</a>.</p>
-
-<h2>Die drei physikalischen Rauschquellen</h2>
-<div class="grid3">
-  <div class="card"><div class="ct">Thermisches Rauschen</div><div class="cd">Johnson-Nyquist: Jeder Widerstand rauscht allein wegen der Wärmebewegung. Unvermeidbar.</div><div class="fbox" style="margin:.4rem 0"><span class="f">u_n = √(4·k·T·R·B)</span></div><div class="cd">1 kΩ bei 300 K: 4 nV/√Hz — über 10 kHz Bandbreite 0,4 µV.</div></div>
-  <div class="card"><div class="ct">Schrotrauschen</div><div class="cd">Strom besteht aus einzelnen Ladungen, die zufällig eintreffen. Tritt an pn-Übergängen auf, nicht am reinen Widerstand.</div><div class="fbox" style="margin:.4rem 0"><span class="f">i_n = √(2·q·I·B)</span></div><div class="cd">Bei 1 mA und 10 kHz Bandbreite: 1,8 nA.</div></div>
-  <div class="card"><div class="ct">1/f-Rauschen</div><div class="cd">Funkelrauschen, nimmt zu niedrigen Frequenzen hin zu; dominiert unterhalb der Eckfrequenz (10 Hz bis einige kHz). Der Grund, warum langsame Präzisionsmessungen schwerer sind als schnelle. Gegenmittel: Chopper- bzw. Auto-Zero-Verstärker.</div></div>
-</div>
-<div class="fbox">
-  <span class="f">Rauschen addiert sich quadratisch: u_ges = √(u₁² + u₂² + …)</span>
-  <span class="l">Zwei gleich große Quellen ergeben nur Faktor √2. Eine dreimal kleinere Quelle trägt nur rund 5 % bei — es lohnt sich also ausschließlich, an der größten zu arbeiten.</span>
-</div>
-
-<h2>Rauschen kleinbekommen</h2>
-<div class="tbl-wrap"><table style="min-width:740px">
-<thead><tr><th>Maßnahme</th><th>Wirkung</th><th>Kosten</th></tr></thead>
-<tbody>
-<tr><td><b>Bandbreite begrenzen</b></td><td>∝ 1/√B — der stärkste Hebel; halbe Bandbreite bringt 29 % weniger Rauschen</td><td>langsamere Reaktion</td></tr>
-<tr><td><b>Über N Werte mitteln</b></td><td>Rauschen sinkt um √N (nur bei unkorreliertem Rauschen)</td><td>Zeit; bei 1/f-Rauschen ab einem Punkt wirkungslos</td></tr>
-<tr><td><b>Quellwiderstand senken</b></td><td>thermisches Rauschen ∝ √R</td><td>nicht immer möglich</td></tr>
-<tr><td><b>Verstärkung nach vorn ziehen</b></td><td>Die erste Stufe bestimmt das Gesamtrauschen (Friis)</td><td>die erste Stufe muss die beste sein</td></tr>
-<tr><td><b>Kühlen</b></td><td>∝ √T — von 300 K auf 77 K bringt Faktor 2</td><td>nur in Messtechnik und Astronomie praktikabel</td></tr>
-<tr><td><b>Differentiell übertragen</b></td><td>wirkt gegen eingekoppelte Störungen, <em>nicht</em> gegen thermisches Rauschen</td><td>doppelte Leitungen</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Störung ist nicht Rauschen.</b> 50-Hz-Brumm, Schaltreglerpfeifen bei 500 kHz oder Digitalgeklingel sind <b>deterministische Störungen</b> mit einer Quelle — behebbar durch Layout, Filter und Schirmung. Echtes Rauschen ist zufällig und breitbandig. Vor jeder Rauschoptimierung lohnt der Blick ins Spektrum: Wer dort Spitzen sieht, hat ein <a href="#emv">EMV-Problem</a>, kein Rauschproblem.</div>
-
-<h2>Offset, Drift und systematische Fehler</h2>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th data-s="text">Fehler</th><th>Ursache</th><th>Erkennbar an</th><th>Gegenmaßnahme</th></tr></thead>
-<tbody>
-<tr><td><b>Offsetspannung</b></td><td>Unsymmetrie der Eingangsstufe</td><td>konstante Abweichung bei 0 V Eingang</td><td>Nullpunktkalibrierung, Auto-Zero-OPV</td></tr>
-<tr><td><b>Temperaturdrift</b></td><td>Bauteilkoeffizienten</td><td>Messwert wandert beim Aufwärmen</td><td>Low-Drift-Bauteile, thermisch symmetrisches Layout, Referenz mitmessen</td></tr>
-<tr><td><b>Langzeitdrift</b></td><td>Alterung von Referenzen und Widerständen</td><td>Kalibrierung hält nicht</td><td>Nachkalibrieren, gealterte Präzisionsbauteile</td></tr>
-<tr><td><b>Thermospannungen</b></td><td>Übergänge zwischen verschiedenen Metallen</td><td>10–50 µV Fehler bei Temperaturgefälle über die Platine</td><td>symmetrische Leiterführung, gleiche Materialien, Zugluft vermeiden</td></tr>
-<tr><td><b>Leckströme</b></td><td>Feuchtigkeit, Flussmittelreste, Oberfläche</td><td>Fehler steigt bei hoher Luftfeuchte</td><td>Reinigen, Schutzlack, <b>Guard-Ring</b> um hochohmige Knoten</td></tr>
-<tr><td><b>Selbsterwärmung</b></td><td>Messstrom heizt den Sensor</td><td>Messwert driftet nach dem Einschalten</td><td>Messstrom senken, gepulst messen</td></tr>
-<tr><td><b>Nichtlinearität</b></td><td>Kennlinie von Sensor oder Wandler</td><td>Abweichung nur am Rand des Bereichs</td><td>Mehrpunktkalibrierung, Linearisierung in Software</td></tr>
-</tbody>
-</table></div>
-
-<h2>Wenn die Messung zappelt</h2>
-<div class="kpis">
-  <div class="kpi"><div class="k">1 kΩ, 10 kHz</div><div class="v">0,4 µV</div><div class="s">Thermisches Rauschen — die absolute Untergrenze</div></div>
-  <div class="kpi"><div class="k">Guter OPV</div><div class="v">1–3 nV/√Hz</div><div class="s">z. B. OPA1656, AD797</div></div>
-  <div class="kpi"><div class="k">Standard-OPV</div><div class="v">10–40 nV/√Hz</div><div class="s">LM358, TL072</div></div>
-  <div class="kpi"><div class="k">12-Bit-ADC, 3,3 V</div><div class="v">0,8 mV</div><div class="s">1 LSB — Rauschen darunter ist irrelevant</div></div>
-  <div class="kpi"><div class="k">24-Bit-ADC, 5 V</div><div class="v">0,3 µV</div><div class="s">1 LSB — hier zählt jedes Detail</div></div>
-  <div class="kpi"><div class="k">MCU-ADC</div><div class="v">≈ 9–10 ENOB</div><div class="s">trotz 12 Bit nominal, wegen Digitalstörungen auf dem Chip</div></div>
-</div>
-<div class="steps">
-  <div class="step"><h4>Spektrum ansehen, nicht raten</h4>Oszilloskop im FFT-Modus. Spitzen bei 50/100 Hz, bei der Schaltreglerfrequenz oder bei Taktfrequenzen zeigen die Quelle sofort.</div>
-  <div class="step"><h4>Quelle abklemmen</h4>Eingang kurzschließen. Bleibt das Zappeln, kommt es aus der Elektronik; verschwindet es, aus Zuleitung oder Sensor.</div>
-  <div class="step"><h4>Versorgung prüfen</h4>Rippel AC-gekoppelt messen. 50 mV Rippel und ein OPV mit 60 dB PSRR ergeben 50 µV Störung am Ausgang.</div>
-  <div class="step"><h4>Bandbreite zumachen</h4>Ein RC-Glied an der richtigen Stelle beseitigt oft mehr als jeder Bauteiltausch — und zeigt zugleich, ob das Problem breit- oder schmalbandig ist.</div>
-  <div class="step"><h4>Masseführung überprüfen</h4>Fließt ein Laststrom über denselben Leiter wie der Massebezug des Messsignals? Dann ist das die Ursache.</div>
-</div>
-<div class="warn"><b>Auflösung ist nicht Genauigkeit.</b> Ein 24-Bit-Wandler mit 0,3 µV Auflösung liefert keine 0,3-µV-Genauigkeit — dazwischen stehen Offset, Verstärkungsfehler, Linearität, Referenzdrift und Rauschen. Die brauchbare Zahl im Datenblatt heißt <b>ENOB</b> oder „noise-free resolution“, nicht die nominale Bitzahl.</div>
+<p>Filtern im Programm: <a href="#dsp">digitale Filter</a>.</p>
 
 <div class="srcs">
   <div class="sh">Quellen</div>
   <ul>
-    <li>Horowitz &amp; Hill, <i>The Art of Electronics</i>, 3rd ed., Kapitel 6 (Filter) und Kapitel 8 (Low-Noise Techniques), dazu <i>The x-Chapters</i> 8x.</li>
-    <li>Texas Instruments, <a href="https://www.ti.com/lit/an/sloa088/sloa088.pdf">Analysis of the Sallen-Key Architecture</a> und <i>Active Filter Design Techniques</i> (SLOA093).</li>
-    <li>Analog Devices, <i>MT-085 bis MT-088</i> (Filterentwurf) sowie <i>MT-047 / MT-048</i> (Op Amp Noise).</li>
-    <li><a href="http://sim.okawa-denshi.jp/en/Fkeisan.htm">Okawa Electric Filter Design Tools</a> — kostenlose Rechner für Sallen-Key und MFB mit Bode-Plot.</li>
-    <li>Filterentwurf in Python: <code>scipy.signal.butter</code>, <code>bessel</code>, <code>cheby1</code> samt Frequenzgangplot.</li>
+    <li>Texas Instruments, <a href="https://www.ti.com/lit/an/sloa088/sloa088.pdf">Sallen-Key-Analyse</a> und <i>Active Filter Design Techniques</i> (SLOA093).</li>
+    <li><a href="http://sim.okawa-denshi.jp/en/Fkeisan.htm">Okawa-Rechner</a> für RC-, Sallen-Key- und MFB-Filter. Python: <code>scipy.signal.butter</code>, <code>bessel</code>, <code>cheby1</code>.</li>
+    <li>Horowitz, Hill, <i>The Art of Electronics</i>.</li>
   </ul>
 </div>

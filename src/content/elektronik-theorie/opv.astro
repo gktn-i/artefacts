@@ -1,85 +1,82 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Regler from "../../components/Regler.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { text, leitung, opv, widerstand, kondensator, knoten, masse } from "../../lib/schaltzeichen.mjs";
+import { wort, achsen, strich, anfang, kurve, log, linie } from "../../lib/kurve.mjs";
+const felder = [{ k: "u", label: "Eingang, Spitze", min: 0.05, max: 2, step: 0.05, wert: 0.2, einheit: "V" }, { k: "r1", label: "R1", min: 1, max: 20, step: 1, wert: 1, einheit: "kΩ" }, { k: "r2", label: "R2", min: 0, max: 100, step: 1, wert: 9, einheit: "kΩ" }];
+const a = anfang("thOpv", felder);
+/* Verstärkung über Frequenz, GBW 1 MHz */
+const F = log(10, 1e6, 50, 340), V = log(1, 1e5, 150, 24), offen = (f) => 1e5 / Math.hypot(1, f / 10), zu = (n) => (f) => n / Math.hypot(1, (f * n) / 1e6);
 ---
+<div class="kurz"><b>Zwei Regeln reichen für fast jede OPV-Schaltung:</b> Der Ausgang stellt sich so ein, dass beide Eingänge gleiche Spannung haben. Und in die Eingänge fließt kein Strom. Das gilt nur, wenn der Ausgang auf den Minus-Eingang zurückführt.</div>
 
-<div class="kurz"><b>Zwei goldene Regeln, und 90 % der OPV-Schaltungen sind gelöst.</b> Regel 1: Der Ausgang tut alles, damit die Spannungsdifferenz zwischen den Eingängen null wird — <em>sofern eine Gegenkopplung existiert</em>. Regel 2: In die Eingänge fließt kein Strom. Alles Weitere sind die realen Abweichungen davon, und die stehen im Datenblatt.</div>
+<h2>Verstärken</h2>
+<Regler rechner="thOpv" titel="Verstärker an ±5 V: Wann schneidet er ab?" felder={felder}>
+<Schaltung breite={360} hoehe={180} titel="Kleines Eingangssignal und verstärktes Ausgangssignal, begrenzt bei plus und minus 5 Volt" teile={[
+  strich("M44 30H344M44 150H344"), linie("M44 90H344", "wt"), wort(40, 35, "+5", "e", "l"), wort(40, 95, "0", "e", "l"), wort(40, 155, "−5", "e", "l"), `<path class="acc" data-r="aus" d="${a.aus}"/><path class="hel" data-r="ein" d="${a.ein}"/>`, wort(60, 174, "orange: Eingang", "l", "hef"), wort(200, 174, "blau: Ausgang", "l", "accf"),
+]} />
+</Regler>
+<Schaltung breite={340} hoehe={205} titel="Nicht invertierender Verstärker: Signal an Plus, R2 vom Ausgang an Minus, R1 von Minus nach Masse" teile={[
+  text(6, 50, "Signal"), leitung("M54 45h76"), opv(130, 60, true), leitung("M200 60h70M240 60v55M240 115h-50M140 115h-30v-40h20M110 115v5"), knoten(240, 60), knoten(110, 115), widerstand(140, 115, "r"), widerstand(110, 120, "u"), masse(110, 170), text(276, 65, "raus"), text(165, 142, "R2", "m"), text(94, 150, "R1", "e"),
+]}>Der Teiler aus R2 und R1 gibt nur einen Teil des Ausgangs zurück. Damit beide Eingänge gleich werden, muss der Ausgang entsprechend höher sein: 1 + R2 / R1.</Schaltung>
+<p><b>Beispiel:</b> R2 = 9 kΩ, R1 = 1 kΩ: Verstärkung 10. Bei 0,2 V am Eingang steht der Minus-Eingang ebenfalls auf 0,2 V. Durch R1 fließen 0,2 mA, dieselben 0,2 mA machen an R2 1,8 V. Zusammen 2 V.</p>
 
-<h2>Die Grundschaltungen</h2>
-<svg class="dg m" viewBox="0 0 300 150" role="img" aria-label="Nicht invertierender Verstärker mit Gegenkopplung über R2 und R1">
-  <path class="w" d="M110,45 L110,105 L180,75 Z" />
-  <path class="w" d="M60,60 H110 M60,90 H110 M180,75 H260 M215,75 V30 M215,30 H140 M140,30 V90" />
-  <path class="w" d="M100,110 H140 M140,110 V90" />
-  <rect class="box" x="152" y="22" width="28" height="14" rx="2" />
-  <rect class="box" x="106" y="104" width="28" height="14" rx="2" transform="rotate(90 120 111)" />
-  <path class="w" d="M120,126 V138 M110,138 H130 M114,143 H126" />
-  <text class="lbl" x="54" y="64" text-anchor="end">U_ein</text>
-  <text class="lbl" x="116" y="64">+</text><text class="lbl" x="116" y="94">−</text>
-  <text class="lbl" x="266" y="79">U_aus</text>
-  <text class="lbl" x="166" y="18" text-anchor="middle">R2</text>
-  <text class="lbl" x="140" y="118">R1</text>
-</svg>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th>Schaltung</th><th>Übertragung</th><th>Eigenschaft</th><th>Wofür / Falle</th></tr></thead>
-<tbody>
-<tr><td><b>Nicht invertierend</b></td><td>v = 1 + R2/R1</td><td>Eingangswiderstand = der des OPV selbst</td><td>Der Standard für Sensorsignale. Verstärkung nie unter 1</td></tr>
-<tr><td><b>Invertierend</b></td><td>v = −R2/R1</td><td>Eingangswiderstand ist exakt R1</td><td>Auch Abschwächung möglich. Der Minus-Eingang ist <b>virtuelle Masse</b> — dort lassen sich Ströme sauber summieren</td></tr>
-<tr><td><b>Spannungsfolger</b></td><td>v = 1</td><td>Ausgang direkt auf den Minus-Eingang</td><td>Trennt hochohmige Quelle von niederohmiger Last; rettet jeden hochohmigen Spannungsteiler</td></tr>
-<tr><td><b>Differenzverstärker</b></td><td>U_aus = (R2/R1)·(U₂ − U₁)</td><td>Vier Widerstände, unterdrückt Gleichtakt</td><td>Die CMRR hängt an der Paarungsgenauigkeit: mit 1-%-Typen bei v = 1 im ungünstigsten Fall nur ≈ 34 dB, mit 0,1 % ≈ 54 dB. Für mehr: Instrumentenverstärker</td></tr>
-<tr><td><b>Summierer</b></td><td>U_aus = −R_f·(U₁/R₁ + U₂/R₂ + …)</td><td>Mehrere Eingänge auf die virtuelle Masse</td><td>Audiomischer, R-2R-DAC</td></tr>
-<tr><td><b>Integrator</b></td><td>U_aus = −1/(RC) · ∫U_ein dt</td><td>Kondensator in der Gegenkopplung</td><td>Läuft durch Offset und Bias-Strom in die Begrenzung — großer Parallelwiderstand über C begrenzt die DC-Verstärkung</td></tr>
-<tr><td><b>Differenzierer</b></td><td>U_aus = −RC · dU_ein/dt</td><td>Kondensator im Eingang</td><td>Verstärkt Rauschen stark; Reihenwiderstand zur Bandbegrenzung ist Pflicht</td></tr>
-</tbody>
-</table></div>
-<p class="note">Bei Single-Supply-Betrieb liegt der Bezugspunkt nicht auf Masse, sondern auf der halben Versorgung — erzeugt mit einem Teiler plus Spannungsfolger, nicht mit einem unbelasteten Teiler.</p>
-
-<h2>Wo die goldenen Regeln aufhören zu gelten</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="text">Realer Effekt</th><th>Typische Größe</th><th>Auswirkung</th><th>Gegenmaßnahme</th></tr></thead>
-<tbody>
-<tr><td><b>Offsetspannung U_os</b></td><td>1 µV (Chopper) … 5 mV (Standard)</td><td>Wird mitverstärkt: 1 mV bei v = 100 sind 100 mV Fehler am Ausgang</td><td>Präzisions-OPV, Trimmung, Auto-Zero-Typ</td></tr>
-<tr><td><b>Offsetdrift</b></td><td>0,02 … 10 µV/K</td><td>Der Fehler wandert mit der Temperatur — Kalibrieren hilft nicht</td><td>Chopper-OPV, thermisch symmetrisches Layout</td></tr>
-<tr><td><b>Eingangsruhestrom I_B</b></td><td>1 fA (CMOS) … 500 nA (bipolar)</td><td>Erzeugt an hochohmigen Quellen einen Spannungsfehler</td><td>FET-Eingang; Quellwiderstände an beiden Eingängen gleich groß machen</td></tr>
-<tr><td><b>GBW (Verstärkungs-Bandbreite-Produkt)</b></td><td>0,1 … 1000 MHz</td><td>v = 100 bei GBW = 1 MHz → Bandbreite endet bei 10 kHz</td><td>Genug GBW wählen oder die Verstärkung auf mehrere Stufen aufteilen</td></tr>
-<tr><td><b>Slew Rate</b></td><td>0,5 … 4000 V/µs</td><td>Begrenzt <b>große</b> Signale unabhängig vom GBW: f_max = SR/(2π·û). 1 V/µs und û = 5 V ergeben nur 32 kHz</td><td>Schnelleren Typ wählen oder die Amplitude reduzieren</td></tr>
-<tr><td><b>CMRR</b></td><td>70 … 130 dB</td><td>Gleichtaktstörungen kommen abgeschwächt durch</td><td>Instrumentenverstärker</td></tr>
-<tr><td><b>PSRR</b></td><td>70 … 120 dB, fällt zu hohen Frequenzen</td><td>Rippel der Versorgung landet im Signal</td><td>Abblocken, LDO statt Schaltregler — siehe <a href="#versorgung">Versorgung</a></td></tr>
-<tr><td><b>Ausgangsaussteuerung</b></td><td>„Rail-to-Rail“ heißt oft ±50 mV zur Schiene</td><td>Bei Single-Supply kommt der Ausgang nicht auf 0 V</td><td>RRO-Typ, negative Hilfsspannung, Bezug auf halbe Versorgung</td></tr>
-<tr><td><b>Ausgangsstrom</b></td><td>5 … 100 mA</td><td>Kurzschlussfest, aber nicht lastfest</td><td>Pufferstufe, Leistungs-OPV</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Kapazitive Last bringt jeden OPV zum Schwingen.</b> Ein langes Kabel oder ein Kondensator direkt am Ausgang bildet mit dem Ausgangswiderstand einen zusätzlichen Pol — die Phasenreserve schrumpft, der Verstärker schwingt bei einigen hundert Kilohertz. Standardlösung: 10–100 Ω in Reihe zum Ausgang, die Gegenkopplung <b>vor</b> diesem Widerstand abgreifen. Sichtbar nur am Oszilloskop, nie am Multimeter.</div>
-
-<h2>Auswahl in der richtigen Reihenfolge</h2>
-<div class="steps">
-  <div class="step"><h4>Versorgung</h4>Single-Supply an 3,3 V oder symmetrisch ±15 V? Bei Single-Supply braucht es Rail-to-Rail am Eingang, am Ausgang oder an beidem.</div>
-  <div class="step"><h4>Bandbreite</h4>Signalbandbreite × geplante Verstärkung × Faktor 5 Reserve = Mindest-GBW. Mehr ist nicht besser: hohe Bandbreite bedeutet mehr Rauschen und ein empfindlicheres Layout.</div>
-  <div class="step"><h4>Genauigkeit</h4>Wie groß ist das kleinste zu messende Signal? Bei 100 µV Nutzsignal ist ein OPV mit 3 mV Offset unbrauchbar, egal wie schnell er ist.</div>
-  <div class="step"><h4>Eingangsstrom</h4>Quellwiderstand über 100 kΩ → CMOS- oder JFET-Eingang. Unter 10 kΩ ist ein bipolarer Eingang meist rauschärmer.</div>
-  <div class="step"><h4>Rauschen</h4>Spannungsrauschen (nV/√Hz) zählt bei niederohmigen Quellen, Stromrauschen (fA/√Hz) bei hochohmigen. Der optimale Typ hängt vom Quellwiderstand ab, nicht vom Preis — siehe <a href="#filter">Rauschen</a>.</div>
+<h2>Die anderen Grundschaltungen</h2>
+<div class="bilder">
+<Schaltung breite={260} hoehe={150} titel="Invertierender Verstärker: Signal über R1 an Minus, R2 vom Ausgang an Minus, Plus an Masse" teile={[
+  leitung("M5 75H15M65 75H100M170 90H245M205 90V30H160M110 30H85V75"), widerstand(15, 75, "r"), widerstand(110, 30, "r"), opv(100, 90), leitung("M100 105H88v12"), masse(88, 117), knoten(85, 75), knoten(205, 90), text(40, 62, "R1", "m"), text(135, 16, "R2", "m"),
+]}><b>Umkehrer: −R2 / R1</b>Der Minus-Eingang bleibt immer auf 0 V (virtuelle Masse). Mehrere Signale über je einen Widerstand werden dort sauber addiert.</Schaltung>
+<Schaltung breite={260} hoehe={125} titel="Spannungsfolger: Ausgang direkt mit dem Minus-Eingang verbunden" teile={[
+  leitung("M20 45H90M160 60H240M195 60V105H75V75H90"), opv(90, 60, true), knoten(195, 60), text(40, 36, "rein", "m"), text(222, 50, "raus", "m"),
+]}><b>Folger: 1</b>Macht ein schwaches Signal belastbar, zum Beispiel einen hochohmigen Teiler vor dem ADC.</Schaltung>
 </div>
+<ul>
+<li><b>Differenzverstärker:</b> U = R2 / R1 × (U2 − U1). Braucht vier sehr genaue Widerstände. Bei Verstärkung 1 unterdrücken 1-%-Typen gemeinsame Störungen im schlechtesten Fall nur 50-fach (34 dB), 0,1-%-Typen 500-fach (54 dB). Besser ist ein fertiger Instrumentenverstärker.</li>
+<li><b>Integrator</b> (Kondensator statt R2): summiert über die Zeit auf. Ein großer Widerstand parallel zum Kondensator verhindert, dass er davonläuft.</li>
+<li><b>Differenzierer</b> (Kondensator statt R1): reagiert auf Änderungen, verstärkt aber Rauschen. Immer mit Widerstand in Reihe.</li>
+<li><b>Nur eine Versorgung?</b> Signale um die halbe Versorgung legen. Die erzeugt ein Teiler mit Folger dahinter.</li>
+</ul>
 
-<h2>Typen, die man kennen sollte</h2>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th data-s="text">Typ</th><th>Charakter</th><th>Wofür</th></tr></thead>
-<tbody>
-<tr><td><b>LM358 / LM324</b></td><td>Uralt, 1 MHz, Übernahmeverzerrung am Ausgang, aber Single-Supply-tauglich und überall verfügbar</td><td>Unkritisches, Lehrbeispiele — für neue Entwürfe gibt es Besseres</td></tr>
-<tr><td><b>TL071 / TL072</b></td><td>JFET-Eingang, sehr kleiner Bias-Strom, 3 MHz, 13 V/µs; braucht Versorgungsspannung mit Reserve</td><td>Audio, Signalaufbereitung</td></tr>
-<tr><td><b>MCP6002 / MCP6004</b></td><td>CMOS, Rail-to-Rail, 1 MHz, ab 1,8 V</td><td>Batteriebetriebene Sensorik am Mikrocontroller</td></tr>
-<tr><td><b>OPA333 / OPA2333</b></td><td>Auto-Zero, 10 µV Offset, 0,05 µV/K Drift</td><td>Präzisionsmessung, Waagen, Thermoelemente</td></tr>
-<tr><td><b>NE5532 / OPA1656</b></td><td>Sehr rauscharm, kräftiger Ausgang</td><td>Audio</td></tr>
-<tr><td><b>INA333 / INA826</b></td><td>Instrumentenverstärker, Verstärkung über einen Widerstand, hohe CMRR ohne Widerstandspaarung</td><td>Brückensensoren, DMS, Shunt-Messung — siehe <a href="regelung-antriebe.html#messkette">Messkette</a></td></tr>
-<tr><td><b>LM393 / LM339</b></td><td><b>Komparator</b>, kein OPV: offener Kollektor, keine Gegenkopplung</td><td>Schwellwertschalter; Pull-up nicht vergessen</td></tr>
-</tbody>
-</table></div>
-<h2>Komparator ist nicht gleich OPV</h2>
-<div class="tip"><b>Der Unterschied in einem Absatz.</b> Ein als Komparator missbrauchter OPV ist langsam und kann bei manchen Typen zerstört werden (zulässige Eingangsdifferenzspannung überschritten). Ein Komparator wiederum darf nicht gegengekoppelt werden. Und ohne <b>Mitkopplung</b> kippt er am Schaltpunkt mehrfach hin und her, weil Rauschen die Schwelle überschreitet — 1–5 % Hysterese über einen Widerstand vom Ausgang zum Plus-Eingang beheben das.</div>
+<h2>Grenzen echter Bauteile</h2>
+<Schaltung breite={360} hoehe={188} titel="Verstärkung über Frequenz bei 1 Megahertz GBW: hundertfach geht bis 10 Kilohertz, zehnfach bis 100 Kilohertz" teile={[
+  achsen(50, 150, 350, 12), kurve(offen, 10, 1e6, F, V, "wt", 90, true), kurve(zu(100), 10, 1e6, F, V, "acc", 90, true), kurve(zu(10), 10, 1e6, F, V, "grl", 90, true), ...[[1, "1"], [10, "10"], [100, "100"], [1e4, "10 000"]].map(([v, t]) => wort(46, V(v) + 5, t, "e", "l")), ...[[100, "100 Hz"], [1e4, "10 kHz"], [1e6, "1 MHz"]].map(([v, t]) => wort(F(v), 167, t, "m", "l")), wort(F(20), V(100) - 7, "100-fach", "l", "accf"), wort(F(20), V(10) - 7, "10-fach", "l", "grf"), wort(F(700), V(3000), "ohne Rückführung"),
+]}>Verstärkung × Bandbreite bleibt gleich (GBW). Hier 1 MHz, wie beim MCP6002.</Schaltung>
+<ul>
+<li><b>Offset</b> (1 µV bis 5 mV): wird mitverstärkt. 1 mV bei 100-fach sind 100 mV Fehler. Driftet mit der Temperatur, dann hilft Kalibrieren nur kurz.</li>
+<li><b>Anstiegsrate</b> (0,5 bis über 1000 V/µs): begrenzt große Signale. f = SR / (2π × û). Mit 1 V/µs und 5 V Spitze ist bei 32 kHz Schluss.</li>
+<li><b>Eingangsstrom</b> (Femtoampere bei CMOS, bis 500 nA bei bipolar): macht an hochohmigen Quellen Fehler. Über 100 kΩ CMOS oder JFET nehmen.</li>
+<li><b>Ausgang:</b> 5 bis 100 mA. „Rail-to-Rail“ heißt bis auf etwa 50 mV an die Versorgung, nicht ganz.</li>
+<li><b>CMRR und PSRR</b> (70 bis 130 dB): wie gut er gemeinsame Störungen und Versorgungsrippel schluckt. Bei hohen Frequenzen viel schlechter, darum 100 nF am Chip.</li>
+</ul>
+<div class="warn"><b>Lange Kabel oder Kondensatoren am Ausgang bringen OPVs zum Schwingen,</b> oft bei einigen 100 kHz. Das sieht nur das Oszilloskop. Abhilfe: 10 bis 100 Ω in Reihe, Rückführung vor diesem Widerstand abnehmen.</div>
+
+<h2>Typ aussuchen</h2>
+<div class="steps">
+<div class="step"><h4>Versorgung</h4>An 3,3 V oder 5 V einen Rail-to-Rail-Typ nehmen.</div>
+<div class="step"><h4>Bandbreite</h4>GBW mindestens Signalfrequenz × Verstärkung × 5. Viel mehr bringt nur Rauschen.</div>
+<div class="step"><h4>Genauigkeit</h4>Der Offset muss kleiner sein als dein kleinstes Signal.</div>
+</div>
+<ul>
+<li><b>MCP6002, MCP6004:</b> Rail-to-Rail, 1 MHz, ab 1,8 V. Für Sensoren am Mikrocontroller, Batterie.</li>
+<li><b>LM358, LM324:</b> Billig, etwa 1 MHz, Ausgang nur bis 1,5 V unter Plus. Für Unkritisches.</li>
+<li><b>TL071, TL072:</b> JFET-Eingang, 3 MHz, 13 V/µs, braucht hohe Versorgung. Für Audio.</li>
+<li><b>NE5532, OPA1656:</b> Sehr rauscharm, kräftig. Für Audio.</li>
+<li><b>OPA333, OPA2333:</b> Höchstens 10 µV Offset, 0,05 µV/K. Für Waagen, Thermoelemente.</li>
+<li><b>INA333, INA826:</b> Instrumentenverstärker, Verstärkung mit einem Widerstand. Für Messbrücken, siehe <a href="regelung-antriebe.html#messkette">Messkette</a>.</li>
+</ul>
+
+<h2>Komparator: nur ja oder nein</h2>
+<Schaltung breite={340} hoehe={150} titel="Verrauschtes Signal an einer Schwelle: Ohne Hysterese schaltet der Ausgang mehrfach, mit zwei Schwellen nur einmal" teile={[
+  strich("M10 52H200M10 72H200"), linie("M10 100L40 92L55 98L75 76L85 84L98 58L108 68L120 46L132 60L145 38L165 44L180 26L200 30", "hel"), linie("M10 135H117V115H200", "acc"), wort(208, 50, "obere Schwelle", "l", "l"), wort(208, 78, "untere Schwelle", "l", "l"), wort(208, 128, "Ausgang", "l", "accf"), wort(208, 32, "Signal", "l", "hef"),
+]}>Zwei Schwellen (Hysterese) verhindern Flattern.</Schaltung>
+<p>Nimm dafür einen echten Komparator wie LM393 oder LM339, kein OPV: Der ist langsam und verträgt teils keine großen Unterschiede am Eingang. Der Ausgang eines LM393 zieht nur nach Masse, also Pull-up vorsehen. Ein Widerstand vom Ausgang zum Plus-Eingang macht 1 bis 5 % Hysterese.</p>
 
 <div class="srcs">
   <div class="sh">Quellen</div>
   <ul>
-    <li>Horowitz &amp; Hill, <i>The Art of Electronics</i>, 3rd ed., Kapitel 4 und 5 — inklusive der realen Grenzen.</li>
-    <li>Texas Instruments, <a href="https://www.ti.com/lit/an/slod006b/slod006b.pdf">Op Amps for Everyone</a> — kostenloses Handbuch, sehr praxisnah.</li>
-    <li>Analog Devices, <i>Op Amp Applications Handbook</i> (Walt Jung) sowie <i>MT-042 Op Amp Common-Mode Rejection Ratio</i> — dort auch die Abhängigkeit der CMRR von der Widerstandstoleranz.</li>
-    <li>Texas Instruments, <i>Analog Engineer's Circuit Cookbook: Amplifiers</i> — fertig gerechnete Schaltungen mit Fehlerbudget.</li>
+    <li>Texas Instruments, <a href="https://www.ti.com/lit/an/slod006b/slod006b.pdf">Op Amps for Everyone</a> (kostenlos) und <i>Analog Engineer's Circuit Cookbook</i>.</li>
+    <li>Analog Devices, MT-042 (CMRR und Widerstandstoleranz). Horowitz, Hill, <i>The Art of Electronics</i>.</li>
   </ul>
 </div>

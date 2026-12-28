@@ -1,100 +1,84 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Balken from "../../components/Balken.astro";
+import Regler from "../../components/Regler.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { text, leitung, nmos, spule, kondensator, knoten, masse } from "../../lib/schaltzeichen.mjs";
+import { wort, anfang, linie } from "../../lib/kurve.mjs";
+const felder = [{ k: "ue", label: "Eingang", min: 5, max: 48, step: 1, wert: 12, einheit: "V" }, { k: "ua", label: "Ausgang", min: 1, max: 24, step: 0.5, wert: 5, einheit: "V" }, { k: "i", label: "Strom", min: 0.1, max: 10, step: 0.1, wert: 2, einheit: "A" }, { k: "f", label: "Schaltfrequenz", min: 50, max: 2000, step: 50, wert: 500, einheit: "kHz" }];
+const a = anfang("thBuck", felder);
 ---
+<div class="kurz"><b>Rechne zuerst Spannungsunterschied × Strom.</b> Das verheizt ein Linearregler. Unter etwa 0,5 W ist er die leise, einfache Lösung. Darüber nimm einen Schaltregler. Für empfindliche Teile kommt ein Linearregler dahinter.</div>
 
-<div class="kurz"><b>Die Spannungsversorgung entscheidet über Wirkungsgrad, Störpegel und Zuverlässigkeit.</b> Linearregler sind leise und einfach, verbrennen aber die Differenz. Schaltregler sind effizient, erzeugen aber Störungen und stellen Ansprüche ans Layout. Die Wahl ist fast immer eine Frage von Spannungsdifferenz mal Strom.</div>
+<h2>Linearregler oder Schaltregler</h2>
+<Balken titel="Wirkungsgrad" max={100} werte={[
+  { n: "Linear 12 V auf 5 V", v: 42, t: "42 %", f: "warm" },
+  { n: "Linear 5 V auf 3,3 V", v: 66, t: "66 %", f: "sonne" },
+  { n: "Linear 3,6 V auf 3,3 V", v: 92, t: "92 %", f: "gruen" },
+  { n: "Schaltregler 12 V auf 5 V", v: 92, t: "88 bis 96 %", f: "gruen" },
+]} />
+<div class="fbox"><span class="f">Verlust = (U_ein − U_aus) × I</span><span class="l">12 V auf 5 V bei 1 A: 7 W. Das schafft kein kleines Bauteil ohne Kühlkörper.</span></div>
+<p>Darauf kommt es beim Linearregler an:</p>
+<ul>
+<li><b>Dropout:</b> So viel höher muss der Eingang mindestens sein. 7805 etwa 2 V, AMS1117 gut 1 V, moderne LDOs 0,1 bis 0,3 V.</li>
+<li><b>Ruhestrom:</b> 7805 etwa 5 mA, MCP1700 unter 2 µA. Bei Batterien entscheidend.</li>
+<li><b>Ausgangskondensator:</b> Manche Typen schwingen mit dem falschen. Wert und Art stehen im Datenblatt.</li>
+<li><b>PSRR:</b> wie gut er Rippel vom Eingang fernhält. Lässt bei hohen Frequenzen stark nach.</li>
+</ul>
+<Wahl zeilen={[
+  { wenn: "Einfach und billig", dann: "AMS1117", warum: "Bis 1 A, solange er kühl bleibt" },
+  { wenn: "Batterie, kleiner Strom", dann: "MCP1700 oder AP2112", warum: "250 mA oder 600 mA" },
+  { wenn: "Rauscharme Messung, Audio, Funk", dann: "TPS7A47 oder LT3045", warum: "Hinter einem Schaltregler einsetzen" },
+]} />
 
-<h2>Linearregler (LDO)</h2>
-<div class="fbox">
-  <span class="f">η = U_aus / U_ein&nbsp;&nbsp;·&nbsp;&nbsp;P_verlust = (U_ein − U_aus) · I_aus</span>
-  <span class="l">Ohne Ausnahme — ein LDO ist ein geregelter Widerstand, mehr nicht. 12 V auf 5 V bei 1 A heißt 42 % Wirkungsgrad und 7 W Abwärme.</span>
-</div>
-<div class="gb">
-  <div class="gb-col good"><h4>Wann ein LDO die richtige Wahl ist</h4><ul>
-    <li>Kleine Spannungsdifferenz (5 V → 3,3 V)</li>
-    <li>Kleine Ströme, grob unter 300 mA</li>
-    <li>Störempfindliches: Analogschaltungen, HF-Empfänger, Referenzen</li>
-    <li>Als Nachregler <b>hinter</b> einem Schaltregler — der beste Kompromiss aus Wirkungsgrad und Ruhe</li>
-  </ul></div>
-  <div class="gb-col"><h4>Kennwerte, die zählen</h4><ul>
-    <li><b>Dropout:</b> Mindestdifferenz Ein zu Aus — klassisch 2 V (7805), moderne LDOs 0,1–0,3 V</li>
-    <li><b>PSRR:</b> Unterdrückung des Eingangsrippels; bricht oberhalb einiger 10 kHz stark ein</li>
-    <li><b>Ruhestrom I_q:</b> bei Batteriebetrieb entscheidend, 1 µA bis 5 mA</li>
-    <li><b>Ausgangskondensator:</b> Manche Typen brauchen einen bestimmten ESR-Bereich, sonst schwingen sie. Datenblatt lesen, nicht raten</li>
-  </ul></div>
-</div>
-<div class="warn"><b>Der 7805 ist kein LDO.</b> Er braucht rund 2 V Dropout, hat etwa 5 mA Ruhestrom und oberhalb von 10 kHz keine nennenswerte PSRR. Für neue Entwürfe gibt es Besseres: AMS1117 als billigen Standard, AP2112 oder MCP1700 für kleine Ströme, TPS7A47 oder LT3045 für rauscharme Analogversorgung.</div>
+<h2>So arbeitet ein Abwärtswandler (Buck)</h2>
+<Regler rechner="thBuck" titel="Spannung zerhacken, Spule glättet" felder={felder}>
+<Schaltung breite={360} hoehe={195} titel="Oben die Spannung am Schaltknoten als Rechteck, unten der dreieckförmige Spulenstrom" teile={[
+  linie("M44 100H344", "gd"), `<path class="hel" data-r="knoten" d="${a.knoten}"/><path class="acc" data-r="spule" d="${a.spule}"/>`, wort(40, 45, "U_ein", "e", "hef"), wort(40, 104, "0", "e", "l"), wort(44, 25, "Spannung vor der Spule", "l", "hef"), wort(44, 135, "Strom in der Spule", "l", "accf"),
+]} />
+</Regler>
+<Schaltung breite={360} hoehe={215} titel="Abwärtswandler: Eingangskondensator, oberer und unterer MOSFET, Spule und Ausgangskondensator, heiße Schleife markiert" teile={[
+  leitung("M20 30H140V35M60 30V75M140 85V110M140 98H190M240 98H345M290 98V110M60 125V185H290V160M140 160V185"), kondensator(60, 75, "u"), nmos(100, 60), nmos(100, 135), spule(190, 98, "r"), kondensator(290, 110, "u"), knoten(60, 30), knoten(140, 98), knoten(290, 98), knoten(140, 185), masse(200, 185), linie("M72 42H152V173H72Z", "hel").replace("<path", '<path stroke-dasharray="6 4"'), text(6, 24, "Eingang"), text(345, 88, "Ausgang", "e"), text(215, 84, "Spule", "m"), wort(162, 150, "heiße Schleife", "l", "hef"), text(42, 106, "C", "e"), text(310, 140, "C"),
+]}>Die beiden Schalter wechseln sich ab. Zwischen ihnen und dem Eingangskondensator springt der Strom in Nanosekunden.</Schaltung>
+<div class="stop"><b>Die heiße Schleife muss winzig sein.</b> Eingangskondensator Millimeter neben den Regler, durchgehende Masse direkt darunter. Sonst funkt die Schaltung und stört sich selbst. Am besten das Layout aus dem Datenblatt genau übernehmen.</div>
 
-<h2>Schaltregler-Topologien</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="text">Topologie</th><th>U_aus zu U_ein</th><th>Galvanische Trennung</th><th>Typischer Wirkungsgrad</th><th>Einsatz</th></tr></thead>
-<tbody>
-<tr><td><b>Buck (Abwärts)</b></td><td>kleiner</td><td>nein</td><td>88–96 %</td><td>Der häufigste Fall: 12 V → 5 V, 5 V → 3,3 V bei größeren Strömen</td></tr>
-<tr><td><b>Boost (Aufwärts)</b></td><td>größer</td><td>nein</td><td>85–94 %</td><td>Batterie → 5 V, LED-Ketten, Sensorspeisung</td></tr>
-<tr><td><b>Buck-Boost / SEPIC</b></td><td>beides</td><td>nein</td><td>80–90 %</td><td>Li-Ion (3,0–4,2 V) auf feste 3,3 V</td></tr>
-<tr><td><b>Inverting</b></td><td>negativ</td><td>nein</td><td>80–90 %</td><td>negative Hilfsspannung für OPVs</td></tr>
-<tr><td><b>Flyback (Sperrwandler)</b></td><td>beliebig</td><td><b>ja</b></td><td>78–90 %</td><td>Netzteile bis etwa 100 W, Hilfsversorgungen</td></tr>
-<tr><td><b>Forward / LLC</b></td><td>beliebig</td><td><b>ja</b></td><td>90–96 %</td><td>Netzteile ab etwa 100 W, PC-Netzteile</td></tr>
-<tr><td><b>Ladungspumpe</b></td><td>Vielfache / negativ</td><td>nein</td><td>70–90 %</td><td>kleine Ströme ohne Spule, z. B. −5 V für ein Display</td></tr>
-</tbody>
-</table></div>
-<p class="note">Die Übertrager dazu — Flyback mit Luftspalt, Forward ohne, stromkompensierte Drossel im Eingangsfilter — stehen bei <a href="#felder">Felder, Spulen &amp; Trafos</a>; die Schalter selbst bei <a href="#transistoren">Transistor &amp; MOSFET</a>.</p>
-
-<h2>Buck-Wandler auslegen</h2>
+<h2>Bauteile auslegen</h2>
 <div class="steps">
-  <div class="step"><h4>Tastverhältnis bestimmen</h4><span class="formula">D ≈ U_aus / U_ein</span> — bei 12 V auf 5 V also 0,42. Tastverhältnisse unter etwa 0,1 verlangen sehr kurze Einschaltzeiten, die viele Regler nicht schaffen.</div>
-  <div class="step"><h4>Drossel wählen</h4><span class="formula">L = U_aus·(1 − D)/(ΔI_L·f)</span> mit ΔI_L = 20–40 % des Ausgangsstroms. Größere Welligkeit heißt kleinere Spule, aber mehr Rippel und mehr Kernverluste.</div>
-  <div class="step"><h4>Sättigungsstrom prüfen</h4>I_sat muss über I_aus + ΔI_L/2 liegen, plus Reserve für Lastsprünge. Der thermische Nennstrom I_rms allein reicht nicht.</div>
-  <div class="step"><h4>Ausgangskondensator</h4>Bestimmt Rippel und Verhalten bei Lastsprüngen. Bei Keramik dominiert die Kapazität, bei Elkos der ESR: ΔU ≈ ΔI_L · ESR.</div>
-  <div class="step"><h4>Eingangskondensator nicht vergessen</h4>Er liefert die pulsförmigen Eingangsströme und gehört <b>direkt</b> an den Schalter, mit kürzestmöglicher Schleife zur Masse.</div>
+<div class="step"><h4>Tastgrad</h4>D = U_aus / U_ein. 5 V aus 12 V: 0,42. Unter 0,1 schaffen viele Regler die kurze Einschaltzeit nicht.</div>
+<div class="step"><h4>Spule</h4>L = U_aus × (1 − D) / (ΔI × f). ΔI ist die Welligkeit, 20 bis 40 % des Ausgangsstroms. Bei 2 A, 30 % und 500 kHz: rund 10 µH.</div>
+<div class="step"><h4>Sättigungsstrom</h4>Muss über I + ΔI / 2 liegen, mit Reserve. Hier über 2,3 A, also eine Spule ab 3 A. Der thermische Nennstrom allein reicht nicht, siehe <a href="#felder">Spulen</a>.</div>
+<div class="step"><h4>Ausgangskondensator</h4>Bei Elkos zählt der ESR: Rippel = ΔI × ESR. 0,6 A × 50 mΩ sind 30 mV. Bei Keramik zählt die Kapazität, die unter Spannung sinkt.</div>
+<div class="step"><h4>Störungen dämpfen</h4>Reicht das Layout nicht: Filter aus C, L, C am Eingang, RC-Glied am Schaltknoten (Snubber) gegen Klingeln, Ferritperle und LDO vor dem Analogteil.</div>
 </div>
-<div class="stop"><b>Die heiße Schleife.</b> Beim Buck-Regler fließt beim Umschalten ein Strom mit sehr hohem di/dt durch die Schleife Eingangskondensator → High-Side-Schalter → Low-Side-Schalter → zurück. Diese Fläche gehört in wenige Quadratmillimeter — sie ist die Hauptquelle abgestrahlter Störungen. Durchgehende Massefläche direkt darunter und ein Eingangskondensator im Millimeterabstand sind keine Kür. Alles Weitere in <a href="#emv">EMV</a> und <a href="leiterplatte-kicad.html#layout">Leiterplatte → Layout</a>.</div>
+<p>TI WEBENCH und LTpowerCAD rechnen das fertig durch. Selbst entwickeln lohnt bei Stückzahlen oder wenig Platz. Sonst nimm ein Modul: Bei Traco und Recom sind Isolation und Störungen geprüft. Billige LM2596-Platinen mit „3 A“ schaffen dauerhaft eher 1,5 A.</p>
 
-<h2>Fertigmodul oder eigener Regler?</h2>
-<div class="gb">
-  <div class="gb-col good"><h4>Fertigmodul (LM2596-Platine, Traco/Recom)</h4><ul>
-    <li>Layout und Magnetik sind erledigt — der häufigste Anfängerfehler entfällt</li>
-    <li>Zertifizierte Module haben geprüfte Isolation und EMV-Werte</li>
-    <li>Billige Marktplatzmodule sind meist überbewertet: „3 A“ heißt in der Praxis 1,5 A mit Kühlung</li>
-  </ul></div>
-  <div class="gb-col"><h4>Eigener Regler-IC</h4><ul>
-    <li>Deutlich billiger in Stückzahlen und kompakter</li>
-    <li>Hersteller-Tools (TI WEBENCH, Analog LTpowerCAD) liefern Bauteilwerte und Layout-Vorschlag</li>
-    <li>Referenzlayout aus dem Datenblatt übernehmen — dort steckt die eigentliche Ingenieursleistung</li>
-    <li>Alternative: <b>Power-Modul</b> mit integrierter Drossel — kostet mehr, spart jedes Layout-Risiko</li>
-  </ul></div>
-</div>
+<h2>Welche Schaltung wofür</h2>
+<Wahl zeilen={[
+  { wenn: "Spannung kleiner machen", dann: "Buck", warum: "88 bis 96 %, der Normalfall" },
+  { wenn: "Spannung größer machen", dann: "Boost", warum: "85 bis 94 %. Batterie auf 5 V, LED-Ketten" },
+  { wenn: "Eingang mal höher, mal tiefer", dann: "Buck-Boost oder SEPIC", warum: "80 bis 90 %. Li-Ion (3,0 bis 4,2 V) auf 3,3 V" },
+  { wenn: "Negative Spannung", dann: "Invertierender Wandler", warum: "Für wenige Milliampere reicht eine Ladungspumpe ohne Spule" },
+  { wenn: "Trennung vom Netz, bis etwa 100 W", dann: "Sperrwandler (Flyback)", warum: "78 bis 90 %, steckt in Steckernetzteilen" },
+  { wenn: "Trennung vom Netz, ab etwa 100 W", dann: "Durchflusswandler oder LLC", warum: "90 bis 96 %, PC-Netzteile" },
+]} />
 
-<h2>Störungen aus dem Schaltregler heraushalten</h2>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th>Maßnahme</th><th>Wirkung</th><th>Kosten</th></tr></thead>
-<tbody>
-<tr><td><b>Heiße Schleife minimieren</b></td><td>die wirksamste Einzelmaßnahme gegen Abstrahlung</td><td>nur Sorgfalt im Layout</td></tr>
-<tr><td><b>Durchgehende Massefläche</b></td><td>kurze Rückstrompfade, kleine Schleifenfläche</td><td>eine Lage mehr</td></tr>
-<tr><td><b>Eingangs-Pi-Filter (C–L–C)</b></td><td>dämpft leitungsgebundene Störungen zur Quelle hin</td><td>eine Drossel</td></tr>
-<tr><td><b>Snubber am Schaltknoten</b></td><td>bedämpft das Klingeln, senkt Spitzen um 10–20 dB</td><td>etwas Wirkungsgrad</td></tr>
-<tr><td><b>Ferritperle plus LDO für den Analogteil</b></td><td>trennt empfindliche Schaltungen sauber ab</td><td>etwas Spannungsabfall</td></tr>
-<tr><td><b>Spread Spectrum im Regler</b></td><td>verteilt die Störenergie über ein Band, senkt den Spitzenpegel in der Messung</td><td>oft nur ein Pin — löst aber kein Layoutproblem</td></tr>
-</tbody>
-</table></div>
-
-<h2>Schutzbeschaltung, die in jedes Gerät gehört</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Verpolschutz</div><div class="cd">p-Kanal-MOSFET in der Plusleitung oder Schottky in Reihe; bei größeren Strömen ein Ideal-Dioden-Controller.</div></div>
-  <div class="card"><div class="ct">Überspannung</div><div class="cd">TVS-Diode am Eingang, ausgelegt auf die Impulsform nach IEC 61000-4-5. Im Fahrzeug zusätzlich auf Load Dump nach ISO 7637-2.</div></div>
-  <div class="card"><div class="ct">Überstrom</div><div class="cd">Polyfuse (PTC) für rücksetzbare Begrenzung, Schmelzsicherung wo eine harte Trennung nötig ist. Elektronische Lastschalter (eFuse) können beides plus Einschaltstrombegrenzung.</div></div>
-  <div class="card"><div class="ct">Einschaltstrom</div><div class="cd">NTC oder Soft-Start im Regler. Ohne beides verschweißen Schaltkontakte und Sicherungen lösen sporadisch aus — Rechnung dazu in <a href="#transient">Schaltvorgänge</a>.</div></div>
-  <div class="card"><div class="ct">Brownout</div><div class="cd">Sinkt die Versorgung langsam, arbeitet ein Mikrocontroller undefiniert und kann Flash korrumpieren. Brownout-Detektor aktivieren — bei den meisten MCUs per Fuse oder Register.</div></div>
-  <div class="card"><div class="ct">Entladepfad</div><div class="cd">Ein Widerstand über dem Eingangselko entlädt ihn nach dem Abziehen des Netzsteckers. Bei Netzgeräten in EN IEC 62368-1 gefordert und für die Wartung schlicht sinnvoll.</div></div>
-</div>
+<h2>Schutz am Eingang</h2>
+<ul>
+<li><b>Verpolung:</b> P-Kanal-MOSFET in der Plusleitung, siehe <a href="#mosfet">MOSFET</a>. Einfacher: Schottky-Diode, kostet 0,3 bis 0,5 V.</li>
+<li><b>Überspannung:</b> TVS-Diode. Im Auto auf Load Dump auslegen (ISO 16750-2, früher ISO 7637-2).</li>
+<li><b>Überstrom:</b> PTC (stellt sich zurück), Schmelzsicherung (trennt sicher) oder eFuse (schnell, einstellbar).</li>
+<li><b>Einschaltstrom:</b> NTC oder Sanftanlauf. Sonst verschweißen Kontakte und Sicherungen lösen ab und zu aus, siehe <a href="#transient">Laden</a>.</li>
+<li><b>Zu niedrige Spannung:</b> Brownout-Erkennung im Mikrocontroller einschalten. Sonst rechnet er falsch und kann seinen Flash beschädigen.</li>
+<li><b>Entladewiderstand</b> über dem Netzelko, damit nach dem Ausstecken nichts geladen bleibt.</li>
+</ul>
 
 <div class="srcs">
   <div class="sh">Quellen</div>
   <ul>
-    <li>Texas Instruments, <a href="https://www.ti.com/lit/an/slyt614/slyt614.pdf">Power Supply Layout and EMI</a> sowie <i>Buck Converter Design Guide</i> (SLVA477).</li>
-    <li>Analog Devices / Linear Technology, <i>LT Journal</i>-Artikel zu Buck-Layout und Hot Loop.</li>
-    <li>Christophe Basso, <i>Switch-Mode Power Supplies</i>, McGraw-Hill — Referenz zur Regelkreisauslegung von Schaltwandlern.</li>
-    <li>Würth Elektronik, <i>DC/DC-Wandler-Handbuch</i> und der <a href="https://www.we-online.com/redexpert">REDEXPERT</a>-Rechner für Drosseln.</li>
-    <li>EN IEC 62368-1 — Sicherheitsanforderungen für Netzteile in IT- und Unterhaltungsgeräten.</li>
+    <li>Texas Instruments, <a href="https://www.ti.com/lit/an/slyt614/slyt614.pdf">Power Supply Layout and EMI</a> und <i>Basic Calculation of a Buck Converter's Power Stage</i> (SLVA477).</li>
+    <li>Würth Elektronik, <a href="https://www.we-online.com/redexpert">REDEXPERT</a> zum Auswählen von Spulen.</li>
+    <li>Christophe Basso, <i>Switch-Mode Power Supplies</i>. EN IEC 62368-1 (Sicherheit von Netzteilen).</li>
   </ul>
 </div>

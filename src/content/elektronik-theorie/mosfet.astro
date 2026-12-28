@@ -1,0 +1,85 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Regler from "../../components/Regler.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { text, leitung, nmos, pmos, kreis, kasten, knoten, plus, masse } from "../../lib/schaltzeichen.mjs";
+import { wort, achsen, skala, kurve, linie, strich, anfang, flaeche } from "../../lib/kurve.mjs";
+const felder = [{ k: "i", label: "Laststrom", min: 0.5, max: 20, step: 0.5, wert: 5, einheit: "A" }, { k: "rds", label: "RDS(on)", min: 2, max: 100, step: 1, wert: 25, einheit: "mΩ" }, { k: "f", label: "Schaltfrequenz", min: 1, max: 500, step: 1, wert: 20, einheit: "kHz" }, { k: "t", label: "Schaltzeit an + aus", min: 20, max: 1000, step: 10, wert: 100, einheit: "ns" }];
+const a = anfang("thSchaltverlust", felder);
+/* RDS(on) über der Gatespannung: R = R0 + K / (U − Uth), auf 10 V normiert */
+const X = skala(0, 10, 44, 340), Y = skala(0, 10, 150, 20);
+const rds = (uth) => (u) => Math.min(10, 0.7 + (0.3 * (10 - uth)) / (u - uth));
+---
+<div class="kurz"><b>Eingeschaltet ist ein MOSFET ein sehr kleiner Widerstand, ausgeschaltet sperrt er.</b> Das Gate braucht nur Spannung, dauerhaft keinen Strom. Entscheidend ist, dass deine Gatespannung hoch genug ist: am 3,3-V-Pin zählt der R<sub>DS(on)</sub> bei 2,5 V.</div>
+
+<h2>N-Kanal und P-Kanal</h2>
+<div class="bilder">
+<Schaltung breite={230} hoehe={155} titel="N-Kanal-MOSFET schaltet die Last nach Masse" teile={[
+  plus(130, 25, "+"), kasten(102, 25, 56, 32, "Last"), leitung("M130 57V70M70 95H90"), nmos(90, 95), masse(130, 120), text(64, 100, "Gate", "e"), text(142, 74, "Drain"), text(142, 118, "Source"),
+]}><b>N-Kanal: Schalter nach Masse</b>An, wenn das Gate deutlich über Source liegt. Der Normalfall für Motor, LED, Heizung.</Schaltung>
+<Schaltung breite={230} hoehe={155} titel="P-Kanal-MOSFET schaltet die Last an Plus" teile={[
+  plus(130, 25, "+"), pmos(90, 50), leitung("M70 50H90M130 75V88"), kasten(102, 88, 56, 32, "Last"), masse(130, 120), text(64, 55, "Gate", "e"), text(142, 36, "Source"), text(142, 80, "Drain"),
+]}><b>P-Kanal: Schalter an Plus</b>An, wenn das Gate deutlich unter Source liegt. Lastschalter, Verpolschutz.</Schaltung>
+</div>
+<p>In jedem MOSFET steckt eine Diode von Source nach Drain (N-Kanal). Er sperrt also nur in eine Richtung. Soll er in beide sperren, braucht es zwei gegeneinander. Zum <b>Verpolschutz</b> sitzt ein P-Kanal bewusst andersherum in der Plusleitung: Drain zur Quelle, Source zur Last, Gate an Masse. Bei falscher Polung bleibt er zu. Über 20 V schützt eine Zenerdiode das Gate.</p>
+
+<h2>Warum er am Pin heiß wird</h2>
+<Schaltung breite={360} hoehe={188} titel="Einschaltwiderstand über Gatespannung: Der Logic-Level-Typ ist ab 3 Volt niederohmig, der Standardtyp erst ab etwa 7 Volt" teile={[
+  achsen(44, 150, 350, 10), strich(`M${X(3.3)} 150V20M${X(5)} 150V20`), kurve(rds(1), 1.27, 10, X, Y, "grl"), kurve(rds(4), 4.194, 10, X, Y, "hel"),
+  wort(40, Y(1) + 5, "1×", "e", "l"), wort(40, Y(5) + 5, "5×", "e", "l"), wort(40, Y(10) + 9, "10×", "e", "l"), wort(X(3.3), 167, "3,3 V", "m", "l"), wort(X(5), 167, "5 V", "m", "l"), wort(X(10), 167, "10 V", "m", "l"), wort(X(1.62), 60, "Logic-", "l", "grf"), wort(X(1.62), 77, "Level", "l", "grf"), wort(X(5.3), 60, "Standardtyp", "l", "hef"), wort(200, 185, "Spannung am Gate", "m", "l"),
+]}>Einschaltwiderstand im Vergleich zu 10 V am Gate. Typischer Verlauf.</Schaltung>
+<div class="stop"><b>Die Schwellspannung U<sub>GS(th)</sub> ist nicht die Einschaltspannung.</b> Dort fließen erst 0,25 mA. Ein Standardtyp mit 2 bis 4 V Schwelle leitet am 3,3-V-Pin kaum, hat statt 20 mΩ mehrere Ohm und wird bei 2 A glühend heiß. Nimm einen Typ, dessen R<sub>DS(on)</sub> im Datenblatt für 2,5 V oder 4,5 V steht.</div>
+<ul>
+<li><b>U<sub>DS</sub>:</b> höchste Sperrspannung. Bei Spulen Spitzen bis zum Doppelten der Versorgung einplanen.</li>
+<li><b>R<sub>DS(on)</sub>:</b> steigt bis 100 °C auf das 1,5- bis 2-Fache.</li>
+<li><b>U<sub>GS</sub>:</b> meist höchstens ±20 V, kleine Typen ±8 oder ±12 V. Schon statische Aufladung kann das Gate durchschlagen.</li>
+<li><b>Q<sub>g</sub>:</b> Ladung, die bei jedem Schalten ins Gate muss. Treiberstrom = Q<sub>g</sub> / Schaltzeit.</li>
+<li><b>SOA:</b> sicherer Bereich. Halb offen hält er viel weniger aus als der Stromwert vorne im Datenblatt.</li>
+</ul>
+
+<h2>Wärme berechnen, Gate ansteuern</h2>
+<Regler rechner="thSchaltverlust" titel="Verluste bei 24 V" felder={felder}>
+<Schaltung breite={340} hoehe={92} titel="Zwei Balken: Verlust durch Leiten und Verlust durch Umschalten" teile={[
+  wort(0, 29, "Leiten"), wort(0, 65, "Schalten"), flaeche(75, 12, 240, 24, "fl0"), flaeche(75, 48, 240, 24, "fl0"), `<rect class="accf" data-r="leit" x="75" y="12" height="24" rx="4" width="${a.leit}"/>`, `<rect class="hef" data-r="schalt" x="75" y="48" height="24" rx="4" width="${a.schalt}"/>`, wort(75, 89, "0", "m", "l"), wort(155, 89, "1 W", "m", "l"), wort(235, 89, "2 W", "m", "l"), wort(315, 89, "3 W", "m", "l"),
+]} />
+</Regler>
+<div class="fbox"><span class="f">Leiten = I² × RDS(on) × 1,5</span><span class="f">Schalten = ½ × U × I × t × f</span><span class="f">Gate = Qg × UGS × f</span><span class="l">1,5 berücksichtigt, dass der Widerstand warm steigt. t ist die Zeit für Ein- plus Ausschalten.</span></div>
+<p><b>Beispiel:</b> 5 A, 25 mΩ: 25 × 0,025 × 1,5 = 0,94 W. Schalten mit 100 ns bei 20 kHz: 0,12 W. Gate mit 30 nC und 10 V: 6 mW. Ab etwa 150 kHz überwiegen die Schaltverluste, dann zählt ein schneller Treiber mehr als weniger Milliohm.</p>
+
+<h3>Das Gate richtig ansteuern</h3>
+<ul>
+<li><b>10 bis 100 Ω in Reihe zum Gate</b> dämpfen Schwingen und begrenzen den Stromstoß. Größer heißt weniger Störungen, aber mehr Schaltverlust.</li>
+<li><b>10 bis 100 kΩ von Gate nach Source</b> halten ihn aus, solange der Mikrocontroller startet.</li>
+<li><b>Treiber-IC</b> für schnelles Schalten: 30 nC in 100 ns brauchen 300 mA, ein Pin liefert etwa 20 mA. Treiber schaffen 1 bis 4 A.</li>
+<li><b>N-Kanal in der Plusleitung</b> braucht am Gate mehr Spannung als die Versorgung. Ein Bootstrap-Kondensator liefert sie, muss aber in jedem Takt nachgeladen werden. Dauerhaft 100 % an geht damit nicht.</li>
+</ul>
+
+<h2>H-Brücke und Totzeit</h2>
+<Schaltung breite={320} hoehe={250} titel="H-Brücke: vier N-Kanal-MOSFETs, der Motor liegt zwischen den beiden Mittelpunkten" teile={[
+  leitung("M80 40H240M160 32V40M80 40V50M240 40V50M80 100V150M240 100V150M80 200V210M240 200V210M80 210H240M80 125H135M185 125H240"), plus(160, 32, "+"), knoten(160, 40), nmos(40, 75), nmos(200, 75), nmos(40, 175), nmos(200, 175), knoten(80, 125), knoten(240, 125), kreis(135, 125, "r", "M"), knoten(160, 210), masse(160, 210), text(32, 60, "Q1", "m"), text(192, 60, "Q3", "m"), text(32, 160, "Q2", "m"), text(192, 160, "Q4", "m"),
+  linie("M92 45V113H130", "hel", 'stroke-dasharray="6 4"'), linie("M190 113H254V200", "hel", 'stroke-dasharray="6 4"'),
+]}>Q1 und Q4 an: Motor dreht vorwärts. Q3 und Q2 an: rückwärts.</Schaltung>
+<Schaltung breite={340} hoehe={120} titel="Totzeit: Zwischen dem Ausschalten des oberen und dem Einschalten des unteren Transistors liegt eine Pause" teile={[
+  wort(0, 32, "Q1"), wort(0, 82, "Q2"), linie("M34 36V14H130V36H250V14H330", "acc"), linie("M34 86H150V64H230V86H330", "hel"), strich("M130 10V96M150 10V96M230 10V96M250 10V96"), wort(140, 114, "Pause", "m"), wort(240, 114, "Pause", "m"),
+]}>Beide zugleich an wäre ein Kurzschluss, der die Brücke in Millisekunden zerstört. Pause: 100 ns bis 2 µs.</Schaltung>
+<p>In der Pause fließt der Motorstrom durch die eingebauten Dioden weiter. Fertige Treiber wie TB6612FNG, DRV8871, BTS7960 oder DRV8323 regeln Totzeit und Schutz selbst: <a href="regelung-antriebe.html#treiber">Motortreiber wählen</a>.</p>
+
+<h2>Bipolar, MOSFET, IGBT, SiC oder GaN</h2>
+<Wahl zeilen={[
+  { wenn: "Bis 100 V, egal wie schnell", dann: "Silizium-MOSFET", warum: "Milliohm, lässt sich gut parallel schalten, weil heiße Teile weniger Strom übernehmen" },
+  { wenn: "100 bis 650 V, hohe Frequenz", dann: "GaN oder SiC", warum: "Kleinste Schaltverluste" },
+  { wenn: "600 bis 1700 V, bis etwa 20 kHz", dann: "IGBT", warum: "Feste 1,5 bis 2,5 V Verlust, bei großen Strömen besser als ein Widerstand" },
+  { wenn: "Ab 1200 V und schnell", dann: "SiC-MOSFET", warum: "Ersetzt IGBTs in neuen Wechselrichtern" },
+  { wenn: "Kleine, genaue Analogsignale", dann: "Bipolartransistor", warum: 'Weniger Rauschen bei tiefen Frequenzen, siehe <a href="#transistoren">Bipolartransistor</a>' },
+]} />
+
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul>
+    <li>Infineon, <i>MOSFET Power Losses Calculation Using the Data-Sheet Parameters</i>.</li>
+    <li>Texas Instruments, <i>Fundamentals of MOSFET and IGBT Gate Driver Circuits</i> (SLUA618).</li>
+    <li>Datenblätter IRLZ44N, IRF3205, BSS138, AO3400: Kurve R<sub>DS(on)</sub> über U<sub>GS</sub> ansehen.</li>
+  </ul>
+</div>

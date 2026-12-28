@@ -1,0 +1,68 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Balken from "../../components/Balken.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { wort, flaeche } from "../../lib/kurve.mjs";
+---
+<div class="kurz"><b>0,1 + 0,2 ist im Rechner nicht genau 0,3.</b> Binär hat 0,1 unendlich viele Stellen und wird gerundet. Vergleiche Kommazahlen darum nie mit <code>==</code>. Zähle Zeit in ganzen Millisekunden und Geld in ganzen Cent.</div>
+
+<h2>Welchen Typ nehmen</h2>
+<Wahl zeilen={[
+  { wenn: "Zeit, Geld, Zähler", dann: "Ganze Zahl", warum: "Millisekunden, Cent. Rundet nie" },
+  { wenn: "Messwerte, Regelung mit Rechenwerk für float", dann: "float", warum: "Etwa 7 Stellen. ESP32, Cortex-M4F, M7, M33" },
+  { wenn: "Mikrocontroller ohne dieses Rechenwerk", dann: "Festkomma", warum: "Cortex-M0, AVR, ESP32-C3: viel schneller als float" },
+  { wenn: "Auswertung am PC, GPS-Koordinaten", dann: "double", warum: "Etwa 16 Stellen. Am Mikrocontroller meist langsam" },
+  { wenn: "Neuronale Netze", dann: "fp16 oder bfloat16", warum: "Etwa 3 oder 2 Stellen, halber Speicher" },
+]} />
+
+<h2>So steckt eine Kommazahl in 32 Bit</h2>
+<Schaltung breite={360} hoehe={110} titel="Aufbau eines float: 1 Bit Vorzeichen, 8 Bit Exponent, 23 Bit Mantisse" teile={[
+  flaeche(5, 30, 24, 36, "he"), flaeche(32, 30, 100, 36, "accs"), flaeche(135, 30, 220, 36, "gr"), wort(17, 53, "V", "m"), wort(82, 53, "Exponent", "m"), wort(245, 53, "Mantisse", "m"), wort(17, 86, "1", "m", "l"), wort(82, 86, "8 Bit", "m", "l"), wort(245, 86, "23 Bit", "m", "l"), wort(5, 18, "float"),
+]}>Wie 1,23 × 10⁵, nur mit Zweierpotenzen. V ist das Vorzeichen.</Schaltung>
+<div class="fbox"><span class="f">Wert = ±1,M × 2^(E − 127)</span><span class="l">M ist die Mantisse, E der Exponent. Beispiel 5,0: 1,25 × 2². E ist 129, die Mantisse 0,25. Die 1 vor dem Komma wird nicht gespeichert.</span></div>
+<Balken log titel="Kleinster Schritt eines float" werte={[
+  { n: "bei 1", v: 1.19e-7, t: "0,00000012" },
+  { n: "bei 1000", v: 6.1e-5, t: "0,00006" },
+  { n: "bei 1 Million", v: 0.0625, t: "0,06", f: "sonne" },
+  { n: "ab 16 777 216", v: 2, t: "2", f: "warm" },
+  { n: "bei 1 Milliarde", v: 64, t: "64", f: "warm" },
+]} hinweis="Je größer die Zahl, desto gröber. Ab 2²⁴ fehlt jede zweite ganze Zahl." />
+<p><b>Beispiel:</b> Zählst du Millisekunden als float, bleibt der Zähler nach 4,7 Stunden bei 16 777 216 stehen. Plus 1 wird einfach weggerundet.</p>
+
+<h2>Fallen bei Kommazahlen</h2>
+<ul>
+<li><b>Vergleichen:</b> <code>fabsf(x - y) &lt; 0.001f</code> statt <code>x == y</code>. Die Schranke muss zur Größe der Zahlen passen.</li>
+<li><b>Fast gleiche Zahlen abziehen:</b> Die gemeinsamen Stellen fallen weg, übrig bleibt vor allem Rundungsfehler.</li>
+<li><b>Viele kleine Werte summieren:</b> Sie verschwinden in der großen Summe. In double summieren oder Kahan-Summe nehmen.</li>
+<li><b>NaN:</b> entsteht etwa aus 0/0 oder der Wurzel einer negativen Zahl. Jede Rechnung damit ergibt wieder NaN, ein Regler ist dann tot. Mit <code>isnan()</code> abfangen.</li>
+<li><b>0.1 statt 0.1f:</b> C rechnet dann in double. Auf dem ESP32 bremst das stark.</li>
+</ul>
+
+<h2>Festkomma: ganze Zahl mit gedachtem Komma</h2>
+<p>Rechne in Tausendsteln oder in Zweierpotenzen. <b>Q15</b> hat 15 Bit nach dem Komma und reicht von −1 bis knapp 1. <b>Q16.16</b> hat 16 Bit davor und 16 danach.</p>
+<div class="fbox"><span class="f">c = (int64_t)a * b &gt;&gt; Q</span><span class="l">Erst doppelt so breit multiplizieren, dann zurückschieben. In Q15: 0,5 ist 16384 und 0,25 ist 8192. Das Produkt geteilt durch 32768 ergibt 4096, also 0,125.</span></div>
+<ul>
+<li><b>Gut:</b> überall gleiches Ergebnis, gleich feine Schritte, schnell ohne float-Rechenwerk.</li>
+<li><b>Schlecht:</b> Du musst den größten Wert vorher kennen und Überläufe selbst begrenzen.</li>
+</ul>
+
+<h2>Fallen bei ganzen Zahlen in C</h2>
+<ul>
+<li><b>Kleine Typen werden erweitert:</b> <code>uint8_t</code> 200 + 100 ergibt 300, erst beim Speichern in 8 Bit wird daraus 44.</li>
+<li><b>Überlauf mit Vorzeichen</b> ist nicht definiert, der Compiler darf deine Prüfung sogar entfernen. Vorher prüfen oder <code>__builtin_add_overflow</code> nehmen. Ohne Vorzeichen läuft es sauber um.</li>
+<li><b>Gemischter Vergleich:</b> <code>-1 &lt; sizeof(x)</code> ist falsch, weil −1 zu einer riesigen Zahl wird.</li>
+<li><b>Teilen schneidet ab:</b> 7 / 2 ist 3, −7 / 2 ist −3. Runden bei positiven Zahlen: <code>(a + b / 2) / b</code>.</li>
+<li><b>millis() läuft nach 49,7 Tagen über.</b> Richtig ist <code>millis() - start &gt;= dauer</code>, alles in <code>uint32_t</code>. Falsch ist <code>millis() &gt;= start + dauer</code>.</li>
+</ul>
+<div class="tip"><b>Lass den Compiler suchen:</b> <code>-Wall -Wextra</code> immer einschalten. Am PC zusätzlich mit <code>-fsanitize=undefined</code> testen, das meldet Überläufe beim Laufen.</div>
+
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul>
+    <li><a href="https://float.exposed/">float.exposed</a>: Bits einer Kommazahl ansehen und ändern.</li>
+    <li>David Goldberg, <i>What Every Computer Scientist Should Know About Floating-Point Arithmetic</i>, 1991. IEEE 754-2019.</li>
+    <li>MISRA C:2023 und C-Standard ISO/IEC 9899.</li>
+  </ul>
+</div>

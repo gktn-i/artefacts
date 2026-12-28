@@ -1,0 +1,73 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, widerstand, batterie, led, kreis, masse, plus } from "../../lib/schaltzeichen.mjs";
+import { pfeil, wort, achsen, log, skala, kurve, strich, punkt } from "../../lib/kurve.mjs";
+/* Anpassung: x = Last / Innenwiderstand, log von 0,1 bis 100 */
+const X = log(0.1, 100, 44, 340), Y = skala(0, 1, 150, 30);
+const leistung = (x) => (4 * x) / (1 + x) ** 2, eta = (x) => x / (1 + x);
+---
+<div class="kurz"><b>Zwei Regeln lösen jede Schaltung:</b> Was in einen Knoten hineinfließt, fließt auch heraus. Und einmal im Kreis herum ergeben alle Spannungen zusammen null.</div>
+
+<h2>Knoten und Masche (Kirchhoff)</h2>
+<div class="bilder">
+<Schaltung breite={260} hoehe={130} titel="Knotenregel: 300 Milliampere hinein, 100 und 200 Milliampere heraus" teile={[
+  leitung("M20 65H130M130 65L230 25M130 65L230 105"), knoten(130, 65), pfeil(50, 65, 90, 65), pfeil(150, 57, 187, 42), pfeil(150, 73, 187, 88), text(70, 52, "300 mA", "m"), text(168, 34, "100 mA", "e"), text(168, 108, "200 mA", "e"),
+]}><b>Knotenregel</b>Strom sammelt sich nirgends an: 300 = 100 + 200.</Schaltung>
+<Schaltung breite={260} hoehe={150} titel="Maschenregel: 5 Volt Batterie, 3 Volt am Widerstand, 2 Volt an der LED" teile={[
+  batterie(50, 50, "u"), leitung("M50 50V30H95M145 30H200V50M200 100V125H50V100"), widerstand(95, 30, "r"), led(200, 50, "u"), text(32, 80, "5 V", "e"), text(120, 58, "3 V", "m"), text(182, 80, "2 V", "e"),
+]}><b>Maschenregel</b>Die Quelle liefert, was die Bauteile verbrauchen: 5 − 3 − 2 = 0.</Schaltung>
+</div>
+<p><b>Beispiel Vorwiderstand:</b> An der LED bleiben 2 V, also muss der Widerstand 5 − 2 = 3 V übernehmen. Bei 10 mA sind das 3 V / 0,01 A = 300 Ω.</p>
+
+<h2>Jede Schaltung ist eine Quelle mit Innenwiderstand</h2>
+<p>Von zwei Klemmen aus gesehen verhält sich jedes Netz aus Quellen und Widerständen wie <b>eine</b> Spannung U₀ mit <b>einem</b> Widerstand R<sub>i</sub> davor. Das heißt Ersatzquelle oder Thévenin.</p>
+<div class="bilder">
+<Schaltung breite={230} hoehe={170} titel="Spannungsteiler aus zwei mal 10 Kiloohm an 12 Volt, Ausgang am Abgriff" teile={[
+  plus(80, 32, "12 V"), widerstand(80, 32, "u"), widerstand(80, 92, "u"), leitung("M80 82v10M80 87h80"), knoten(80, 87), masse(80, 142), text(62, 62, "10 kΩ", "e"), text(62, 122, "10 kΩ", "e"), text(166, 92, "raus"),
+]}><b>Das echte Netz</b></Schaltung>
+<Schaltung breite={230} hoehe={170} titel="Ersatzquelle: 6 Volt mit 5 Kiloohm Innenwiderstand" teile={[
+  batterie(50, 82, "u"), leitung("M50 82V60H70M120 60H165"), widerstand(70, 60, "r"), masse(50, 132), text(32, 112, "6 V", "e"), text(95, 42, "5 kΩ", "m"), text(170, 65, "raus"),
+]}><b>Dasselbe als Ersatzquelle</b></Schaltung>
+</div>
+<div class="steps">
+<div class="step"><h4>U₀ bestimmen</h4>Last ab, Spannung an den Klemmen messen oder rechnen. Hier 12 × 10 / 20 = 6 V.</div>
+<div class="step"><h4>R<sub>i</sub> bestimmen</h4>Spannungsquellen in Gedanken kurzschließen, Stromquellen auftrennen, Widerstand zwischen den Klemmen ausrechnen. Hier liegen beide 10 kΩ parallel: 5 kΩ.</div>
+<div class="step"><h4>Last anhängen</h4>Mit 10 kΩ bleiben 6 × 10 / (5 + 10) = <b>4,0 V</b> statt 6 V.</div>
+</div>
+
+<h2>Innenwiderstand: warum Batterien einbrechen</h2>
+<p><span class="formula">U = U₀ − I × Rᵢ</span> Eine Alkaline-Zelle AA hat etwa 150 bis 300 mΩ, eine Li-Ion-Zelle 18650 etwa 20 bis 80 mΩ. Bei 2 A verliert die AA-Zelle also 0,3 bis 0,6 V, die 18650 höchstens 0,16 V.</p>
+<Schaltung breite={360} hoehe={185} titel="Leistung in der Last ist am größten, wenn sie so groß ist wie der Innenwiderstand. Der Wirkungsgrad beträgt dort nur 50 Prozent und steigt mit größerer Last" teile={[
+  achsen(44, 150, 350, 18), strich(`M${X(1)} 150V30`), kurve(leistung, 0.1, 100, X, Y, "acc", 90, true), kurve(eta, 0.1, 100, X, Y, "grl", 90, true), punkt(X(1), Y(1)), punkt(X(1), Y(0.5), "grf"),
+  wort(40, 35, "100 %", "e", "l"), wort(40, 154, "0", "e", "l"), wort(X(0.52), 30, "Leistung", "e", "accf"), wort(X(18), 66, "Wirkungsgrad", "m", "grf"),
+  ...[[0.1, "0,1"], [1, "1"], [10, "10"], [100, "100"]].map(([v, t]) => wort(X(v), 167, t, "m", "l")), wort(195, 183, "Last geteilt durch Innenwiderstand", "m", "l"),
+]}>Die größte Leistung gibt es bei Last = R<sub>i</sub>, aber die Hälfte wird dann in der Quelle warm.</Schaltung>
+<ul>
+<li><b>Last = R<sub>i</sub> (Anpassung):</b> Funk, Antennen, lange Leitungen. Dort sind 50 Ω überall Standard, damit nichts zurückläuft.</li>
+<li><b>Last viel größer als R<sub>i</sub>:</b> jede Stromversorgung, jeder Messeingang, kurze Digitalleitungen.</li>
+</ul>
+
+<h2>Messbrücke: winzige Änderungen sehen</h2>
+<Schaltung breite={300} hoehe={195} titel="Wheatstone-Brücke: zwei Spannungsteiler nebeneinander, ein Voltmeter misst zwischen den Abgriffen" teile={[
+  plus(150, 32, "U"), leitung("M70 40H230M150 32v8M70 40v10M230 40v10M70 100v10M230 100v10M70 105H125M175 105H230M70 160v5H230v-5M150 165v2"), knoten(150, 40), knoten(150, 165), knoten(70, 105), knoten(230, 105), widerstand(70, 50, "u"), widerstand(70, 110, "u"), widerstand(230, 50, "u"), widerstand(230, 110, "u"), kreis(125, 105, "r", "V"), masse(150, 167),
+  text(54, 80, "R1", "e"), text(54, 140, "R2", "e"), text(246, 80, "R3"), text(246, 140, "R4"),
+]}>Ist R1 / R2 = R3 / R4, zeigt das Voltmeter genau 0 V.</Schaltung>
+<p>Zwei gleiche Teiler werden verglichen. Ändert sich ein Widerstand um 0,1 %, sind das bei 5 V Versorgung nur 1,25 mV, aber sie stehen allein da und nicht auf 2,5 V obendrauf. Temperatur und Versorgung treffen beide Seiten gleich und heben sich auf. So arbeiten Waagen und Dehnungsmessstreifen, siehe <a href="regelung-antriebe.html#messkette">Messkette</a>.</p>
+
+<h2>Größere Netze berechnen</h2>
+<ul>
+<li><b>Knotenspannungen:</b> für jeden Knoten außer Masse eine Gleichung. So rechnen alle Simulatoren (LTspice, ngspice, KiCad).</li>
+<li><b>Maschenströme:</b> für jeden unabhängigen Kreis eine Gleichung. Von Hand oft kürzer.</li>
+<li><b>Überlagerung:</b> jede Quelle einzeln rechnen, Spannungen und Ströme addieren. Nie Leistungen addieren, sie wachsen im Quadrat.</li>
+<li><b>Dreieck in Stern umrechnen:</b> R1 = R12 × R31 / (R12 + R23 + R31). Hilft, wenn sich nichts in Reihe oder parallel zusammenfassen lässt. Zurück: R12 = (R1 × R2 + R2 × R3 + R3 × R1) / R3.</li>
+</ul>
+
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul>
+    <li>Albach, <i>Grundlagen der Elektrotechnik 1</i>. Horowitz, Hill, <i>The Art of Electronics</i>.</li>
+    <li><a href="https://www.allaboutcircuits.com/textbook/direct-current/">All About Circuits: DC</a>, <a href="https://ngspice.sourceforge.io/docs.html">ngspice-Handbuch</a>.</li>
+  </ul>
+</div>

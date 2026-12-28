@@ -1,0 +1,69 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { text } from "../../lib/schaltzeichen.mjs";
+import { linie, pfeil, wort, achsen, log, kurve, strich, punkt } from "../../lib/kurve.mjs";
+/* Ferritperle 600 Ω bei 100 MHz: Verlustwiderstand und induktiver Anteil, vereinfachtes Modell R parallel L parallel C */
+const L = 1.5e-6, R = 600, C = 1.8e-12;
+const z = (f) => { const w = 2 * Math.PI * f * 1e6; return 1 / Math.hypot(1 / R, w * C - 1 / (w * L)); };
+const X = log(1, 1000, 50, 340), Y = log(5, 1000, 150, 24);
+---
+<div class="kurz"><b>Ein Trafo überträgt Spannung im Verhältnis der Windungen und Strom umgekehrt.</b> 230 V auf 12 V heißt etwa 19 zu 1, dafür fließt auf der 12-V-Seite 19-mal so viel Strom. Mit Gleichstrom geht das nicht.</div>
+
+<h2>So rechnet man</h2>
+<Schaltung breite={340} hoehe={190} titel="Transformator: Eisenkern, links Wicklung mit vielen Windungen, rechts mit wenigen" teile={[
+  `<path class="fl0" d="M95 25H245V165H95ZM125 55V135H215V55Z" fill-rule="evenodd"/>`, linie("M95 25H245V165H95ZM125 55H215V135H125Z", "wt"),
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => linie(`M92 ${62 + i * 9}H128`, "hel")), ...[0, 1, 2].map((i) => linie(`M212 ${80 + i * 14}H248`, "wal")),
+  linie("M20 62H92M20 125H92"), linie("M248 80H320M248 108H320"), pfeil(110, 40, 230, 40, "acc"), wort(170, 100, "Feld im", "m", "accf"), wort(170, 117, "Kern", "m", "accf"), text(20, 98, "U1, N1"), text(320, 98, "U2, N2", "e"),
+]}>Der wechselnde Strom links magnetisiert den Kern, das wechselnde Feld erzeugt rechts eine neue Spannung.</Schaltung>
+<div class="fbox"><span class="f">U1 / U2 = N1 / N2 = ü</span>
+<span class="f">I1 / I2 = 1 / ü</span>
+<span class="f">Z1 = ü² × Z2</span></div>
+<p><b>Beispiel:</b> 230 V auf 12 V sind ü = 19,2. Eine 12-V-Last mit 5 A zieht am Netz 5 / 19,2 = 0,26 A. Der Widerstand wirkt im Quadrat: 8 Ω am Ausgang sehen vom Eingang wie 8 × 19,2² = 2940 Ω aus. Das nutzt man zum Anpassen von Lautsprechern und Antennen.</p>
+<p><b>Warum Netzteile so klein geworden sind:</b> Je höher die Frequenz, desto mehr Leistung überträgt derselbe Kern. Bei 65 kHz genügen wenige cm³ Ferrit, bei 50 Hz braucht es Kilos aus Blech.</p>
+
+<h2>Bauformen</h2>
+<Tab min={480} kopf={["Bauform", "Besonderheit", "Darauf achten"]} zeilen={[
+  ["Netztrafo 50 Hz", "Großer Blechkern, auch ohne Last etwas warm", "Einschaltstrom 10 bis 40 × Nennstrom, Ringkern am stärksten. Träge Sicherung (T) oder NTC davor"],
+  ["Sperrwandler (Flyback)", "Speichert Energie im Luftspalt und gibt sie beim Abschalten ab. Eigentlich zwei gekoppelte Spulen", "Spannungsspitze am Schalter, Snubber ist Pflicht"],
+  ["Durchflusswandler, LLC", "Überträgt, während der Schalter leitet. Kein großer Luftspalt, sparsam", "Kern muss in jedem Takt entmagnetisiert werden"],
+  ["Stromkompensierte Drossel", "Hin- und Rückleiter gegensinnig auf einem Kern. Nutzstrom hebt sich auf, Störungen nicht", "Sitzt in jedem Netzfilter"],
+]} />
+<div class="stop"><b>Stromwandler nie offen betreiben.</b> Er misst Wechselstrom ohne Berührung. Fließt vorne Strom und hinten hängt kein Bürdewiderstand, entstehen dort lebensgefährliche Spannungen. Erst kurzschließen, dann abklemmen.</div>
+
+<h2>Ferritperle: ein Widerstand nur für Störungen</h2>
+<Schaltung breite={360} hoehe={188} titel="Impedanz einer Ferritperle 600 Ohm: bei 1 Megahertz unter 10 Ohm, bei 100 Megahertz 600 Ohm, darüber fallend" teile={[
+  achsen(50, 150, 350, 12), strich(`M${X(100)} 150V${Y(z(100)).toFixed(0)}`), kurve(z, 1, 1000, X, Y, "acc", 120, true), punkt(X(100), Y(z(100))),
+  ...[10, 100, 1000].map((v) => wort(44, Y(v) + 5, v, "e", "l")), ...[[1, "1"], [10, "10"], [100, "100"], [1000, "1000"]].map(([v, t]) => wort(X(v), 167, t, "m", "l")), wort(195, 185, "Frequenz in MHz", "m", "l"), wort(60, 24, "Ohm", "l", "l"), wort(X(100), Y(z(100)) - 10, "600 Ω", "m", "accf"),
+]}>„600 Ω“ gilt nur bei 100 MHz. Bei 10 MHz sind es hier unter 100 Ω, für Gleichstrom fast null. Vereinfachte Kurve.</Schaltung>
+<div class="steps">
+<div class="step"><h4>Störfrequenz messen</h4>Erst danach die Perle suchen, die dort am meisten bremst.</div>
+<div class="step"><h4>Gleichstrom prüfen</h4>Mit Laststrom sinkt die Wirkung stark, und der DCR kostet Spannung.</div>
+<div class="step"><h4>Schwingen verhindern</h4>Perle plus großer Keramikkondensator ist ein Schwingkreis und kann Störungen um 10 bis 20 dB verstärken. 1 bis 10 Ω in Reihe zum Kondensator oder ein Elko parallel dämpfen ihn.</div>
+</div>
+<p>Nicht blind in schnelle Datenleitungen setzen, sie verschleift dort das Signal.</p>
+
+<h2>Jeder Draht ist auch Spule und Kondensator</h2>
+<Balken log titel="Ungewollte Induktivität" werte={[
+  { n: "Durchkontaktierung (Via)", v: 1.5, t: "0,3 bis 1,5 nH" },
+  { n: "Leiterbahn, 1 mm", v: 1, t: "etwa 1 nH" },
+  { n: "Steckkontakt", v: 10, t: "2 bis 10 nH" },
+  { n: "Bauteilbein (THT)", v: 10, t: "5 bis 10 nH" },
+  { n: "Elko innen", v: 20, t: "5 bis 20 nH" },
+]} />
+<ul>
+<li><b>Beispiel:</b> 5 mm Leiterbahn haben 5 nH. Steigt der Strom um 1 A in 1 ns, entstehen 5 V Spitze.</li>
+<li><b>Darum</b> SMD bei hohen Frequenzen, mehrere Vias für Masse, viele Masse-Pins im Stecker und ein kleiner Keramikkondensator neben jedem Elko.</li>
+<li><b>Kapazität:</b> Eine Leiterbahn über einer Massefläche hat etwa 1 pF je cm.</li>
+</ul>
+
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul>
+    <li>Würth Elektronik, <i>Trilogie der induktiven Bauelemente</i>. Murata, TDK: Application Notes zu Ferritperlen.</li>
+    <li>Henry W. Ott, <i>Electromagnetic Compatibility Engineering</i>, Wiley.</li>
+  </ul>
+</div>
