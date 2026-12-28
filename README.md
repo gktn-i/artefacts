@@ -21,6 +21,9 @@ Zuerst fürs Handy gebaut, auf dem Desktop dieselben Bausteine in anderer Anordn
   Ein neuer Hub ohne Eintrag bekommt Grau und das Bild von Nachschlagen.
 - **Der gelbe Textmarker heißt immer „das ist die Antwort“:** Kurzantwort oben auf der
   Seite (erstes `<b>` in `.kurz`), Fundstelle der Suche, aktueller Eintrag in Listen.
+- **Logo:** ein b aus einem gelben Markerstrich und einem weißen Bogen, auf dunklem Grund.
+  Vorlage ist `public/favicon.svg`; `apple-touch-icon.png` und `icon-*.png` sind daraus
+  gerendert und müssen bei Änderungen neu erzeugt werden.
 - **Bereich:** Themen klappen auf und zeigen ihre Seiten. `hub-x.html#<modul-id>` öffnet
   ein Thema direkt.
 - **Thema:** Alle Abschnitte stehen im HTML, einer ist sichtbar. Abschnittsliste links
