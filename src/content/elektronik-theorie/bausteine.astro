@@ -1,0 +1,60 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { text, leitung, kasten, knoten, widerstand, nmos, masse, plus } from "../../lib/schaltzeichen.mjs";
+import { wort } from "../../lib/kurve.mjs";
+---
+<div class="kurz"><b>Für fast jede Logikaufgabe gibt es einen fertigen Baustein für unter einem Euro.</b> Mehr Ausgänge: 74HC595. Mehr Eingänge: 74HC165. Pegel von 3,3 V auf 5 V: 74HCT125. Achte bei der Nummer auf die Buchstaben, sie bestimmen <a href="#pegel">Spannung und Pegel</a>.</div>
+
+<h2>Welcher Chip wofür</h2>
+<Wahl zeilen={[
+  { wenn: "Mehr Ausgänge über SPI", dann: "74HC595", warum: "8 je Chip, hintereinander kettbar" },
+  { wenn: "Mehr Eingänge über SPI", dann: "74HC165", warum: "8 je Chip, auch kettbar" },
+  { wenn: "Mehrere analoge Signale an einen ADC", dann: "74HC4051", warum: "Schaltet 1 von 8 durch" },
+  { wenn: "Unsaubere Flanken, entprellen, einfacher Takt", dann: "74HC14", warum: "6 Inverter mit Schmitt-Trigger" },
+  { wenn: "Einen von 8 Chips auswählen", dann: "74HC138", warum: "3 Leitungen auf 8 (Decoder)" },
+  { wenn: "Lange Leitung oder Bus treiben", dann: "74HC125 oder 74HC245", warum: "4 einzelne oder 8 gemeinsam, abschaltbar" },
+  { wenn: "Ein einzelnes Gatter fehlt", dann: "74HC00 oder 74LVC1G", warum: "4 NAND in einem Chip oder ein Gatter im Winzgehäuse" },
+]} />
+
+<h2>Auswählen: Multiplexer und Decoder</h2>
+<div class="bilder">
+<Schaltung breite={260} hoehe={150} titel="Multiplexer: vier Eingänge, zwei Auswahlleitungen, ein Ausgang" teile={[kasten(95, 15, 70, 100, "MUX"), leitung("M45 30H95M45 53H95M45 76H95M45 99H95M165 65H225M118 115V135M142 115V135"), ...["0", "1", "2", "3"].map((t, i) => text(38, 35 + i * 23, t, "e")), text(172, 135, "Auswahl")]}><b>Multiplexer (MUX)</b>Viele rein, einer raus. Wie <code>feld[i]</code> in C.</Schaltung>
+<Schaltung breite={260} hoehe={150} titel="Decoder: zwei Leitungen wählen einen von vier Ausgängen" teile={[kasten(95, 15, 70, 100, "Decoder"), leitung("M40 45H95M40 85H95M165 30H215M165 53H215M165 76H215M165 99H215"), text(32, 70, "10", "e"), ...["0", "0", "1", "0"].map((t, i) => text(224, 35 + i * 23, t))]}><b>Decoder</b>Aus der Zahl 2 wird Leitung 2. Wie <code>1 &lt;&lt; n</code>. Beim 74HC138 ist die gewählte Leitung 0, die anderen 1.</Schaltung>
+</div>
+<ul>
+<li><b>Demultiplexer:</b> ein Eingang auf einen von vielen Ausgängen. Meist derselbe Chip wie der Decoder.</li>
+<li><b>Prioritätsencoder</b> (74HC148): sagt, welcher Eingang mit der höchsten Nummer aktiv ist. Steckt in jeder Interruptsteuerung. In C: <code>__builtin_clz()</code>.</li>
+<li><b>Vergleicher</b> (74HC85): kleiner, gleich oder größer, 4 Bit.</li>
+<li><b>Barrel-Shifter:</b> verschiebt um beliebig viele Stellen in einem Takt.</li>
+</ul>
+
+<h2>Rechnen: der Addierer</h2>
+<Schaltung breite={360} hoehe={130} titel="Vier Volladdierer hintereinander, der Übertrag läuft von rechts nach links durch" teile={[
+  ...[0, 1, 2, 3].flatMap((i) => [kasten(38 + i * 80, 42, 48, 40, "+"), leitung(`M${52 + i * 80} 24V42M${72 + i * 80} 24V42M${62 + i * 80} 82V102`), wort(62 + i * 80, 16, `A${3 - i} B${3 - i}`, "m", "l"), wort(62 + i * 80, 120, `S${3 - i}`, "m", "l")]), ...[0, 1, 2].map((i) => leitung(`M${118 + i * 80} 62H${86 + i * 80}`)), leitung("M38 62H10M326 62H350"), wort(345, 52, "0", "m"), wort(12, 52, "Ü", "m", "hef"),
+]}>Jede Stelle wartet auf den Übertrag der Stelle rechts daneben.</Schaltung>
+<div class="fbox"><span class="f">Summe = A ⊕ B ⊕ Ü</span><span class="f">Übertrag = A · B + Ü · (A ⊕ B)</span><span class="l">Volladdierer für eine Stelle, Ü ist der Übertrag von rechts. Beispiel: 1 + 1 + 1 ergibt Summe 1, Übertrag 1, also binär 11.</span></div>
+<ul>
+<li><b>Viele Bits:</b> Der durchlaufende Übertrag macht es langsam. Schnelle Addierer berechnen ihn vorab (Carry-Lookahead). So schafft ein Prozessor 64 Bit in einem Takt.</li>
+<li><b>Abziehen:</b> B umkehren und den ersten Übertrag auf 1 setzen. Das ist genau das <a href="#zahlen">Zweierkomplement</a>, ein zweites Rechenwerk ist unnötig.</li>
+</ul>
+
+<h2>Mehrere Ausgänge an einer Leitung</h2>
+<Schaltung breite={350} hoehe={170} titel="Open-Drain: zwei Transistoren ziehen eine gemeinsame Leitung nach Masse, ein Pull-up zieht sie hoch" teile={[
+  plus(60, 28, "3,3 V"), widerstand(60, 28, "u"), leitung("M60 78H335M140 78V90M260 78V90"), knoten(60, 78), knoten(140, 78), knoten(260, 78), nmos(100, 115), nmos(220, 115), masse(140, 140), masse(260, 140), text(74, 58, "4,7 kΩ"), text(94, 120, "Chip 1", "e"), text(214, 120, "Chip 2", "e"), text(335, 68, "Leitung", "e"),
+]}>Open-Drain, zum Beispiel bei I²C: Zieht einer nach Masse, ist die Leitung 0. Lassen alle los, zieht der Widerstand sie auf 1.</Schaltung>
+<ul>
+<li><b>Open-Drain:</b> Keiner kann den anderen kurzschließen. Für I²C, 1-Wire und gemeinsame Interruptleitungen. Den Widerstand <a href="#pegel">passend wählen</a>.</li>
+<li><b>Tri-State:</b> Der Ausgang kann 0, 1 oder abgeschaltet sein. Bei SPI teilen sich so mehrere Chips die Datenleitung zum Mikrocontroller.</li>
+</ul>
+<div class="stop"><b>Zwei normale Ausgänge nie verbinden.</b> Treibt einer 1 und der andere 0, ist das ein Kurzschluss. Beide werden heiß und können sterben.</div>
+
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul>
+    <li>Texas Instruments, <a href="https://www.ti.com/lit/sg/scyt129e/scyt129e.pdf">Logic Guide</a>: alle Familien und Nummern.</li>
+    <li>NXP, <a href="https://www.nxp.com/docs/en/user-guide/UM10204.pdf">UM10204</a> (I²C). Mano, Ciletti, <i>Digital Design</i>.</li>
+  </ul>
+</div>

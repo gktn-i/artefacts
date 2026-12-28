@@ -58,3 +58,14 @@ export const opv = (x, y, plusOben = false) => p(`M${x} ${y - 15}h12M${x} ${y + 
   text(x + 21, y - 10, plusOben ? "+" : "−", "m") + text(x + 21, y + 20, plusOben ? "−" : "+", "m");
 export const kasten = (x, y, b, h, t, zweite) => `<rect class="accs" x="${x}" y="${y}" width="${b}" height="${h}" rx="6"/>` +
   (zweite ? text(x + b / 2, y + h / 2 - 3, t, "m") + text(x + b / 2, y + h / 2 + 14, zweite, "m", true) : text(x + b / 2, y + h / 2 + 5, t, "m"));
+
+/* ---- Logikgatter nach IEC 60617: Kasten 40 × 50, linke obere Ecke bei (x, y).
+        Eingänge links bei y+12 und y+38 (NICHT: y+25), Ausgang rechts bei (x+60, y+25).
+        typ: und, oder, xor, nicht, nand, nor, xnor ---- */
+export const gatter = (x, y, typ) => {
+  const zeichen = { und: "&amp;", nand: "&amp;", oder: "≥1", nor: "≥1", xor: "=1", xnor: "=1", nicht: "1" }[typ];
+  const neg = ["nicht", "nand", "nor", "xnor"].includes(typ);
+  return `<rect class="accs" x="${x}" y="${y}" width="40" height="50" rx="2"/>` + text(x + 20, y + 30, zeichen, "m") +
+    p(typ === "nicht" ? `M${x - 20} ${y + 25}h20` : `M${x - 20} ${y + 12}h20M${x - 20} ${y + 38}h20`) +
+    (neg ? `<circle class="w" cx="${x + 44}" cy="${y + 25}" r="4"/>` + p(`M${x + 48} ${y + 25}h12`) : p(`M${x + 40} ${y + 25}h20`));
+};

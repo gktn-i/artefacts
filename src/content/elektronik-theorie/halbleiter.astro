@@ -1,126 +1,94 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { text, leitung, diode, kondensator, widerstand, kreis, plus, masse, knoten } from "../../lib/schaltzeichen.mjs";
+import { linie, wort, achsen, skala, flaeche, pfeil } from "../../lib/kurve.mjs";
+/* Diodengleichung mit Serienwiderstand, nach U aufgelöst: U(I) = n·UT·ln(I/Is + 1) + I·R. I in A, bei 25 °C */
+const UT = 0.02585;
+const typen = [
+  { n: "Schottky", is: 1.2e-6, em: 1.05, r: 0.06, k: "grl", kt: "grf" },
+  { n: "Silizium", is: 1e-9, em: 1.75, r: 0.04, k: "acc", kt: "accf" },
+  { n: "rote LED", is: 1e-19, em: 1.75, r: 0.5, k: "hel", kt: "hef" },
+];
+const X = skala(0, 3, 44, 344), Y = skala(0, 100, 155, 25);
+const volt = (a, t) => t.em * UT * Math.log1p(a * (1 / t.is)) + a * t.r;
+const zug = (t) => Array.from({ length: 81 }, (_, i) => 0.1 * Math.pow(i * 0.0125, 2.5)).map((a, i) => (i ? "L" : "M") + X(volt(a, t)).toFixed(1) + " " + Y(a * 1000).toFixed(1)).join("");
 ---
+<div class="kurz"><b>Eine Diode lässt Strom nur in eine Richtung und kostet dabei Spannung:</b> Schottky 0,3 bis 0,5 V, Silizium 0,6 bis 1 V, LEDs 1,8 bis 3,4 V. Der Ring markiert die Kathode, dort fließt der Strom heraus.</div>
 
-<div class="kurz"><b>Ein Halbleiter leitet nur, wenn man es ihm erlaubt.</b> Durch Dotierung entstehen Bereiche mit Elektronen- oder Löcherüberschuss; an ihrer Grenze bildet sich der pn-Übergang — die Grundlage von Diode, Transistor und jedem Chip. Die Diode selbst ist in der Praxis öfter ein Schutzbauteil als ein Gleichrichter.</div>
-
-<h2>Dotierung und pn-Übergang</h2>
-<div class="grid2">
-  <div class="card"><div class="ct">n-Dotierung (Donator)</div><div class="cd">Fünfwertige Atome (Phosphor, Arsen) im Siliziumgitter. Vier Bindungen werden gebraucht, das fünfte Elektron ist frei. Ladungsträger: <b>Elektronen</b>.</div></div>
-  <div class="card"><div class="ct">p-Dotierung (Akzeptor)</div><div class="cd">Dreiwertige Atome (Bor). Es fehlt ein Elektron — das „Loch“ wandert, weil Nachbarelektronen nachrücken. Ladungsträger: <b>Löcher</b>.</div></div>
-</div>
-<svg class="dg l" viewBox="0 0 620 190" role="img" aria-label="pn-Übergang mit p-Gebiet, n-Gebiet und Raumladungszone dazwischen">
-  <rect class="box" x="60" y="40" width="200" height="80" rx="4" style="fill:var(--accent-soft)" />
-  <rect class="box" x="360" y="40" width="200" height="80" rx="4" style="fill:var(--mid-bg)" />
-  <rect class="box" x="260" y="40" width="100" height="80" style="fill:var(--surface-2)" />
-  <text class="lblb" x="160" y="34" text-anchor="middle">p-Gebiet</text>
-  <text class="lblb" x="460" y="34" text-anchor="middle">n-Gebiet</text>
-  <text class="lbl" x="310" y="34" text-anchor="middle">Raumladungszone</text>
-  <text class="lbl" x="120" y="70">⊕ ⊕ ⊕</text><text class="lbl" x="190" y="100">⊕ ⊕ ⊕</text>
-  <text class="lbl" x="410" y="70">⊖ ⊖ ⊖</text><text class="lbl" x="480" y="100">⊖ ⊖ ⊖</text>
-  <text class="lbl" x="275" y="70">− − −</text><text class="lbl" x="325" y="70">+ + +</text>
-  <text class="lbl" x="275" y="104">− − −</text><text class="lbl" x="325" y="104">+ + +</text>
-  <path class="acc" d="M310,130 V158" />
-  <text class="lbla" x="310" y="176" text-anchor="middle">Diffusionsspannung ≈ 0,6–0,7 V (Si) · 0,2–0,4 V (Schottky/Ge)</text>
-</svg>
+<h2>Kennlinie: erst nichts, dann alles</h2>
+<Schaltung breite={360} hoehe={190} titel="Kennlinien: Der Strom steigt bei der Schottky-Diode ab etwa 0,2 Volt, bei Silizium ab 0,6 Volt und bei der roten LED ab 1,8 Volt steil an" teile={[
+  achsen(44, 155, 356, 12), ...typen.map((t) => linie(zug(t), t.k)), ...[0, 50, 100].map((v) => wort(40, Y(v) + 5, v, "e", "l")), ...[1, 2, 3].map((v) => wort(X(v), 172, `${v} V`, "m", "l")), wort(54, 20, "mA", "l", "l"),
+  wort(X(0.95), 48, "Silizium", "l", "accf"), wort(X(0.95), 66, "Schottky links", "l", "grf"), wort(X(2.12), 100, "rote LED", "l", "hef"), pfeil(X(0.95) - 4, 61, X(0.36) + 6, 61, "grl"),
+]}>Gerechnete Beispiele. Ab der Schwelle macht ein kleines Stück Spannung sehr viel Strom.</Schaltung>
+<div class="fbox"><span class="f">I = Is × (e<sup>U / (n × UT)</sup> − 1)</span><span class="l">UT = k × T / e = 25,85 mV bei 27 °C. Is ist der winzige Sperrstrom, n liegt zwischen 1 und 2.</span></div>
 <ul>
-  <li><b>Durchlass</b> (p an +): Die Raumladungszone wird schmal, Strom fließt, sobald die Diffusionsspannung überwunden ist.</li>
-  <li><b>Sperrrichtung</b> (p an −): Die Zone wird breiter, es bleibt ein Sperrstrom von nA bis µA — stark temperaturabhängig.</li>
-  <li><b>Sperrschichtkapazität:</b> Die Zone wirkt als Plattenkondensator mit spannungsabhängigem Abstand — begrenzt die Schaltgeschwindigkeit, gezielt genutzt in Kapazitätsdioden.</li>
-  <li><b>Durchbruch:</b> Ab einer Sperrspannung reißt das Feld Ladungsträger los (Zener- bzw. Lawineneffekt). Bei Zenerdioden erwünscht, sonst Bauteiltod, sofern die Leistung nicht begrenzt wird.</li>
+<li><b>60 mV mehr Spannung, zehnfacher Strom</b> (bei n = 1). Darum braucht jede LED einen Vorwiderstand oder eine Stromquelle.</li>
+<li><b>LEDs nie ohne eigene Widerstände parallel.</b> Schon 20 mV Unterschied können doppelten Strom bedeuten. Eine wird heißer, leitet besser und stirbt zuerst.</li>
+<li><b>Warm sinkt die Spannung</b> um etwa 2 mV je Grad. So arbeiten billige Temperaturfühler im Chip.</li>
+<li><b>Der Sperrstrom verdoppelt sich</b> etwa alle 10 K. Bei 125 °C ist er rund tausendmal so hoch wie bei 25 °C.</li>
+<li><b>„0,7 V“ ist nur ein Richtwert:</b> 0,6 V bei 1 mA, 1,0 V bei 1 A.</li>
 </ul>
-<p class="note">Die Dotierung ist winzig: typisch ein Fremdatom auf 10⁶ bis 10⁸ Siliziumatome. Genau deshalb ist Reinheit in der Halbleiterfertigung so entscheidend.</p>
 
-<h2>Diodengleichung und Temperaturverhalten</h2>
-<div class="fbox">
-  <span class="f">I = I_S · (e^(U/(n·U_T)) − 1)&nbsp;&nbsp;mit&nbsp;&nbsp;U_T = k·T/q ≈ 25,85 mV bei 300 K</span>
-  <span class="l">I_S Sättigungssperrstrom, n Emissionskoeffizient (1 … 2). Exponentiell, nicht linear — daraus folgt: <b>rund 60 mV mehr Spannung ergeben den zehnfachen Strom</b> (n = 1).</span>
+<h2>Was im Kristall passiert</h2>
+<div class="bilder">
+<Schaltung breite={280} hoehe={120} titel="Sperrrichtung: Minus an p, Plus an n. Zwischen p und n liegt eine breite Zone ohne bewegliche Ladung" teile={[
+  flaeche(30, 25, 70, 60, "he", 2), flaeche(180, 25, 70, 60, "wa", 2), flaeche(100, 25, 80, 60, "fl0", 0), flaeche(30, 25, 220, 60, "wt", 2, 'style="fill:none"'), linie("M10 55H30M250 55H270"), wort(65, 60, "p", "m"), wort(215, 60, "n", "m"), wort(140, 60, "leer", "m", "l"), wort(20, 45, "−", "m"), wort(260, 45, "+", "m"), wort(140, 108, "breite Zone: kein Strom", "m", "l"),
+]}><b>Sperren</b>Nur Nano- bis Mikroampere. Ab der Durchbruchspannung leitet sie doch. Zenerdioden nutzen das, andere sterben.</Schaltung>
+<Schaltung breite={280} hoehe={120} titel="Durchlassrichtung: Plus an p, Minus an n. Die Zone ist schmal, Strom fließt" teile={[
+  flaeche(30, 25, 100, 60, "he", 2), flaeche(150, 25, 100, 60, "wa", 2), flaeche(130, 25, 20, 60, "fl0", 0), flaeche(30, 25, 220, 60, "wt", 2, 'style="fill:none"'), linie("M10 55H30M250 55H270"), wort(70, 45, "p", "m"), wort(210, 45, "n", "m"), pfeil(85, 65, 195, 65, "acc"), wort(20, 45, "+", "m"), wort(260, 45, "−", "m"), wort(140, 108, "schmale Zone: Strom fließt", "m", "l"),
+]}><b>Leiten</b>Die Schwelle ist überwunden.</Schaltung>
 </div>
-<div class="tbl-wrap"><table style="min-width:740px">
-<thead><tr><th>Effekt</th><th>Größenordnung</th><th>Konsequenz</th></tr></thead>
-<tbody>
-<tr><td><b>„0,7 V“ sind kein fester Wert</b></td><td>0,6 V bei 1 mA … 1,0 V bei 1 A</td><td>Verlustleistung immer mit U_F <em>bei diesem Strom</em> rechnen, nicht mit dem Katalogwert</td></tr>
-<tr><td><b>Flussspannung sinkt</b></td><td>≈ −2 mV/K</td><td>Nutzbar als Temperatursensor; Ursache thermischer Instabilität in Endstufen</td></tr>
-<tr><td><b>Sperrstrom verdoppelt sich</b></td><td>alle ≈ 10 K</td><td>Bei 125 °C ist der Leckstrom rund tausendfach höher als bei 25 °C</td></tr>
-<tr><td><b>U_T steigt</b></td><td>∝ absolute Temperatur</td><td>Zusammen mit der fallenden Flussspannung die Grundlage der Bandgap-Referenz</td></tr>
-<tr><td><b>Thermal Runaway</b></td><td>—</td><td>Wärmer → leitfähiger → mehr Strom → wärmer. Ohne Emitterwiderstand oder Temperaturkopplung eskaliert das</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Zwei Folgerungen aus der Exponentialkurve:</b> LEDs parallel ohne eigene Vorwiderstände teilen den Strom nie gleichmäßig — schon 20 mV Unterschied in U_F ergeben Faktor 2 im Strom, eine LED wird heißer, niederohmiger und stirbt zuerst. Und: Die <b>Bandgap-Referenz</b> addiert die fallende Flussspannung gewichtet zur steigenden Differenz zweier U_BE bei unterschiedlicher Stromdichte. Ergebnis ist eine über den Temperaturbereich fast konstante Spannung um 1,25 V — der Bandabstand von Silizium. Steckt in jedem Mikrocontroller, ADC und Spannungsregler.</div>
+<p>Reines Silizium leitet kaum. Man mischt winzige Mengen Fremdatome dazu, etwa eins auf 10 000 bis 100 Millionen. <b>n:</b> Phosphor oder Arsen bringen ein Elektron zu viel mit. <b>p:</b> Bor hat eins zu wenig, die Lücke („Loch“) wandert wie eine positive Ladung.</p>
 
-<h2>Kennwerte einer Diode</h2>
-<svg class="dg m" viewBox="0 0 400 220" role="img" aria-label="Diodenkennlinie mit Durchlassbereich, Sperrbereich und Durchbruch">
-  <path class="w" d="M40,110 H380 M240,20 V210" />
-  <path class="acc" d="M240,110 C270,110 280,104 292,88 C300,76 306,50 312,24" />
-  <path class="acc" d="M40,116 C120,113 180,111 240,110" />
-  <path class="badl" d="M70,110 C66,120 62,150 58,200" />
-  <path class="gd" d="M292,20 V210" />
-  <text class="lbla" x="296" y="18">U_F ≈ 0,7 V</text>
-  <text class="lbl" x="360" y="126">U</text>
-  <text class="lbl" x="248" y="30">I</text>
-  <text class="lbl" x="120" y="104">Sperrbereich (nA)</text>
-  <text class="lbl" x="66" y="214" style="fill:var(--bad)">Durchbruch U_R</text>
-</svg>
-<div class="flist">
-  <div class="frow hd"><span>Kennwert</span><span>Bedeutung</span><span>Worauf man achtet</span></div>
-  <div class="frow"><span class="fn">U_F</span><span class="fe">Flussspannung</span><span class="fx">Bestimmt die Verlustleistung P = U_F · I — bei 3 A und 0,7 V sind das 2,1 W</span></div>
-  <div class="frow"><span class="fn">U_R</span><span class="fe">Sperrspannung</span><span class="fx">Mindestens Faktor 1,5–2 über der höchsten auftretenden Sperrspannung inklusive Schaltspitzen</span></div>
-  <div class="frow"><span class="fn">I_F</span><span class="fe">Dauerstrom</span><span class="fx">Gilt bei angegebener Gehäusetemperatur — im Gerät nie erreicht</span></div>
-  <div class="frow"><span class="fn">I_FSM</span><span class="fe">Stoßstrom, typ. 8,3 ms</span><span class="fx">Zählt beim Laden großer Elkos hinter dem Gleichrichter</span></div>
-  <div class="frow"><span class="fn">t_rr</span><span class="fe">Sperrverzögerung</span><span class="fx">Entscheidend ab einigen kHz; Schottky hat praktisch keine</span></div>
-  <div class="frow"><span class="fn">I_R</span><span class="fe">Sperrstrom</span><span class="fx">Bei Schottky deutlich höher und stark temperaturabhängig</span></div>
-  <div class="frow"><span class="fn">C_j</span><span class="fe">Sperrschichtkapazität</span><span class="fx">Belastet HF-Signale — bei ESD-Schutzdioden an schnellen Leitungen kritisch</span></div>
-</div>
-<div class="warn"><b>Die Sperrverzögerung ist der Grund für unerklärliche Verluste.</b> Eine langsame Diode leitet nach dem Umpolen noch kurz rückwärts. In einem Schaltregler mit 100 kHz passiert das 100 000-mal je Sekunde — eine 1N4007 wird dabei heiß, obwohl der Mittelstrom weit unter dem Nennwert liegt. Symptom: eine Diode, die kocht, obwohl die Rechnung lauwarm sagt.</div>
-
-<h2>Typen und Auswahl</h2>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th>Typ</th><th>Kennwerte</th><th>Wofür</th></tr></thead>
-<tbody>
-<tr><td><b>Standard-Silizium</b> (1N4001…4007)</td><td>U_F 0,7–1,1 V, t_rr 2–30 µs</td><td>Netzgleichrichtung bei 50 Hz, Freilauf an Relais. Zu langsam für Schaltregler</td></tr>
-<tr><td><b>Schnelle Diode</b> (1N4148, UF4007)</td><td>t_rr ≈ 4 ns bzw. 75 ns</td><td>Signalgleichrichtung, Logikverknüpfung, Freilauf bei schnellen Schaltvorgängen</td></tr>
-<tr><td><b>Schottky</b> (1N5819, SS34, BAT54)</td><td>U_F 0,2–0,45 V, keine nennenswerte t_rr</td><td>Schaltregler, Verpolschutz. Nachteil: höherer Leckstrom, niedrigere Sperrspannung</td></tr>
-<tr><td><b>Zenerdiode</b></td><td>Betrieb in Sperrrichtung, definierte Spannung</td><td>Einfache Referenzen, Begrenzung. Unter 5,6 V dominiert der Zener-Effekt (negativer TK), darüber der Lawineneffekt (positiver) — bei ≈ 5,6 V heben sie sich auf, deshalb der stabilste Wert</td></tr>
-<tr><td><b>TVS / Suppressordiode</b></td><td>kW Impulsleistung für Mikrosekunden</td><td>ESD- und Surge-Schutz an Schnittstellen. Unidirektional für DC-Versorgungen, bidirektional für Signale mit Wechselanteil</td></tr>
-<tr><td><b>LED</b></td><td>U_F rot 1,8–2,2 V · gelb/grün 2,0–2,4 V · blau/weiß 2,8–3,4 V</td><td>Immer mit Strombegrenzung betreiben, nie an Spannung</td></tr>
-</tbody>
-</table></div>
+<h2>Welche Diode wofür</h2>
+<Tab min={480} kopf={["Typ", "Werte", "Wofür"]} zeilen={[
+  ["Standard: 1N4001 bis 1N4007", "0,7 bis 1,1 V, schaltet in 2 bis 30 µs um", "Netzgleichrichter 50 Hz, Freilauf am Relais. Zu langsam für Schaltregler"],
+  ["Schnell: 1N4148, UF4007", "4 ns, 75 ns", "Signale, Freilauf bei schnellem Schalten"],
+  ["Schottky: 1N5819, SS34, BAT54", "0,3 bis 0,5 V, praktisch sofort", "Schaltregler, Verpolschutz. Mehr Leckstrom, meist unter 100 V"],
+  ["Zenerdiode", "Hält in Sperrrichtung ihre Spannung", "Begrenzen, einfache Referenz. 5,6 V ist am wenigsten temperaturabhängig"],
+  ["TVS", "Schluckt für Mikrosekunden Kilowatt", "Schutz vor ESD und Spitzen. Unidirektional für Gleichspannung, bidirektional für Signale mit Wechselanteil"],
+  ["LED", "Rot 1,8 bis 2,2 V, gelb und grün 2,0 bis 2,4 V (kräftiges Grün bis 3,4 V), blau und weiß 2,8 bis 3,4 V", "Immer mit Strombegrenzung"],
+]} />
 <div class="steps">
-  <div class="step"><h4>Sperrspannung festlegen</h4>Höchste Sperrspannung inklusive Schaltspitzen ermitteln, dann Faktor 1,5 bis 2 Sicherheit.</div>
-  <div class="step"><h4>Strom und Verlustleistung prüfen</h4>Mittelstrom, Spitzenstrom und U_F bei diesem Strom aus der Kennlinie. P = U_F · I_mittel plus Schaltverluste.</div>
-  <div class="step"><h4>Geschwindigkeit wählen</h4>Bis 1 kHz reicht Standard, darüber Fast-Recovery, ab 20 kHz und bei niedrigen Spannungen Schottky.</div>
-  <div class="step"><h4>Thermik nachrechnen</h4>R_thJA aus dem Datenblatt, Sperrschichttemperatur unter 100 °C halten. Bei SMD zählt vor allem die angeschlossene Kupferfläche.</div>
+<div class="step"><h4>Sperrspannung</h4>Das 1,5- bis 2-Fache der höchsten Spannung mit Spitzen.</div>
+<div class="step"><h4>Strom und Wärme</h4>P = Durchlassspannung × Strom. 3 A bei 0,7 V sind 2,1 W. Für das Laden großer Elkos zählt der Stoßstrom I<sub>FSM</sub>.</div>
+<div class="step"><h4>Tempo</h4>Bis etwa 1 kHz Standard, darüber schnelle Typen, bei Schaltreglern Schottky.</div>
 </div>
+<div class="warn"><b>Kocht die Diode, obwohl der Strom klein ist?</b> Dann ist sie zu langsam. Nach dem Umpolen leitet sie kurz rückwärts (Sperrverzögerung t<sub>rr</sub>), bei 100 kHz 100 000-mal je Sekunde. Eine 1N4007 im Schaltregler wird deshalb heiß.</div>
 
-<h2>Die vier Schaltungen, die man ständig braucht</h2>
-<div class="grid2">
-  <div class="card"><div class="ct">Freilaufdiode</div><div class="cd">Antiparallel über jede induktive Last. Standard-Silizium reicht bei Relais; bei PWM-Ansteuerung von Motoren muss sie schnell sein, sonst verheizt sie beim Umschalten Leistung. Rechnung dazu: <a href="#transient">Schaltvorgänge</a>.</div></div>
-  <div class="card"><div class="ct">Verpolschutz</div><div class="cd">Diode in Reihe kostet U_F. Eleganter: p-Kanal-MOSFET in der Plusleitung, Source zur Quelle — nur R_DS(on) statt 0,7 V. Ab etwa 500 mA lohnt sich das fast immer.</div></div>
-  <div class="card"><div class="ct">Klemmschaltung</div><div class="cd">Zwei Dioden von der Signalleitung nach V_CC und Masse begrenzen auf V_CC + 0,7 V und −0,7 V. Der Strom <b>muss</b> durch einen Reihenwiderstand begrenzt werden, sonst zieht die Klemmung die Versorgung hoch (Latch-up).</div></div>
-  <div class="card"><div class="ct">Gleichrichtung</div><div class="cd">Einweg: eine Diode, halbe Ausbeute. Brücke: vier Dioden, doppelte Brummfrequenz, zwei Flussspannungen Verlust. Glättung abschätzen: C ≈ I · t / ΔU — für 1 A, 10 ms und 1 V Welligkeit rund 10 000 µF. Bei Kleinspannung ist Synchrongleichrichtung mit MOSFETs deutlich effizienter.</div></div>
+<h2>Vier Schaltungen für jeden Tag</h2>
+<div class="bilder">
+<Schaltung breite={270} hoehe={165} titel="Brückengleichrichter: vier Dioden um eine Wechselspannungsquelle, der Strom kommt immer gleich gerichtet heraus" teile={[
+  leitung("M50 80V70M50 80V90M150 80V70M150 80V90M50 20H215M50 140H215M50 80H75M125 80H150M215 20v35M215 105v35"), kreis(75, 80, "r", "~"), diode(50, 70, "o"), diode(150, 70, "o"), diode(50, 140, "o"), diode(150, 140, "o"), kondensator(215, 55, "u"), knoten(50, 80), knoten(150, 80), knoten(150, 20), knoten(150, 140), knoten(215, 20), knoten(215, 140), leitung("M215 20h15M215 140h15"), text(236, 25, "+"), text(236, 145, "−"),
+]}><b>Gleichrichten</b>Zwei Dioden in Reihe kosten zusammen etwa 1,5 V. Elko: C = I × t / ΔU, für 1 A, 10 ms und 1 V also 10 000 µF.</Schaltung>
+<Schaltung breite={260} hoehe={165} titel="Klemmschaltung: Signal über Widerstand, danach je eine Diode nach Plus und Masse" teile={[
+  text(10, 72, "Signal"), leitung("M14 80H50M100 80H200M150 75v10"), widerstand(50, 80, "r"), plus(150, 25, "VCC"), leitung("M150 25v5"), diode(150, 80, "o"), diode(150, 135, "o"), masse(150, 135), knoten(150, 80), text(206, 85, "Pin"), text(75, 66, "1 kΩ", "m"),
+]}><b>Eingang schützen</b>Begrenzt auf VCC + 0,7 V und −0,7 V. Der Widerstand ist Pflicht, sonst hebt der Strom die Versorgung an.</Schaltung>
 </div>
-
-<h2>Materialien jenseits von Silizium</h2>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th data-s="text">Material</th><th data-s="num">Bandabstand</th><th>Stärke</th><th>Wo es eingesetzt wird</th></tr></thead>
-<tbody>
-<tr><td><b>Silizium (Si)</b></td><td>1,12 eV</td><td>billig, ausgereift, beliebig integrierbar</td><td>praktisch alles</td></tr>
-<tr><td><b>Germanium (Ge)</b></td><td>0,66 eV</td><td>niedrige Flussspannung (≈ 0,3 V)</td><td>historisch; heute nur noch HF-Detektoren</td></tr>
-<tr><td><b>Siliziumkarbid (SiC)</b></td><td>3,26 eV</td><td>hohe Sperrspannung und Temperatur, geringe Schaltverluste</td><td>Wechselrichter, Ladetechnik, Traktion ab 600 V</td></tr>
-<tr><td><b>Galliumnitrid (GaN)</b></td><td>3,4 eV</td><td>extrem schnelles Schalten, sehr kleine Bauform</td><td>kompakte Netzteile, Wandler bis wenige hundert Volt</td></tr>
-<tr><td><b>Galliumarsenid (GaAs)</b></td><td>1,42 eV</td><td>hohe Elektronenbeweglichkeit, direkte Bandlücke</td><td>HF-Verstärker, Laserdioden, LEDs</td></tr>
-</tbody>
-</table></div>
-<p class="note">SiC und GaN sind der Grund, warum ein 65-W-Notebooknetzteil in eine Streichholzschachtel passt: höhere Schaltfrequenz bedeutet kleinere Magnetik, und erst die geringeren Schaltverluste erlauben diese Frequenz. Der Preis ist ein anspruchsvolleres Layout — steile Flanken erzeugen mehr Störungen, siehe <a href="#emv">EMV</a>.</p>
+<ul>
+<li><b>Freilaufdiode</b> über jede Spule, bei PWM eine schnelle: <a href="#transient">Spannungsspitze beim Abschalten</a>.</li>
+<li><b>Verpolschutz:</b> Schottky in Reihe. Ab etwa 500 mA lohnt ein <a href="#mosfet">P-Kanal-MOSFET</a>, er verliert viel weniger.</li>
+</ul>
+<details class="deep"><summary>Andere Materialien als Silizium</summary>
+<div>
+<ul>
+<li><b>Siliziumkarbid (SiC, Bandabstand 3,26 eV):</b> ab 600 V, Wechselrichter, Ladesäulen, Autos.</li>
+<li><b>Galliumnitrid (GaN, 3,4 eV):</b> schaltet extrem schnell. Höhere Frequenz heißt kleinere Spulen, darum sind 65-W-Netzteile so klein. Steile Flanken stören mehr, siehe <a href="#emv">EMV</a>.</li>
+<li><b>Galliumarsenid (GaAs, 1,42 eV):</b> Funkverstärker, Laserdioden, LEDs.</li>
+<li><b>Germanium (Ge, 0,66 eV):</b> 0,3 V Durchlassspannung, heute nur noch Sonderfälle. Silizium hat 1,12 eV.</li>
+<li><b>Bandgap-Referenz:</b> Eine Spannung, die mit der Wärme fällt, und eine, die steigt, werden addiert. Übrig bleiben stabile 1,2 bis 1,25 V. Sie steckt in fast jedem Regler und Mikrocontroller.</li>
+</ul>
+</div>
+</details>
 
 <div class="srcs">
   <div class="sh">Quellen</div>
   <ul>
-    <li>Sedra &amp; Smith, <i>Microelectronic Circuits</i>, Kapitel Semiconductors und pn Junctions.</li>
-    <li>Tietze/Schenk/Gamm, <i>Halbleiter-Schaltungstechnik</i>, Kapitel Halbleiterbauelemente.</li>
-    <li>Horowitz &amp; Hill, <i>The Art of Electronics</i>, 3rd ed., Kapitel 1.6 (Dioden) und Kapitel 9 (Spannungsversorgung).</li>
-    <li>Texas Instruments, <a href="https://www.ti.com/lit/an/slyt183/slyt183.pdf">Understanding the terms and definitions of the bandgap reference</a>.</li>
-    <li>Littelfuse, <a href="https://www.littelfuse.com/products/tvs-diodes">TVS Diode Application Guides</a> — Auslegung gegen ESD und Surge nach IEC 61000-4-2 und -4-5.</li>
-    <li>Datenblätter 1N4148, 1N400x, 1N5819, SS34, BAT54, SMBJ-Reihe; Application Notes von Infineon und Wolfspeed zu SiC und GaN.</li>
+    <li>Datenblätter 1N4148, 1N400x, UF4007, 1N5819, SS34, BAT54, SMBJ.</li>
+    <li>Horowitz, Hill, <i>The Art of Electronics</i>.6 und 9. Sedra, Smith, <i>Microelectronic Circuits</i>.</li>
+    <li>Texas Instruments, <a href="https://www.ti.com/lit/an/slyt183/slyt183.pdf">Precision voltage references</a>. Littelfuse, <a href="https://www.littelfuse.com/products/tvs-diodes">TVS-Auswahl</a> (IEC 61000-4-2 und 4-5).</li>
   </ul>
 </div>
