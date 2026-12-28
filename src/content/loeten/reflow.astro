@@ -7,29 +7,29 @@ const sx = (t) => 36 + t * 1.02, sy = (c) => 232 - c * 0.8;
 const frei = kurve([[0, 25], [90, 150], [180, 190], [215, 232], [235, 245], [255, 235], [320, 100]], sx, sy);
 const blei = kurve([[0, 25], [75, 130], [165, 165], [195, 200], [215, 215], [235, 205], [300, 90]], sx, sy);
 ---
-<div class="kurz"><b>Langsam aufheizen, kurz flüssig, ruhig abkühlen.</b> An der Lötstelle höchstens 205 bis 225 °C bleihaltig oder 235 bis 250 °C bleifrei. Über dem Schmelzpunkt nur 45 bis 90 Sekunden. Ein Temperaturfühler gehört auf die Platine.</div>
+<div class="kurz"><b>Langsam aufheizen, kurz flüssig, ruhig abkühlen.</b> An der Lötstelle höchstens 205 bis 225 °C bleihaltig oder 235 bis 250 °C bleifrei. Über dem Schmelzpunkt nur 45 bis 90 Sekunden. Ein Temperaturfühler gehört auf die Platine.</div>
 
 <h2>Die Temperaturkurve</h2>
-<Schaltung breite={380} hoehe={290} titel="Temperatur an der Lötstelle über etwa fünf Minuten: Bleifrei steigt in 90 Sekunden auf 150 Grad, hält bis 190 Grad und erreicht 245 Grad. Bleihaltig läuft darunter und erreicht 215 Grad" teile={[
+<Schaltung breite={380} hoehe={300} titel="Temperatur an der Lötstelle über etwa fünf Minuten: Bleifrei steigt in 90 Sekunden auf 150 Grad, hält bis 190 Grad und erreicht 245 Grad. Bleihaltig läuft darunter und erreicht 215 Grad" teile={[
   `<rect class="gr" x="${sx(90)}" y="22" width="${90 * 1.02}" height="210" style="stroke:none"/>`,
   pfad(`M36 ${sy(50)}H370M36 ${sy(100)}H370M36 ${sy(150)}H370M36 ${sy(200)}H370M36 ${sy(250)}H370`, "gd"),
   pfad(`M36 ${sy(217)}H370`, "hel").replace("/>", ' style="stroke-dasharray:5 5;stroke-width:1.6"/>'), pfad(`M36 ${sy(183)}H370`, "wal").replace("/>", ' style="stroke-dasharray:5 5;stroke-width:1.6"/>'),
   pfad("M36 22V232H370"), pfad(frei.d, "hel"), pfad(blei.d, "wal"),
   ...[50, 100, 150, 200, 250].map((c) => text(32, sy(c) + 5, c, "e", true)), text(4, 14, "°C", "l", true),
   ...[60, 120, 180, 240, 300].map((t) => text(sx(t), 250, t, "m", true)), text(376, 268, "Sekunden", "e", true),
-  text(48, sy(217) - 5, "217 °C"), text(48, sy(183) - 5, "183 °C"), text(sx(222), 26, "bleifrei 245", "m"), text(sx(252), sy(65), "bleihaltig 215", "e"),
-  text(sx(45), 284, "Vorheizen", "m"), text(sx(135), 284, "Halten", "m"), text(sx(212), 284, "Spitze", "m"), text(sx(290), 284, "Abkühlen", "m"),
+  text(48, sy(217) - 5, "217 °C"), text(48, sy(183) - 5, "183 °C"), text(sx(222), 26, "bleifrei 245", "m"), text(sx(230), sy(125), "bleihaltig 215", "m"),
+  text(sx(45), 292, "Vorheizen", "m"), text(sx(135), 292, "Halten", "m"), text(sx(212), 292, "Spitze", "m"), text(sx(290), 292, "Abkühlen", "m"),
 ]}>Beispielkurve für bleifreie (oben) und bleihaltige Paste (unten). Gestrichelt: Ab hier ist das Lot flüssig. Phasen für bleifrei. Das Datenblatt deiner Paste geht vor.</Schaltung>
 <Tab min={560} kopf={["Phase", "Bleihaltig", "Bleifrei SAC305", "Low-Temp SnBi"]} zeilen={[
-  ["1 Vorheizen, 60 bis 90 s", "auf 130 °C", "auf 150 °C", "auf 90 °C"],
-  ["2 Halten, 60 bis 120 s", "130 bis 165 °C", "150 bis 190 °C", "90 bis 120 °C"],
-  ["3 Spitze", "205 bis 225 °C", "235 bis 250 °C", "165 bis 185 °C"],
-  ["4 Abkühlen, 2 bis 4 °C je s", "unter 100 °C", "unter 100 °C", "unter 100 °C"],
+  ["1 Vorheizen, 60 bis 90 s", "auf 130 °C", "auf 150 °C", "auf 90 °C"],
+  ["2 Halten, 60 bis 120 s", "130 bis 165 °C", "150 bis 190 °C", "90 bis 120 °C"],
+  ["3 Spitze", "205 bis 225 °C", "235 bis 250 °C", "165 bis 185 °C"],
+  ["4 Abkühlen, 2 bis 4 °C je s", "unter 100 °C", "unter 100 °C", "unter 100 °C"],
 ]} />
 <ul>
-<li><b>Vorheizen:</b> 1 bis 2 °C je Sekunde, höchstens 3. Schneller kocht die Paste und spritzt Lotperlen.</li>
+<li><b>Vorheizen:</b> 1 bis 2 °C je Sekunde, höchstens 3. Schneller kocht die Paste und spritzt Lotperlen.</li>
 <li><b>Halten:</b> Alles wird gleich warm, das Flussmittel entfernt Oxid.</li>
-<li><b>Spitze:</b> 20 bis 40 °C über dem Schmelzpunkt. Bauteile halten meist 260 °C für 10 Sekunden aus, mehr nicht.</li>
+<li><b>Spitze:</b> 20 bis 40 °C über dem Schmelzpunkt. Bauteile halten meist 260 °C für 10 Sekunden aus, mehr nicht.</li>
 </ul>
 
 <h2>Platine auf der Heizplatte löten</h2>
@@ -42,7 +42,7 @@ const blei = kurve([[0, 25], [75, 130], [165, 165], [195, 200], [215, 215], [235
 <div class="step"><h4>Auf der Platte abkühlen lassen</h4>Platte ausschalten, Platine liegen lassen, erst handwarm bewegen.</div>
 <div class="step"><h4>Prüfen</h4>Auf Brücken und hochkant stehende Chips schauen, dann messen.</div>
 </div>
-<div class="warn"><b>Die Anzeige der Platte ist nicht die Temperatur der Platine.</b> Die Platine liegt beim Löten 10 bis 30 °C darunter. Ohne Fühler rätst du.</div>
+<div class="warn"><b>Die Anzeige der Platte ist nicht die Temperatur der Platine.</b> Die Platine liegt beim Löten 10 bis 30 °C darunter. Ohne Fühler rätst du.</div>
 <div class="stop"><b>Absaugen und dabeibleiben.</b> Paste raucht stark. Kein Akku, kein Display, kein Kunststoff auf der Platte. Sie bleibt 15 bis 30 Minuten heiß.</div>
 
 <h2>Beide Seiten bestücken</h2>
@@ -52,7 +52,7 @@ const blei = kurve([[0, 25], [75, 130], [165, 165], [195, 200], [215, 215], [235
 <Tab min={460} kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
   ["Lotperlen, Spritzer", "Zu schnell aufgeheizt, Paste feucht", "Länger vorheizen, Paste verschlossen warm werden lassen"],
   ["Chip steht hochkant", "Pads ungleich warm oder ungleich viel Paste", "Länger halten, gleichmäßig auftragen"],
-  ["Paste bleibt körnig", "Zu kalt an der Lötstelle", "Fühler prüfen, Platte 10 bis 20 °C höher"],
+  ["Paste bleibt körnig", "Zu kalt an der Lötstelle", "Fühler prüfen, Platte 10 bis 20 °C höher"],
   ["Rand flüssig, Mitte nicht", "Platine liegt nicht flach auf", "Flach und mittig auflegen, länger halten"],
   ["Platine verzieht sich", "Zu schnell oder einseitig heiß", "Langsamer heizen"],
   ["Matt und körnig", "Beim Festwerden bewegt oder zu schnell gekühlt", "Ruhig auskühlen lassen"],

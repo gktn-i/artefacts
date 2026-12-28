@@ -2,14 +2,14 @@
 import "./_style.css";
 import Wahl from "../../components/Wahl.astro";
 import Schaltung from "../../components/Schaltung.astro";
-import { rect, pfad, pfeil, text } from "../../lib/loetbild.mjs";
+import { rect, pfad, text } from "../../lib/loetbild.mjs";
 ---
-<div class="kurz"><b>Erst Pad und Bein erwärmen, dann Lot dazugeben.</b> Das Lot soll in etwa 2 Sekunden fließen. Startwert mit Kartuschen-Station: 310 °C bleihaltig, 340 °C bleifrei. Klassische Station: rund 20 °C mehr.</div>
+<div class="kurz"><b>Erst Pad und Bein erwärmen, dann Lot dazugeben.</b> Das Lot soll in etwa 2 Sekunden fließen. Startwert mit Kartuschen-Station: 310 °C bleihaltig, 340 °C bleifrei. Klassische Station: rund 20 °C mehr.</div>
 
 <h2>Welches Werkzeug passt</h2>
 <Wahl zeilen={[
-  { wenn: "Bauteile mit Beinen, Kabel, Chips ab Größe 0603, ICs mit sichtbaren Pins", dann: "Lötkolben", warum: 'Deckt rund 90 % ab. <a href="#tht">Bedrahtet</a>, <a href="#smd">SMD</a>, <a href="#kabel">Kabel</a>' },
-  { wenn: "Pads liegen unter dem Gehäuse (QFN, LGA) oder ein IC soll heil runter", dann: "Heißluft", warum: '320 °C bleihaltig, 350 °C bleifrei, 30 % Luft, 1 bis 2 cm Abstand. <a href="#heissluft">So geht es</a>' },
+  { wenn: "Bauteile mit Beinen, Kabel, Chips ab Größe 0603, ICs mit sichtbaren Pins", dann: "Lötkolben", warum: 'Deckt rund 90 % ab. <a href="#tht">Bedrahtet</a>, <a href="#smd">SMD</a>, <a href="#kabel">Kabel</a>' },
+  { wenn: "Pads liegen unter dem Gehäuse (QFN, LGA) oder ein IC soll heil runter", dann: "Heißluft", warum: '320 °C bleihaltig, 350 °C bleifrei, 30 % Luft, 1 bis 2 cm Abstand. <a href="#heissluft">So geht es</a>' },
   { wenn: "Viele SMD-Teile auf einer Seite", dann: "Lötpaste und Heizplatte", warum: 'Alles in einem Durchgang. <a href="#reflow">Reflow</a>' },
   { wenn: "Chip mit Kugeln darunter (BGA)", dann: "Heizplatte von unten, Heißluft von oben", warum: 'Nur mit Vorwärmung. <a href="#reballing">BGA aus- und einlöten</a>' },
 ]} />
@@ -19,7 +19,7 @@ import { rect, pfad, pfeil, text } from "../../lib/loetbild.mjs";
   rect("gr", 40, 140, 280, 24, 2), rect("erf", 140, 134, 80, 6), rect("roh", 174, 60, 12, 120),
   pfad("M174 134L160 134L78 60L104 36L174 116z", "roh"), pfad("M186 134h16q-14-4-16-22z", "accs"),
   pfad("M192 128L290 60", "acc"), text(30, 28, "1 Spitze", "l"), text(238, 48, "2 Lotdraht", "l"),
-  text(196, 76, "Bein"), text(226, 134, "Pad"), text(180, 196, "Platine", "m", true), pfeil(130, 28, 154, 100, "hel"),
+  text(196, 76, "Bein"), text(226, 134, "Pad"), text(180, 196, "Platine", "m", true),
 ]}>Spitze an Pad und Bein. Eine Sekunde warten. Lot von der anderen Seite. Erst Lot weg, dann Spitze.</Schaltung>
 <div class="steps">
 <div class="step"><h4>Spitze putzen und verzinnen</h4>In Messingwolle abstreifen, Lot darauf schmelzen, kurz abstreifen. Sie muss silbrig glänzen.</div>
@@ -31,7 +31,7 @@ import { rect, pfad, pfeil, text } from "../../lib/loetbild.mjs";
 
 <h2>Wenn es nicht klappt</h2>
 <Wahl zeilen={[
-  { wenn: "Lot fließt nicht", dann: "Spitze reinigen, Flussmittel dazu, größere Spitze", warum: "Erst wenn das nicht reicht: 10 bis 20 °C mehr" },
+  { wenn: "Lot fließt nicht", dann: "Spitze reinigen, Flussmittel dazu, größere Spitze", warum: "Erst wenn das nicht reicht: 10 bis 20 °C mehr" },
   { wenn: "Lot verbindet zwei Pins", dann: "Flussmittel darauf, mit Entlötlitze abziehen", warum: '<a href="#entloeten">Brücke entfernen</a>' },
   { wenn: "Lot sitzt als Kugel auf", dann: "Flussmittel dazu und neu aufschmelzen", warum: 'Kalte Lötstelle. <a href="#fehler">Alle Fehlerbilder</a>' },
 ]} />
