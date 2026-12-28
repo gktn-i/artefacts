@@ -1,0 +1,47 @@
+---
+/* Kurvendiagramm als SVG, 380 breit, damit die Schrift auf dem Handy lesbar bleibt.
+   x, y:   { min, max, name, ticks: [Zahl | [Zahl, Text]], log? }
+   linien: { fn oder p: [[x, y], …], f?: Linienklasse, n?: Name, an?: [x, y, "start"|"middle"|"end"] }
+   zonen:  { x0?, x1?, y0?, y1?, n?, f?: Flächenklasse } hervorgehobener Bereich
+   punkte: { x, y, n?, dx?, dy?, a?: Anker } */
+import Bild from "./Bild.astro";
+type Tick = number | [number, string];
+interface Achse { min: number; max: number; name: string; ticks: Tick[]; log?: boolean; }
+interface Linie { fn?: (x: number) => number; p?: number[][]; f?: string; n?: string; an?: [number, number, string?]; }
+interface Zone { x0?: number; x1?: number; y0?: number; y1?: number; n?: string; f?: string; ny?: number; }
+interface Punkt { x: number; y: number; n?: string; dx?: number; dy?: number; a?: string; }
+interface Props { titel: string; x: Achse; y: Achse; linien?: Linie[]; zonen?: Zone[]; punkte?: Punkt[]; alt: string; text?: string; h?: number; }
+const { titel, x, y, linien = [], zonen = [], punkte = [], alt, text, h = 250 } = Astro.props;
+const L = 44, R = 372, O = 34, U = h - 46;
+const skala = (a: Achse, von: number, bis: number) => (v: number) => {
+  const t = a.log ? (Math.log10(v) - Math.log10(a.min)) / (Math.log10(a.max) - Math.log10(a.min)) : (v - a.min) / (a.max - a.min);
+  return +(von + t * (bis - von)).toFixed(1);
+};
+const px = skala(x, L, R), py = skala(y, U, O);
+const paar = (t: Tick): [number, string] => (Array.isArray(t) ? t : [t, String(t).replace(".", ",")]);
+const pfad = (l: Linie) => {
+  const n = 90;
+  const p = l.p || Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n;
+    const v = x.log ? Math.pow(10, Math.log10(x.min) + t * (Math.log10(x.max) - Math.log10(x.min))) : x.min + t * (x.max - x.min);
+    return [v, l.fn!(v)];
+  });
+  return "M" + p.map(([a, b]) => `${px(a)} ${py(Math.max(y.min, Math.min(y.max, b)))}`).join("L");
+};
+---
+<Bild h={h} alt={alt} text={text}>
+  <text class="fett" x="6" y="18">{titel}</text>
+  {zonen.map((z) => {
+    const xa = px(z.x0 ?? x.min), xb = px(z.x1 ?? x.max), ya = py(z.y1 ?? y.max), yb = py(z.y0 ?? y.min);
+    return (<g><rect class={z.f || "gr"} x={xa} y={ya} width={xb - xa} height={yb - ya} style="stroke:none" />
+      {z.n && <text class="mi" x={(xa + xb) / 2} y={z.ny != null ? py(z.ny) : ya + 18}>{z.n}</text>}</g>);
+  })}
+  {y.ticks.map(paar).map(([v, t]) => (<g><path class="gd" d={`M${L} ${py(v)}H${R}`} /><text class="l en" x={L - 6} y={py(v) + 5}>{t}</text></g>))}
+  {x.ticks.map(paar).map(([v, t]) => (<g><path class="wt" d={`M${px(v)} ${U}v5`} /><text class={`l ${px(v) > R - 12 ? "en" : "mi"}`} x={px(v) > R - 12 ? R + 6 : px(v)} y={U + 20}>{t}</text></g>))}
+  <path class="wt" d={`M${L} ${O}V${U}H${R}`} />
+  <text class="l en" x={R + 4} y={U + 40}>{x.name}</text>
+  {linien.map((l) => (<g><path class={l.f || "acc"} d={pfad(l)} style="stroke-width:2.6" />
+    {l.n && l.an && <text x={px(l.an[0])} y={py(l.an[1])} text-anchor={l.an[2] || "start"}>{l.n}</text>}</g>))}
+  {punkte.map((p) => (<g><circle class="accf" cx={px(p.x)} cy={py(p.y)} r="4.5" />
+    {p.n && <text x={px(p.x) + (p.dx ?? 8)} y={py(p.y) + (p.dy ?? -8)} text-anchor={p.a || "start"}>{p.n}</text>}</g>))}
+</Bild>

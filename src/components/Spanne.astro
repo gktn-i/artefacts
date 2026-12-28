@@ -1,0 +1,33 @@
+---
+/* Bereiche auf einer gemeinsamen Skala, z. B. „von 52 bis 57 °C“. Ergänzt Balken.astro, das bei null beginnt.
+   von/bis: Enden der Skala · werte: { n: Name, a: Anfang, b: Ende, t: Beschriftung, f?: Farbklasse }
+   marken: { v: Stelle, t: Bedeutung }, werden als senkrechte Striche gezeigt und unten erklärt */
+interface Wert { n: string; a: number; b: number; t: string; f?: string; }
+interface Marke { v: number; t: string; }
+interface Props { titel: string; von: number; bis: number; einheit?: string; werte: Wert[]; marken?: Marke[]; hinweis?: string; }
+const { titel, von, bis, einheit = "", werte, marken = [], hinweis } = Astro.props;
+const pos = (v: number) => Math.min(100, Math.max(0, ((v - von) / (bis - von)) * 100));
+---
+<figure class="balken spanne">
+  <div class="bt">{titel}</div>
+  <dl>
+    {werte.map((w) => (
+      <div class="bz">
+        <dt>{w.n}</dt>
+        <dd>
+          <span class="bb">
+            <i class={w.f || ""} style={`margin-left:${pos(w.a).toFixed(1)}%;width:${Math.max(1.5, pos(w.b) - pos(w.a)).toFixed(1)}%`}></i>
+            {marken.map((m) => <span class="mk" style={`left:${pos(m.v).toFixed(1)}%`}></span>)}
+          </span>
+          <span class="bw">{w.t}</span>
+        </dd>
+      </div>
+    ))}
+  </dl>
+  <figcaption>Skala von {von} bis {bis} {einheit}.{marken.length > 0 && ` Strich${marken.length > 1 ? "e" : ""}: ${marken.map((m) => m.t).join(", ")}.`}{hinweis && ` ${hinweis}`}</figcaption>
+</figure>
+<style is:global>
+  .spanne .bb{position:relative}
+  .balken.spanne .bz dd{grid-template-columns:minmax(0,1fr) 112px}
+  .spanne .mk{position:absolute;top:0;bottom:0;border-left:2px dotted var(--text)}
+</style>

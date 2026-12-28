@@ -1,118 +1,44 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Bild from "../../components/Bild.astro";
 ---
+<div class="kurz"><b>Propeller ab, bevor du irgendetwas einstellst.</b> Aktuell ist Version 2026.12. Speichere vor jedem Update <code>diff all</code>, denn 2026.12 setzt viele Einstellungen zurück.</div>
 
-<div class="kurz"><b>Die Reihenfolge ist entscheidend:</b> erst Erkennen, dann Kommunizieren, dann Bewegen, dann Fliegen. Propeller bleiben bis zum letzten Schritt ab.</div>
-
-<h2>Versionen verstehen: Kalender statt 4.x</h2>
-<p>Auf 4.5 folgte nicht 4.6, sondern <b>2025.12</b>: Kalenderversionen, zwei Releases je Jahr (Juni/Dezember). <b>Aktuell: 2026.6-Linie (Stand August 2026).</b> Praktisch: Man sieht jeder Anleitung sofort ihr Alter an.</p>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th>Version</th><th>Erschienen</th><th>Wichtigste Neuerungen</th></tr></thead>
-<tbody>
-<tr><td><b>4.4 / 4.5</b></td><td>2023 / 2024</td><td>Der lange gültige Stand vieler Anleitungen; Preset-System, ausgereifter RPM-Filter</td></tr>
-<tr><td><b>2025.12</b> („4.6“)</td><td>Dezember 2025</td><td>Umstellung auf Kalenderversionen; Configurator als installierbare Web-App (PWA)</td></tr>
-<tr><td><b>2026.6</b></td><td>Juni 2026</td><td>Umschaltbare Akkuprofile, Positionshaltung mit optischem Fluss, grundlegend überarbeitetes GPS Rescue, Blackbox-Viewer in der App, neue Chip-Ziele (u. a. STM32H5, ESP32), erweiterte MAVLink-Telemetrie, DroneCAN-GPS</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Drei Wege zur Konfiguration:</b> Betaflight Configurator (Desktop/PWA — für die Ersteinrichtung), Betaflight App und SpeedyBee-App (Bluetooth, fürs Feld). Überblick: <a href="#software">Software &amp; Apps</a>.</div>
-
-<h2>In dieser Reihenfolge einrichten</h2>
+<h2>Neue Drohne einrichten</h2>
 <div class="steps">
-  <div class="step"><h4>Firmware flashen</h4>Target wählen (steht auf der FC-Platine), volle Löschung, flashen. Werkseinstellung ist gewollt — übernommene Fremdkonfigurationen sind eine Hauptquelle unerklärlichen Verhaltens.</div>
-  <div class="step"><h4>Ports zuweisen</h4>Je UART: Empfänger (Serial RX), Air Unit (MSP-DisplayPort) bzw. VTX (SmartAudio/Tramp), GPS, ESC-Telemetrie. Falsche Ports sind Grund Nr. 1 für „Empfänger geht nicht“.</div>
-  <div class="step"><h4>Ausrichtung prüfen</h4>Quad kippen — das 3D-Modell muss mitkippen. Sonst: Board Alignment korrigieren, nicht später das Tuning.</div>
-  <div class="step"><h4>Empfänger einrichten</h4>CRSF wählen, binden, jeden Knüppel prüfen: richtiger Balken, richtige Richtung, 1000–1500–2000.</div>
-  <div class="step"><h4>Modi festlegen</h4>Armieren auf einen Schalter; dazu Turtle, Buzzer, Blackbox, VTX-Leistung nach Bedarf.</div>
-  <div class="step"><h4>Failsafe einrichten und testen</h4>Stage 2 auf „Drop“ — Empfängereinstellung und Bodentest unter <a href="#funk">Funkstrecke</a>.</div>
-  <div class="step"><h4>Motorreihenfolge und Drehrichtung — <b>ohne Propeller</b></h4>Jeden Motor einzeln anlaufen lassen: richtiger Motor, richtige Richtung? Korrektur per Motor-Remap oder ESC-Konfigurator, nicht per Lötkolben.</div>
-  <div class="step"><h4>Bidirektionales DShot + RPM-Filter</h4>Braucht Bluejay/AM32. Prüfen: Alle vier Motoren melden plausible Drehzahl — sonst RPM-Filter aus.</div>
-  <div class="step"><h4>Akkuwerte kalibrieren</h4>Spannung gegen Multimeter, Stromsensor nach dem ersten Flug gegen die nachgeladene Kapazität — sonst ist der mAh-Tankanzeiger wertlos.</div>
-  <div class="step"><h4>OSD einrichten</h4>Weniger ist mehr: Spannung, mAh, Flugzeit, LQ, Modus, Warnungen.</div>
-  <div class="step"><h4>Rates einstellen</h4>650–800 °/s für Freestyle; wer aus dem Simulator kommt, übernimmt seine dortigen Rates.</div>
-  <div class="step"><h4>Sichern</h4><code>diff all</code> in eine Textdatei — nach jeder bewährten Änderung wiederholen. Die einzige Sicherung, die ein Update überlebt.</div>
+<div class="step"><h4>Spiele die Firmware auf</h4><a href="https://app.betaflight.com/">app.betaflight.com</a> in Chrome. Der Name (Target) steht auf der Platine. „Full Chip Erase“ an.</div>
+<div class="step"><h4>Trag die Anschlüsse ein</h4>Welches Gerät hängt an welcher UART: Empfänger, Video, GPS. Der häufigste Fehler, wenn der Empfänger stumm bleibt.</div>
+<div class="step"><h4>Prüfe die Ausrichtung und die Knüppel</h4>Kipp die Drohne, das Bild muss mitkippen. Bewege jeden Knüppel: Der richtige Balken geht von 1000 bis 2000, Mitte 1500.</div>
+<div class="step"><h4>Leg die Schalter fest</h4>Scharf (Arm), Turtle, Piepser. Dann <a href="#funk">Failsafe</a> einstellen und testen.</div>
+<div class="step"><h4>Lass jeden Motor einzeln drehen</h4>Richtige Nummer, richtige Richtung? Falsches korrigierst du in der Software.</div>
+<div class="step"><h4>Schalte bidirektionales DShot ein</h4>Alle vier Motoren müssen eine Drehzahl anzeigen.</div>
+<div class="step"><h4>Speichere alles</h4><code>diff all</code> in der CLI, Text in eine Datei kopieren.</div>
 </div>
 
-<h2>Der Motors-Tab Feld für Feld</h2>
-<div class="stop"><b>Propeller ab, bevor dieser Tab geöffnet wird.</b> Der Motortest bleibt aktiv, auch wenn man auf einen anderen Tab wechselt. Jede Taste stoppt die Motoren nur <em>in</em> diesem Tab. Das Abziehen des USB-Kabels stoppt sie nicht zuverlässig. Der Haken „I understand the risks“ schaltet zusätzlich die Runaway-Takeoff-Absicherung ab.</div>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th>Mixer-Bereich</th><th>Was es tut</th><th>Praxis</th></tr></thead>
-<tbody>
-<tr><td><b>Mixer-Typ</b> (QUAD X …)</td><td>Legt Anordnung und Nummerierung der Motoren fest — die Zeichnung daneben ist die Referenz</td><td>Für ein normales Quad: QUAD X, nichts ändern</td></tr>
-<tr><td><b>Motor direction is reversed</b></td><td>Sagt der Firmware, dass „props out“ geflogen wird. <b>Dreht die Motoren nicht um</b></td><td>Umgedreht wird im ESC-Konfigurator oder per Dialog „Motor direction“; die Propeller müssen dazu passen</td></tr>
-<tr><td><b>Reorder motors</b></td><td>Assistent: welcher Motor hängt an welchem Ausgang</td><td>Korrigiert vertauschte Motoren in der Software statt am Lötkolben</td></tr>
-<tr><td><b>Motor direction</b></td><td>Assistent: Drehrichtung je Motor per DShot-Befehl umkehren</td><td>Nur mit DShot-ESCs und angestecktem Akku. Die Motoren drehen dabei sofort</td></tr>
-</tbody>
-</table></div>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th>ESC/Motor Features</th><th>Was es tut</th><th>Praxis</th></tr></thead>
-<tbody>
-<tr><td><b>ESC/Motor protocol</b></td><td>Signalprotokoll zum Regler, z. B. DSHOT300 oder DSHOT600</td><td>Muss der ESC können. Nach jeder Änderung Propeller ab: ein unpassendes Protokoll kann Motoren beim Anstecken sofort anlaufen lassen (<a href="#esc">ESC</a>)</td></tr>
-<tr><td><b>MOTOR_STOP</b></td><td>Motoren stehen im armierten Zustand bei Nullgas still</td><td>Ohne Wirkung, sobald Air Mode aktiv ist — also praktisch immer aus</td></tr>
-<tr><td><b>ESC_SENSOR</b></td><td>ESC-Telemetrie über eine <em>separate</em> Leitung: Strom, Temperatur, Drehzahl</td><td>Nur nötig, wenn der ESC diese Leitung hat. Für den RPM-Filter genügt bidirektionales DShot</td></tr>
-<tr><td><b>Bidirectional DShot</b></td><td>Der ESC meldet die Drehzahl über die vorhandene Signalleitung zurück</td><td>Voraussetzung für <a href="#tuning">RPM-Filter</a> und Dynamic Idle. Braucht Bluejay, AM32 oder BLHeli_32</td></tr>
-<tr><td><b>Motor poles</b></td><td>Zahl der Magnete in der Glocke — nicht der Statorzähne</td><td>5 Zoll meist 14, 3 Zoll und kleiner oft 12. Falscher Wert = falsch berechnete Drehzahl = der RPM-Filter filtert daneben</td></tr>
-<tr><td><b>Motor Idle (%)</b></td><td>Leerlaufgas, solange armiert ist und der Gasknüppel unten steht</td><td>Zu wenig: Motoren laufen unsicher an oder desyncen in Rollen. Zu viel: das Quad fühlt sich schwebend-schwammig an</td></tr>
-<tr><td><b>Dynamic Idle Value</b></td><td>Nur die Anzeige des Werts aus dem aktiven PID-Profil</td><td>Eingestellt wird er im <a href="#tuning">PID-Tuning-Tab</a></td></tr>
-<tr><td><b>3D mode</b></td><td>Für umkehrbare ESCs: Schub in beide Richtungen</td><td>Für normales FPV aus</td></tr>
-</tbody>
-</table></div>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th>Anzeige im Test</th><th>Was sie bedeutet</th><th>Sollwert</th></tr></thead>
-<tbody>
-<tr><td><b>Regler je Motor + Master</b></td><td>Steuert die Motoren direkt an</td><td>Jeden einzeln antippen: richtiger Motor, richtige Richtung?</td></tr>
-<tr><td><b>RPM</b></td><td>Gemessene Drehzahl aus der DShot-Telemetrie</td><td>Plausibel und bei allen vier ähnlich</td></tr>
-<tr><td><b>Err</b></td><td>Anteil unbrauchbarer Telemetriepakete</td><td>Ohne Akku 100 % — die ESCs sind stromlos, das ist normal. Mit Akku nahe 0, sonst arbeitet der RPM-Filter nicht</td></tr>
-<tr><td><b>Temp</b></td><td>ESC-Temperatur, sofern der Regler sie meldet</td><td>Nach dem Flug interessanter als im Test</td></tr>
-<tr><td><b>Voltage · Amperage</b></td><td>Werte der Sensoren auf dem Board</td><td>Ohne Akku zeigen die meisten Boards nur einen Restwert unter 1 V — erst mit Akku aussagekräftig</td></tr>
-<tr><td><b>Gyro-Diagramm oben rechts</b></td><td>Rohes Gyro-Rauschen</td><td>Ruhig liegend fast flach. Zappelt es im Stillstand, stimmt etwas mit Sensor oder Montage nicht</td></tr>
-</tbody>
-</table></div>
+<h2>Welcher Motor ist welcher</h2>
+<Bild h={230} alt="Von oben: Motor 4 vorn links, Motor 2 vorn rechts, Motor 3 hinten links, Motor 1 hinten rechts">
+  <path class="w" d="M110 60L270 180M270 60L110 180" style="stroke-width:8;opacity:.3" /><g class="accs"><circle cx="110" cy="60" r="26" /><circle cx="270" cy="60" r="26" /><circle cx="110" cy="180" r="26" /><circle cx="270" cy="180" r="26" /></g><g class="mi fett"><text x="110" y="65">4</text><text x="270" y="65">2</text><text x="110" y="185">3</text><text x="270" y="185">1</text></g><path class="hel" d="M190 80V34M181 44l9-10 9 10" /><text class="mi" x="190" y="24">vorn</text><text class="mi" x="190" y="222">hinten</text>
+</Bild>
+<div class="stop"><b>Der Motortest läuft weiter, wenn du den Tab wechselst.</b> USB abziehen stoppt die Motoren nicht sicher. Deshalb wirklich immer Propeller ab.</div>
 
 <h2>Flugmodi</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th>Modus</th><th>Was der Knüppel bedeutet</th><th>Einschätzung</th></tr></thead>
-<tbody>
-<tr><td><b>Acro (Rate)</b></td><td>Drehgeschwindigkeit. Mitte = aktuelle Lage halten</td><td>Der einzige Modus, in dem Freestyle möglich ist. Von Anfang an üben — der Umstieg von Angle auf Acro ist schwerer als der direkte Einstieg</td></tr>
-<tr><td><b>Angle</b></td><td>Neigungswinkel. Mitte = waagerecht</td><td>Selbstaufrichtend, begrenzter Winkel. Bequem, aber eine Sackgasse: Die erlernten Reflexe sind in Acro falsch</td></tr>
-<tr><td><b>Horizon</b></td><td>Mischung: klein wie Angle, voll ausgeschlagen wie Acro</td><td>Verhält sich unvorhersehbar; wird selten empfohlen</td></tr>
-<tr><td><b>Turtle</b></td><td>Umdrehen nach einem Crash</td><td>Kehrt die Motordrehrichtung um, damit sich das Quad auf dem Rücken selbst umdreht. Braucht DShot</td></tr>
-<tr><td><b>Air Mode</b></td><td>Regelung bleibt auch bei Nullgas aktiv</td><td>Standard und praktisch immer an. Ohne Air Mode verliert das Quad im Sturzflug jede Steuerbarkeit</td></tr>
-<tr><td><b>GPS Rescue</b></td><td>Automatische Rückkehr</td><td>In den letzten Versionen grundlegend überarbeitet und deutlich zuverlässiger — aber weiterhin nur mit sorgfältiger Einrichtung und Test in sicherer Umgebung</td></tr>
-<tr><td><b>Position Hold</b></td><td>Position halten (GPS bzw. optischer Fluss)</td><td>Neu in der 2026.6-Linie; mit Optical-Flow-Sensor auch ohne GPS in Bodennähe. Für Kameraeinsätze nützlich, kein Ersatz für Flugkönnen</td></tr>
-</tbody>
-</table></div>
+<Tab kopf={["Modus", "Knüppel in der Mitte heißt", "Wofür"]} zeilen={[["Acro", "Bleib so schräg, wie du bist", "Richtiges FPV-Fliegen. Damit üben"], ["Angle", "Werde waagerecht", "Drinnen, ganz ruhig fliegen"], ["Horizon", "Gemischt", "Selten sinnvoll"], ["Turtle", "", "Dreht die Drohne nach dem Absturz um"], ["Air Mode", "", "Hält sie auch bei Gas null steuerbar. An lassen"], ["GPS Rescue", "", "Kommt von allein zurück. Vorher testen"], ["Position Hold", "Bleib stehen", "Mit GPS oder Bodensensor, gut zum Filmen"]]} />
 
-<h2>Rates verstehen</h2>
-<p>Die Rates legen fest, welche Drehrate ein Knüppelweg erzeugt — Kennlinie, Startwerte je Flugstil und Rechner stehen unter <a href="#tuning">PID-Tuning &amp; Filter</a>. Für die Ersteinrichtung genügt: „Actual Rates“ wählen, 650–800 °/s Max Rate, Expo 0,3.</p>
-
-<h2>CLI: die fünf Befehle, die man braucht</h2>
-<div class="tbl-wrap"><table style="min-width:760px">
-<thead><tr><th>Befehl</th><th>Was er tut</th></tr></thead>
-<tbody>
-<tr><td><code>diff all</code></td><td>Zeigt alle Abweichungen von der Werkseinstellung. Die Sicherungskopie schlechthin</td></tr>
-<tr><td><code>dump</code></td><td>Vollständige Konfiguration, auch unveränderte Werte</td></tr>
-<tr><td><code>get &lt;name&gt;</code></td><td>Sucht Parameter nach Namensteil, z. B. <code>get rpm</code></td></tr>
-<tr><td><code>set &lt;name&gt; = &lt;wert&gt;</code></td><td>Setzt einen Parameter. Wirksam erst nach <code>save</code></td></tr>
-<tr><td><code>save</code></td><td>Speichert und startet neu. Ohne <code>save</code> ist jede Änderung nach dem Trennen weg</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Vorsicht mit fremden CLI-Blöcken:</b> Ein kopierter <code>diff</code> enthält Ports und Motorreihenfolge <em>fremder</em> Hardware. Einzelne Zeilen übernehmen, nie Blöcke — der sichere Weg sind die versionsgeprüften Presets im Configurator.</div>
-
-<h2>Vor jedem Update</h2>
+<h2>Gut zu wissen beim Update</h2>
 <ul>
-  <li><b><code>diff all</code> sichern</b> — danach lassen sich einzelne Einstellungen gezielt zurückholen.</li>
-  <li><b>Nicht blind zurückspielen:</b> Parameternamen und Standardwerte ändern sich zwischen Versionen.</li>
-  <li><b>Neue Standardwerte sind meist besser</b> — wer nicht weiß, warum er abweicht, fliegt mit Standard besser.</li>
-  <li><b>Release Notes lesen</b> — sie nennen die Umsteiger-Stolperstellen explizit.</li>
-  <li><b>Danach alles neu prüfen:</b> Motorreihenfolge, Drehrichtung, Modi, Failsafe. Ein Update ist eine Inbetriebnahme, kein Klick.</li>
+<li>Versionen heißen seit Ende 2025 nach Jahr und Monat, zwei pro Jahr. Anleitungen für 4.x passen nur noch teilweise.</li>
+<li><b>Neu in 2026.12:</b> Anschlüsse werden anders eingetragen, GPS Rescue und Position Hold sind besser geworden.</li>
+<li>Alte Einstellungen nicht blind zurückspielen. Neue Vorgaben sind meist besser.</li>
+<li>Danach Motoren, Schalter und Failsafe neu prüfen.</li>
+<li>Fremde CLI-Blöcke nie ganz einfügen, sie enthalten fremde Anschlüsse. Nimm die Presets im Configurator.</li>
 </ul>
 
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li><a href="https://betaflight.com/docs/wiki">Betaflight-Dokumentation</a> und der <a href="https://betaflight.com/blog/2025/09/01/Calendar%20Versioning%20Change">Blogeintrag zur Kalenderversionierung</a> — Primärquellen.</li>
-    <li><a href="https://github.com/betaflight/betaflight/releases">Betaflight-Releases</a> — Versionsstände und Änderungshinweise; vor jedem Update lesen.</li>
-    <li><a href="https://oscarliang.com/betaflight-2026-6/">Oscar Liang — Betaflight 2026.6</a> und <a href="https://oscarliang.com/betaflight-4-6/">Betaflight 2025.12</a> — die Neuerungen verständlich aufbereitet.</li>
-    <li><a href="https://www.youtube.com/@JoshuaBardwell">Joshua Bardwell</a> — vollständige Einrichtungsserien, die genau diese Reihenfolge durchgehen, jeweils zur aktuellen Version.</li>
-  </ul>
-</div>
+<h2>Zum Nachschlagen</h2>
+<Tab kopf={["Befehl in der CLI", "Macht"]} zeilen={[["<code>diff all</code>", "Zeigt alles, was du geändert hast"], ["<code>get rpm</code>", "Sucht Einstellungen mit „rpm“ im Namen"], ["<code>set name = wert</code>", "Ändert etwas"], ["<code>save</code>", "Speichert und startet neu"]]} />
+<details class="deep"><summary>Felder im Motor-Tab</summary>
+<Tab kopf={["Feld", "Bedeutet", "Richtig"]} zeilen={[["Mixer", "Anordnung der Motoren", "QUAD X"], ["Motor direction is reversed", "Sagt nur, dass du „Props out“ fliegst. Dreht nichts um", "Passend zu den <a href='#props'>Propellern</a>"], ["Reorder motors", "Vertauschte Motoren zuordnen", "Bei falscher Nummer"], ["Motor direction", "Drehrichtung ändern", "Nur mit Akku, Motoren laufen sofort"], ["ESC protocol", "Sprache zum ESC", "DShot300 oder DShot600"], ["Motor poles", "Zahl der Magnete", "5 Zoll meist 14, kleine oft 12"], ["Motor Idle", "Leerlauf", "Vorgabe lassen"], ["Err", "Fehler der Drehzahlmeldung", "Mit Akku nahe 0, ohne Akku 100 % ist normal"], ["MOTOR_STOP, 3D mode, ESC_SENSOR", "Sonderfälle", "Aus"]]} />
+</details>
+<p>In der Brille reichen Spannung, verbrauchte mAh, Zeit, LQ und Warnungen. Miss die Akkuspannung einmal mit dem Multimeter nach und korrigiere den Wert. Vergleiche nach dem ersten Flug die angezeigten mAh mit den nachgeladenen.</p>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://betaflight.com/docs/wiki">Betaflight-Anleitung</a> und Versionshinweise zu 2026.12 (10. Dezember 2026) auf <a href="https://betaflight.com/">betaflight.com</a>.</li></ul></div>

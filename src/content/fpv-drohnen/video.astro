@@ -1,137 +1,45 @@
 ---
 import "../_mecha.css";
-import Profiles from "../../components/Profiles.astro";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+import Bild from "../../components/Bild.astro";
 ---
+<div class="kurz"><b>DJI O4 hat das beste Bild, HDZero die kleinste Verzögerung, Analog ist am billigsten.</b> Das System legt deine Brille fest, also wähle es zuerst. In Deutschland sind auf 5,8 GHz 25 mW erlaubt.</div>
 
-<div class="kurz"><b>Wichtiger als Bildqualität ist, wie das Bild <em>stirbt</em>:</b> Analog rauscht langsam zu (man sieht das Ende kommen), HDZero bricht in Blöcke, DJI und Walksnail frieren ohne Vorwarnung ein — Reichweite ist dort eine Kante, keine Kurve.</div>
+<h2>Welches System</h2>
+<Wahl zeilen={[
+  { wenn: "Schönes Bild, Filmen", dann: "DJI O4 oder O4 Pro", warum: "Nimmt in 4K auf. O4 wiegt etwa 8 g, Pro 32 g. Teuer und geschlossen" },
+  { wenn: "Gutes Bild, günstiger", dann: "Walksnail Avatar", warum: "1080p, viele Kameras, auch für Nacht" },
+  { wenn: "Rennen", dann: "HDZero", warum: "Immer gleich schnell, friert nicht ein" },
+  { wenn: "Wenig Geld, viele Abstürze", dann: "Analog", warum: "Sender ab etwa 20 Euro, beliebig viele können zuschauen" },
+  { wenn: "Basteln, offene Software", dann: "OpenIPC", warum: "Läuft auf WLAN-Hardware, viel Eigenarbeit" },
+]} />
 
-<h2>Die vier Ökosysteme (Stand August 2026)</h2>
-<div class="tbl-wrap"><table style="min-width:1080px">
-<thead><tr><th data-s="text">System</th><th>Übertragung</th><th>Latenz (Herstellerangabe)</th><th>Verhalten am Rand</th><th>Aktuelle Hardware</th><th>Einordnung</th></tr></thead>
-<tbody>
-<tr><td><b>Analog 5,8 GHz</b></td><td>PAL/NTSC, ~480–600 TVL</td><td>&lt; 20 ms, konstant</td><td>rauscht langsam zu, bleibt nutzbar</td><td>VTX ab wenigen Gramm und Euro; Brillen: Skyzone 04X Pro als Referenz, Box-Brillen als Budget</td><td>Billig, robust, beliebig viele Mitschauer. Bildqualität nach heutigen Maßstäben schwach — aber ein Crash kostet einen 20-Euro-Sender</td></tr>
-<tr><td><b>HDZero</b></td><td>540p/90 fps (Race) bis 1080p; feste Datenrate ohne Nachregelung</td><td>~4 ms, fest</td><td>bricht in Blöcke auf, bleibt lange fliegbar</td><td>Eco- und Freestyle-VTX, Goggles-2- und BoxPro-Brillen — teils mit eingebautem Analogempfänger</td><td>Das Digitalsystem mit analogem Charakter: fixe Latenz, kein Einfrieren. Bei Racern gesetzt, quelloffene Anteile</td></tr>
-<tr><td><b>Walksnail Avatar</b></td><td>1080p bis 100 fps</td><td>~22 ms (Race-Modus)</td><td>friert ein, dann schwarz</td><td>Kit V2 / Pro / GT2 (bis 2 W, Sony-Sensor) / Moonlight (Nachtsensor, 4K-Aufnahme) / Mini-1S für Whoops; Goggles X (2×1080p-OLED, 100 Hz), Goggles L als Einstieg</td><td>Gutes Bild zu moderatem Preis, breite Kamerapalette, offener für Fremdhardware als DJI</td></tr>
-<tr><td><b>DJI O4</b></td><td>1080p/100 fps</td><td>ab ~15 ms (O4 Pro mit Goggles 3, Race-Modus)</td><td>friert ein, dann schwarz</td><td>O4 Air Unit: ~8 g, 1/2″-Sensor, 4K/60<br />O4 Air Unit Pro: ~32 g, 1/1,3″, 4K/120, D-Log M<br />Goggles 3: 2×Micro-OLED, 100 Hz, IPD + Dioptrien<br />Goggles N3: 1×LCD, günstig</td><td>Bestes Bild und beste Onboard-Aufnahme, Consumer-Politur — geschlossenes Ökosystem, höchster Preis</td></tr>
-<tr><td><b>OpenIPC</b></td><td>720p/1080p über WLAN-Hardware</td><td>je nach Aufbau</td><td>konfigurierbar</td><td>Standard-WLAN-Module mit offener Firmware</td><td>Der quelloffene Bastelansatz. Beeindruckende Reichweiten möglich, deutlich mehr Eigenarbeit</td></tr>
-</tbody>
-</table></div>
-<p class="note"><b>Reichweite:</b> Herstellerangaben bei freier Sicht und voller Leistung — DJI O4 10 km, O4 Pro 15 km · Walksnail Avatar 4 km · HDZero je nach Sender, mit 1 W sind 6 km belegt · Analog hängt allein an Leistung und Antenne. In Deutschland gilt die Allgemeinzuteilung mit 25 mW EIRP; damit bleiben je nach Antenne einige hundert Meter bis wenige Kilometer. Analog verliert das Bild langsam, die Digitalen brechen ab.</p>
-<p class="note">Latenzen sind Herstellerwerte im schnellsten Modus; verlässlich ist die Rangfolge: HDZero am schnellsten und konstant, DJI/Walksnail dicht dahinter, Analog konkurrenzfähig. Vor dem Kauf: <a href="https://oscarliang.com/fpv-system/">oscarliang.com</a> und fpvknowitall.com.</p>
+<h2>Wie das Bild am Rand der Reichweite stirbt</h2>
+<Bild h={230} alt="Drei Kurven: Analog wird allmählich schlechter, HDZero zerfällt in Blöcke, DJI und Walksnail bleiben perfekt und brechen plötzlich ab" text="Analog warnt dich. Bei DJI und Walksnail musst du die Signalanzeige beachten.">
+  <path class="wt" d="M34 14V180H372" /><path class="sol" d="M36 60C120 66 220 90 350 172" /><path class="wal" d="M36 44H200C240 46 270 70 300 176" /><path class="hel" d="M36 26H258V178" />
+  <text class="en" transform="translate(24 100) rotate(-90)" style="text-anchor:middle">Bild</text><text class="en" x="372" y="200">Entfernung</text><text x="44" y="96">Analog</text><text x="92" y="62"></text><text x="112" y="40"></text><text x="266" y="36">DJI, Walksnail:</text><text x="266" y="54">Standbild</text><text x="306" y="116">HDZero:</text><text x="306" y="134">Blöcke</text>
+</Bild>
+<Tab kopf={["System", "Bild", "Verzögerung", "Reichweite laut Hersteller"]} zeilen={[["Analog", "Grob, 480 bis 600 Linien", "Unter 20 ms", "Je nach Leistung und Antenne"], ["HDZero", "540p mit 90 Bildern oder mehr", "Etwa 4 ms", "6 km mit 1 W"], ["Walksnail", "1080p, bis 100 Bilder", "Etwa 22 ms", "4 km"], ["DJI O4, O4 Pro", "1080p, 100 Bilder", "Ab 15 ms", "10 km, 15 km"]]} />
+<p>Diese Reichweiten gelten bei freier Sicht und voller Leistung. Mit 25 mW sind es einige hundert Meter bis wenige Kilometer, je nach <a href="#antennen">Antenne</a>.</p>
 
-<Profiles
-  label="System"
-  criteria={["Bild", "Reaktion", "Reichweite", "Sanftes Ende", "Leicht", "Günstig"]}
-  items={[
-    {
-      name: "Analog 5,8 GHz",
-      scores: [1, 4, 2, 5, 5, 5],
-      pro: "Billig, robust, beliebig viele Mitschauer, das Reichweitenende ist sichtbar.",
-      con: "Bildqualität nach heutigem Maßstab schwach.",
-      use: "Racing, Whoops, Gruppenfliegen, Budget.",
-    },
-    {
-      name: "HDZero",
-      scores: [3, 5, 4, 4, 4, 3],
-      pro: "Feste ~4 ms Latenz, digital ohne Einfrieren, Race-taugliche Kanalpläne.",
-      con: "Auflösung unter DJI und Walksnail, Onboard-Aufnahme schwach.",
-      use: "Racing mit HD, Freestyle mit Latenzanspruch.",
-    },
-    {
-      name: "Walksnail Avatar",
-      scores: [4, 3, 3, 2, 4, 3],
-      pro: "Gutes Bild zu moderatem Preis, breite Kamerapalette, offener für Fremdhardware.",
-      con: "Friert am Rand ein, Latenz über HDZero.",
-      use: "Freestyle und Cinematic mit Blick aufs Geld.",
-    },
-    {
-      name: "DJI O4",
-      scores: [5, 3, 5, 2, 4, 1],
-      pro: "Bestes Bild, beste Onboard-Aufnahme bis 4K/120, Bedienkomfort aus einem Guss.",
-      con: "Geschlossenes Ökosystem, teuer, friert ohne Vorwarnung ein.",
-      use: "Cinematic, Reisen, Freestyle mit Bildanspruch, Sub-250 mit der leichten Einheit.",
-    },
-  ]}
-  note="5 Punkte = in diesem Kriterium am besten: schärfstes Bild, schnellste Reaktion, größte Reichweite, sanftester Ausfall, leichteste Einheit, günstigster Preis. Einordnungen typischer Vertreter, keine Messwerte."
-/>
-<div class="gb">
-  <div class="gb-col good"><h4>Wann Analog oder HDZero</h4>
-    <ul>
-      <li>Racing: feste, minimale Latenz zählt mehr als Auflösung</li>
-      <li>Whoops und Micros: jedes Gramm und jeder Euro zählt</li>
-      <li>Gruppenfliegen: beliebig viele Zuschauer je Kanal (Analog) bzw. Race-taugliche Kanalpläne (HDZero)</li>
-      <li>Wer das Reichweitenende <em>sehen</em> will, statt es im Standbild zu erraten</li>
-    </ul>
-  </div>
-  <div class="gb-col"><h4>Wann DJI oder Walksnail</h4>
-    <ul>
-      <li>Cinematic und Reisen: Onboard-4K ersetzt die Actioncam, bei DJI bis 4K/120 mit Log-Profil</li>
-      <li>Freestyle mit Anspruch ans Bild: Äste, Drähte und Untergrund sind schlicht erkennbar</li>
-      <li>Sub-250-Bauten: die leichte O4-Einheit (~8 g) hat HD unter 250 g alltagstauglich gemacht</li>
-      <li>Komfort: Kanalmanagement, Aufnahme und OSD wirken aus einem Guss</li>
-    </ul>
-  </div>
-</div>
+<h2>Analoge Kanäle, die hier erlaubt sind</h2>
+<Bild h={250} alt="Fünf Bänder mit je acht Kanälen zwischen 5645 und 5945 MHz. Der grüne Bereich von 5725 bis 5875 MHz ist in Deutschland frei." text="Nur Kanäle im grünen Bereich. Raceband R4, R5 und R6 liegen sauber darin und stören sich kaum.">
+  <rect class="fl0" x="30" y="24" width="344" height="180" /><rect class="gr" x={34 + (5725 - 5640) * 1.08} y="24" width={150 * 1.08} height="180" />
+  {[["A", [5865,5845,5825,5805,5785,5765,5745,5725]], ["B", [5733,5752,5771,5790,5809,5828,5847,5866]], ["E", [5705,5685,5665,5645,5885,5905,5925,5945]], ["F", [5740,5760,5780,5800,5820,5840,5860,5880]], ["R", [5658,5695,5732,5769,5806,5843,5880,5917]]].map(([n, k], i) => <><text class="fett" x="8" y={53 + i * 34}>{n}</text>{k.map((f) => <circle class={f > 5733 && f < 5867 ? "goodf" : "badf"} cx={34 + (f - 5640) * 1.08} cy={48 + i * 34} r="5" />)}</>)}
+  <text class="mi" x={34 + 85 * 1.08} y="224">5725</text><text class="mi" x={34 + 235 * 1.08} y="224">5875</text><text class="en" x="374" y="244">MHz</text>
+</Bild>
+<p>Fliegt ihr zu mehreren, haltet mindestens 40 MHz Abstand und sprecht euch ab, <b>bevor</b> jemand den Akku ansteckt. Ein falscher Kanal nimmt dem anderen mitten im Flug das Bild.</p>
 
-<h2>Das analoge 5,8-GHz-Band</h2>
-<figure>
-<svg class="dg l" viewBox="0 0 660 250" role="img" aria-label="Kanalkarte des 5,8-Gigahertz-Bands: Bänder A, B, E, F und Raceband mit ihren Kanalfrequenzen, dazu der in Deutschland allgemein zugeteilte Bereich 5725 bis 5875 Megahertz">
-  <!-- x: 5640..5960 MHz -> 60..640 px (1.8125 px/MHz) -->
-  <rect class="accs" x="214" y="28" width="272" height="180" rx="6" />
-  <text class="lbla" x="350" y="22" text-anchor="middle">Allgemeinzuteilung DE: 5725–5875 MHz (25 mW EIRP)</text>
-  <path class="wt" d="M60,208 H640" />
-  <path class="gd" d="M168,208 V40 M350,208 V40 M531,208 V40" />
-  <text class="lbl" x="168" y="232" text-anchor="middle">5700</text>
-  <text class="lbl" x="350" y="232" text-anchor="middle">5800</text>
-  <text class="lbl" x="531" y="232" text-anchor="middle">5900 MHz</text>
-  <!-- Band A: 5865 5845 5825 5805 5785 5765 5745 5725 -->
-  <text class="lbl" x="52" y="64" text-anchor="end">A</text>
-  <g><circle class="accf" cx="468" cy="60" r="4"/><circle class="accf" cx="432" cy="60" r="4"/><circle class="accf" cx="395" cy="60" r="4"/><circle class="accf" cx="359" cy="60" r="4"/><circle class="accf" cx="323" cy="60" r="4"/><circle class="accf" cx="287" cy="60" r="4"/><circle class="accf" cx="250" cy="60" r="4"/><circle class="accf" cx="214" cy="60" r="4"/></g>
-  <!-- Band B: 5733..5866 (19 MHz) -->
-  <text class="lbl" x="52" y="99" text-anchor="end">B</text>
-  <g><circle class="accf" cx="229" cy="95" r="4"/><circle class="accf" cx="263" cy="95" r="4"/><circle class="accf" cx="297" cy="95" r="4"/><circle class="accf" cx="332" cy="95" r="4"/><circle class="accf" cx="366" cy="95" r="4"/><circle class="accf" cx="401" cy="95" r="4"/><circle class="accf" cx="435" cy="95" r="4"/><circle class="accf" cx="470" cy="95" r="4"/></g>
-  <!-- Band E: 5705 5685 5665 5645 5885 5905 5925 5945 -->
-  <text class="lbl" x="52" y="134" text-anchor="end">E</text>
-  <g><circle class="accf" cx="178" cy="130" r="4"/><circle class="accf" cx="142" cy="130" r="4"/><circle class="accf" cx="105" cy="130" r="4"/><circle class="accf" cx="69" cy="130" r="4"/><circle class="accf" cx="504" cy="130" r="4"/><circle class="accf" cx="540" cy="130" r="4"/><circle class="accf" cx="577" cy="130" r="4"/><circle class="accf" cx="613" cy="130" r="4"/></g>
-  <!-- Band F: 5740..5880 (20 MHz) -->
-  <text class="lbl" x="52" y="169" text-anchor="end">F</text>
-  <g><circle class="accf" cx="241" cy="165" r="4"/><circle class="accf" cx="277" cy="165" r="4"/><circle class="accf" cx="314" cy="165" r="4"/><circle class="accf" cx="350" cy="165" r="4"/><circle class="accf" cx="386" cy="165" r="4"/><circle class="accf" cx="422" cy="165" r="4"/><circle class="accf" cx="459" cy="165" r="4"/><circle class="accf" cx="495" cy="165" r="4"/></g>
-  <!-- Raceband: 5658..5917 (37 MHz) -->
-  <text class="lblb" x="52" y="204" text-anchor="end">R</text>
-  <g>
-    <circle class="accf" cx="93" cy="196" r="5"/><circle class="accf" cx="160" cy="196" r="5"/><circle class="accf" cx="227" cy="196" r="5"/><circle class="accf" cx="294" cy="196" r="5"/><circle class="accf" cx="361" cy="196" r="5"/><circle class="accf" cx="428" cy="196" r="5"/><circle class="accf" cx="495" cy="196" r="5"/><circle class="accf" cx="562" cy="196" r="5"/>
-    <text class="lbl" x="93" y="186" text-anchor="middle">R1</text><text class="lbl" x="227" y="186" text-anchor="middle">R3</text><text class="lbl" x="361" y="186" text-anchor="middle">R5</text><text class="lbl" x="495" y="186" text-anchor="middle">R7</text>
-  </g>
-</svg>
-<figcaption>Fünf Bänder à acht Kanäle; Raceband (unten) mit 37 MHz Abstand für Parallelbetrieb. Etliche Kanäle — vor allem Band A und E — liegen <em>außerhalb</em> der deutschen Allgemeinzuteilung; verbindlich ist die Bundesnetzagentur.</figcaption>
-</figure>
-<div class="tip"><b>Mehrere Piloten:</b> mindestens 40 MHz Kanalabstand, Leistung runter, <em>vor dem Einschalten</em> fragen, welcher Kanal frei ist — ein 800-mW-Sender auf dem Nachbarkanal legt vier andere lahm. Digital braucht ebenfalls Absprache (DJI: 2–4 Piloten parallel, HDZero: Race-Kanalpläne).</div>
-
-<h2>VTX- und Air-Unit-Einstellungen</h2>
-<div class="flist">
-  <div class="frow hd"><span>Begriff</span><span>Typisch</span><span>Bedeutung</span></div>
-  <div class="frow"><span class="fn">Sendeleistung</span><span class="fe">25 mW … 2 W je nach System</span><span class="fx">25 mW reicht für Sichtweite. Mehr Leistung heißt mehr Wärme und mehr Störung für andere — und rechtliche Grenzen, siehe <a href="#recht">Recht</a></span></div>
-  <div class="frow"><span class="fn">Pit Mode</span><span class="fe">an beim Einschalten</span><span class="fx">Minimalleistung zum Einrichten am Boden. Vor dem Start deaktivieren — sonst reicht das Bild zwanzig Meter</span></div>
-  <div class="frow"><span class="fn">SmartAudio / Tramp</span><span class="fe">UART (analog)</span><span class="fx">Steuerprotokolle, mit denen Kanal und Leistung aus dem OSD geändert werden — kein Fummeln am Taster im Rahmen</span></div>
-  <div class="frow"><span class="fn">MSP-DisplayPort</span><span class="fe">UART (digital)</span><span class="fx">Das OSD läuft als Text zur Brille — deshalb ist es bei digitalen Systemen gestochen scharf. In Betaflight Standard für O4, Avatar und HDZero</span></div>
-  <div class="frow"><span class="fn">VTX-Tabelle</span><span class="fe">in Betaflight (analog)</span><span class="fx">Legt fest, welche Bänder und Leistungen die Firmware anbietet. Ohne passende Tabelle keine Kanalwahl im OSD</span></div>
-  <div class="frow"><span class="fn">Kühlung</span><span class="fe">Fahrtwind nötig</span><span class="fx">VTX und Air Units auf hoher Leistung werden am Boden sehr heiß. Nie länger im Stand senden — und nie ohne Antenne</span></div>
-</div>
-<div class="stop"><b>Niemals ohne Antenne senden</b> — die Leistung wird in der Endstufe verheizt, viele Sender überleben das nur Sekunden. Immer: erst Antenne prüfen, dann Akku.</div>
-
-<h2>Aufzeichnung</h2>
+<h2>Sender richtig behandeln</h2>
 <ul>
-  <li><b>DVR in der Brille:</b> zeichnet auf, was der Pilot sah — nach einem Absturz die wichtigste Quelle. Immer mitlaufen lassen.</li>
-  <li><b>Onboard-Aufnahme:</b> bei O4/Walksnail bis 4K, bei der O4 Pro mit Log-Profil und Gyrodaten — hat für viele die Actioncam ersetzt.</li>
-  <li><b>Separate Actioncam:</b> beste Qualität, freie Wahl — kostet 30–120 g. Details: <a href="#kamera">Kameras &amp; Aufnahme</a>.</li>
+<li><b>Pit Mode</b> heißt winzige Leistung zum Einstellen am Boden. Vor dem Start ausschalten.</li>
+<li><b>Kühlung:</b> Am Boden ohne Fahrtwind werden Sender sehr heiß. Nicht lange eingeschaltet liegen lassen.</li>
+<li><b>Aufnahme in der Brille</b> immer mitlaufen lassen. Nach einem Absturz findest du die Drohne damit wieder.</li>
 </ul>
-
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li><a href="https://oscarliang.com/fpv-system/">Oscar Liang — Which FPV System Should You Buy</a>: der laufend aktualisierte Systemvergleich; dazu die Einzeltests der <a href="https://oscarliang.com/dji-o4-air-unit-pro/">O4 Pro</a> und <a href="https://oscarliang.com/dji-o4-air-unit-lite/">O4</a>.</li>
-    <li><a href="https://www.fpvknowitall.com/fpv-shopping-list-hd-fpv-drones-and-parts/">fpvknowitall.com — HD Digital FPV Shopping List</a> und die Vergleichsvideos von <a href="https://www.youtube.com/@JoshuaBardwell">Joshua Bardwell</a> mit systematischen Reichweiten- und Ausfallmessungen.</li>
-    <li>Herstellerdokumentation: DJI (O4/Goggles), Caddx/Walksnail (Avatar), <a href="https://github.com/hd-zero">HDZero (quelloffen)</a> — verbindlich für Kanäle, Leistungsstufen, Firmware.</li>
-    <li>Bundesnetzagentur, Allgemeinzuteilungen — maßgeblich für zulässige Frequenzen und Strahlungsleistungen in Deutschland.</li>
-  </ul>
-</div>
+<div class="stop"><b>Nie ohne Antenne einschalten.</b> Viele Sender überleben das nur Sekunden.</div>
+<details class="deep"><summary>Anschluss am Flugregler</summary>
+<p>Analoge Sender bekommen Kanal und Leistung über SmartAudio oder Tramp. Dafür muss in Betaflight eine VTX-Tabelle geladen sein. Digitale Einheiten bekommen die Einblendungen über MSP DisplayPort. Beides läuft über eine eigene UART, siehe <a href="#betaflight">Betaflight einrichten</a>.</p>
+</details>
+<div class="srcs"><div class="sh">Quellen</div><ul><li>25 mW EIRP bei 5725 bis 5875 MHz: Allgemeinzuteilung <a href="https://www.bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Frequenzen/Allgemeinzuteilungen/start.html">Vfg 91/2025 der Bundesnetzagentur</a>, geprüft am 28.12.2026. Geräte: <a href="https://oscarliang.com/fpv-system/">Systemvergleich bei Oscar Liang</a>, Stand August 2026.</li></ul></div>

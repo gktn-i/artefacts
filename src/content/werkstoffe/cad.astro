@@ -1,107 +1,105 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
 ---
 
-<div class="kurz"><b>Ein CAD-Modell ist nur so gut wie sein Aufbau, und eine FEM-Rechnung nur so gut wie ihre Randbedingungen.</b> Beide sehen immer plausibel aus — auch wenn sie falsch sind. Die Regeln dagegen sind programmübergreifend dieselben.</div>
+<div class="kurz"><b>Für den Einstieg reicht FreeCAD: kostenlos, läuft auf deinem Rechner, die Dateien gehören dir.</b> An einen Fertiger schickst du immer zwei Dateien: STEP für die Form und PDF für Toleranzen und Material.</div>
 
-<h2>Programme im Vergleich</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th data-s="text">Programm</th><th>Art</th><th data-s="text">Kosten</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>FreeCAD</b></td><td>parametrisch, Historie</td><td>frei, Open Source</td><td>Seit 1.0 deutlich stabiler; Baugruppen, FEM-Workbench, CAM. Kein Cloud-Zwang, Dateien bleiben lokal</td></tr>
-<tr><td><b>Onshape</b></td><td>parametrisch, Cloud</td><td>frei für öffentliche Dokumente</td><td>Läuft im Browser, sehr gute Versionierung und Zusammenarbeit. In der Gratisversion sind alle Modelle öffentlich</td></tr>
-<tr><td><b>Autodesk Fusion</b></td><td>parametrisch + direkt</td><td>eingeschränkt frei für privat</td><td>CAD, CAM und Simulation in einem; die Gratisversion wurde mehrfach beschnitten</td></tr>
-<tr><td><b>SolidWorks / Inventor / Creo</b></td><td>parametrisch</td><td>kommerziell</td><td>Industriestandard, Studentenlizenzen verfügbar</td></tr>
-<tr><td><b>OpenSCAD</b></td><td>Skript (CSG)</td><td>frei, Open Source</td><td>Modell als Programmcode: perfekt versionier- und parametrierbar. Ungeeignet für Freiformflächen</td></tr>
-<tr><td><b>Blender</b></td><td>Polygonmodellierung</td><td>frei, Open Source</td><td>Stark für Optik und Visualisierung, nicht für maßhaltige Technik gedacht</td></tr>
-</tbody>
-</table></div>
+<h2>Welches Programm?</h2>
 
-<h2>Regeln für robuste Modelle</h2>
+<Wahl zeilen={[
+  { wenn: "Technische Teile, kostenlos, ohne Cloud", dann: "FreeCAD", warum: "Seit Version 1.0 deutlich stabiler." },
+  { wenn: "Zu mehreren arbeiten, im Browser", dann: "Onshape", warum: "In der Gratisversion sind alle Modelle öffentlich." },
+  { wenn: "CAD und CNC in einem", dann: "Autodesk Fusion", warum: "Für privat eingeschränkt gratis." },
+  { wenn: "Teil per Text beschreiben, in Git ablegen", dann: "OpenSCAD", warum: "Gut für Teile mit vielen Maßen, schlecht für Rundungen." },
+  { wenn: "Figuren und schöne Bilder", dann: "Blender", warum: "Nicht für genaue Technik gedacht." },
+  { wenn: "Beruflich", dann: "SolidWorks, Inventor, Creo", warum: "Teuer, für Studierende oft günstig." },
+]} />
+
+<h2>Welche Datei wofür?</h2>
+
+<Tab kopf={["Format", "Wofür", "Grenzen"]} zeilen={[
+  ["STEP", "Austausch mit Fertigern und anderen Programmen", "Bauschritte sind nicht mehr drin"],
+  ["3MF", "3D-Druck, mit Einheiten und Farben", "nur Dreiecke"],
+  ["STL", "3D-Druck, versteht jedes Programm", "keine Einheiten, Rundungen eckig"],
+  ["DXF", "Laser, Wasserstrahl, Blech", "nur flach. Einheit immer dazuschreiben."],
+  ["PDF", "Zeichnung mit Toleranzen", "ohne 3D-Form"],
+  ["IGES", "alte Systeme", "oft Lücken, lieber STEP"],
+]} />
+
+<h2>Modelle bauen, die nicht kaputtgehen</h2>
+
 <div class="steps">
-  <div class="step"><h4>Skizzen vollständig bestimmen</h4>Eine Skizze mit Freiheitsgraden verschiebt sich bei jeder Änderung. Die farbliche Warnung der meisten Programme ist ernst gemeint.</div>
-  <div class="step"><h4>Auf Ursprungsebenen referenzieren, nicht auf Flächen</h4>Die topologische Namensproblematik: Eine Skizze auf einer Fläche verliert ihren Bezug, sobald diese Fläche durch eine frühere Änderung eine andere interne Kennung bekommt. Ursprungs- und Hilfsebenen bleiben stabil.</div>
-  <div class="step"><h4>Parameter zentral pflegen</h4>Wandstärke, Lochabstand, Materialstärke als benannte Variablen. Dann ändert sich das ganze Modell konsistent statt an achtzehn Stellen von Hand.</div>
-  <div class="step"><h4>Wenige große Features statt vieler kleiner</h4>Eine Skizze mit sechs Bohrungen schlägt sechs Skizzen mit je einer: schnellere Neuberechnung, weniger Bruchstellen.</div>
-  <div class="step"><h4>Fasen und Radien zuletzt</h4>Sie sind die empfindlichsten Features. Am Ende des Baums stören sie keine spätere Änderung und sind leicht zu reparieren.</div>
-  <div class="step"><h4>Baugruppen von unten nach oben</h4>Ein festes Basisteil, alles andere daran ausrichten. Verknüpfungen sparsam setzen — überbestimmte Baugruppen sind so unangenehm wie überbestimmte Skizzen.</div>
+  <div class="step"><h4>Skizzen ganz bestimmen</h4>Jedes Maß festlegen. Sonst verrutscht etwas bei der nächsten Änderung.</div>
+  <div class="step"><h4>Auf Grundebenen zeichnen</h4>Eine Skizze auf einer Fläche des Teils verliert leicht ihren Halt, wenn du vorher etwas änderst.</div>
+  <div class="step"><h4>Wichtige Maße benennen</h4>Wandstärke oder Lochabstand als Variable. Dann änderst du sie an einer Stelle.</div>
+  <div class="step"><h4>Wenige große Schritte</h4>Sechs Löcher in einer Skizze statt sechs Skizzen.</div>
+  <div class="step"><h4>Rundungen zuletzt</h4>Sie gehen am leichtesten kaputt.</div>
+  <div class="step"><h4>Baugruppe um ein festes Teil bauen</h4>Alles andere daran ausrichten.</div>
 </div>
-<div class="stop"><b>Der teuerste CAD-Fehler:</b> ein Modell, das nur der Ersteller ändern kann. Versteht nach drei Monaten niemand mehr, warum eine Bohrung dort sitzt, wird sie beim nächsten Mal neu gezeichnet — samt Fehler. Sprechende Namen für Features und Parameter, ein flacher Baum und eine kurze Notiz im Modell sind billiger als jede Nacharbeit.</div>
 
-<h2>Datenformate</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="text">Format</th><th>Art</th><th>Wofür</th><th>Grenzen</th></tr></thead>
-<tbody>
-<tr><td><b>STEP (.stp, .step)</b></td><td>exakte Geometrie (BREP)</td><td><b>Der Austauschstandard</b> — an Fertiger, an andere CAD-Programme, in die Simulation</td><td>Ohne Historie und Parametrik; AP242 kann zusätzlich Toleranzen (PMI) tragen</td></tr>
-<tr><td><b>IGES (.igs)</b></td><td>exakte Geometrie</td><td>Ältere Systeme, Flächenmodelle</td><td>Veraltet, oft mit Lücken in den Flächen — wo möglich STEP nehmen</td></tr>
-<tr><td><b>STL</b></td><td>Dreiecksnetz</td><td>3D-Druck, schnelle Visualisierung</td><td>Nur Facetten: keine exakten Radien, keine Einheiten, keine Farben</td></tr>
-<tr><td><b>3MF</b></td><td>Netz + Metadaten</td><td>Moderner STL-Ersatz für den Druck</td><td>Trägt Einheiten, Farben und Druckeinstellungen mit</td></tr>
-<tr><td><b>DXF</b></td><td>2D-Kontur</td><td>Laserschneiden, Wasserstrahl, Blechzuschnitt</td><td>Splines vorher in Polylinien wandeln; Einheiten und Layer prüfen</td></tr>
-<tr><td><b>PDF (2D)</b></td><td>Zeichnung</td><td>Fertigungsunterlage mit Toleranzen</td><td>Bleibt neben dem STEP nötig — das 3D-Modell allein ist kein Vertrag</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>An den Fertiger gehören immer beide Dateien:</b> STEP für die Geometrie, PDF für Toleranzen, Oberflächen, Werkstoff und Kantenangaben (siehe <a href="#methodik">Methodik &amp; Zeichnung</a>). Ein STEP allein ist maßlich exakt, sagt aber nicht, welche Maße wichtig sind — dann wird alles mit Allgemeintoleranz gefertigt oder nachgefragt.</div>
-<div class="tip"><b>Versionierung:</b> CAD-Dateien sind Binärdateien und lassen sich in Git nicht zusammenführen. Praktikabel sind Onshapes eingebaute Versionierung, ein PDM-System oder bei kleinen Projekten ein sauberes Namensschema mit Datum, Index und Änderungsnotiz. OpenSCAD ist die Ausnahme — als Textdatei funktioniert es in Git perfekt.</div>
+<div class="tip"><b>Gib Skizzen und Maßen verständliche Namen.</b> In drei Monaten weißt du sonst nicht mehr, warum das Loch genau dort sitzt. Speichere Stände mit Datum im Dateinamen, denn CAD-Dateien lassen sich in Git nicht zusammenführen. Nur OpenSCAD kann das.</div>
 
-<h2>FEM: was es leistet und was nicht</h2>
+<h2>Festigkeit simulieren (FEM)</h2>
+
+<p>FEM zerlegt das Teil in viele kleine Stücke und rechnet aus, wo es sich wie stark biegt. Das Bild sieht immer überzeugend aus, auch wenn es falsch ist.</p>
+
+<figure>
+<svg class="dg k" viewBox="0 0 360 190" role="img" aria-label="Mit feinerem Netz pendelt sich der Wert am runden Übergang ein, an der scharfen Ecke wächst er immer weiter">
+  <path class="w" d="M36,12 V146 H350" />
+  <path class="badl" d="M44,120 C130,112 220,84 336,20" style="stroke-width:3" />
+  <path class="grl" d="M44,130 C90,98 140,90 336,88" style="stroke-width:3" />
+  <text class="en" x="256" y="34">scharfe Ecke: kein echter Wert</text><text class="en" x="336" y="108">mit Radius: Wert stimmt</text>
+  <text class="l" x="44" y="166">grobes Netz</text><text class="l en" x="344" y="166">feines Netz</text>
+</svg>
+<figcaption>Wächst der Wert mit jedem feineren Netz, ist er ein Rechenfehler an einer scharfen Ecke. Zeichne den echten Radius ein.</figcaption>
+</figure>
+
+<div class="steps">
+  <div class="step"><h4>Zuerst von Hand schätzen</h4>Als einfacher <a href="mechanik.html#balken">Balken</a>. Weicht FEM um mehr als das Doppelte ab, stimmt meist das Modell nicht.</div>
+  <div class="step"><h4>Modell vereinfachen</h4>Schrift, Gewinde und kleine Fasen weglassen.</div>
+  <div class="step"><h4>Halterung realistisch setzen</h4>Der häufigste Fehler. Eine Schraubstelle gibt immer etwas nach, ganz starr ist nichts.</div>
+  <div class="step"><h4>Netz halbieren und nochmal rechnen</h4>Ändert sich das Ergebnis um weniger als 5 %, passt es.</div>
+  <div class="step"><h4>Ergebnis prüfen</h4>Biegt sich das Teil in die richtige Richtung? Stimmt die Größe?</div>
+</div>
+
 <div class="gb">
-  <div class="gb-col good"><h4>Gut geeignet für</h4>
+  <div class="gb-col good"><h4>Dafür ist FEM gut</h4>
     <ul>
-      <li>Komplexe Geometrien ohne geschlossene Formel</li>
-      <li>Spannungsverteilung finden: <em>wo</em> ist es kritisch?</li>
-      <li>Varianten vergleichen (Rippe hier oder dort?)</li>
-      <li>Verformung und Steifigkeit ermitteln</li>
-      <li>Eigenfrequenzen und Schwingungsformen (Modalanalyse)</li>
-      <li>Topologieoptimierung: Material weglassen, wo keine Last fließt</li>
+      <li>Zwei Varianten vergleichen: „B biegt sich 40 % weniger“</li>
+      <li>Finden, wo es kritisch wird</li>
+      <li>Schwingungen und Eigenfrequenzen</li>
     </ul>
   </div>
-  <div class="gb-col bad"><h4>Heikel oder ungeeignet</h4>
+  <div class="gb-col bad"><h4>Dafür nicht</h4>
     <ul>
-      <li>Absolute Spannungswerte an Kerben — stark netzabhängig</li>
-      <li>Kontakt, Reibung, Schraubenvorspannung — aufwendig und fehleranfällig</li>
-      <li>Plastisches Verhalten und Bruch ohne passendes Werkstoffmodell</li>
-      <li>Ermüdung — braucht ein separates Nachweisverfahren, siehe <a href="mechanik.html#festigkeit">Festigkeit</a></li>
-      <li>Alles, wo die Randbedingungen unbekannt sind</li>
-      <li>Als Ersatz für die Überschlagsrechnung</li>
+      <li>Genaue Werte an scharfen Ecken</li>
+      <li>Dauerbelastung: braucht eine eigene Rechnung, siehe <a href="mechanik.html#festigkeit">Festigkeit</a></li>
+      <li>Schrauben, Reibung und Kontakt, wenn du keine Übung hast</li>
     </ul>
   </div>
 </div>
 
-<h2>FEM-Vorgehen</h2>
-<div class="steps">
-  <div class="step"><h4>Zuerst von Hand überschlagen</h4>Ein Balkenmodell mit σ = M/W liefert die Größenordnung (siehe <a href="mechanik.html#balken">Biegung &amp; Torsion</a>). Weicht FEM um mehr als Faktor zwei ab, stimmt meist das FEM-Modell nicht.</div>
-  <div class="step"><h4>Geometrie vereinfachen</h4>Kleine Fasen, Gewinde und Schriftzüge raus. Sie erzeugen winzige Elemente, vervielfachen die Rechenzeit und verbessern nichts.</div>
-  <div class="step"><h4>Randbedingungen realistisch setzen</h4>Der häufigste Fehler. Eine Fläche vollständig einzuspannen ist fast nie realistisch — reale Verschraubungen sind nachgiebig, zu starre Einspannung erzeugt künstliche Spannungsspitzen am Rand.</div>
-  <div class="step"><h4>Netzkonvergenz prüfen</h4>Einmal mit grobem, einmal mit halb so großem Netz rechnen. Ändert sich das Ergebnis um weniger als 5 %, ist es konvergiert; ändert es sich weiter, ist der Wert nicht belastbar.</div>
-  <div class="step"><h4>Ergebnisse hinterfragen</h4>Fließt die Last plausibel? Verformt sich das Teil in eine sinnvolle Richtung? Passt die Größenordnung zum Überschlag? Ist die Spitze real oder eine Singularität?</div>
-</div>
-<div class="stop"><b>Singularitäten sind die Falle jeder FEM-Rechnung.</b> An einer scharfen Innenecke geht die Spannung mathematisch gegen unendlich — je feiner das Netz, desto höher der Wert. Der Rechner zeigt einen roten Fleck mit 900 N/mm², und das Bauteil hält trotzdem. Erkennungsmerkmal: der Wert wächst mit jeder Netzverfeinerung weiter, statt zu konvergieren. Abhilfe: einen realen Radius modellieren, dann konvergiert es.</div>
+<h3>Welches Element?</h3>
 
-<h2>Elemente und freie Werkzeuge</h2>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr><th data-s="text">Element</th><th>Wofür</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>Tetraeder linear (TET4)</b></td><td>—</td><td>Zu steif, unterschätzt Verformungen deutlich. Für Spannungsanalysen ungeeignet</td></tr>
-<tr><td><b>Tetraeder quadratisch (TET10)</b></td><td>Allgemeine Volumenkörper</td><td><b>Der Standard.</b> Vernetzt beliebige Geometrie automatisch, ausreichend genau</td></tr>
-<tr><td><b>Hexaeder (HEX8/HEX20)</b></td><td>Regelmäßige Geometrie</td><td>Genauer und schneller bei gleicher Elementzahl, aber schwer automatisch zu vernetzen</td></tr>
-<tr><td><b>Schalenelemente</b></td><td>Bleche, dünnwandige Teile</td><td>Deutlich effizienter als Volumen, solange die Wand dünn gegenüber der Fläche ist</td></tr>
-<tr><td><b>Balkenelemente</b></td><td>Rahmen, Fachwerke, Profile</td><td>Sehr schnell, ideal für Gestellrechnungen mit vielen Profilen</td></tr>
-</tbody>
-</table></div>
-<ul>
-  <li><b>FreeCAD FEM</b> — nutzt CalculiX als Löser und Gmsh als Vernetzer; Statik, Modalanalyse, Thermik, direkt mit dem CAD-Modell verbunden.</li>
-  <li><b>CalculiX</b> — der Löser dahinter, mit Abaqus-kompatibler Eingabedatei; auch eigenständig nutzbar, steile Lernkurve.</li>
-  <li><b>Code_Aster / Salome-Meca</b> — von EDF entwickelt, industriell validiert, sehr umfangreich und entsprechend anspruchsvoll.</li>
-</ul>
-<div class="tip"><b>Der beste Nutzen von FEM im Prototypenbau ist der Vergleich, nicht der Absolutwert.</b> „Variante B verformt sich 40 % weniger als Variante A“ ist robust, auch wenn beide Absolutwerte um 20 % danebenliegen — die Fehler wirken in beiden Modellen gleich. „Die Spannung beträgt 187 N/mm²“ darf man erst nach Netzkonvergenz und geprüften Randbedingungen sagen.</div>
+<Tab kopf={["Element", "Nimm es für", "Gut zu wissen"]} zeilen={[
+  ["Tetraeder, quadratisch (TET10)", "fast alle Teile", "Der Normalfall, vernetzt automatisch"],
+  ["Tetraeder, linear (TET4)", "nur zum Ausprobieren", "Rechnet zu steif"],
+  ["Schalen", "Blech und dünne Wände", "Viel schneller"],
+  ["Balken", "Gestelle aus Profilen", "Sehr schnell"],
+  ["Quader (HEX)", "einfache, regelmäßige Formen", "Genau, aber schwer zu vernetzen"],
+]} />
+
+<p>Kostenlos geht das mit <b>FreeCAD FEM</b> (rechnet mit CalculiX) oder mit Salome-Meca und Code_Aster, das deutlich schwerer zu lernen ist.</p>
 
 <div class="srcs">
   <div class="sh">Quellen zu diesem Abschnitt</div>
   <ul>
-    <li>ISO 10303 (STEP), insbesondere AP242 für Geometrie mit Produkt- und Fertigungsinformationen.</li>
-    <li><a href="https://wiki.freecad.org/Feature_editing">FreeCAD-Wiki — Topological Naming Problem</a> und <a href="https://wiki.freecad.org/FEM_Workbench">FEM Workbench</a>; <a href="http://www.calculix.de/">CalculiX</a>.</li>
-    <li>Klaus-Jürgen Bathe, <i>Finite Element Procedures</i> — Standardwerk zur Methode; Bernd Klein, <i>FEM</i>, Springer Vieweg — praxisnah, mit Fehlerquellen.</li>
-    <li>NAFEMS-Leitfäden — Fachgesellschaft für Berechnungsqualität; Quelle der Konvergenz- und Validierungsempfehlungen.</li>
-    <li><a href="https://www.protolabs.de/ressourcen/design-tipps/">Protolabs Design-Tipps</a> — welche Dateien Fertiger tatsächlich brauchen.</li>
+    <li>ISO 10303 (STEP), besonders AP242.</li>
+    <li>FreeCAD-Wiki: <a href="https://wiki.freecad.org/Feature_editing">Bauteile bearbeiten</a> und <a href="https://wiki.freecad.org/FEM_Workbench">FEM</a>. <a href="http://www.calculix.de/">CalculiX</a>.</li>
+    <li>Klaus-Jürgen Bathe: Finite Element Procedures. Bernd Klein: FEM, Springer Vieweg. NAFEMS-Leitfäden.</li>
+    <li><a href="https://www.protolabs.de/ressourcen/design-tipps/">Protolabs Design-Tipps</a>.</li>
   </ul>
 </div>

@@ -1,70 +1,46 @@
 ---
 import "../_holz.css";
-import Profiles from "../../components/Profiles.astro";
+import Wahl from "../../components/Wahl.astro";
 ---
 
-<p class="lede">Ohne Schleifmaschine bleibt die Wahl zwischen Hobel, Ziehklinge und Schleifklotz. Der Hobel gewinnt bei Glanz, die Ziehklinge bei wilder Maserung, der Klotz bei Kanten.</p>
+<div class="kurz"><b>Hobeln, wo die Faser gerade läuft. Ziehklinge, wo das Holz ausreißt. Schleifpapier nur für Kanten und Rundungen.</b> Eine gehobelte Fläche glänzt von allein und kann direkt geölt werden.</div>
 
-<div class="kurz z"><b>Hobeln statt schleifen, wo es geht.</b> Eine gehobelte Fläche glänzt, bleibt porenoffen und nimmt Öl gleichmäßig. Schleifstaub gibt es nicht.</div>
-
-<h2>Drei Wege zur Fläche</h2>
-<Profiles
-  label="Methode"
-  criteria={["Glatt", "Schnell", "Wilde Maserung", "Ohne Staub", "Leicht zu lernen"]}
-  items={[
-    { name: "Putzhobel", tag: "hauchdünner Span", scores: [5, 4, 2, 5, 2],
-      pro: "Spiegelglatt, Poren offen, kein Papier, kein Staub",
-      con: "Reißt bei wechselnder Faser aus, Eisen muss rasierscharf sein",
-      use: "Gerade Faser, Flächen, Kanten, Endfinish vor Öl" },
-    { name: "Ziehklinge", tag: "Stahlblatt mit Grat", scores: [4, 3, 5, 5, 3],
-      pro: "Kein Ausriss, geht überall hin, kostet 10 €",
-      con: "Grat ziehen braucht Übung, Daumen werden heiß",
-      use: "Wurzelholz, Riegelahorn, Leimfugen, Hobelspuren" },
-    { name: "Schleifklotz", tag: "Kork, Papier P120 bis P240", scores: [3, 2, 4, 1, 5],
-      pro: "Kann jeder, verzeiht alles, Kanten und Profile",
-      con: "Staub, Poren zu, langsam, Ecken rund",
-      use: "Kanten brechen, Profile, letzter Gang nach dem Wässern" },
-  ]}
-  note="Punkte höher = besser." />
+<Wahl zeilen={[
+  { wenn: "Tischplatte mit gerader Faser", dann: "Putzhobel", warum: "Danach direkt ölen, nicht schleifen." },
+  { wenn: "Wilde Maserung, Wurzelholz", dann: "Ziehklinge", warum: "Reißt nicht aus." },
+  { wenn: "Leimfuge glätten", dann: "Putzhobel schräg, dann Ziehklinge" },
+  { wenn: "Furnier", dann: "Ziehklinge, ganz vorsichtig", warum: "Es ist nur 0,6 mm dick." },
+  { wenn: "Brettende", dann: "Einhandhobel, dann P240", warum: "Saugt sonst zu viel Öl und wird dunkel." },
+  { wenn: "Profile, Rundungen", dann: "Schleifschwamm" },
+  { wenn: "Geschnitztes", dann: "Nichts", warum: "Die Schnitte des Messers bleiben stehen." },
+]} />
 
 <h2>Ziehklinge schärfen</h2>
+
+<figure>
+<svg class="dg k" viewBox="0 0 360 170" role="img" aria-label="Drei Schritte: Kante gerade feilen, Grat mit Stahl umlegen, schräg über das Holz ziehen">
+  <rect class="roh" x="44" y="40" width="20" height="80" /><path class="grl" d="M24,36 H84" style="stroke-width:5" />
+  <path class="roh" d="M164,52 H184 V120 H164 Z" /><path class="hel" d="M164,52 q-9,1 -11,9 M184,52 q9,1 11,9" /><path class="w" d="M136,30 L212,46" style="stroke-width:5" />
+  <rect class="so" x="250" y="104" width="100" height="18" /><path class="w" d="M284,104 L312,42" style="stroke-width:5" /><path class="hel" d="M318,86 H346 M336,79 L347,86 L336,93" /><path class="erl" d="M284,102 q-14,-14 -24,-4" />
+  <text class="mi" x="54" y="146">1 gerade feilen</text><text class="mi" x="174" y="146">2 Grat ziehen</text><text class="mi" x="300" y="146">3 schaben</text>
+</svg>
+<figcaption>Die Ziehklinge ist ein dünnes Stahlblatt. Der umgelegte Grat an der Kante schneidet wie ein winziger Hobel.</figcaption>
+</figure>
+
 <div class="steps">
-  <div class="step"><h4>Kanten feilen</h4><p>Klinge in den Schraubstock, Feile flach über die Kante, exakt 90°. Bis die alte Kante weg ist.</p></div>
-  <div class="step"><h4>Kanten auf den Stein</h4><p>Kante senkrecht auf 1000 und 6000, dann beide Flächen flach. Vier scharfe rechte Winkel.</p></div>
-  <div class="step"><h4>Grat aufziehen</h4><p>Ziehklingenstahl mit einem Tropfen Öl, flach über die Fläche, dann 5 bis 10° gekippt über die Kante. Drei Züge mit Druck.</p></div>
-  <div class="step"><h4>Prüfen</h4><p>Fingernagel über die Kante: der Grat greift. Klinge leicht gebogen, 60° zur Fläche, zieht feine Späne, keinen Staub.</p></div>
-</div>
-<p class="note">Kommt nur Staub, ist der Grat weg. Neu aufziehen geht dreimal, dann wieder feilen.</p>
-
-<h2>Handschliff</h2>
-<div class="steps">
-  <div class="step"><h4>Klotz aus Kork</h4><p>Papier um den Klotz, nie in der Hand. Finger machen Wellen.</p></div>
-  <div class="step"><h4>Längs zur Faser</h4><p>Nur längs, jeder Querstrich bleibt nach dem Öl sichtbar.</p></div>
-  <div class="step"><h4>P120, P180, fertig</h4><p>Vor Öl bei 180 aufhören. Feiner schließt die Poren.</p></div>
-  <div class="step"><h4>Wässern</h4><p>Feuchter Lappen, trocknen lassen, mit der Endkörnung nachschleifen. Sonst stellen sich Fasern nach dem Öl auf.</p></div>
-  <div class="step"><h4>Kanten brechen</h4><p>Ein Zug im 45° mit P180. Scharfe Kanten nehmen kein Öl und splittern.</p></div>
+  <div class="step"><h4>Kante feilen</h4>Genau 90°, bis die alte Kante weg ist.</div>
+  <div class="step"><h4>Kante und Flächen auf dem Stein glätten</h4>1000, dann 6000.</div>
+  <div class="step"><h4>Grat umlegen</h4>Mit einem harten runden Stahl, etwas Öl, 5 bis 10° gekippt, drei kräftige Züge.</div>
+  <div class="step"><h4>Schaben</h4>Klinge mit den Daumen leicht biegen, etwa 60° neigen. Es müssen feine Späne kommen.</div>
 </div>
 
-<h2>Wann was</h2>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Fläche</th><th>Erste Wahl</th><th>Danach</th></tr></thead>
-<tbody>
-<tr><td><b>Tischplatte gerade Faser</b></td><td>Putzhobel</td><td>Nichts, direkt Öl</td></tr>
-<tr><td><b>Riegelahorn, Wurzel</b></td><td>Ziehklinge</td><td>P240 leicht von Hand</td></tr>
-<tr><td><b>Leimfuge nach dem Pressen</b></td><td>Putzhobel schräg</td><td>Ziehklinge</td></tr>
-<tr><td><b>Furnierte Fläche</b></td><td>Ziehklinge, vorsichtig</td><td>P180 bis P240 von Hand</td></tr>
-<tr><td><b>Hirnholz</b></td><td>Einhandhobel mit Bestoßlade</td><td>P240, saugt sonst dunkel</td></tr>
-<tr><td><b>Profil, Rundung</b></td><td>Schleifschwamm, Vlies</td><td>Wachs</td></tr>
-<tr><td><b>Schnitzerei</b></td><td>Messerfinish, nichts schleifen</td><td>Öl</td></tr>
-</tbody>
-</table></div>
+<p>Kommt nur Staub, ist der Grat stumpf. Du kannst ihn etwa dreimal neu umlegen, dann wieder feilen.</p>
 
-<h2>Tipps aus der Praxis</h2>
-<div class="grid">
-  <div class="card"><h3>Ziehklinge leicht biegen</h3><p>Daumen in der Mitte drücken, so schneidet nur die Mitte und die Ecken kratzen nicht.</p></div>
-  <div class="card"><h3>Klinge anwärmen</h3><p>Wird der Daumen heiß, Klinge kurz in Wasser. Oder einen Ziehklingenhalter nehmen.</p></div>
-  <div class="card"><h3>Hobelspuren als Merkmal</h3><p>Feine, überlappende Hobelbahnen sind kein Fehler. Sie zeigen Handarbeit und glänzen unter Öl.</p></div>
-  <div class="card"><h3>Streiflicht</h3><p>Lampe flach über die Fläche. Jede Welle und jeder Kratzer wirft einen Schatten.</p></div>
-  <div class="card"><h3>Öl direkt auf den Hobelspan</h3><p>Gehobelte Flächen nicht anschleifen. Das Öl zieht gleichmäßiger ein als nach P240.</p></div>
-  <div class="card"><h3>Papier auf der Klinge</h3><p>Ziehklinge mit Papier zwischen die Steine legen, sonst ritzt der Grat den Stein.</p></div>
-</div>
+<h2>Von Hand schleifen</h2>
+
+<ul>
+  <li><b>Papier um einen Korkklotz</b> legen. Mit den Fingern gibt es Wellen.</li>
+  <li><b>Nur in Faserrichtung.</b> Querkratzer siehst du nach dem Ölen.</li>
+  <li><b>P120, dann P180, dann aufhören,</b> wenn geölt wird.</li>
+  <li><b>Scharfe Kanten brechen:</b> ein leichter Zug schräg über die Kante. Sie splittern sonst.</li>
+</ul>

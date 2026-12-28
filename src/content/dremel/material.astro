@@ -1,54 +1,58 @@
 ---
 import "./_style.css";
+import Tab from "../../components/Tab.astro";
 ---
 
-<div class="kurz"><b>Weich und schmelzend langsam, hart und spröde schnell.</b> Die Tabelle gilt für den Regelfall — die Obergrenze des Aufsatzes steht immer darüber, siehe <a href="#aufsatz">Drehzahl nach Aufsatz</a>.</div>
+<div class="kurz"><b>Was schmilzt, langsam. Was hart ist, schnell.</b> Kunststoff bleibt unter 15 000, Stahl und Hartholz gehen bis 30 000 U/min. Vorher prüfen, was der <a href="#aufsatz">Aufsatz</a> verträgt: Die kleinere Zahl gilt.</div>
 
-<div class="scale">
-<div class="x1">5–10k<br>sehr langsam</div>
-<div class="x2">10–15k<br>langsam</div>
-<div class="x3">15–20k<br>mittel</div>
-<div class="x4">20–25k<br>schnell</div>
-<div class="x5">25–28k<br>sehr schnell</div>
-<div class="x6">28–30k<br>max</div>
-</div>
+<h2>Drehzahl nach Material</h2>
 
-<div class="tbl-wrap">
-<table style="min-width:840px">
-<thead><tr>
-<th data-s="text">Material</th>
-<th data-s="text">Gruppe</th>
-<th data-s="num">Drehzahl</th>
-<th>Typische Arbeit</th>
-<th>Hinweis</th>
-</tr></thead>
-<tbody>
-<tr><td><b>Weichholz</b></td><td>Holz</td><td><span class="sp s-high">20–25k</span></td><td>Fräsen, Schnitzen, Formen</td><td>Zügig führen, sonst Brandspuren</td></tr>
-<tr><td><b>Hartholz</b></td><td>Holz</td><td><span class="sp s-high">25–30k</span></td><td>Fräsen, Bohren, Schleifen</td><td>Hartmetallfräser statt HSS</td></tr>
-<tr><td><b>MDF, Sperrholz</b></td><td>Holz</td><td><span class="sp s-high">22–28k</span></td><td>Fräsen, Schneiden</td><td>Staubt stark — Absaugung, Maske</td></tr>
-<tr><td><b>Acryl, PMMA</b></td><td>Kunststoff</td><td><span class="sp s-mid">10–15k</span></td><td>Schneiden, Schleifen</td><td>Schmilzt leicht; kurze Züge, kein Druck</td></tr>
-<tr><td><b>PLA, ABS, PETG</b></td><td>Kunststoff</td><td><span class="sp s-low">5–12k</span></td><td>Entgraten, Schneiden</td><td>Niedrig starten; Filamentkunde unter <a href="3d-druck.html#filamente">3D-Druck</a></td></tr>
-<tr><td><b>PVC, Rohr</b></td><td>Kunststoff</td><td><span class="sp s-mid">10–15k</span></td><td>Trennen</td><td>Sonst schmilzt der Schnitt hinter der Scheibe zu</td></tr>
-<tr><td><b>Aluminium</b></td><td>Metall</td><td><span class="sp s-mid">15–20k</span></td><td>Trennen, Schleifen, Entgraten</td><td>Setzt Korund zu; Paraffin oder Schneidwachs auftragen</td></tr>
-<tr><td><b>Messing, Kupfer</b></td><td>Metall</td><td><span class="sp s-mid">15–20k</span></td><td>Trennen, Polieren, Gravieren</td><td>Weiche NE-Metalle, schmieren wie Alu</td></tr>
-<tr><td><b>Stahl, Eisen</b></td><td>Metall</td><td><span class="sp s-high">25–30k</span></td><td>Trennen, Schleifen, Entgraten</td><td>Hartmetall volle Drehzahl, HSS deutlich langsamer</td></tr>
-<tr><td><b>Edelstahl</b></td><td>Metall</td><td><span class="sp s-high">25–30k</span></td><td>Trennen, Schleifen</td><td>Wird schnell heiß — kurz ansetzen, abkühlen lassen</td></tr>
-<tr><td><b>Edelmetall (Gold, Silber)</b></td><td>Metall</td><td><span class="sp s-low">5–12k</span></td><td>Polieren, Feinarbeit</td><td>Weich und wärmeempfindlich</td></tr>
-<tr><td><b>Glas</b></td><td>Mineralisch</td><td><span class="sp s-mid">15–25k</span></td><td>Gravieren, Schleifen</td><td>Nur Diamant, mit Wasser kühlen</td></tr>
-<tr><td><b>Keramik, Fliese</b></td><td>Mineralisch</td><td><span class="sp s-high">22–28k</span></td><td>Trennen, Schleifen</td><td>Diamant-Trennscheibe, nass arbeiten</td></tr>
-<tr><td><b>Stein, Beton</b></td><td>Mineralisch</td><td><span class="sp s-high">22–28k</span></td><td>Schleifen, Gravieren</td><td>Diamant oder Siliziumkarbid</td></tr>
-<tr><td><b>Platine, FR4</b></td><td>Verbund</td><td><span class="sp s-mid">12–18k</span></td><td>Trennen, Bohren</td><td>Glasfaser stumpft HSS in wenigen Löchern ab</td></tr>
-</tbody>
-</table>
-</div>
+<figure>
+<svg class="dg k" viewBox="0 0 360 364" role="img" aria-label="Drehzahlbereich je Material in Tausend Umdrehungen pro Minute">
+  <path class="w" d="M132.0,4 V344 M204.0,4 V344 M276.0,4 V344 M348.0,4 V344" style="stroke-width:.6;opacity:.35" />
+  <text x="2" y="18">PLA, ABS, PETG</text><rect class="gr" x="168.0" y="7" width="50.4" height="14" rx="4" /><text class="l" x="223.4" y="18">5 bis 12</text>
+  <text x="2" y="40">Gold, Silber</text><rect class="gr" x="168.0" y="29" width="50.4" height="14" rx="4" /><text class="l" x="223.4" y="40">5 bis 12</text>
+  <text x="2" y="62">Acryl, PMMA</text><rect class="gr" x="204.0" y="51" width="36.0" height="14" rx="4" /><text class="l" x="245.0" y="62">10 bis 15</text>
+  <text x="2" y="84">PVC</text><rect class="gr" x="204.0" y="73" width="36.0" height="14" rx="4" /><text class="l" x="245.0" y="84">10 bis 15</text>
+  <text x="2" y="106">Platine, FR4</text><rect class="so" x="218.4" y="95" width="43.2" height="14" rx="4" /><text class="l" x="266.6" y="106">12 bis 18</text>
+  <text x="2" y="128">Aluminium</text><rect class="so" x="240.0" y="117" width="36.0" height="14" rx="4" /><text class="l" x="281.0" y="128">15 bis 20</text>
+  <text x="2" y="150">Messing, Kupfer</text><rect class="so" x="240.0" y="139" width="36.0" height="14" rx="4" /><text class="l" x="281.0" y="150">15 bis 20</text>
+  <text x="2" y="172">Glas</text><rect class="so" x="240.0" y="161" width="72.0" height="14" rx="4" /><text class="l en" x="235.0" y="172">15 bis 25</text>
+  <text x="2" y="194">Weichholz</text><rect class="he" x="276.0" y="183" width="36.0" height="14" rx="4" /><text class="l en" x="271.0" y="194">20 bis 25</text>
+  <text x="2" y="216">MDF, Sperrholz</text><rect class="he" x="290.4" y="205" width="43.2" height="14" rx="4" /><text class="l en" x="285.4" y="216">22 bis 28</text>
+  <text x="2" y="238">Fliese, Keramik</text><rect class="he" x="290.4" y="227" width="43.2" height="14" rx="4" /><text class="l en" x="285.4" y="238">22 bis 28</text>
+  <text x="2" y="260">Stein, Beton</text><rect class="he" x="290.4" y="249" width="43.2" height="14" rx="4" /><text class="l en" x="285.4" y="260">22 bis 28</text>
+  <text x="2" y="282">Hartholz</text><rect class="he" x="312.0" y="271" width="36.0" height="14" rx="4" /><text class="l en" x="307.0" y="282">25 bis 30</text>
+  <text x="2" y="304">Stahl</text><rect class="he" x="312.0" y="293" width="36.0" height="14" rx="4" /><text class="l en" x="307.0" y="304">25 bis 30</text>
+  <text x="2" y="326">Edelstahl</text><rect class="he" x="312.0" y="315" width="36.0" height="14" rx="4" /><text class="l en" x="307.0" y="326">25 bis 30</text>
+  <text class="l mi" x="132.0" y="359">0</text><text class="l mi" x="204.0" y="359">10</text><text class="l mi" x="276.0" y="359">20</text><text class="l mi" x="348.0" y="359">30</text>
+</svg>
+<figcaption>In Tausend Umdrehungen pro Minute. 20 bedeutet 20 000.</figcaption>
+</figure>
 
-<div class="warn"><b>Der 8250 regelt bis 30 000 min⁻¹.</b> Ältere und größere Dremel-Modelle drehen bis 35 000 — Angaben auf Zubehörverpackungen beziehen sich oft darauf. Bei abweichenden Zahlen gilt immer die niedrigere.</div>
+<div class="tip"><b>Unbekanntes Material?</b> Am Reststück niedrig anfangen und höher drehen, bis es sauber schneidet. Dort bleiben.</div>
+
+<h2>Darauf achten</h2>
+
+<Tab kopf={["Material", "Aufsatz", "Tipp"]} zeilen={[
+  ["Weichholz, Hartholz", "HSS-Fräser, bei Hartholz Hartmetall", "Zügig führen, sonst brennt es an."],
+  ["MDF, Sperrholz", "Fräser, Holzscheibe EZ544", "Staubt stark: absaugen, Maske."],
+  ["Acryl, PVC", "Scheibe EZ476", "Kurze Züge ohne Druck."],
+  ["Druckteile", "Schleifband, Fräser", "Siehe <a href=\"3d-druck.html#nachbearbeitung\">Nachbearbeitung</a>."],
+  ["Aluminium", "Siliziumkarbid oder Hartmetall", "Etwas Kerzenwachs verhindert, dass es sich festsetzt."],
+  ["Messing, Kupfer", "Trennscheibe, Fräser", "Schmiert ähnlich wie Alu."],
+  ["Stahl", "Scheibe EZ456, Korundstein", "Mit HSS-Fräsern deutlich langsamer."],
+  ["Edelstahl", "Scheibe EZ456", "Kurz ansetzen, abkühlen lassen."],
+  ["Gold, Silber", "Filz mit Paste", "Wird schnell warm."],
+  ["Glas, Fliese, Stein", "nur Diamant, bei Stein auch Siliziumkarbid", "Mit Wasser kühlen, Maske."],
+  ["Platine", "Hartmetallbohrer", "Absaugen und Maske: Glasfaserstaub."],
+]} />
+
+<p class="note">Der 8250 schafft 30 000 U/min. Auf Packungen steht oft 35 000, das gilt für andere Dremel-Geräte.</p>
 
 <div class="srcs">
-  <div class="sh">Woher die Werte stammen</div>
+  <div class="sh">Quellen zu diesem Abschnitt</div>
   <ul>
-    <li><a href="https://www.dremel.com/us/en/service-and-support/speed-safety-accessories">Dremel — Speed &amp; Safety, Accessories</a>: Herstellerempfehlungen je Material und Zubehörgruppe.</li>
-    <li>Abgeglichen mit den Aufdrucken auf den Zubehörverpackungen; bei Abweichung gilt die niedrigere Angabe.</li>
-    <li>Zusammenhang von Schnittgeschwindigkeit, Werkzeugdurchmesser und Standzeit: <a href="werkstoffe-konstruktion.html#fertigung">Fertigungsverfahren</a>.</li>
+    <li><a href="https://www.dremel.com/us/en/service-and-support/speed-safety-accessories">Dremel Speed &amp; Safety</a> und Aufdrucke der Zubehörpackungen. Bei Abweichung gilt die kleinere Zahl.</li>
   </ul>
 </div>

@@ -1,83 +1,30 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Kette from "../../components/Kette.astro";
 ---
+<div class="kurz"><b>Der ESC steuert die Motoren, der FC denkt.</b> Für 5 Zoll nimm einen ESC mit mindestens 45 A Dauerstrom, der für 6S freigegeben ist und „bidirektionales DShot“ kann. Löte immer den mitgelieferten Kondensator an.</div>
 
-<div class="kurz"><b>Der ESC macht aus Gleichspannung ein Drehfeld, der FC entscheidet, wie schnell.</b> Beide bilden den „Stack“ in der Rahmenmitte. Der ESC führt die höchsten Ströme — und raucht bei Fehlern zuerst.</div>
+<h2>Wer macht was</h2>
+<Kette teile={[{ n: "Gyro", t: "misst die Drehung" }, { n: "FC (Flugregler)", t: "rechnet mit Betaflight" }, { n: "ESC (Motorregler)", t: "schaltet den Akkustrom" }, { n: "4 Motoren", t: "drehen" }]} zurueck="Mit bidirektionalem DShot meldet der ESC die echte Drehzahl an den FC zurück." />
+<p>Beide Platinen sitzen übereinander in der Mitte und heißen zusammen Stack. In kleinen Drohnen ist alles auf einer Platine (AIO).</p>
 
-<h2>ESC: was drinsteckt</h2>
+<h2>ESC auswählen</h2>
+<Tab kopf={["Angabe", "Richtig für 5 Zoll", "Achtung"]} zeilen={[["Dauerstrom", "45 bis 65 A je Motor", "25 % über dem Motorstrom bei Vollgas. „Burst“ ignorieren"], ["Spannung", "3 bis 6S", "Ein 4S-ESC stirbt an 6S sofort"], ["Firmware", "Bluejay (8 Bit) oder AM32 (32 Bit)", "BLHeli_32 bekommt keine Updates mehr"], ["Protokoll", "DShot600 oder DShot300", ""], ["Kondensator", "35 V, 470 bis 1000 µF, Low ESR", "Direkt an die Akkupads, Polung beachten"]]} />
+<div class="stop"><b>Nicht ohne Kondensator fliegen.</b> Er fängt Spannungsspitzen der Motoren ab. Fehlt er, stirbt der ESC und das Bild bekommt Streifen. Nach einem Absturz prüfen, ob er noch fest ist.</div>
+
+<h2>FC auswählen</h2>
+<Tab kopf={["Teil", "Üblich", "Warum"]} zeilen={[["Prozessor", "STM32 F7 oder H7, F4 reicht auch", "Mehr Reserve für Filter"], ["Gyro", "ICM-42688-P, BMI270", "Misst die Drehung"], ["UART", "4 bis 8", "Je Gerät eine: Empfänger, Video, GPS"], ["Speicher", "Flash oder SD-Karte", "Für Blackbox, das Flugprotokoll"], ["Stromversorgung", "5 V und 9 bis 10 V", "Videoeinheiten brauchen viel, vorher prüfen"], ["Barometer", "Praktisch", "Für Höhe halten und GPS-Rückkehr"]]} />
+
+<h2>ESC-Einstellungen</h2>
+<Tab kopf={["Einstellung", "Wert", "Wirkung"]} zeilen={[["Bidirectional DShot", "Ein", "Nötig für den wichtigsten <a href='#tuning'>Filter</a>. Im FC und im ESC"], ["PWM-Frequenz", "48 kHz", "Höher läuft weicher, macht den ESC wärmer"], ["Motor Timing", "Ab Werk", "Zu hoch: Hitze und Aussetzer"], ["Demag Compensation", "Niedrig bis mittel", "Hilft, wenn Motoren bei Vollgas stoppen"], ["Brake on Stop", "Aus", "Nur bei Tinywhoops sinnvoll"]]} />
+<p>Einstellen und neu bespielen geht im Browser: <a href="https://esc-configurator.com/">esc-configurator.com</a> für Bluejay. Günstige ESCs kommen mit BLHeli_S. Spiele gleich Bluejay auf, sonst fehlt die Drehzahlmeldung.</p>
+
+<h2>Damit nichts raucht</h2>
 <ul>
-  <li>Sechs MOSFETs = drei Halbbrücken; ein Mikrocontroller schaltet sie reihum</li>
-  <li>Die Rotorlage liest der ESC aus der Gegen-EMK der unbestromten Phase</li>
-  <li>Bei Drehzahl zuverlässig, im Stillstand nicht — deshalb ruckelt jeder BLDC beim Anlaufen kurz</li>
+<li><b>Polung zweimal prüfen,</b> bevor der Akku dran kommt. Einmal falsch reicht.</li>
+<li><b>Erstes Anstecken über einen Smoke Stopper.</b> Er begrenzt den Strom. Ein kleiner Funke am Stecker ist normal.</li>
+<li><b>Nass geworden?</b> Akku sofort ab, vollständig trocknen lassen.</li>
+<li><b>Ein Motor zuckt?</b> Erst Lötstellen und Kabel prüfen, dann die Software.</li>
 </ul>
-<div class="tbl-wrap"><table style="min-width:920px">
-<thead><tr><th>Kennwert</th><th>Üblich (Stand 2026)</th><th>Worauf achten</th></tr></thead>
-<tbody>
-<tr><td><b>Dauerstrom je Kanal</b></td><td>45–65 A bei 5″, 13–35 A bei Micros</td><td>Mindestens 25 % über dem höchsten Motorstrom aus der Schubtabelle. Der Wert gilt bei guter Kühlung — im geschlossenen Rahmen weniger</td></tr>
-<tr><td><b>Spitzenstrom</b></td><td>„Burst“, z. B. 55 A / 10 s</td><td>Marketingnah. Auslegen nach Dauerstrom, nicht nach Burst</td></tr>
-<tr><td><b>Spannungsbereich</b></td><td>3–6S, große Bauten bis 8S</td><td>Ein 4S-ESC an 6S stirbt sofort. Der Bereich gilt für den gesamten Stack</td></tr>
-<tr><td><b>Firmware</b></td><td>Bluejay (8 Bit) oder AM32 (32 Bit)</td><td>Bestimmt, ob bidirektionales DShot und damit der RPM-Filter möglich ist — heute ein Muss</td></tr>
-<tr><td><b>Protokoll</b></td><td>DShot300/600</td><td>DShot600 ist Standard bei 8 kHz Schleifenrate; höher bringt praktisch nichts</td></tr>
-<tr><td><b>PWM-Frequenz</b></td><td>24/48/96 kHz wählbar</td><td>Höher = leiserer, weicherer Lauf, aber mehr Schaltverluste. 48 kHz ist ein üblicher Kompromiss</td></tr>
-<tr><td><b>Kondensator</b></td><td>Low-ESR, 35 V / 470–1000 µF</td><td>Gehört an die Akkulötpads. Nicht optional — siehe unten</td></tr>
-<tr><td><b>Bauform</b></td><td>4-in-1; AIO bei Micros; Einzelregler selten</td><td>4-in-1 heißt: ein Defekt, ein Tausch. Einzelregler sind reparaturfreundlicher, aber Verkabelungsaufwand</td></tr>
-<tr><td><b>Stromsensor</b></td><td>auf dem 4-in-1 integriert</td><td>Liefert Strom und verbrauchte mAh ins OSD — nach dem ersten Flug kalibrieren</td></tr>
-</tbody>
-</table></div>
-
-<h2>ESC-Firmware</h2>
-<div class="tbl-wrap"><table style="min-width:940px">
-<thead><tr><th data-s="text">Firmware</th><th>Lizenz</th><th>Hardware</th><th>Bidir. DShot</th><th>Einordnung (Stand 2026)</th></tr></thead>
-<tbody>
-<tr><td><b>Bluejay</b></td><td>quelloffen</td><td>8-Bit-EFM8</td><td><b>ja</b></td><td>Der Standard auf günstiger 8-Bit-Hardware: bringt bidirektionales DShot und wählbare PWM-Frequenz. Werks-BLHeli_S-ESCs werden üblicherweise sofort auf Bluejay geflasht</td></tr>
-<tr><td><b>AM32</b></td><td>quelloffen</td><td>32-Bit-ARM</td><td>ja</td><td>Der aktive 32-Bit-Standard; die meisten neuen 32-Bit-ESCs kommen ab Werk mit AM32</td></tr>
-<tr><td><b>BLHeli_32</b></td><td>proprietär, <b>eingestellt</b></td><td>32-Bit-ARM</td><td>ja</td><td>Entwicklung 2023 beendet. Bestand funktioniert weiter, bekommt aber keine Updates; Neukauf vermeiden</td></tr>
-<tr><td><b>BLHeli_S</b></td><td>quelloffen, nicht mehr gepflegt</td><td>8-Bit-EFM8</td><td>nein</td><td>Nur noch als Auslieferungszustand relevant — kann keinen RPM-Filter</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Bidirektionales DShot = RPM-Filter.</b> Der ESC meldet die Drehzahl zurück, Betaflight legt Kerbfilter exakt auf die Motorfrequenz — die wirksamste Einzelmaßnahme gegen Gyro-Rauschen. Flashen im Browser: <a href="https://esc-configurator.com/">esc-configurator.com</a> (Bluejay) bzw. AM32-Konfigurator — <a href="#software">Software &amp; Apps</a>.</div>
-
-<h2>ESC-Einstellungen, die etwas bewirken</h2>
-<div class="flist">
-  <div class="frow hd"><span>Einstellung</span><span>Übliche Wahl</span><span>Wirkung</span></div>
-  <div class="frow"><span class="fn">Motor Timing</span><span class="fe">Auto / mittel</span><span class="fx">Zu hoch: mehr Leistung, mehr Wärme, Desync-Gefahr. Zu niedrig: Leistungsverlust. Im Zweifel Werkseinstellung</span></div>
-  <div class="frow"><span class="fn">PWM-Frequenz</span><span class="fe">24–96 kHz</span><span class="fx">Höher heißt leiserer Lauf und feinere Auflösung, aber mehr Schaltverluste und Wärme</span></div>
-  <div class="frow"><span class="fn">Demag Compensation</span><span class="fe">niedrig bis mittel</span><span class="fx">Gegenmittel gegen Desync bei schnellen Lastwechseln; hohe Werte kosten etwas Leistung</span></div>
-  <div class="frow"><span class="fn">Motor Direction</span><span class="fe">nach Propellerwahl</span><span class="fx">Bequemer als Kabel umlöten — in Betaflight per DShot-Befehl oder im ESC-Konfigurator</span></div>
-  <div class="frow"><span class="fn">Bidirectional DShot</span><span class="fe">ein</span><span class="fx">Voraussetzung für den RPM-Filter. Muss in ESC-Firmware <em>und</em> Betaflight aktiv sein</span></div>
-  <div class="frow"><span class="fn">Startup Power</span><span class="fe">Standard</span><span class="fx">Zu niedrig: Motoren laufen bei sehr niedrigem Gas nicht sauber an</span></div>
-  <div class="frow"><span class="fn">Brake on Stop</span><span class="fe">aus</span><span class="fx">Bremst die Propeller beim Disarmieren. Für Whoops sinnvoll, sonst unnötige Belastung</span></div>
-</div>
-<div class="stop"><b>Der Kondensator ist kein Zubehör:</b> Ohne Low-ESR-Elko an den Akkupads sieht der ESC zerstörerische Spannungsspitzen und das Video Störstreifen. Nach dem Crash abgerissen? Sofort wieder anlöten.</div>
-
-<h2>Flight Controller</h2>
-<div class="tbl-wrap"><table style="min-width:920px">
-<thead><tr><th data-s="text">Bauteil</th><th>Üblich (Stand 2026)</th><th>Warum es zählt</th></tr></thead>
-<tbody>
-<tr><td><b>MCU</b></td><td>STM32 F4, F7, H7 — Betaflight unterstützt inzwischen auch H5/N6 und erste ESP32-Ziele</td><td>F4 reicht für den Alltag; H7 hat Reserven für hohe Schleifenraten, viele UARTs und aufwendige Filter. AT32-Klone sind verbreitet und werden unterstützt</td></tr>
-<tr><td><b>Gyro</b></td><td>ICM-42688-P, BMI270; MPU6000 im Bestand</td><td>Bestimmt Rauschverhalten und Abtastrate. Der ICM-42688-P ist der aktuelle Standard, der alte MPU6000 gilt weiter als sehr gutmütig</td></tr>
-<tr><td><b>UARTs</b></td><td>4–8 serielle Schnittstellen</td><td>Empfänger, Air-Unit/VTX-Steuerung, GPS, ESC-Telemetrie — die Zahl der UARTs begrenzt den Ausbau</td></tr>
-<tr><td><b>Blackbox</b></td><td>Flash-Chip oder microSD</td><td>Ohne Logaufzeichnung ist Tuning Raten. SD schreibt mehr und schneller</td></tr>
-<tr><td><b>OSD</b></td><td>Analog-Chip (AT7456E) und/oder MSP-DisplayPort</td><td>Digitale Systeme bekommen ihr OSD als Text über MSP-DisplayPort — deshalb ist es dort gestochen scharf</td></tr>
-<tr><td><b>BEC</b></td><td>5 V plus 9–10 V</td><td>5 V für Empfänger und GPS, 9–10 V für Air Unit oder analoge VTX. Strombelastbarkeit prüfen — eine Air Unit zieht mehr, als manche BEC liefern</td></tr>
-<tr><td><b>Barometer</b></td><td>verbreitet</td><td>Für Höhenhaltung, GPS-Rescue und die neue Positionshaltung nützlich; gegen Luftzug abdecken (Schaumstoff)</td></tr>
-</tbody>
-</table></div>
-
-<h2>Was in der Praxis kaputtgeht</h2>
-<div class="grid2">
-  <div class="card"><div class="ct">Verpolung</div><div class="cd">Einmal reicht. XT60 ist verpolsicher, ein aufgelötetes Kabelpaar nicht — erst löten, dann prüfen, dann Akku.</div></div>
-  <div class="card"><div class="ct">Einschaltstrom</div><div class="cd">Der Funke beim Anstecken ist normal (Kondensator lädt). Nach dem Löten: erstes Anstecken nur über Smoke Stopper.</div></div>
-  <div class="card"><div class="ct">Signalleitungen</div><div class="cd">Ein Motor dreht nicht oder zuckt? Erst Lötstellen prüfen, dann Software — abgerissene Signalleitungen sind der Klassiker nach Crashes.</div></div>
-  <div class="card"><div class="ct">Wasser</div><div class="cd">Nass gelandet: Akku sofort ab, trocknen, erst dann Strom. Feuchtigkeit plus Spannung = Elektrokorrosion.</div></div>
-</div>
-
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li><a href="https://github.com/am32-firmware/AM32">AM32</a> und <a href="https://github.com/bird-sanctuary/bluejay">Bluejay</a> — Quelltext und Dokumentation der offenen ESC-Firmware; <a href="https://esc-configurator.com/">esc-configurator.com</a> zum Flashen im Browser.</li>
-    <li><a href="https://betaflight.com/docs/wiki">Betaflight-Wiki</a> — DShot, bidirektionales DShot, RPM-Filter und die Voraussetzungen dafür.</li>
-    <li><a href="https://www.fpvknowitall.com/">fpvknowitall.com</a> / <a href="https://www.youtube.com/@JoshuaBardwell">Joshua Bardwell</a> — Erklärvideos zu Desync, ESC-Timing und Kondensatoren, jeweils mit Messungen.</li>
-    <li>Halbbrücken, MOSFET-Ansteuerung, Kommutierung: Module <a href="elektronik-theorie.html#halbleiter">Elektronik-Theorie</a> und <a href="regelung-antriebe.html">Regelung, Sensoren &amp; Motoren</a>.</li>
-  </ul>
-</div>

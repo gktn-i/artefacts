@@ -1,9 +1,11 @@
 ---
 import "./_style.css";
+import Balken from "../../components/Balken.astro";
 import RateTable from "../../components/RateTable.astro";
+import Tab from "../../components/Tab.astro";
 
 /* Größen: r = [Detail, Tempo, Festigkeit, Durchsatz]; Materialien:
-   r = [Wärmeleitung, Verschleißfestigkeit, Durchfluss], jeweils 1–10. */
+   r = [Wärmeleitung, Verschleißfestigkeit, Durchfluss], jeweils 1 bis 10. */
 const SZ_CATS = [{ id: "sz", l: "", c: "var(--accent)" }];
 const SZ_METRICS = [
   { l: "Detail", d: "feine Konturen und Schrift", c: "#22aebf" },
@@ -36,54 +38,79 @@ const COLS = [
   { l: "Wofür konkret", key: "w", w: 300 },
 ];
 const SIZES = [
-  {"n": "0,2 mm", "cat": "sz", "k": "0,2 mm", "top": null, "r": [8, 2, 3, 2], "sh": "0,05–0,15 mm", "wand": "0,4 mm", "t": "Miniaturen, feine Schriftzüge, Schmuckmodelle. Drei- bis fünfmal längere Druckzeit, sehr verstopfungsanfällig, nichts für gefüllte Filamente.", "w": ["Tabletop-Miniaturen, Schriftzüge auf Schildern, Schmuckmodelle, Zahnräder für Uhren", "0,4 mm", "doppelt so feine Details, Schrift unter 2 mm bleibt lesbar"]},
-  {"n": "0,4 mm", "cat": "sz", "k": "0,4 mm", "top": "Standard", "r": [6, 6, 6, 6], "sh": "0,10–0,30 mm", "wand": "0,8 mm", "t": "Werksdüse fast aller Drucker und die richtige Wahl für den Großteil aller Drucke. Beste Profil- und Software-Unterstützung.", "w": ["Fast alles: Halter, Gehäuse, Figuren, Ersatzteile", "0,6 mm", "feinere Details bei noch vernünftiger Druckzeit"]},
-  {"n": "0,6 mm", "cat": "sz", "k": "0,6 mm", "top": null, "r": [4, 8, 8, 8], "sh": "0,15–0,45 mm", "wand": "1,2 mm", "t": "Funktionsteile, große Strukturteile und stark gefüllte Composites. Breitere Bahnen haften besser aneinander, Bohrungen werden ungenauer.", "w": ["Werkzeughalter, Kisten, Teile aus CF- und GF-Filament, Lampen", "0,4 mm", "rund doppelt so schnell, fester und verstopft mit Fasern kaum"]},
-  {"n": "0,8 mm", "cat": "sz", "k": "0,8 mm", "top": null, "r": [2, 9, 9, 9], "sh": "0,20–0,60 mm", "wand": "1,6 mm", "t": "Vasenmodus, Kisten, Werkstatt-Halter. Sehr schnell und sehr stabil, Oberfläche deutlich gerippt.", "w": ["Vasen im Vasenmodus, Pflanzkübel, Lagerkisten, Werkstattregale", "0,6 mm", "noch schneller und stabiler, wenn die Optik egal ist"]},
-  {"n": "1,0 mm", "cat": "sz", "k": "1,0 mm", "top": null, "r": [1, 10, 10, 10], "sh": "0,25–0,75 mm", "wand": "2,0 mm", "t": "Maximaler Durchsatz für XXL-Teile. Nur mit High-Flow-Hotend sinnvoll, sonst reicht die Heizleistung nicht.", "w": ["Möbelteile, große Pflanzkübel, Cosplay-Rüstung als Rohteil", "0,8 mm", "maximaler Durchsatz für sehr große Teile"]},
+  {"n": "0,2 mm", "cat": "sz", "k": "0,2 mm", "top": null, "r": [8, 2, 3, 2], "sh": "0,05 bis 0,15 mm", "wand": "0,4 mm", "t": "Miniaturen, feine Schriftzüge, Schmuckmodelle. Drei- bis fünfmal längere Druckzeit, sehr verstopfungsanfällig, nichts für gefüllte Filamente.", "w": ["Tabletop-Miniaturen, Schriftzüge auf Schildern, Schmuckmodelle, Zahnräder für Uhren", "0,4 mm", "doppelt so feine Details, Schrift unter 2 mm bleibt lesbar"]},
+  {"n": "0,4 mm", "cat": "sz", "k": "0,4 mm", "top": "Standard", "r": [6, 6, 6, 6], "sh": "0,10 bis 0,30 mm", "wand": "0,8 mm", "t": "Werksdüse fast aller Drucker und die richtige Wahl für den Großteil aller Drucke. Beste Profil- und Software-Unterstützung.", "w": ["Fast alles: Halter, Gehäuse, Figuren, Ersatzteile", "0,6 mm", "feinere Details bei noch vernünftiger Druckzeit"]},
+  {"n": "0,6 mm", "cat": "sz", "k": "0,6 mm", "top": null, "r": [4, 8, 8, 8], "sh": "0,15 bis 0,45 mm", "wand": "1,2 mm", "t": "Funktionsteile, große Strukturteile und stark gefüllte Composites. Breitere Bahnen haften besser aneinander, Bohrungen werden ungenauer.", "w": ["Werkzeughalter, Kisten, Teile aus CF- und GF-Filament, Lampen", "0,4 mm", "rund doppelt so schnell, fester und verstopft mit Fasern kaum"]},
+  {"n": "0,8 mm", "cat": "sz", "k": "0,8 mm", "top": null, "r": [2, 9, 9, 9], "sh": "0,20 bis 0,60 mm", "wand": "1,6 mm", "t": "Vasenmodus, Kisten, Werkstatt-Halter. Sehr schnell und sehr stabil, Oberfläche deutlich gerippt.", "w": ["Vasen im Vasenmodus, Pflanzkübel, Lagerkisten, Werkstattregale", "0,6 mm", "noch schneller und stabiler, wenn die Optik egal ist"]},
+  {"n": "1,0 mm", "cat": "sz", "k": "1,0 mm", "top": null, "r": [1, 10, 10, 10], "sh": "0,25 bis 0,75 mm", "wand": "2,0 mm", "t": "Maximaler Durchsatz für XXL-Teile. Nur mit High-Flow-Hotend sinnvoll, sonst reicht die Heizleistung nicht.", "w": ["Möbelteile, große Pflanzkübel, Cosplay-Rüstung als Rohteil", "0,8 mm", "maximaler Durchsatz für sehr große Teile"]},
 ];
 const MATS = [
-  {"n": "Messing", "cat": "std", "k": "messing brass standard pla petg abs asa einsteiger guenstig", "eur": "1–5", "r": [10, 2, 7], "tmax": "300", "gr": "0,2 / 0,4 / 0,6 / 0,8 / 1,0", "t": "E3D, Creality, Prusa, MK8-Standard. Beste Wärmeleitung, glatte Innenwand, sehr günstig — bei Carbon oder Glasfaser aber nach ein bis drei Spulen ausgeweitet. Messing kann Blei enthalten, also nichts für Lebensmittelkontakt.", "w": ["PLA-Figuren, PETG-Halter, TPU-Hüllen, Alltag mit Standardfilament", "gehärtetem Stahl", "druckt kühler und sauberer und kostet ein paar Euro"]},
-  {"n": "Gehärteter Stahl", "cat": "std", "k": "gehaertet hardened steel carbon glasfaser abrasiv allrounder glow in the dark", "eur": "8–25", "r": [5, 8, 6], "tmax": "450", "gr": "0,2 / 0,4 / 0,6 / 0,8", "t": "E3D, Bambu Lab (Serienausstattung X1C), Micro Swiss, Slice Engineering, Brozzl. Der Allrounder für alles Abrasive: Carbon, Glasfaser, Metall-, Holz- und Keramik-Fill sowie Nachleuchtpigment. Kostet Wärmeleitung und meist 5–10 °C Aufschlag.", "w": ["PETG-CF-Halter, PA-CF-Drohnenrahmen, Glow-PLA, Holz-Fill", "Messing", "hält Fasern und Pigmente über viele Spulen"]},
-  {"n": "Gehärteter Stahl High-Flow (CHT)", "cat": "hf", "k": "cht bondtech high flow durchfluss speed vasemodus geteilter kanal", "eur": "10–30", "r": [5, 8, 9], "tmax": "450", "gr": "0,4 / 0,6 / 0,8", "t": "Bondtech CHT, Bambu Lab High-Flow, Trianglelab, diverse CHT-Klone. Der geteilte Innenkanal erwärmt das Filament von drei Seiten und bringt bis zu 30 % mehr Durchfluss. Bei feinen Details eher mehr Fäden, Klonqualität schwankt.", "w": ["Vasen und Kisten im Schnelldruck, große PETG-Teile, Serien mit hoher Geschwindigkeit", "normaler Düse", "rund 30 % mehr Durchfluss"]},
-  {"n": "Edelstahl", "cat": "std", "k": "edelstahl stainless lebensmittel bleifrei korrosion medizin", "eur": "5–15", "r": [4, 6, 5], "tmax": "350", "gr": "0,4 / 0,6", "t": "Bambu Lab (Serienausstattung P1S und A1), E3D, Prusa. Bleifrei und korrosionsbeständig, damit die Wahl für Lebensmittelkontakt — aber die schlechteste Wärmeleitung im Feld und weniger standfest als gehärteter Stahl.", "w": ["Ausstechformen, Teile mit Lebensmittelkontakt, Halter in feuchter Umgebung", "Messing", "bleifrei und rostfrei"]},
-  {"n": "Bimetall (Kupferkern, Stahlspitze)", "cat": "std", "k": "bimetall kupferkern stahlspitze kompromiss ams multimaterial", "eur": "12–35", "r": [8, 7, 7], "tmax": "450", "gr": "0,4 / 0,6 / 0,8", "t": "Micro Swiss, TH3D, Kingroon und viele Fernost-Anbieter. Kupferkörper für die Wärme, gehärtete Spitze für den Verschleiß: kaum Temperaturaufschlag beim Wechsel zwischen PLA und CF. Die Fügestelle ist die Schwachstelle billiger Ware.", "w": ["Wechsel zwischen PLA und PETG-CF am selben Tag, Mehrmaterial-Drucker", "gehärtetem Stahl", "kaum Temperaturaufschlag bei Standardfilament"]},
-  {"n": "Rubin / Saphir", "cat": "premium", "k": "rubin saphir olsson ruby printfarm dauerbetrieb nylon cf", "eur": "80–120", "r": [8, 9, 7], "tmax": "400", "gr": "0,4 / 0,6", "t": "E3D Olsson Ruby, DUROZZLE, 3DMakerEngineering. Messingkörper mit eingepresstem synthetischem Rubin (Mohs 9): sehr lange Standzeit bei guter Wärmeleitung. Hart, aber spröde — ein Aufsetzer auf dem Bett kostet die Spitze.", "w": ["Druckfarm mit PA-CF, Dauerbetrieb mit Glow und GF", "gehärtetem Stahl", "hält deutlich länger und leitet Wärme besser"]},
-  {"n": "Wolframkarbid", "cat": "premium", "k": "wolframkarbid tungsten carbide industrie endgame crash", "eur": "50–90", "r": [7, 10, 7], "tmax": "450", "gr": "0,4 / 0,6", "t": "3DMakerEngineering, Dyze Design. Fast so hart wie Diamant, aber deutlich weniger spröde als Rubin und damit crashfester. Praktisch die letzte Düse, die man kauft — sofern es sie für das eigene Hotend gibt.", "w": ["Dauerdruck mit CF und GF, wenn auch mal ein Crash passiert", "Rubin", "fast so hart, bricht aber beim Aufsetzen nicht"]},
-  {"n": "Diamant", "cat": "premium", "k": "diamant diamondback ndj hoechste haerte 24/7 produktion", "eur": "100–180", "r": [9, 10, 8], "tmax": "400", "gr": "0,4 / 0,6", "t": "DiamondBack, NDJ. Synthetischer Diamant (Mohs 10) mit der besten Wärmeleitung aller Spitzen, deshalb ohne Temperaturaufschlag. Teuer, schlagempfindlich und für Hobbybetrieb klar überdimensioniert.", "w": ["Produktion rund um die Uhr mit abrasiven Filamenten", "Wolframkarbid", "beste Wärmeleitung, kein Temperaturaufschlag"]},
-  {"n": "ObXidian (E3D × Bambu Lab)", "cat": "hf", "k": "obxidian e3d bambu lab e3dlc beschichtung high flow revo antihaft", "eur": "25–45", "r": [7, 9, 10], "tmax": "450", "gr": "0,4 / 0,6", "t": "ObXidian-gehärtete Spitze mit E3DLC-Antihaftbeschichtung; als High-Flow-Hotend rund 60 % mehr Durchfluss. Erhältlich für Bambu X1/P1 sowie als ObXidian 500 für die H2-, P2-, X2- und A2-Serie, die Düsen auch für E3D Revo und V6.", "w": ["Schnelldruck von PETG-CF und PA-CF auf Bambu-Druckern, große Teile mit Fasern", "gehärtetem Stahl", "deutlich mehr Durchfluss und weniger Anhaften"]},
-  {"n": "Kupfer / plattiertes Kupfer", "cat": "special", "k": "kupfer copper vernickelt high speed benchy flow pla petg", "eur": "15–40", "r": [10, 3, 8], "tmax": "350", "gr": "0,4 / 0,6 / 0,8", "t": "Trianglelab, Mellow, Slice Engineering. Beste Wärmeleitung überhaupt und damit die Speed-Düse für Standardfilamente. Ohne Beschichtung so weich wie Messing, die Vernickelung nutzt sich ab.", "w": ["Schnelle PLA- und PETG-Serien, Speed-Drucke", "Messing", "mehr Durchfluss bei gleicher Temperatur"]},
-  {"n": "Beschichtet (SiC, Vanadium)", "cat": "special", "k": "beschichtung siliziumkarbid sic vanadium twinclad kompromiss kein offset", "eur": "20–45", "r": [8, 8, 8], "tmax": "400", "gr": "0,4 / 0,6", "t": "Slice Engineering Vanadium, Micro Swiss TwinClad. Messing- oder Kupferkörper mit harter Beschichtung: gute Wärmeleitung ohne Temperaturaufschlag, glatter als gehärteter Stahl. Die Schicht trägt sich mit der Zeit ab.", "w": ["Gemischter Betrieb aus PLA und gelegentlich CF ohne Düsenwechsel", "gehärtetem Stahl", "Wärmeleitung fast wie Messing und trotzdem verschleißfest"]},
+  {"n": "Messing", "cat": "std", "k": "messing brass standard pla petg abs asa einsteiger guenstig", "eur": "1 bis 5", "r": [10, 2, 7], "tmax": "300", "gr": "0,2 / 0,4 / 0,6 / 0,8 / 1,0", "t": "E3D, Creality, Prusa, MK8-Standard. Beste Wärmeleitung, glatte Innenwand, sehr günstig, bei Carbon oder Glasfaser aber nach ein bis drei Spulen ausgeweitet. Messing kann Blei enthalten, also nichts für Lebensmittelkontakt.", "w": ["PLA-Figuren, PETG-Halter, TPU-Hüllen, Alltag mit Standardfilament", "gehärtetem Stahl", "druckt kühler und sauberer und kostet ein paar Euro"]},
+  {"n": "Gehärteter Stahl", "cat": "std", "k": "gehaertet hardened steel carbon glasfaser abrasiv allrounder glow in the dark", "eur": "8 bis 25", "r": [5, 8, 6], "tmax": "450", "gr": "0,2 / 0,4 / 0,6 / 0,8", "t": "E3D, Bambu Lab (Serienausstattung X1C), Micro Swiss, Slice Engineering, Brozzl. Der Allrounder für alles Abrasive: Carbon, Glasfaser, Metall-, Holz- und Keramik-Fill sowie Nachleuchtpigment. Kostet Wärmeleitung und meist 5 bis 10 °C Aufschlag.", "w": ["PETG-CF-Halter, PA-CF-Drohnenrahmen, Glow-PLA, Holz-Fill", "Messing", "hält Fasern und Pigmente über viele Spulen"]},
+  {"n": "Gehärteter Stahl High-Flow (CHT)", "cat": "hf", "k": "cht bondtech high flow durchfluss speed vasemodus geteilter kanal", "eur": "10 bis 30", "r": [5, 8, 9], "tmax": "450", "gr": "0,4 / 0,6 / 0,8", "t": "Bondtech CHT, Bambu Lab High-Flow, Trianglelab, diverse CHT-Klone. Der geteilte Innenkanal erwärmt das Filament von drei Seiten und bringt bis zu 30 % mehr Durchfluss. Bei feinen Details eher mehr Fäden, Klonqualität schwankt.", "w": ["Vasen und Kisten im Schnelldruck, große PETG-Teile, Serien mit hoher Geschwindigkeit", "normaler Düse", "rund 30 % mehr Durchfluss"]},
+  {"n": "Edelstahl", "cat": "std", "k": "edelstahl stainless lebensmittel bleifrei korrosion medizin", "eur": "5 bis 15", "r": [4, 6, 5], "tmax": "350", "gr": "0,4 / 0,6", "t": "Bambu Lab (Serienausstattung P1S und A1), E3D, Prusa. Bleifrei und korrosionsbeständig, damit die Wahl für Lebensmittelkontakt, aber die schlechteste Wärmeleitung im Feld und weniger standfest als gehärteter Stahl.", "w": ["Ausstechformen, Teile mit Lebensmittelkontakt, Halter in feuchter Umgebung", "Messing", "bleifrei und rostfrei"]},
+  {"n": "Bimetall (Kupferkern, Stahlspitze)", "cat": "std", "k": "bimetall kupferkern stahlspitze kompromiss ams multimaterial", "eur": "12 bis 35", "r": [8, 7, 7], "tmax": "450", "gr": "0,4 / 0,6 / 0,8", "t": "Micro Swiss, TH3D, Kingroon und viele Fernost-Anbieter. Kupferkörper für die Wärme, gehärtete Spitze für den Verschleiß: kaum Temperaturaufschlag beim Wechsel zwischen PLA und CF. Die Fügestelle ist die Schwachstelle billiger Ware.", "w": ["Wechsel zwischen PLA und PETG-CF am selben Tag, Mehrmaterial-Drucker", "gehärtetem Stahl", "kaum Temperaturaufschlag bei Standardfilament"]},
+  {"n": "Rubin / Saphir", "cat": "premium", "k": "rubin saphir olsson ruby printfarm dauerbetrieb nylon cf", "eur": "80 bis 120", "r": [8, 9, 7], "tmax": "400", "gr": "0,4 / 0,6", "t": "E3D Olsson Ruby, DUROZZLE, 3DMakerEngineering. Messingkörper mit eingepresstem synthetischem Rubin (Mohs 9): sehr lange Standzeit bei guter Wärmeleitung. Hart, aber spröde, ein Aufsetzer auf dem Bett kostet die Spitze.", "w": ["Druckfarm mit PA-CF, Dauerbetrieb mit Glow und GF", "gehärtetem Stahl", "hält deutlich länger und leitet Wärme besser"]},
+  {"n": "Wolframkarbid", "cat": "premium", "k": "wolframkarbid tungsten carbide industrie endgame crash", "eur": "50 bis 90", "r": [7, 10, 7], "tmax": "450", "gr": "0,4 / 0,6", "t": "3DMakerEngineering, Dyze Design. Fast so hart wie Diamant, aber deutlich weniger spröde als Rubin und damit crashfester. Praktisch die letzte Düse, die man kauft, sofern es sie für das eigene Hotend gibt.", "w": ["Dauerdruck mit CF und GF, wenn auch mal ein Crash passiert", "Rubin", "fast so hart, bricht aber beim Aufsetzen nicht"]},
+  {"n": "Diamant", "cat": "premium", "k": "diamant diamondback ndj hoechste haerte 24/7 produktion", "eur": "100 bis 180", "r": [9, 10, 8], "tmax": "400", "gr": "0,4 / 0,6", "t": "DiamondBack, NDJ. Synthetischer Diamant (Mohs 10) mit der besten Wärmeleitung aller Spitzen, deshalb ohne Temperaturaufschlag. Teuer, schlagempfindlich und für Hobbybetrieb klar überdimensioniert.", "w": ["Produktion rund um die Uhr mit abrasiven Filamenten", "Wolframkarbid", "beste Wärmeleitung, kein Temperaturaufschlag"]},
+  {"n": "ObXidian (E3D × Bambu Lab)", "cat": "hf", "k": "obxidian e3d bambu lab e3dlc beschichtung high flow revo antihaft", "eur": "25 bis 45", "r": [7, 9, 10], "tmax": "450", "gr": "0,4 / 0,6", "t": "ObXidian-gehärtete Spitze mit E3DLC-Antihaftbeschichtung; als High-Flow-Hotend rund 60 % mehr Durchfluss. Erhältlich für Bambu X1/P1 sowie als ObXidian 500 für die H2-, P2-, X2- und A2-Serie, die Düsen auch für E3D Revo und V6.", "w": ["Schnelldruck von PETG-CF und PA-CF auf Bambu-Druckern, große Teile mit Fasern", "gehärtetem Stahl", "deutlich mehr Durchfluss und weniger Anhaften"]},
+  {"n": "Kupfer / plattiertes Kupfer", "cat": "special", "k": "kupfer copper vernickelt high speed benchy flow pla petg", "eur": "15 bis 40", "r": [10, 3, 8], "tmax": "350", "gr": "0,4 / 0,6 / 0,8", "t": "Trianglelab, Mellow, Slice Engineering. Beste Wärmeleitung überhaupt und damit die Speed-Düse für Standardfilamente. Ohne Beschichtung so weich wie Messing, die Vernickelung nutzt sich ab.", "w": ["Schnelle PLA- und PETG-Serien, Speed-Drucke", "Messing", "mehr Durchfluss bei gleicher Temperatur"]},
+  {"n": "Beschichtet (SiC, Vanadium)", "cat": "special", "k": "beschichtung siliziumkarbid sic vanadium twinclad kompromiss kein offset", "eur": "20 bis 45", "r": [8, 8, 8], "tmax": "400", "gr": "0,4 / 0,6", "t": "Slice Engineering Vanadium, Micro Swiss TwinClad. Messing- oder Kupferkörper mit harter Beschichtung: gute Wärmeleitung ohne Temperaturaufschlag, glatter als gehärteter Stahl. Die Schicht trägt sich mit der Zeit ab.", "w": ["Gemischter Betrieb aus PLA und gelegentlich CF ohne Düsenwechsel", "gehärtetem Stahl", "Wärmeleitung fast wie Messing und trotzdem verschleißfest"]},
 ];
 ---
 
-<div class="kurz"><b>Die Düse bestimmt zwei Dinge: wie fein der Druck wird und wie lange er fein bleibt.</b> Der Durchmesser regelt den Kompromiss aus Detail und Durchsatz, das Material entscheidet, ob abrasive Filamente die Öffnung nach zwei Spulen aufweiten.</div>
+<div class="kurz"><b>Eine 0,4-mm-Düse aus Messing für normales Filament, eine 0,6-mm-Düse aus gehärtetem Stahl für alles mit Fasern.</b> Mehr brauchst du selten. Größere Düsen drucken schneller und fester, kleinere feiner.</div>
 
-<h2>Düsengrößen</h2>
-<p>Sinnvolle Schichthöhe liegt bei 25–75 % des Düsendurchmessers, die dünnste vernünftige Wand bei zwei Extrusionsbahnen. Beides skaliert direkt mit dem Durchmesser — die Druckzeit dagegen sinkt überproportional, weil mit dem Querschnitt auch die Schichthöhe wächst.</p>
+<h2>Welche Größe?</h2>
+
+<figure>
+<svg class="dg k" viewBox="0 0 360 150" role="img" aria-label="Schichten bei 0,2, 0,4 und 0,8 Millimeter Düse">
+  <g class="wa"><rect x="26" y="20" width="26" height="6" rx="3" /><rect x="26" y="28" width="26" height="6" rx="3" /><rect x="26" y="36" width="26" height="6" rx="3" /><rect x="26" y="44" width="26" height="6" rx="3" /><rect x="26" y="52" width="26" height="6" rx="3" /><rect x="26" y="60" width="26" height="6" rx="3" /><rect x="26" y="68" width="26" height="6" rx="3" /><rect x="26" y="76" width="26" height="6" rx="3" /><rect x="26" y="84" width="26" height="6" rx="3" /></g>
+  <g class="so"><rect x="138" y="20" width="44" height="13" rx="6" /><rect x="138" y="34" width="44" height="13" rx="6" /><rect x="138" y="48" width="44" height="13" rx="6" /><rect x="138" y="62" width="44" height="13" rx="6" /><rect x="138" y="76" width="44" height="13" rx="6" /></g>
+  <g class="he"><rect x="258" y="20" width="76" height="22" rx="11" /><rect x="258" y="43" width="76" height="22" rx="11" /><rect x="258" y="66" width="76" height="22" rx="11" /></g>
+  <text class="mi" x="39" y="112">0,2 mm</text><text class="mi" x="160" y="112">0,4 mm</text><text class="mi" x="296" y="112">0,8 mm</text>
+  <text class="mi l" x="44" y="130">fein, langsam</text><text class="mi l" x="164" y="130">Alltag</text><text class="mi l" x="296" y="130">grob, schnell, fest</text>
+</svg>
+<figcaption>Schichthöhe: ein Viertel bis drei Viertel vom Düsendurchmesser. Wand: mindestens zwei Bahnen, also 0,8 mm bei der 0,4-mm-Düse.</figcaption>
+</figure>
+
 <RateTable cats={SZ_CATS} metrics={SZ_METRICS} pre={SZ_PRE} cols={COLS} rows={SIZES} list="Größen" search="Suchen: Größe, Anwendung …" minWidth={1100} first="Größe" />
 
-<h2>Düsenmaterialien</h2>
-<p>Wärmeleitfähigkeit und Härte laufen gegeneinander: Messing leitet rund 110 W/(m·K), gehärteter Stahl nur etwa 45, Kupfer dagegen rund 400 — deshalb braucht eine Stahldüse meist 5–10 °C mehr Düsentemperatur für denselben Durchfluss.</p>
-<RateTable cats={MAT_CATS} metrics={MAT_METRICS} pre={MAT_PRE} cols={COLS} rows={MATS} list="Düsentypen" search="Suchen: Material, Marke, Filament …" minWidth={1240} first="Düsentyp" />
-</div>
-<div class="note">Preise für einzelne Düsen, Stand Mitte 2026. Komplette Hotend-Baugruppen mit integrierter Düse (Revo, Bambu, Prusa Nextruder) kosten ein Vielfaches.</div>
+<h2>Welches Material?</h2>
 
-<h2>Wechseln, prüfen, entstopfen</h2>
+<Balken titel="So gut leitet die Düse Wärme" hinweis="In W/(m·K). Schlechte Leiter brauchen 5 bis 10 °C mehr Drucktemperatur." werte={[
+  { n: "Kupfer", v: 400, t: "400", f: "warm" },
+  { n: "Messing", v: 110, t: "110", f: "sonne" },
+  { n: "Gehärteter Stahl", v: 45, t: "45", f: "wasser" },
+]} />
+
+<RateTable cats={MAT_CATS} metrics={MAT_METRICS} pre={MAT_PRE} cols={COLS} rows={MATS} list="Düsentypen" search="Suchen: Material, Marke, Filament …" minWidth={1240} first="Düsentyp" />
+
+<p class="note">Preise für einzelne Düsen, Stand Mitte 2026. Ganze Hotends mit fester Düse (Revo, Bambu, Prusa Nextruder) kosten deutlich mehr.</p>
+
+<h2>Düse wechseln</h2>
+
 <div class="steps">
-  <div class="step"><h4>Heiß wechseln</h4>Hotend auf Drucktemperatur bringen, dann die Düse lösen und die neue heiß nachziehen — sonst kriecht Kunststoff durch das Gewinde und das Hotend leckt. Heizblock gegenhalten, nicht das Heatbreak verdrehen.</div>
-  <div class="step"><h4>Nach dem Wechsel neu kalibrieren</h4>Z-Offset und Durchmesser im Slicer setzen, danach Fluss- und Druckvorlauf-Kalibrierung. Bei gehärtetem Stahl 5–10 °C aufschlagen.</div>
-  <div class="step"><h4>Verschleiß erkennen</h4>Unterextrusion trotz gutem Filament, plötzlich zu breite erste Schicht, fransige Kanten: die Öffnung ist aufgeweitet. Eine Messingdüse hält bei Carbonfilament oft keine 500 g.</div>
-  <div class="step"><h4>Verstopfung lösen</h4>Kaltzug (Cold Pull) bei 90–100 °C mit PLA oder Nylon, sonst Nadel im heißen Zustand. Ausbrennen mit der Flamme zerstört Beschichtungen und ist bei Rubin und Diamant tabu.</div>
+  <div class="step"><h4>Aufheizen</h4>Auf Drucktemperatur. Kalt sitzt der Kunststoff wie Kleber im Gewinde.</div>
+  <div class="step"><h4>Alte Düse lösen</h4>Den Heizblock mit einem zweiten Schlüssel festhalten, nicht am dünnen Rohr darüber drehen.</div>
+  <div class="step"><h4>Neue Düse heiß festziehen</h4>Sonst drückt später Kunststoff durch das Gewinde.</div>
+  <div class="step"><h4>Neu einstellen</h4>Düsengröße im Slicer, Abstand zum Bett, danach den Fluss kalibrieren.</div>
 </div>
-<div class="tip"><b>Praktische Aufteilung:</b> eine 0,4er Messingdüse für Standardmaterial, eine 0,6er gehärtete für alles Abrasive. Das deckt fast alles ab und kostet zusammen weniger als eine Premium-Düse — welche Filamente abrasiv sind, steht unter <a href="#filamente">Filamente</a>.</div>
+
+<h2>Fehler finden</h2>
+
+<Tab kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
+  ["Zu wenig Material trotz gutem Filament, fransige Kanten", "Düse ist aufgeweitet", "Neue Düse. Messing hält bei Carbon oft keine 500 g."],
+  ["Es kommt nichts oder nur wenig heraus", "Verstopft", "Kalt ziehen: bei 90 bis 100 °C das Filament mit einem Ruck herausziehen"],
+  ["Kunststoff quillt am Heizblock", "Düse war kalt festgezogen", "Heiß nachziehen"],
+]} />
+
+<div class="tip"><b>Beschichtete Düsen und solche mit Rubin oder Diamant nie mit der Flamme ausbrennen.</b> Das zerstört sie.</div>
 
 <div class="srcs">
   <div class="sh">Quellen zu diesem Abschnitt</div>
   <ul>
-    <li><a href="https://wiki.bambulab.com/en/filament-acc/acc/nozzles">Bambu Lab Wiki — Introduction to Bambu Nozzles</a>: Serienausstattung, Materialien, Temperaturgrenzen.</li>
-    <li><a href="https://e3d-online.com/blogs/news/introducing-e3d-bambu-hf-obxidian_hotend">E3D — High Flow ObXidian HotEnds für Bambu Lab</a> und <a href="https://e3d-online.com/products/revo-obxidian-nozzles">E3D Revo ObXidian Nozzles</a>: Durchflusssteigerung, E3DLC-Beschichtung, Kompatibilität.</li>
-    <li><a href="https://www.bondtech.se/">Bondtech</a> — CHT-Düsen: Aufbau des geteilten Innenkanals und Durchflussangaben.</li>
-    <li><a href="https://help.prusa3d.com/">Prusa Knowledge Base</a> — Düsenwechsel, Kaltzug und Verschleißbilder.</li>
+    <li>Bambu Lab: <a href="https://wiki.bambulab.com/en/filament-acc/acc/nozzles">Düsen</a>. E3D: <a href="https://e3d-online.com/blogs/news/introducing-e3d-bambu-hf-obxidian_hotend">High Flow ObXidian</a>, <a href="https://e3d-online.com/products/revo-obxidian-nozzles">Revo ObXidian</a>.</li>
+    <li><a href="https://www.bondtech.se/">Bondtech</a>: CHT-Düsen. <a href="https://help.prusa3d.com/">Prusa Knowledge Base</a>: Wechsel und kalt ziehen.</li>
   </ul>
 </div>

@@ -1,8 +1,9 @@
 ---
 import "./_style.css";
 import RateTable from "../../components/RateTable.astro";
+import Wahl from "../../components/Wahl.astro";
 
-/* Kennwerte r = [Kaschiert, Maßhaltig, Einfach, Tempo, Sicher], 1–10,
+/* Kennwerte r = [Kaschiert, Maßhaltig, Einfach, Tempo, Sicher], 1 bis 10,
    relativ zueinander und immer „mehr ist besser“. */
 const CATS = [
   { id: "slicer", l: "Vorbeugen im Slicer", c: "#2fb57a" },
@@ -93,73 +94,87 @@ const ROWS = [
 ];
 ---
 
-<div class="kurz"><b>Die meisten Drucke brauchen keine Nachbearbeitung, sondern einen besseren Slicer-Plan.</b> Was danach noch stört, wird in fester Reihenfolge abgearbeitet: Support weg, Kanten entgraten, Lücken füllen, schleifen, grundieren, lackieren. Die Tabelle zeigt {ROWS.length} Methoden, jede mit dem Material, für das sie taugt.</div>
+<div class="kurz"><b>Dreh das Teil im Slicer so, dass die schöne Seite keine Stützen braucht.</b> Das spart die meiste Arbeit. Danach gilt: Stützen weg, entgraten, schleifen, grundieren, lackieren.</div>
 
-<h2>Wann was: Schnellwahl und Vergleich</h2>
-<div class="grid3">
-  <div class="card"><div class="ct">Nur Fäden und Härchen</div><div class="cd"><b>Heißluftföhn</b> in kurzen Stößen. Fertig in zehn Sekunden, kein Schleifen nötig.</div></div>
-  <div class="card"><div class="ct">Lackiertes Sichtteil</div><div class="cd"><b>Füllgrundierung</b> mit Zwischenschliff, dann Lack. Der Standardweg, Schritt für Schritt unten.</div></div>
-  <div class="card"><div class="ct">Hochglanz ohne Lack</div><div class="cd"><b>Aceton-Dampf</b> bei ABS und ASA, <b>Isopropanol-Nebel</b> bei PVB. PLA lässt sich so nicht glätten.</div></div>
-  <div class="card"><div class="ct">Große glatte Flächen</div><div class="cd"><b>Epoxid-Beschichtung</b> für Helme und Cosplay: ein Anstrich ersetzt drei Schleifgänge.</div></div>
-  <div class="card"><div class="ct">Figuren und Miniaturen</div><div class="cd"><b>0,08 mm Schichthöhe</b>, Grundierung aus der Dose, dann <b>Airbrush</b> oder Pinsel. Kein Spachtel, der schluckt Details.</div></div>
-  <div class="card"><div class="ct">Funktionsteil, warm</div><div class="cd"><b>Tempern</b> von HT-PLA oder PET-CF. Schrumpf vorher am Testkörper messen.</div></div>
-  <div class="card"><div class="ct">Griffige Oberfläche</div><div class="cd"><b>Fuzzy Skin</b> im Slicer statt Schleifen: Linien sind weg, das Teil liegt besser in der Hand.</div></div>
-  <div class="card"><div class="ct">Matte Serienteile</div><div class="cd"><b>Glasperlen strahlen</b>: gleichmäßig, schnell, ohne Lack. Braucht eine Strahlkabine.</div></div>
-  <div class="card"><div class="ct">Support in Hohlräumen</div><div class="cd"><b>PVA</b> oder <b>BVOH</b> als zweites Material und einfach auswaschen.</div></div>
-</div>
+<h2>Was stört dich?</h2>
 
-<h3>Alle Methoden im Vergleich</h3>
+<Wahl zeilen={[
+  { wenn: "Feine Fäden und Härchen", dann: "Heißluftföhn, kurze Stöße", warum: "Fertig in Sekunden." },
+  { wenn: "Sichtbare Schichten, soll lackiert werden", dann: "Füllgrundierung, schleifen, Lack", warum: "Anleitung unten." },
+  { wenn: "Soll glänzen, ohne Lack", dann: "ABS und ASA mit Acetondampf", warum: "PVB geht mit Isopropanol, PLA gar nicht." },
+  { wenn: "Große glatte Fläche, zum Beispiel ein Helm", dann: "Epoxid aufpinseln", warum: "Ersetzt mehrere Schleifgänge." },
+  { wenn: "Kleine Figur", dann: "0,08 mm Schichten, Grundierung, Pinsel", warum: "Kein Spachtel, er füllt die Details." },
+  { wenn: "Griff soll nicht rutschen", dann: "Fuzzy Skin im Slicer", warum: "Raue Haut, Linien sind weg." },
+  { wenn: "Soll mehr Wärme aushalten", dann: "Tempern im Ofen", warum: "Es schrumpft, erst ein Probestück." },
+  { wenn: "Stützen im Hohlraum", dann: "PVA oder BVOH", warum: "Löst sich in Wasser." },
+]} />
+
+<h2>Alle Methoden im Vergleich</h2>
+
 <RateTable cats={CATS} metrics={METRICS} cols={COLS} rows={ROWS} list="Methoden" search="Suchen: Methode, Material, Werkzeug …" minWidth={1240} />
-<div class="warn"><b>Richtwerte aus der Praxis.</b> Die Kennwerte ordnen die Methoden zueinander ein und ersetzen keinen Versuch an einem Probeteil aus derselben Spule. Lacke, Spachtel und Harze immer nach dem technischen Merkblatt des Herstellers verarbeiten.</div>
 
-<h2>Schritt für Schritt: lackierfertige Oberfläche</h2>
-<p>Der klassische Weg für Sichtteile aus PLA, PETG oder ABS. Jeder Schritt deckt nur auf, was der vorige übrig gelassen hat; ein Schritt zu viel kostet nur Zeit, einer zu wenig sieht man im Lack.</p>
+<h2>Glatt lackieren</h2>
+
+<figure>
+<svg class="dg k" viewBox="0 0 360 100" role="img" aria-label="Schichtlinien werden mit Grundierung gefüllt und glatt geschliffen">
+  <path class="er" d="M10,70 V40 q8,-14 16,0 q8,-14 16,0 q8,-14 16,0 q8,-14 16,0 q8,-14 16,0 V70 Z" />
+  <path class="so" d="M132,70 V28 H212 V70 Z" /><path class="er" d="M132,70 V40 q8,-14 16,0 q8,-14 16,0 q8,-14 16,0 q8,-14 16,0 q8,-14 16,0 V70 Z" />
+  <path class="so" d="M254,70 V35 H334 V70 Z" /><path class="er" d="M254,70 V40 q8,-5 16,0 q8,-5 16,0 q8,-5 16,0 q8,-5 16,0 q8,-5 16,0 V70 Z" /><path class="grl" d="M254,33 H334" />
+  <path class="w" d="M100,50 H122 M115,44 L123,50 L115,56 M220,50 H244 M237,44 L245,50 L237,56" />
+  <text class="mi" x="50" y="90">Schichtlinien</text><text class="mi" x="172" y="90">Füller drauf</text><text class="mi" x="294" y="90">glatt geschliffen</text>
+</svg>
+</figure>
+
 <div class="steps">
-  <div class="step"><h4>Support und Narben</h4>Stützen mit dem Seitenschneider abknipsen statt abreißen, Reste mit Entgrater oder Klinge abziehen. Elefantenfuß und Naht gleich mit entfernen.</div>
-  <div class="step"><h4>Grob schleifen, P120 bis P180</h4>Trocken und von Hand, bis die Schichtlinien angeraut, aber nicht verschwunden sind. Bei PLA langsam arbeiten: Reibwärme macht es schmierig.</div>
-  <div class="step"><h4>Lücken spachteln</h4>Poren mit 1K-Feinspachtel, Klebenähte und tiefe Stellen mit 2K-Spachtel. Durchtrocknen lassen, mit P240 einebnen.</div>
-  <div class="step"><h4>Füllgrundierung, zwei bis drei Gänge</h4>Dünn aus 20 bis 30 cm sprühen, zwischen den Gängen etwa 10 Minuten ablüften. Vor dem Schleifen nach Herstellerangabe durchtrocknen lassen, meist einige Stunden.</div>
-  <div class="step"><h4>Zwischenschliff nass, P320 bis P400</h4>Ein Hauch Kontrastfarbe oder Bleistift auf der Fläche zeigt, wo noch Tiefen sind. Schritt 4 und 5 wiederholen, bis nichts mehr durchscheint.</div>
-  <div class="step"><h4>Feinschliff P600 und reinigen</h4>Nass schleifen, abspülen, trocknen, mit Silikonentferner oder Isopropanol abwischen. Ab jetzt nur noch mit Handschuhen anfassen.</div>
-  <div class="step"><h4>Decklack in dünnen Gängen</h4>Lieber vier dünne als zwei dicke Gänge. 18 bis 25 °C, keine Sonne, kein Wind. Läufer erst nach dem Durchhärten wegschleifen.</div>
-  <div class="step"><h4>Klarlack und polieren</h4>Für Hochglanz nach dem Durchhärten mit P1500 bis P2000 nass schleifen und mit Polierpaste aufpolieren.</div>
+  <div class="step"><h4>Stützen abknipsen</h4>Mit dem Seitenschneider, nicht abreißen. Reste und Naht mit der Klinge abziehen.</div>
+  <div class="step"><h4>Grob schleifen, P120 bis P180</h4>Trocken von Hand. PLA langsam, sonst schmiert es.</div>
+  <div class="step"><h4>Lücken spachteln</h4>Feinspachtel für Poren, 2K-Spachtel für Fugen. Mit P240 ebnen.</div>
+  <div class="step"><h4>Grundieren</h4>Zwei bis drei dünne Schichten aus 20 bis 30 cm. Dazwischen 10 Minuten warten.</div>
+  <div class="step"><h4>Nass schleifen, P320 bis P400</h4>Bleistiftstriche zeigen, wo es noch tief ist. Grundieren und schleifen, bis alles glatt ist.</div>
+  <div class="step"><h4>P600 und reinigen</h4>Danach nur noch mit Handschuhen anfassen.</div>
+  <div class="step"><h4>Lackieren</h4>Vier dünne Schichten statt zwei dicke, bei 18 bis 25 °C. Zum Schluss Klarlack.</div>
 </div>
-<div class="tip"><b>PVB-Teile nicht mit Isopropanol reinigen:</b> Das löst die Oberfläche an. Hier Wasser mit Spülmittel nehmen.</div>
 
-<h2>Schritt für Schritt: Aceton-Dampf</h2>
+<p>Für Hochglanz den harten Klarlack mit P1500 bis P2000 nass schleifen und polieren.</p>
+
+<h2>Glätten und tempern</h2>
+
+<h3>Acetondampf für ABS und ASA</h3>
+
+<div class="stop"><b>Aceton nie erhitzen, auch nicht auf dem Druckbett.</b> Die Dämpfe entzünden sich schon weit unter Raumtemperatur und sammeln sich am Boden. Nur draußen oder mit starker Lüftung, ohne Funken und Flammen, mit Nitrilhandschuhen.</div>
+
 <div class="steps">
-  <div class="step"><h4>Teil vorbereiten</h4>Nur ABS oder ASA. Support entfernen und entgraten, denn der Dampf glättet Linien, aber keine Narben.</div>
-  <div class="step"><h4>Glasgefäß auskleiden</h4>Glas oder Metall mit Deckel, kein Kunststoff. Küchenpapier an die Innenwände legen und mit wenig Aceton tränken, so dass kein See am Boden steht.</div>
-  <div class="step"><h4>Teil auf ein Podest</h4>Auf Alufolie oder ein Glasstück, damit es das Papier nicht berührt. Deckel locker auflegen, nicht verschrauben.</div>
-  <div class="step"><h4>Kalt warten und kontrollieren</h4>Bei Raumtemperatur alle 10 bis 15 Minuten durch das Glas schauen. Je nach Temperatur dauert es 30 Minuten bis einige Stunden. Rausnehmen, sobald die Fläche glänzt.</div>
-  <div class="step"><h4>Aushärten lassen</h4>Nicht anfassen. Die Oberfläche bleibt einige Stunden weich, über Nacht an der frischen Luft ausgasen lassen.</div>
+  <div class="step"><h4>Glas vorbereiten</h4>Glas oder Metall mit Deckel. Küchenpapier an die Wand, wenig Aceton darauf, keine Pfütze.</div>
+  <div class="step"><h4>Teil hineinstellen</h4>Auf Alufolie, ohne das Papier zu berühren. Deckel nur auflegen.</div>
+  <div class="step"><h4>Kalt warten</h4>Alle 10 bis 15 Minuten schauen. Es dauert 30 Minuten bis einige Stunden.</div>
+  <div class="step"><h4>Herausnehmen, sobald es glänzt</h4>Nicht anfassen. Über Nacht im Freien auslüften lassen.</div>
 </div>
-<div class="stop"><b>Aceton nie erhitzen.</b> Kein Druckbett, keine Heizplatte, kein Ofen. Aceton hat einen Flammpunkt um −20 °C, die Dämpfe sind schwerer als Luft und sammeln sich am Boden. Im Freien oder bei starker Lüftung arbeiten, keine Zündquelle in der Nähe, Nitrilhandschuhe tragen.</div>
 
-<h2>Schritt für Schritt: Tempern</h2>
+<h3>Tempern: im Ofen fester machen</h3>
+
 <div class="steps">
-  <div class="step"><h4>Testkörper zuerst</h4>Einen Würfel aus derselben Spule mittempern und vorher und nachher messen. So kennt man den Schrumpf und kann Passteile im CAD vorhalten.</div>
-  <div class="step"><h4>Ofen prüfen</h4>Backöfen schwanken um 10 bis 20 °C. Mit einem eigenen Thermometer messen; ein Mini-Backofen nur für die Werkstatt ist ideal.</div>
-  <div class="step"><h4>Einbetten</h4>Teil in feinen Sand oder Salz in einer Auflaufform drücken und verdichten. Das stützt alle Flächen und hält die Form.</div>
-  <div class="step"><h4>Halten</h4>PLA und HT-PLA bei 80 bis 100 °C etwa 30 bis 60 Minuten. Composites nach dem Datenblatt der Spule, die Werte unterscheiden sich stark.</div>
-  <div class="step"><h4>Im Ofen abkühlen</h4>Ofen aus, Tür zu, langsam auf Raumtemperatur kommen lassen. Schnelles Abkühlen erzeugt Spannungen und Verzug.</div>
+  <div class="step"><h4>Probewürfel mitbacken</h4>Vorher und nachher messen. So kennst du den Schrumpf.</div>
+  <div class="step"><h4>Ofen messen</h4>Backöfen liegen oft 10 bis 20 °C daneben. Am besten ein eigener kleiner Ofen für die Werkstatt.</div>
+  <div class="step"><h4>Teil in feinen Sand oder Salz drücken</h4>Das hält die Form.</div>
+  <div class="step"><h4>Backen</h4>PLA und HT-PLA bei 80 bis 100 °C für 30 bis 60 Minuten. Faserfilament nach Datenblatt.</div>
+  <div class="step"><h4>Im Ofen abkühlen lassen</h4>Schnelles Abkühlen verzieht das Teil.</div>
 </div>
 
-<h2>Staub, Dämpfe, Haut</h2>
-<div class="grid3">
-  <div class="card"><div class="ct">Schleifstaub</div><div class="cd">Ist Mikroplastik. Nass schleifen oder absaugen, beim Trockenschliff <b>FFP2</b>. Carbon- und Glasfaserstaub reizt Haut und Lunge zusätzlich.</div></div>
-  <div class="card"><div class="ct">Lack und Grundierung</div><div class="cd">Im Freien sprühen. In Innenräumen eine Halbmaske mit <b>A2/P2-Kombifilter</b>, eine Staubmaske reicht nicht.</div></div>
-  <div class="card"><div class="ct">Harze und Spachtel</div><div class="cd">Epoxid und Polyester können bei Hautkontakt sensibilisieren. <b>Nitrilhandschuhe</b>, Reste aushärten lassen, nicht in den Abfluss.</div></div>
-</div>
-<div class="warn"><b>PLA lässt sich nicht sinnvoll chemisch glätten.</b> Die Lösemittel, die PLA wirklich anlösen, etwa Dichlormethan, sind gesundheitsschädlich und gehören nicht in die Hobbywerkstatt. Für PLA bleibt der Weg über Füller und Lack.</div>
+<h2>Schütz dich</h2>
+
+<ul>
+  <li><b>Schleifstaub:</b> nass schleifen oder absaugen, trocken mit FFP2-Maske. Carbon- und Glasfaserstaub reizt Haut und Lunge.</li>
+  <li><b>Sprühen:</b> draußen. Drinnen nur mit Maske und A2/P2-Filter, eine Staubmaske reicht nicht.</li>
+  <li><b>Epoxid und Spachtel:</b> immer Nitrilhandschuhe. Du kannst sonst eine Allergie bekommen.</li>
+</ul>
+
+<div class="warn"><b>Es gibt kein harmloses Mittel, das PLA glättet.</b> Was PLA wirklich anlöst, zum Beispiel Dichlormethan, ist gesundheitsschädlich. Für PLA bleiben Füller und Lack.</div>
 
 <div class="srcs">
   <div class="sh">Quellen zu diesem Abschnitt</div>
   <ul>
-    <li><a href="https://help.prusa3d.com/">Prusa Knowledge Base</a>: Ironing, Fuzzy Skin, Nachbearbeitung und Tempern von Druckteilen.</li>
-    <li><a href="https://wiki.bambulab.com/en/software/bambu-studio/">Bambu Lab Wiki — Bambu Studio</a>: Ironing, Scarf-Naht, Fuzzy Skin.</li>
-    <li><a href="https://polymaker.com/">Polymaker</a>: Verarbeitung von PolySmooth (PVB) mit Isopropanol.</li>
-    <li><a href="https://gestis.dguv.de/">IFA GESTIS-Stoffdatenbank</a>: Aceton, Isopropanol, Dichlormethan (Flammpunkt, Dampfdichte, Schutzmaßnahmen).</li>
-    <li>Technische Merkblätter der Lack-, Spachtel- und Harzhersteller zu Trocken- und Topfzeiten.</li>
+    <li><a href="https://help.prusa3d.com/">Prusa Knowledge Base</a>, <a href="https://wiki.bambulab.com/en/software/bambu-studio/">Bambu Studio</a>: Bügeln, Fuzzy Skin, Naht, Tempern. <a href="https://polymaker.com/">Polymaker</a>: PVB mit Isopropanol.</li>
+    <li><a href="https://gestis.dguv.de/">GESTIS-Stoffdatenbank</a>: Aceton, Isopropanol, Dichlormethan.</li>
+    <li>Merkblätter der Hersteller von Lack, Spachtel und Harz.</li>
   </ul>
 </div>

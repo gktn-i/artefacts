@@ -1,78 +1,34 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
 ---
-
-<div class="kurz"><b>Funke und Brille bleiben, das Quad wird ersetzt.</b> Hier lohnt die Investition: Eine gute Funke hält zehn Jahre. Bei Brillen bindet die Wahl des Videosystems ans Ökosystem.</div>
+<div class="kurz"><b>Kauf zuerst eine gute Fernsteuerung mit EdgeTX und ELRS, sie hält viele Jahre.</b> Damit übst du im Simulator. Die Brille kommt danach, passend zum Videosystem.</div>
 
 <h2>Fernsteuerung</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th>Merkmal</th><th>Worauf achten</th></tr></thead>
-<tbody>
-<tr><td><b>Gimbals</b></td><td>Hall-Sensoren statt Potentiometer — verschleißfrei und ohne Drift. Das wichtigste Qualitätsmerkmal einer Funke</td></tr>
-<tr><td><b>Firmware</b></td><td>EdgeTX (Nachfolger von OpenTX) ist der offene Standard: Modellverwaltung, Mischer, Lua-Skripte, Sprachansagen, ELRS-Konfiguration per Skript. Die verbreiteten Funken von RadioMaster, Jumper und TBS laufen damit</td></tr>
-<tr><td><b>Funkmodul</b></td><td>ELRS intern verbaut oder als externes Modul im Schacht (JR/Nano). Ein Schacht macht die Funke zukunftsfähig; bei internen Modulen auf Multiprotokoll- oder Gemini-Fähigkeit achten</td></tr>
-<tr><td><b>Gasknüppel</b></td><td>FPV braucht einen <b>frei laufenden</b> Gasknüppel ohne Rückstellfeder — bei den meisten Funken umbaubar</td></tr>
-<tr><td><b>Schalter</b></td><td>Mindestens vier: Armieren, Flugmodus, Turtle, Buzzer. Ein Momentschalter für Buzzer oder Rescue ist praktisch</td></tr>
-<tr><td><b>Bauform</b></td><td>Vollgröße für Pinch-Griff, Kompaktfunke für Daumen und Tasche. Ergonomie ist persönlich — wenn möglich anfassen, bevor man kauft</td></tr>
-<tr><td><b>Akku &amp; Laden</b></td><td>18650-Zellen oder fest verbaut; Ladung über USB-C ist Standard. USB-C dient zugleich als Joystick-Anschluss für den Simulator</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Mode 2</b> (Gas links) ist die Standardbelegung jeder Anleitung — als Anfänger nicht abweichen.</div>
-
-<h2>Was auf der Funke eingerichtet werden muss</h2>
+<Tab kopf={["Achte auf", "Warum"]} zeilen={[["Hall-Sensoren in den Knüppeln", "Verschleißen nicht und driften nicht. Wichtigster Punkt"], ["EdgeTX als Software", "Offen, läuft auf RadioMaster, Jumper und TBS"], ["ELRS eingebaut oder Schacht für ein Modul", "Passt zum üblichen <a href='#funk'>Funksystem</a>"], ["Gas ohne Rückstellfeder", "Bei den meisten umbaubar"], ["Mindestens vier Schalter", "Scharf, Flugmodus, Turtle, Piepser"], ["USB-C", "Laden und als Joystick für den Simulator"]]} />
+<p>Nimm Mode 2, also Gas links. Fast alle Anleitungen gehen davon aus.</p>
 <div class="steps">
-  <div class="step"><h4>Modell anlegen und benennen</h4>Jedes Quad ein eigener Speicherplatz — ein falsch gebundenes Modell schickt eine falsche Kanalbelegung.</div>
-  <div class="step"><h4>Kanäle zuordnen</h4>Kanal 1–4 sind Roll, Nick, Gas, Gier (AETR). Ab Kanal 5 die Schalter: Armieren, Flugmodus, Turtle, Buzzer, VTX-Leistung.</div>
-  <div class="step"><h4>Armierschalter belegen</h4>Einer, den man nicht versehentlich trifft. Seit ELRS 4 nicht mehr an Kanal 5 gebunden — Zuordnung in Betaflight.</div>
-  <div class="step"><h4>Failsafe senderseitig prüfen</h4>Beim Ausschalten der Funke muss der Empfänger den Verbindungsverlust melden. Test mit abgenommenen Propellern — siehe <a href="#funk">Funkstrecke</a>.</div>
-  <div class="step"><h4>Warnungen und Ansagen</h4>Flugzeit, Spannung, LQ als Sprachansage — was gesprochen wird, muss man nicht ablesen.</div>
-  <div class="step"><h4>ELRS-Lua-Skript aufspielen</h4>Paketrate und Sendeleistung direkt an der Funke verwalten — ohne Laptop am Feld.</div>
+<div class="step"><h4>Leg für jede Drohne ein eigenes Modell an</h4></div>
+<div class="step"><h4>Belege die Kanäle</h4>1 bis 4: Rollen, Nicken, Gas, Gieren (AETR). Ab 5 die Schalter.</div>
+<div class="step"><h4>Such einen Schalter zum Scharfstellen</h4>Einen, den du nicht aus Versehen triffst.</div>
+<div class="step"><h4>Lass dir Spannung und LQ ansagen</h4>Dann musst du nicht ablesen.</div>
+<div class="step"><h4>Kopiere das ELRS-Skript auf die Speicherkarte</h4>Es heißt seit Version 4 elrs.lua. Damit stellst du Rate und Leistung am Feld ein.</div>
 </div>
 
-<h2>Brillen (Stand August 2026)</h2>
-<div class="tbl-wrap"><table style="min-width:1020px">
-<thead><tr><th data-s="text">Modell / Typ</th><th>System</th><th>Optik</th><th>Einordnung</th></tr></thead>
-<tbody>
-<tr><td><b>DJI Goggles 3</b></td><td>DJI O4/O3</td><td>2 × Micro-OLED 1080p, 100 Hz, 44° FOV, IPD 56–72 mm, Dioptrien −6…+2</td><td>Die Referenz im DJI-System; teuer, aber Optik und Integration setzen den Maßstab</td></tr>
-<tr><td><b>DJI Goggles N3</b></td><td>DJI O4/O3</td><td>1 × LCD 1080p, 60 Hz, 54° FOV, keine IPD-/Dioptrienverstellung</td><td>Der günstige Einstieg ins DJI-System — größer, schwerer, Box-Prinzip</td></tr>
-<tr><td><b>Walksnail Goggles X</b></td><td>Avatar</td><td>2 × OLED 1080p, 100 Hz, Dioptrien +2…−6, HDMI ein/aus</td><td>Oberklasse im Avatar-System, mit echten 100 fps am GT-Kamerasignal</td></tr>
-<tr><td><b>Walksnail Goggles L</b></td><td>Avatar</td><td>1 × LCD, Box-Bauform</td><td>Der kosteneffiziente Weg ins Avatar-System</td></tr>
-<tr><td><b>HDZero-Brillen (Goggles 2, BoxPro)</b></td><td>HDZero + analog</td><td>je nach Modell OLED-Doppeldisplay oder Box</td><td>Für das HDZero-System; eingebauter bzw. nachrüstbarer Analogempfänger macht sie zur Zwei-System-Brille</td></tr>
-<tr><td><b>Skyzone 04X Pro</b></td><td>analog (+ HDMI/Modul)</td><td>2 × OLED 1080p, 46° FOV</td><td>Die Referenz unter den Analogbrillen; Modulschacht für Diversity-Empfänger</td></tr>
-<tr><td><b>Box-Brillen (z. B. BetaFPV VR03, EV800D)</b></td><td>analog</td><td>1 × LCD hinter Linse</td><td>Billigster Einstieg und gute Spotter-/Zuschauerlösung; als Dauerlösung unbequem</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Für den Spotter ist ein zweiter Bildschirm Hilfsmittel, keine Lösung.</b> Der Beobachter muss das Quad <em>direkt</em> sehen (offene Kategorie) — Monitor oder Zweitbrille helfen, ersetzen aber das Hochschauen nicht. Siehe <a href="#recht">Recht &amp; Sicherheit</a>.</div>
+<h2>Brille</h2>
+<Tab kopf={["Brille", "System", "Besonders"]} zeilen={[["DJI Goggles 3", "DJI O3, O4", "Zwei OLED, Sehstärke −6 bis +2 einstellbar"], ["DJI Goggles N3", "DJI O3, O4", "Günstiger, ein großes Display, passt über viele Brillen"], ["Walksnail Goggles X", "Avatar", "Zwei OLED, 100 Hz, HDMI"], ["Walksnail Goggles L", "Avatar", "Günstig, ein Display"], ["HDZero Goggles 2, BoxPro", "HDZero und Analog", "Zwei Systeme in einer Brille"], ["Skyzone 04X Pro", "Analog", "Sehr gutes Display, Platz für Module"], ["Kastenbrillen", "Analog", "Billig, gut für Zuschauer"]]} />
+<p>Stand August 2026. Trägst du eine Brille, prüfe zuerst Sehstärke und Augenabstand. Dein Beobachter braucht keine Videobrille: Er muss die Drohne direkt sehen.</p>
 
-<h2>Simulatoren</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th data-s="text">Simulator</th><th>Stärke</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>Liftoff</b></td><td>Große Kartenauswahl, gutes Freestyle-Gefühl, Community-Strecken</td><td>Der verbreitetste Einstieg</td></tr>
-<tr><td><b>Velocidrone</b></td><td>Sehr realistische Physik, Rennstrecken, Bestenlisten</td><td>Die Wahl der Racer; weniger hübsch, dafür präzise</td></tr>
-<tr><td><b>Uncrashed</b></td><td>Zugängliches Flugmodell, schöne Umgebungen</td><td>Guter Kompromiss aus Realismus und Spaß</td></tr>
-<tr><td><b>TRYP FPV</b></td><td>Cinematic-Szenerien, Bando-Karten</td><td>Auf Freestyle und Bildwirkung ausgelegt</td></tr>
-<tr><td><b>DRL Simulator</b></td><td>Rennen, Ligabetrieb</td><td>Für Freestyle weniger geeignet</td></tr>
-<tr><td><b>FPV Freerider</b></td><td>Sehr klein, läuft auf allem</td><td>Grafisch veraltet, für die ersten Stunden Orientierungstraining völlig ausreichend</td></tr>
-</tbody>
-</table></div>
-<p class="note">Immer mit der echten Funke am USB üben — Gamepad trainiert die falschen Bewegungen.</p>
+<h2>Simulator</h2>
+<Wahl zeilen={[{ wenn: "Allgemein üben", dann: "Liftoff oder Uncrashed" }, { wenn: "Rennen, echtes Fluggefühl", dann: "Velocidrone" }, { wenn: "Filmen, große Landschaften", dann: "TRYP FPV" }, { wenn: "Alter Computer", dann: "FPV Freerider" }]} />
+<p>Immer mit der echten Fernsteuerung per USB. Ein Gamepad gewöhnt dir falsche Bewegungen an.</p>
 
-<h2>Der Rest der Bodenstation</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Ladegerät</div><div class="cd">Mit Balancer, Storage-Programm und Innenwiderstandsmessung. Ein Mehrkanalgerät spart am Flugtag viel Zeit; Netzteil nicht vergessen — viele Geräte kommen ohne.</div></div>
-  <div class="card"><div class="ct">LiPo-Tasche oder Kiste</div><div class="cd">Zum Laden und Transportieren. Eine Munitionskiste mit Sandschicht ist die pragmatische Variante, eine LiPo-Tasche das Minimum.</div></div>
-  <div class="card"><div class="ct">Akkuchecker</div><div class="cd">Kleiner Zellenspannungsprüfer mit Piepser. Am Flugfeld schneller als jede App und die einfachste Methode, keinen leeren Pack anzustecken.</div></div>
-  <div class="card"><div class="ct">Feld-Konfiguration</div><div class="cd">Die SpeedyBee-App oder die Betaflight-App verbinden sich per Bluetooth mit dem FC — PID-Werte, Modi und sogar Blackbox-Analyse ohne Laptop am Platz. Details unter <a href="#software">Software &amp; Apps</a>.</div></div>
-  <div class="card"><div class="ct">Feldkiste</div><div class="cd">Werkzeug, Ersatzteile, Löschdecke, Erste Hilfe und Papiere — die komplette Packliste für den Flugtag steht unter <a href="#bauen">Bauen → Feldkiste</a>.</div></div>
-</div>
-
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li><a href="https://edgetx.org/">EdgeTX</a> — Handbuch zur Senderfirmware: Modelle, Mischer, Skripte, Ansagen.</li>
-    <li><a href="https://oscarliang.com/fpv-goggles/">Oscar Liang — Ultimate FPV Goggles Guide</a> und die Brillen-Einzeltests (Goggles N3, HDZero, Skyzone).</li>
-    <li><a href="https://www.fpvknowitall.com/">fpvknowitall.com</a> — Shopping-List-Kategorien zu Funken und Brillen mit laufend gepflegten Empfehlungen.</li>
-    <li><a href="https://www.youtube.com/@JoshuaBardwell">Joshua Bardwell</a> — Einrichtungsvideos für EdgeTX und Brillenvergleiche.</li>
-  </ul>
-</div>
+<h2>Was sonst noch dazugehört</h2>
+<ul>
+<li><b>Ladegerät</b> mit Balancer, Storage und Messung des Innenwiderstands. Oft fehlt das Netzteil.</li>
+<li><b>Akkuprüfer</b> für die Hosentasche, damit nie ein leerer Akku dran kommt.</li>
+<li><b>LiPo-Tasche oder Metallkiste</b> zum Laden und Transportieren.</li>
+<li><b>App am Handy</b> (SpeedyBee oder Betaflight) für kleine Änderungen am Feld, siehe <a href="#software">Programme</a>.</li>
+</ul>

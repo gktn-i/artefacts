@@ -1,85 +1,114 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Balken from "../../components/Balken.astro";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
 ---
 
-<div class="kurz"><b>Kunststoffe und Verbunde sind kein Metallersatz, sondern eigene Werkstoffklassen mit eigenen Regeln.</b> Kunststoffe kriechen unter Dauerlast und ändern sich mit Temperatur und Feuchte; Faserverbunde sind nur in Faserrichtung stark. Wer damit rechnet, bekommt sehr gute Bauteile.</div>
+<div class="kurz"><b>Für gefräste und gedrehte Teile ist POM die sichere Wahl.</b> Kunststoff ist kein leichtes Metall: Er gibt unter Dauerlast langsam nach, wird bei Wärme weich und dehnt sich fünf- bis achtmal so stark wie Stahl.</div>
 
-<h2>Die drei Kunststofffamilien</h2>
-<div class="grid3">
-  <div class="card"><div class="ct">Thermoplaste</div><div class="cd">Schmelzen wieder auf: spritzgießbar, schweißbar, recyclingfähig. PE, PP, PA, POM, PC, PEEK — die technisch wichtigste Gruppe.</div></div>
-  <div class="card"><div class="ct">Duroplaste</div><div class="cd">Vernetzen irreversibel: hart, formstabil bis zur Zersetzung, nicht schweißbar. Epoxid, Phenolharz — als Matrix in Faserverbunden.</div></div>
-  <div class="card"><div class="ct">Elastomere</div><div class="cd">Weitmaschig vernetzt, gummielastisch, große reversible Dehnung. NBR, EPDM, FKM, Silikon — Dichtungen, Puffer, Schläuche.</div></div>
-</div>
+<h2>Welcher Kunststoff wofür?</h2>
 
-<h2>Technische Thermoplaste</h2>
-<div class="tbl-wrap"><table style="min-width:920px">
-<thead><tr><th data-s="text">Kunststoff</th><th data-s="num">E-Modul [N/mm²]</th><th data-s="num">Dauertemperatur</th><th>Stärken und Schwächen</th></tr></thead>
-<tbody>
-<tr><td><b>PE-HD</b></td><td>1 000</td><td>80 °C</td><td>Chemisch sehr beständig, gleitfreudig, billig; weich, schlecht klebbar</td></tr>
-<tr><td><b>PP</b></td><td>1 400</td><td>100 °C</td><td>Chemikalienbeständig, Filmscharniere möglich; UV-empfindlich ohne Additive</td></tr>
-<tr><td><b>POM (Delrin, Ertacetal)</b></td><td>2 800</td><td>100 °C</td><td><b>Der Konstruktionswerkstoff:</b> steif, maßhaltig, hervorragend zerspanbar, gleitfreudig. Schlecht klebbar</td></tr>
-<tr><td><b>PA6 / PA66 (Nylon)</b></td><td>1 700–3 000</td><td>100 °C</td><td>Zäh, abriebfest, gut für Zahnräder. <b>Hygroskopisch:</b> nimmt bis 3 % Wasser auf, wird weicher und wächst bis 0,6 %</td></tr>
-<tr><td><b>PC (Polycarbonat)</b></td><td>2 300</td><td>115 °C</td><td>Transparent, extrem schlagzäh; Spannungsrisse durch Lösemittel</td></tr>
-<tr><td><b>PMMA (Acrylglas)</b></td><td>3 300</td><td>80 °C</td><td>Klarer als Glas, gut lasercuttbar und polierbar; spröde, kratzempfindlich</td></tr>
-<tr><td><b>PTFE (Teflon)</b></td><td>500</td><td>260 °C</td><td>Geringster Reibwert aller Feststoffe (0,04), chemisch inert; kriecht stark, nicht klebbar</td></tr>
-<tr><td><b>PEEK</b></td><td>3 600</td><td>250 °C</td><td>Hochleistungskunststoff: fest, chemisch inert, sterilisierbar. Sehr teuer</td></tr>
-<tr><td><b>ABS</b></td><td>2 200</td><td>85 °C</td><td>Gut zerspanbar und klebbar, schlagzäh; UV-empfindlich, quillt in Aceton (nutzbar zum Glätten)</td></tr>
-</tbody>
-</table></div>
-<p>3D-Druckwerkstoffe (PLA, PETG, ASA, PA-CF, TPU) mit Druckparametern und Düsenempfehlungen stehen gesammelt unter <a href="3d-druck.html#filamente">3D-Druck → Filamente</a>; Konstruktionsregeln für Druckteile unter <a href="3d-druck.html#druck3d">Konstruieren für den 3D-Druck</a>.</p>
+<Wahl zeilen={[
+  { wenn: "Zahnrad, Führung, genaues Frästeil", dann: "POM", warum: "Steif, maßhaltig, gleitet gut. Lässt sich kaum kleben." },
+  { wenn: "Zäh und abriebfest", dann: "PA6 (Nylon)", warum: "Nimmt Wasser auf und wächst dabei bis 0,6 %." },
+  { wenn: "Schutzscheibe", dann: "PC (Polycarbonat)", warum: "Fast unzerbrechlich. Keine Lösemittel zum Putzen." },
+  { wenn: "Klare Scheibe zum Anschauen", dann: "PMMA (Acrylglas)", warum: "Sehr klar, aber spröde. Lässt sich lasern." },
+  { wenn: "Behälter, Chemie", dann: "PE-HD oder PP", warum: "PP kann dünne Scharniere, PE ist sehr zäh." },
+  { wenn: "Gleiten ohne Schmierung, heiß", dann: "PTFE (Teflon)", warum: "Bis 260 °C. Kriecht stark, trägt wenig." },
+  { wenn: "Gehäuse, klebbar", dann: "ABS", warum: "Schlagzäh, verträgt aber keine Sonne." },
+  { wenn: "Sehr heiß und hoch belastet", dann: "PEEK", warum: "Bis 250 °C. Sehr teuer." },
+  { wenn: "Weich und elastisch", dann: "NBR, EPDM, Silikon", warum: "Siehe <a href=\"mechanik.html#federn\">Dichtungen</a>." },
+]} />
 
-<div class="stop"><b>Kriechen ist die Falle bei Kunststoffen.</b> Ein Teil, das eine Last kurzzeitig mühelos trägt, verformt sich unter derselben Last über Wochen weiter — bei Wärme beschleunigt. Für Dauerlast gilt der Kriechmodul, der nach 1000 h oft nur noch die Hälfte des Kurzzeitwerts beträgt. Praktisch: bei Dauerlast höchstens ein Viertel bis ein Drittel der zulässigen Kurzzeitspannung ansetzen.</div>
+<p>Druckmaterial wie PLA, PETG und TPU steht bei <a href="3d-druck.html#filamente">Filamente</a>.</p>
 
-<h2>Konstruktionsregeln für Kunststoff</h2>
+<Balken titel="So heiß darf es dauerhaft werden" hinweis="Grobe Richtwerte in °C. Unter Last weniger." werte={[
+  { n: "PMMA", v: 80, t: "80 °C", f: "warm" },
+  { n: "PE-HD", v: 80, t: "80 °C", f: "warm" },
+  { n: "ABS", v: 85, t: "85 °C", f: "warm" },
+  { n: "POM, PP, PA", v: 100, t: "100 °C", f: "warm" },
+  { n: "PC", v: 115, t: "115 °C", f: "warm" },
+  { n: "PEEK", v: 250, t: "250 °C", f: "rot" },
+  { n: "PTFE", v: 260, t: "260 °C", f: "rot" },
+]} />
+
+<h2>Kriechen: Warum Kunststoff nachgibt</h2>
+
+<figure>
+<svg class="dg k" viewBox="0 0 360 170" role="img" aria-label="Unter gleicher Last wächst die Verformung von Kunststoff über Wochen weiter, Stahl bleibt gleich">
+  <path class="w" d="M34,10 V136 H350" />
+  <path class="wal" d="M34,136 V118 H344" style="stroke-width:3" />
+  <path class="hel" d="M34,136 V92 C70,58 160,44 344,28" style="stroke-width:3" />
+  <path class="hel" d="M34,92 H344" style="stroke-width:1.3;stroke-dasharray:4 4" />
+  <text x="180" y="30" class="en">Kunststoff</text><text x="250" y="112">Stahl</text><text x="196" y="86">am ersten Tag</text>
+  <text class="l" x="40" y="156">Zeit unter gleicher Last →</text><text class="l en" x="344" y="156">1000 Stunden</text>
+</svg>
+<figcaption>Nach 1000 Stunden ist Kunststoff oft nur noch halb so steif wie im Datenblatt. Wärme beschleunigt das.</figcaption>
+</figure>
+
+<div class="warn"><b>Bei Dauerlast nur ein Viertel bis ein Drittel der erlaubten Kurzzeitlast ansetzen.</b> Was heute locker hält, hängt in ein paar Wochen durch.</div>
+
 <div class="gb">
-  <div class="gb-col good"><h4>Beachten</h4>
+  <div class="gb-col good"><h4>So hält es</h4>
     <ul>
-      <li>Große Auflageflächen unter Schraubenköpfen — zulässige Flächenpressung nur 10–30 N/mm²</li>
-      <li>Gewindeeinsätze statt geschnittener Gewinde bei mehrfacher Montage</li>
-      <li>Wärmedehnung fünf- bis achtmal so hoch wie Stahl — Langlöcher vorsehen</li>
-      <li>Radien an allen Innenecken; Kunststoffe sind kerbempfindlich</li>
-      <li>Beim Spritzguss gleichmäßige Wandstärken, Rippen höchstens 60 % der Wandstärke</li>
+      <li>Große Scheiben unter Schrauben: Die Fläche verträgt nur 10 bis 30 N/mm².</li>
+      <li>Gewindebuchsen einsetzen, wenn du öfter schraubst</li>
+      <li>Langlöcher, damit sich das Teil dehnen kann</li>
+      <li>Innenecken abrunden</li>
     </ul>
   </div>
-  <div class="gb-col bad"><h4>Vermeiden</h4>
+  <div class="gb-col bad"><h4>Das geht schief</h4>
     <ul>
-      <li>Kunststoff als Zugelement unter Dauerlast</li>
-      <li>Nylon ohne Trocknung verarbeiten oder vermessen</li>
-      <li>PC mit lösemittelhaltigen Reinigern behandeln</li>
-      <li>PLA in Außenanwendung, im Auto oder in Motornähe</li>
-      <li>Metallkennwerte direkt auf Kunststoff übertragen</li>
+      <li>Dauerhaft auf Zug belasten</li>
+      <li>Nylon messen oder drucken, ohne es zu trocknen</li>
+      <li>PC mit Lösemittel putzen: Es bekommt Risse.</li>
+      <li>PLA im Auto, in der Sonne oder am Motor</li>
     </ul>
   </div>
 </div>
 
-<h2>Faserverbunde</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="text">Werkstoff</th><th data-s="num">E-Modul längs [N/mm²]</th><th data-s="num">Dichte [g/cm³]</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>CFK, unidirektional</b></td><td>130 000–180 000</td><td>1,5</td><td>Bezogen aufs Gewicht steifer als Stahl; quer zur Faser nur rund 10 000 N/mm²</td></tr>
-<tr><td><b>CFK, Gewebe (0/90)</b></td><td>60 000–70 000</td><td>1,5</td><td>In beide Hauptrichtungen brauchbar, in keiner optimal</td></tr>
-<tr><td><b>GFK (Glasfaser)</b></td><td>20 000–45 000</td><td>1,9</td><td>Deutlich billiger, elektrisch isolierend, zäher als CFK</td></tr>
-<tr><td><b>Aramid (Kevlar)</b></td><td>60 000–80 000</td><td>1,4</td><td>Sehr schlagzäh und schnittfest; schlecht auf Druck, schwer zu bearbeiten</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>CFK-Rohre aus dem Modellbau sind nicht das, wonach sie aussehen.</b> Gewickelte Rohre mit Fasern überwiegend in Umfangsrichtung sind biegeweich, obwohl das Material CFK ist. Für Biegesteifigkeit müssen die Fasern <em>längs</em> liegen (pultrudiert oder unidirektional) — den Lagenaufbau erfragen, nicht nur „Carbon“ lesen.</div>
-<div class="stop"><b>Kohlefaser leitet elektrisch und ist gegenüber Aluminium edler.</b> Ein CFK-Rohr in einer Aluklemme korrodiert die Klemme in feuchter Umgebung weg — Zwischenlage aus GFK, Kunststoff oder Klebstoff einplanen. Kohlestaub vom Schleifen ist leitfähig und legt Elektronik lahm: räumlich trennen und absaugen.</div>
+<h2>Fasern: CFK und GFK</h2>
 
-<h2>Holz, Keramik, Mineralguss</h2>
-<p>Holz arbeitet: quer zur Faser schwindet und quillt es um bis zu 0,3 % je Prozent Holzfeuchteänderung, längs praktisch gar nicht — starr verschraubte Vollholzplatten reißen. Kennwerte für Fichte, Buche, Multiplex und MDF stehen in der <a href="#auswahl">Werkstofftabelle</a>.</p>
-<div class="grid2">
-  <div class="card"><div class="ct">Technische Keramik (Al₂O₃, ZrO₂, Si₃N₄)</div><div class="cd">E-Modul 300 000–400 000 N/mm², extrem hart, temperaturbeständig über 1000 °C, chemisch inert, isolierend. Aber: praktisch keine Bruchdehnung, empfindlich gegen Zug und Stoß, nur schleifend bearbeitbar. Lagerkugeln, Schneidstoffe, Isolatoren.</div></div>
-  <div class="card"><div class="ct">Mineralguss / Polymerbeton</div><div class="cd">Mineralische Körnung in Epoxidmatrix: E ≈ 40 000 N/mm², Dämpfung sechs- bis zehnmal besser als Grauguss, geringe Wärmeleitung und -dehnung. Gießbar mit eingelegten Gewinden ab Stückzahl eins — der moderne Werkstoff für Maschinenbetten.</div></div>
+<div class="bilder">
+  <figure><svg class="dg k" viewBox="0 0 220 110" role="img" aria-label="Fasern längs zum Rohr"><rect class="fl0" x="14" y="34" width="192" height="40" rx="8" /><path class="wal" d="M18,42 H202 M18,50 H202 M18,58 H202 M18,66 H202" /><path class="roh" d="M22,34 H198 Q206,34 206,42 V66 Q206,74 198,74 H22 Q14,74 14,66 V42 Q14,34 22,34 Z" style="fill:none" /></svg><figcaption><b>Fasern längs</b>Biegesteif. So muss ein Rohr für Ausleger und Rahmen sein.</figcaption></figure>
+  <figure><svg class="dg k" viewBox="0 0 220 110" role="img" aria-label="Fasern rund um das Rohr gewickelt"><path class="hel" d="M26,34 l-6,40 M42,34 l-6,40 M58,34 l-6,40 M74,34 l-6,40 M90,34 l-6,40 M106,34 l-6,40 M122,34 l-6,40 M138,34 l-6,40 M154,34 l-6,40 M170,34 l-6,40 M186,34 l-6,40 M202,34 l-6,40" /><path class="roh" d="M22,34 H198 Q206,34 206,42 V66 Q206,74 198,74 H22 Q14,74 14,66 V42 Q14,34 22,34 Z" style="fill:none" /></svg><figcaption><b>Fasern rundherum</b>Hält Druck von innen aus, biegt sich aber leicht. Frag nach dem Aufbau, nicht nur nach „Carbon“.</figcaption></figure>
 </div>
 
-<div class="tip"><b>Sandwich schlägt Vollmaterial.</b> Zwei dünne, feste Decklagen auf leichtem Kern (Schaum, Wabe, Holz) nutzen das Prinzip aus <a href="mechanik.html#balken">Balken &amp; Biegung</a>: Material weit weg von der neutralen Faser. 20 mm Kern mit 1-mm-Decklagen erreicht bei einem Bruchteil des Gewichts die Biegesteifigkeit einer 10-mm-Vollplatte. Kritisch ist nur die Verklebung — sie überträgt den Schub.</div>
+<Tab kopf={["Material", "E-Modul in N/mm²", "Dichte", "Gut zu wissen"]} zeilen={[
+  ["CFK, Fasern längs", "130 000 bis 180 000", "1,5", "Quer zur Faser nur etwa 10 000"],
+  ["CFK, Gewebe", "60 000 bis 70 000", "1,5", "In zwei Richtungen gut"],
+  ["GFK", "20 000 bis 45 000", "1,9", "Billiger, zäher, isoliert Strom"],
+  ["Aramid (Kevlar)", "60 000 bis 80 000", "1,4", "Schlag- und schnittfest, schwach auf Druck"],
+]} />
+
+<div class="warn"><b>Kohlefaser leitet Strom.</b> Schleifstaub kann Elektronik kurzschließen: absaugen und Maske tragen. Direkt auf Alu geklemmt, frisst sie bei Nässe das Alu an. Leg Kunststoff oder GFK dazwischen.</div>
+
+<h2>Sandwich, Keramik, Mineralguss</h2>
+
+<figure>
+<svg class="dg k" viewBox="0 0 360 126" role="img" aria-label="Sandwich mit 20 Millimeter Kern und 1 Millimeter Decken im Vergleich zu einer 14 Millimeter dicken Vollplatte">
+  <rect class="so" x="14" y="24" width="150" height="60" /><rect class="wa" x="14" y="21" width="150" height="4" /><rect class="wa" x="14" y="83" width="150" height="4" />
+  <rect class="wa" x="196" y="34" width="150" height="42" /><path class="roh" d="M196,34 H346 V76 H196 Z" style="fill:none" />
+  <text class="mi" x="89" y="58">leichter Kern, 20 mm</text><text class="mi" x="271" y="59">Vollplatte, 14 mm</text>
+  <text class="mi l" x="89" y="108">zwei Decken, je 1 mm</text><text class="mi l" x="271" y="108">gleich steif, 7-mal so viel Material</text>
+</svg>
+<figcaption>Zwei dünne, feste Decken mit Abstand tragen fast alles. Der Kern hält sie nur auseinander. Entscheidend ist der Kleber dazwischen.</figcaption>
+</figure>
+
+<ul>
+  <li><b>Technische Keramik</b> (Al₂O₃, ZrO₂): extrem hart, hält über 1000 °C aus, isoliert Strom. Bricht aber bei Schlag und lässt sich nur schleifen. Gut für Kugeln, Schneiden und Isolatoren.</li>
+  <li><b>Mineralguss</b> (Steinchen in Epoxid): schluckt Schwingungen sechs- bis zehnmal besser als Grauguss. Du kannst Gewinde mit eingießen, auch für ein Einzelstück. Gut für Maschinenbetten.</li>
+  <li><b>Holz</b> steht ausführlich unter <a href="holz-material.html">Holz und Material</a>.</li>
+</ul>
 
 <div class="srcs">
   <div class="sh">Quellen zu diesem Abschnitt</div>
   <ul>
-    <li>DIN EN ISO 527 — Zugversuch an Kunststoffen; DIN EN ISO 75 — Wärmeformbeständigkeit (HDT); DIN EN ISO 899-1 — Kriechverhalten.</li>
-    <li>DIN EN ISO 14125 — Biegeversuch an Faserverbundkunststoffen; DIN EN 1995-1-1 (Eurocode 5) — Kennwerte für Konstruktionsholz.</li>
-    <li>Herstellerdatenblätter: <a href="https://www.ensingerplastics.com/">Ensinger</a>, <a href="https://www.mitsubishi-chemical-advanced-materials.com/">Mitsubishi Chemical</a>, <a href="https://www.igus.de/">igus</a>; <a href="https://www.r-g.de/">R&amp;G Faserverbundwerkstoffe — Handbuch</a>.</li>
-    <li>Baur/Osswald/Rudolph, <i>Saechtling Kunststoff-Taschenbuch</i>, Hanser; Flemming/Ziegmann/Roth, <i>Faserverbundbauweisen</i>, Springer.</li>
+    <li>DIN EN ISO 527 (Zugversuch an Kunststoff), DIN EN ISO 75 (Wärmeformbeständigkeit), DIN EN ISO 899-1 (Kriechen), DIN EN ISO 14125 (Faserverbunde).</li>
+    <li>Datenblätter: <a href="https://www.ensingerplastics.com/">Ensinger</a>, <a href="https://www.mitsubishi-chemical-advanced-materials.com/">Mitsubishi Chemical</a>, <a href="https://www.igus.de/">igus</a>. Handbuch von <a href="https://www.r-g.de/">R&amp;G Faserverbundwerkstoffe</a>.</li>
+    <li>Saechtling: Kunststoff-Taschenbuch, Hanser. Flemming, Ziegmann, Roth: Faserverbundbauweisen, Springer.</li>
+    <li>Sandwich-Vergleich gerechnet über das Flächenträgheitsmoment, Kern ohne eigene Steifigkeit, Decken und Platte aus gleichem Material.</li>
   </ul>
 </div>
