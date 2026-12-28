@@ -1,388 +1,120 @@
 ---
 import "../_holz.css";
+import Balken from "../../components/Balken.astro";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
 ---
 
-<p class="lede">Die Schraube ist die schnellste Verbindung — und die, bei der die meisten Bretter spalten. Zwei Bohrungen statt einer lösen das Problem.</p>
-
-<div class="kurz"><b>Jede Schraubverbindung braucht zwei verschiedene Löcher.</b> Im oberen Teil ein Durchgangsloch, in das das Gewinde <i>nicht</i> greift, im unteren ein engeres Kernloch. Nur so zieht die Schraube beide Teile zusammen, statt sie auseinanderzudrücken.</div>
+<div class="kurz"><b>Bohre zwei Löcher: oben so weit, dass die Schraube durchrutscht, unten enger.</b> Dann zieht sie beide Teile zusammen und nichts spaltet. Faustregel für unten: 0,6 × Schraubendicke in Weichholz, 0,7 × in Hartholz.</div>
 
 <figure>
-<svg class="dg l" viewBox="0 0 660 250" role="img" aria-label="Zwei verschraubte Bretter im Schnitt: links falsch mit durchgehend engem Loch, die Fuge bleibt offen; rechts richtig mit Durchgangsloch, Senkung und Kernloch, die Teile liegen bündig">
-  <path class="gd" d="M330,44 V236"/>
-  <!-- Falsch: Gewinde greift in beiden Teilen -->
-  <text class="lblb" x="160" y="26" text-anchor="middle">Falsch · ein enges Loch</text>
-  <rect class="box" x="60" y="54" width="200" height="34"/>
-  <rect class="box" x="60" y="96" width="200" height="58"/>
-  <path class="badl" d="M60,90 H260 M60,94 H260"/>
-  <rect class="accf" x="150" y="46" width="20" height="6" rx="2"/>
-  <path class="acc" d="M160,52 V146"/>
-  <g class="wt"><path d="M152,62 h16 M152,72 h16 M152,82 h16 M152,104 h16 M152,114 h16 M152,124 h16 M152,134 h16"/></g>
-  <text class="lbla" x="160" y="182" text-anchor="middle">Fuge bleibt offen</text>
-  <text class="lbl" x="160" y="206" text-anchor="middle">Das Gewinde greift auch oben</text>
-  <text class="lbl" x="160" y="224" text-anchor="middle">und hält die Teile auf Abstand</text>
-  <!-- Richtig: Durchgangsloch oben, Kernloch unten -->
-  <text class="lblb" x="490" y="26" text-anchor="middle">Richtig · Durchgang, Senkung, Kernloch</text>
-  <rect class="box" x="390" y="54" width="200" height="34"/>
-  <rect class="box" x="390" y="88" width="200" height="58"/>
-  <path class="good" d="M390,88 H590"/>
-  <path class="accs" d="M474,54 H506 L496,66 H484 Z"/>
-  <path class="gd" d="M484,66 V88 M496,66 V88"/>
-  <rect class="accf" x="476" y="48" width="28" height="5" rx="2"/>
-  <path class="acc" d="M490,54 V138"/>
-  <g class="wt"><path d="M482,98 h16 M482,108 h16 M482,118 h16 M482,128 h16"/></g>
-  <text class="lbla" x="516" y="66" text-anchor="start">Senkung</text>
-  <text class="lbla" x="516" y="82" text-anchor="start">Durchgangsloch</text>
-  <text class="lbla" x="490" y="182" text-anchor="middle">Teile liegen bündig</text>
-  <text class="lbl" x="490" y="206" text-anchor="middle">Oben greift nichts, unten zieht</text>
-  <text class="lbl" x="490" y="224" text-anchor="middle">das Gewinde die Teile zusammen</text>
+<svg class="dg k" viewBox="0 0 360 200" role="img" aria-label="Links falsch: enges Loch durch beide Bretter, der Spalt bleibt offen. Rechts richtig: weites Loch oben, enges unten, die Bretter liegen aufeinander">
+  <rect class="so" x="20" y="34" width="130" height="40" /><rect class="er" x="20" y="88" width="130" height="72" />
+  <path class="badf" d="M70,34 H100 L90,44 V134 L85,144 L80,134 V44 Z" /><path class="badl" d="M154,75 V87" />
+  <rect class="so" x="210" y="48" width="130" height="40" /><rect class="er" x="210" y="88" width="130" height="72" />
+  <rect class="roh" x="267" y="56" width="16" height="32" style="stroke-width:1" />
+  <path class="grf" d="M260,48 H290 L280,58 V134 L275,144 L270,134 V58 Z" />
+  <text class="mi" x="85" y="20">Falsch: Spalt bleibt</text><text class="mi" x="275" y="20">Richtig: zieht an</text>
+  <text class="mi" x="85" y="180">überall eng</text><text class="mi" x="275" y="180">oben weit, unten eng</text>
 </svg>
-<figcaption>Der häufigste Fehler beim Verschrauben. Ohne Durchgangsloch stemmt sich das Gewinde im oberen Brett fest und hält die Fuge offen, egal wie fest man anzieht.</figcaption>
+<figcaption>Greift das Gewinde auch oben, hält es die Bretter auf Abstand. Fester drehen hilft dann nicht.</figcaption>
 </figure>
 
-<h2>Vorbohrtabelle</h2>
-<div class="tbl-wrap"><table style="min-width:800px">
-<thead><tr>
-  <th data-s="num">Schraube Ø</th>
-  <th data-s="num">Kernloch Weichholz</th>
-  <th data-s="num">Kernloch Hartholz</th>
-  <th data-s="num">Durchgangsloch oben</th>
-  <th data-s="num">Senkbohrer</th>
-</tr></thead>
-<tbody>
-<tr><td><b>3,0 mm</b></td><td>1,5 mm</td><td>2,0 mm</td><td>3,0 bis 3,5 mm</td><td>8 mm</td></tr>
-<tr><td><b>3,5 mm</b></td><td>2,0 mm</td><td>2,5 mm</td><td>3,5 bis 4,0 mm</td><td>8 mm</td></tr>
-<tr><td><b>4,0 mm</b></td><td>2,0 mm</td><td>2,5 mm</td><td>4,0 bis 4,5 mm</td><td>10 mm</td></tr>
-<tr><td><b>4,5 mm</b></td><td>2,5 mm</td><td>3,0 mm</td><td>4,5 bis 5,0 mm</td><td>10 mm</td></tr>
-<tr><td><b>5,0 mm</b></td><td>3,0 mm</td><td>3,5 mm</td><td>5,0 bis 5,5 mm</td><td>12 mm</td></tr>
-<tr><td><b>6,0 mm</b></td><td>3,5 mm</td><td>4,0 mm</td><td>6,0 bis 6,5 mm</td><td>16 mm</td></tr>
-<tr><td><b>8,0 mm</b></td><td>5,0 mm</td><td>5,5 mm</td><td>8,0 bis 8,5 mm</td><td>20 mm</td></tr>
-</tbody>
-</table></div>
-<div class="fbox">
-  <span class="f">Kernloch ≈ 0,6 × Ø (weich) · 0,7 × Ø (hart)</span>
-  <span class="l">Bezugsmaß ist der Nenndurchmesser der Schraube, also das Außenmaß des Gewindes</span>
-</div>
+<h2>Welcher Bohrer?</h2>
 
-<h2>Abstände</h2>
-<div class="tbl-wrap"><table style="min-width:640px">
-<thead><tr><th>Maß</th><th data-s="num">Regel</th><th>Bei 5 mm Schraube</th></tr></thead>
-<tbody>
-<tr><td><b>Abstand zur Längskante</b></td><td>mindestens 4 × Ø</td><td>20 mm</td></tr>
-<tr><td><b>Abstand zum Hirnholzende</b></td><td>mindestens 8 × Ø</td><td>40 mm</td></tr>
-<tr><td><b>Abstand der Schrauben untereinander</b></td><td>mindestens 6 × Ø</td><td>30 mm</td></tr>
-<tr><td><b>Einschraubtiefe im unteren Teil</b></td><td>mindestens 6 × Ø</td><td>30 mm</td></tr>
-</tbody>
-</table></div>
-<p class="note">Praxiswerte für den Möbelbau. In Weichholz nah an der Kante lieber noch großzügiger — Fichte spaltet schon bei geringerer Belastung als Buche.</p>
-
-<h2>Schraubenarten</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th data-s="txt">Kopfform</th><th>Sitzt</th><th>Wofür</th><th>Achtung</th></tr></thead>
-<tbody>
-<tr><td><b>Senkkopf</b></td><td class="txt">bündig oder versenkt</td>
-  <td class="txt">Der Standard im Möbelbau, überall wo nichts vorstehen darf</td>
-  <td class="txt">Braucht eine Senkung, sonst reißt die Oberfläche auf</td></tr>
-<tr><td><b>Linsensenkkopf</b></td><td class="txt">leicht gewölbt über der Fläche</td>
-  <td class="txt">Sichtbare Verschraubungen, Beschläge, Griffe</td>
-  <td class="txt">Senkung trotzdem nötig, sonst sitzt die Wölbung schief</td></tr>
-<tr><td><b>Zylinder- oder Halbrundkopf</b></td><td class="txt">auf der Fläche</td>
-  <td class="txt">Bleche, Beschläge, Langlöcher</td>
-  <td class="txt">Zieht nicht ins Holz ein, braucht eine plane Auflage</td></tr>
-<tr><td><b>Tellerkopf</b></td><td class="txt">auf der Fläche, breit</td>
-  <td class="txt">Konstruktionsholz, Terrasse, Balken</td>
-  <td class="txt">Verteilt hohe Last, wirkt im Möbel klobig</td></tr>
-</tbody>
-</table></div>
-
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th data-s="txt">Gewinde</th><th>Verhalten</th><th>Wofür</th><th>Achtung</th></tr></thead>
-<tbody>
-<tr><td><b>Teilgewinde</b></td><td class="txt">Der glatte Schaft wirkt wie ein Durchgangsloch und zieht die Teile zusammen</td>
-  <td class="txt">Fast alle Möbel- und Holzverbindungen</td>
-  <td class="txt">Der glatte Teil muss lang genug für das obere Bauteil sein</td></tr>
-<tr><td><b>Vollgewinde</b></td><td class="txt">Greift über die ganze Länge, hält den Abstand</td>
-  <td class="txt">Konstruktionen, in denen sich nichts verschieben soll</td>
-  <td class="txt">Für normale Fugen falsch — die Teile bleiben auf Abstand</td></tr>
-<tr><td><b>Grobgewinde</b></td><td class="txt">Große Steigung, greift in weiches Material</td>
-  <td class="txt">Weichholz, Spanplatte, MDF</td>
-  <td class="txt">In Hartholz reißt es die Fasern statt zu schneiden</td></tr>
-<tr><td><b>Feingewinde</b></td><td class="txt">Kleine Steigung, mehr Gänge im Material</td>
-  <td class="txt">Hartholz, Sperrholz, Multiplex</td>
-  <td class="txt">In Weichholz dreht es leichter durch</td></tr>
-<tr><td><b>Bohrspitze / Schneidkerbe</b></td><td class="txt">Räumt vor dem Gewinde Material weg</td>
-  <td class="txt">Spart in Weichholz das Vorbohren</td>
-  <td class="txt">Ersetzt in Hartholz und nah an der Kante das Vorbohren nicht</td></tr>
-<tr><td><b>Fräsrippen unter dem Kopf</b></td><td class="txt">Senken sich selbst ein</td>
-  <td class="txt">Weichholz und Platten ohne extra Senker</td>
-  <td class="txt">In Hartholz reicht die Kraft nicht, trotzdem senken</td></tr>
-</tbody>
-</table></div>
-
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th data-s="txt">Antrieb</th><th data-s="num">Passt zu</th><th>Urteil</th></tr></thead>
-<tbody>
-<tr><td><b>Torx TX10</b></td><td>Ø 3,0 bis 3,5 mm</td><td class="txt">Überträgt viel Drehmoment, rutscht nicht ab</td></tr>
-<tr><td><b>Torx TX20</b></td><td>Ø 4,0 bis 5,0 mm</td><td class="txt">Die häufigste Größe im Möbelbau</td></tr>
-<tr><td><b>Torx TX25</b></td><td>Ø 5,0 bis 6,0 mm</td><td class="txt">Konstruktionsschrauben</td></tr>
-<tr><td><b>Pozidriv PZ2</b></td><td>Ø 3,5 bis 5,0 mm</td><td class="txt">Weit verbreitet, rutscht unter Last aber aus dem Kopf</td></tr>
-<tr><td><b>Kreuzschlitz PH</b></td><td>Ø 3,0 bis 5,0 mm</td><td class="txt">Für Holzschrauben die schlechteste Wahl, ruiniert Köpfe</td></tr>
-</tbody>
-</table></div>
-
-<div class="tip"><b>In Eiche, Robinie und draußen: Edelstahl.</b> A2 reicht für überdachte Außenbereiche, A4 gehört an die Küste und an alles dauernd Nasse. Verzinkte Schrauben rosten in Verbindung mit Gerbsäure und hinterlassen schwarze Ringe um jeden Kopf.</div>
-
-<h2>Pocket Hole</h2>
-<p>Eine schräg gebohrte Tasche, durch die eine Schraube ins Nachbarteil greift. Schnell, überraschend fest und ohne Leim wieder lösbar — die Bohrung bleibt aber innen sichtbar.</p>
-<figure>
-<svg class="dg l" viewBox="0 0 660 245" role="img" aria-label="Pocket-Hole-Verbindung im Schnitt: eine flach angesetzte Tasche führt die Schraube auf einer Achse von 15 Grad aus der Stirnseite des einen Bretts in das Langholz des anderen">
-  <rect class="box" x="60" y="120" width="300" height="44"/>
-  <rect class="box" x="360" y="56" width="44" height="140"/>
-  <path class="gd" d="M250,120 H432"/>
-  <path class="accs" d="M250,120 L288,120 L346,143 L328,151 Z"/>
-  <path class="acc" d="M280,129 L384,157"/>
-  <path class="accf" d="M394,159 l-11,-5 l1,9 Z"/>
-  <path class="accf" d="M274,134 L280,119 L285,121 L279,136 Z"/>
-  <path class="acc" d="M300,120 A50,50 0 0,1 298,133"/>
-  <text class="lbla" x="310" y="134" text-anchor="start">15°</text>
-  <text class="lbla" x="120" y="98" text-anchor="start">Tasche, flach angesetzt</text>
-  <path class="gd" d="M232,104 L262,118"/>
-  <text class="lbla" x="240" y="222" text-anchor="middle">Schraube läuft weit im Nachbarteil</text>
-  <path class="gd" d="M300,210 L340,168"/>
-  <text class="lbl" x="520" y="112" text-anchor="middle">Das Gewinde sitzt im Langholz,</text>
-  <text class="lbl" x="520" y="128" text-anchor="middle">nicht im Hirnholz</text>
-</svg>
-<figcaption>Die Schraube tritt aus der Stirnseite aus und greift im Gegenstück ins Langholz. Im getaschten Teil hält nur der Kopf.</figcaption>
-</figure>
-
-<h3>Von welcher Seite</h3>
-<figure>
-<svg class="dg l" viewBox="0 0 660 325" role="img" aria-label="Eckverbindung im Schnitt, zweimal. Links Pocket Hole: die Tasche sitzt im anstoßenden Brett, die Schraube greift quer zur Faser in das aufnehmende Brett. Rechts zum Vergleich die gerade Schraube von außen durch das aufnehmende Brett: sie endet im Hirnholz des anstoßenden Bretts und der Senkkopf sitzt auf der Sichtseite">
-  <path class="gd" d="M330,44 V256"/>
-  <!-- RICHTIG: Tasche im anstoßenden Teil, Gewinde quer zur Faser -->
-  <text class="lblb" x="170" y="26" text-anchor="middle">Pocket Hole</text>
-  <text class="lbla" x="140" y="88" text-anchor="middle">anstoßendes Teil</text>
-  <rect class="box" x="60" y="100" width="176" height="44"/>
-  <rect class="box" x="236" y="100" width="44" height="144"/>
-  <g class="wt"><path d="M245,106 V238 M254,106 V238 M263,106 V238 M272,106 V238"/></g>
-  <path class="good" d="M236,100 V144"/>
-  <path class="accs" d="M137,144 L175,144 L224,130 L218,121 Z"/>
-  <path class="acc" d="M190,134 L268,113"/>
-  <path class="accf" d="M276,112 L264,111 L267,119 Z"/>
-  <path class="accf" d="M188,125 L192,143 L195,142 L191,124 Z"/>
-  <text class="lbla" x="128" y="186" text-anchor="middle">Tasche</text>
-  <path class="gd" d="M140,180 L160,148"/>
-  <text class="lbla" x="258" y="264" text-anchor="middle">aufnehmendes Teil</text>
-  <text class="lbla" x="170" y="292" text-anchor="middle">Tasche ins anstoßende Teil</text>
-  <text class="lbl" x="170" y="312" text-anchor="middle">Gewinde greift quer zur Faser — hält</text>
-  <!-- SCHRAUBE VON AUSSEN: gerade durch die Seite ins Hirnholz -->
-  <text class="lblb" x="490" y="26" text-anchor="middle">Schraube von außen</text>
-  <text class="lbla" x="460" y="88" text-anchor="middle">anstoßendes Teil</text>
-  <rect class="box" x="380" y="100" width="176" height="44"/>
-  <g class="wt"><path d="M386,108 H552 M386,116 H552 M386,124 H552 M386,132 H552 M386,140 H552"/></g>
-  <rect class="box" x="556" y="100" width="44" height="144"/>
-  <path class="badl" d="M556,100 V144"/>
-  <path class="accs" d="M600,111 L600,133 L591,129 L591,115 Z"/>
-  <path class="accf" d="M597,113 V131 H601 V113 Z"/>
-  <path class="acc" d="M592,122 H468"/>
-  <path class="accf" d="M458,122 L469,117 L469,127 Z"/>
-  <text class="lbla" x="626" y="88" text-anchor="end">Senkkopf, außen</text>
-  <path class="gd" d="M612,94 L602,110"/>
-  <path class="gd" d="M608,160 V208"/>
-  <text class="lbl" x="626" y="220" text-anchor="end">Sichtseite</text>
-  <text class="lbla" x="466" y="264" text-anchor="middle">Fasern laufen längs zur Schraube</text>
-  <text class="lbla" x="490" y="292" text-anchor="middle">Gerade ins Hirnholz</text>
-  <text class="lbl" x="490" y="312" text-anchor="middle">Auszug nur rund 30 % — Zahlen unten</text>
-</svg>
-<figcaption>Die Lehre bohrt 15° zur Fläche, die Schraube tritt darum immer aus der Stirnseite aus. Tasche also ins Brett, dessen Stirnseite anstößt. Die Alternative von außen landet im Hirnholz.</figcaption>
-</figure>
-
-<div class="kurz z"><b>Zwei Fragen.</b> Welche Stirnseite stößt an? Dort hinein. Welche Fläche sieht niemand? Dorthin zeigt die Tasche.</div>
+<Tab kopf={["Schraube", "Unten, Weichholz", "Unten, Hartholz", "Oben, Senker"]} zeilen={[
+  ["3,0 mm", "1,5 mm", "2,0 mm", "3,5 mm, Senker 8 mm"],
+  ["3,5 mm", "2,0 mm", "2,5 mm", "4 mm, Senker 8 mm"],
+  ["4,0 mm", "2,5 mm", "2,5 bis 3 mm", "4,5 mm, Senker 10 mm"],
+  ["4,5 mm", "2,5 mm", "3,0 mm", "5 mm, Senker 10 mm"],
+  ["5,0 mm", "3,0 mm", "3,5 mm", "5,5 mm, Senker 12 mm"],
+  ["6,0 mm", "3,5 mm", "4,0 mm", "6,5 mm, Senker 16 mm"],
+  ["8,0 mm", "5,0 mm", "5,5 mm", "8,5 mm, Senker 20 mm"],
+]} />
 
 <figure>
-<svg class="dg l" viewBox="0 0 660 325" role="img" aria-label="Zwei weitere Fälle. Links dieselbe Ecke, die Tasche von außen gebohrt: hält genauso, ist aber sichtbar. Rechts die umgekehrte Ecke, der Deckel liegt auf und die Seite stößt von unten an: die Tasche kommt in die Seite, von innen">
-  <path class="gd" d="M330,44 V256"/>
-  <!-- VON AUSSEN: gleiche Ecke, Tasche auf der Sichtseite -->
-  <text class="lblb" x="170" y="26" text-anchor="middle">Von außen gebohrt</text>
-  <text class="lbla" x="118" y="70" text-anchor="middle">Tasche, außen</text>
-  <path class="gd" d="M140,76 L158,97"/>
-  <rect class="box" x="60" y="100" width="176" height="44"/>
-  <rect class="box" x="236" y="100" width="44" height="144"/>
-  <g class="wt"><path d="M245,106 V238 M254,106 V238 M263,106 V238 M272,106 V238"/></g>
-  <path class="good" d="M236,100 V144"/>
-  <path class="accs" d="M137,100 L175,100 L224,114 L218,123 Z"/>
-  <path class="acc" d="M190,110 L268,131"/>
-  <path class="accf" d="M276,132 L264,133 L267,125 Z"/>
-  <path class="accf" d="M188,119 L192,101 L195,102 L191,120 Z"/>
-  <path class="gd" d="M70,92 H120"/>
-  <text class="lbl" x="66" y="88" text-anchor="start">Sichtseite</text>
-  <text class="lbla" x="170" y="292" text-anchor="middle">Hält genauso</text>
-  <text class="lbl" x="170" y="312" text-anchor="middle">Gewinde im Langholz — Tasche aber sichtbar</text>
-  <!-- UMGEKEHRTE ECKE: Deckel liegt auf, Seite stößt von unten an -->
-  <text class="lblb" x="490" y="26" text-anchor="middle">Umgekehrte Ecke</text>
-  <text class="lbla" x="470" y="48" text-anchor="middle">Deckel liegt auf</text>
-  <rect class="box" x="380" y="56" width="220" height="44"/>
-  <g class="wt"><path d="M386,64 H594 M386,72 H594 M386,80 H594 M386,88 H594"/></g>
-  <rect class="box" x="556" y="100" width="44" height="144"/>
-  <path class="good" d="M556,100 H600"/>
-  <path class="accs" d="M556,161 L556,199 L582,116 L570,108 Z"/>
-  <path class="acc" d="M566,141 L584,74"/>
-  <path class="accf" d="M586,66 L579,76 L587,78 Z"/>
-  <path class="accf" d="M557,139 L575,143 L576,140 L558,136 Z"/>
-  <text class="lbla" x="544" y="184" text-anchor="end">Tasche, innen</text>
-  <path class="gd" d="M548,178 L556,172"/>
-  <text class="lbla" x="578" y="264" text-anchor="middle">Seite stößt an</text>
-  <text class="lbla" x="490" y="292" text-anchor="middle">Tasche in die Seite, Gewinde im Deckel</text>
-  <text class="lbl" x="490" y="312" text-anchor="middle">Regel bleibt: Tasche ins anstoßende Teil</text>
+<svg class="dg k" viewBox="0 0 360 190" role="img" aria-label="Mindestabstände für eine 5 Millimeter Schraube: 20 Millimeter zur Längskante, 40 zum Brettende, 30 von Schraube zu Schraube">
+  <rect class="so" x="30" y="30" width="310" height="110" /><path class="wt" d="M30,50 H340 M30,75 H340 M30,120 H340" />
+  <circle class="erf" cx="130" cy="90" r="7" /><circle class="erf" cx="205" cy="90" r="7" /><circle class="erf" cx="280" cy="90" r="7" />
+  <path class="hel" d="M34,90 H118 M130,102 V136 M140,90 H195" />
+  <text class="mi" x="75" y="82">8 × Dicke</text><text x="138" y="130">4 × Dicke</text><text class="mi" x="168" y="112">6 ×</text>
+  <text class="mi" x="185" y="164">Bei 5 mm Schraube: 40 mm zum Ende,</text><text class="mi" x="185" y="180">20 mm zur Kante, 30 mm dazwischen</text>
 </svg>
-<figcaption>Links von außen gebohrt: hält gleich gut, Tasche nur sichtbar. Rechts liegt der Deckel auf, die Seite stößt an, also Tasche in die Seite.</figcaption>
+<figcaption>Näher am Rand spaltet das Brett. Im unteren Teil soll die Schraube mindestens 6 × Dicke tief stecken.</figcaption>
 </figure>
 
+<h2>Welche Schraube?</h2>
 
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th data-s="txt">Eckverbindung</th><th>Tasche kommt in</th><th>Gewinde greift in</th><th>Tasche zeigt nach</th></tr></thead>
-<tbody>
-<tr><td><b>Boden oder Regalbrett an Seitenwand</b></td><td class="txt">den Boden</td><td class="txt">die Fläche der Seitenwand</td><td class="txt">unten, ins Fach hinein</td></tr>
-<tr><td><b>Querholz an Stiel</b> (Rahmen)</td><td class="txt">das Querholz</td><td class="txt">die Kante des Stiels</td><td class="txt">nach hinten</td></tr>
-<tr><td><b>Zarge an Tischbein</b></td><td class="txt">die Zarge</td><td class="txt">die Fläche des Beins</td><td class="txt">nach innen, unter die Platte</td></tr>
-<tr><td><b>Leiste an Platte</b></td><td class="txt">die Leiste</td><td class="txt">die Fläche der Platte</td><td class="txt">zur Rückseite</td></tr>
-<tr><td><b>Zwei Bretter in der Breite</b></td><td class="txt">eines der beiden, abwechselnd</td><td class="txt">die Kante des Nachbarbretts</td><td class="txt">auf die Rückseite</td></tr>
-<tr><td><b>Gehrung 45°</b></td><td class="txt">nicht geeignet</td><td class="txt">beide Seiten sind Hirnholz</td><td class="txt">Feder, Domino oder Beschlag nehmen</td></tr>
-</tbody>
-</table></div>
+<Wahl zeilen={[
+  { wenn: "Möbel, zwei Bretter zusammenziehen", dann: "Senkkopf mit Teilgewinde", warum: "Der glatte Teil muss durch das obere Brett reichen." },
+  { wenn: "Beschlag, Griff", dann: "Linsensenkkopf" },
+  { wenn: "Blech, Langloch", dann: "Zylinder- oder Halbrundkopf", warum: "Liegt auf, zieht sich nicht ins Holz." },
+  { wenn: "Balken, Terrasse", dann: "Tellerkopf", warum: "Verteilt viel Last." },
+  { wenn: "Weichholz, Spanplatte, MDF", dann: "Grobgewinde" },
+  { wenn: "Hartholz, Multiplex", dann: "Feingewinde", warum: "Vorbohren und durch Kerzenwachs ziehen." },
+  { wenn: "Eiche, Robinie, draußen", dann: "Edelstahl A2", warum: "Am Meer A4. Verzinkte Schrauben machen in Eiche schwarze Ringe." },
+]} />
 
-<h3>Wie viel Holz die Schraube hält</h3>
-<p>Zwei Größen zählen: Gewindelänge im Gegenstück und Winkel zur Faser.</p>
+<p><b>Antrieb:</b> Torx rutscht nicht ab. TX10 passt für 3 bis 3,5 mm, TX20 für 4 bis 5 mm, TX25 für 5 bis 6 mm. Kreuzschlitz PH und PZ nie mischen.</p>
+
+<h2>Pocket Hole: schräg verschrauben</h2>
+
+<p>Eine Lehre bohrt ein flaches Loch mit 15° in das Brett. Die Schraube kommt am Ende heraus und greift ins Nachbarteil. <b>Bohre immer in das Teil, dessen Ende anstößt.</b></p>
 
 <figure>
-<svg class="dg l" viewBox="0 0 660 330" role="img" aria-label="Dieselbe Ecke aus 19 mm Material, maßstäblich. Links die Pocket-Hole-Schraube mit 32 mm Länge: etwa 13 mm Gewinde sitzen quer zur Faser im aufnehmenden Brett, 6 mm Holz bleiben bis zur Außenseite. Rechts eine 60 mm lange Schraube von außen: 41 mm Gewinde sitzen im Hirnholz, das entspricht rechnerisch etwa 12 mm quer zur Faser">
-  <path class="gd" d="M340,44 V262"/>
-  <!-- POCKET HOLE, maßstäblich: 44 px = 19 mm -->
-  <text class="lblb" x="152" y="26" text-anchor="middle">Pocket Hole · Schraube 32 mm</text>
-  <rect class="box" x="24" y="100" width="176" height="44"/>
-  <rect class="box" x="200" y="100" width="44" height="144"/>
-  <g class="wt"><path d="M209,106 V238 M218,106 V238 M227,106 V238 M236,106 V238"/></g>
-  <path class="accs" d="M99,144 L135,144 L170,131 L161,121 Z"/>
-  <path class="acc" d="M158,133 L200,122"/>
-  <path class="good" d="M200,122 L229,114"/>
-  <path class="goodf" d="M236,112 L226,111 L228,119 Z"/>
-  <path class="accf" d="M156,124 L160,142 L163,141 L159,123 Z"/>
-  <text class="lbla" x="254" y="106" text-anchor="start">13 mm Gewinde</text>
-  <text class="lbla" x="254" y="120" text-anchor="start">quer zur Faser</text>
-  <path class="gd" d="M250,110 L220,116"/>
-  <text class="lbl" x="254" y="164" text-anchor="start">6 mm bleiben</text>
-  <path class="gd" d="M250,160 L237,124"/>
-  <path class="wt" d="M200,256 V264 M244,256 V264 M200,260 H244"/>
-  <text class="lbl" x="222" y="278" text-anchor="middle">19 mm</text>
-  <text class="lbla" x="152" y="300" text-anchor="middle">hält wie 13 mm Gewinde</text>
-  <text class="lbl" x="152" y="318" text-anchor="middle">Faktor 1,0 bei 75° zur Faser</text>
-  <!-- VON AUSSEN, maßstäblich: 4 × 60 mm -->
-  <text class="lblb" x="490" y="26" text-anchor="middle">Von außen · Schraube 60 mm</text>
-  <rect class="box" x="380" y="100" width="176" height="44"/>
-  <g class="wt"><path d="M386,108 H552 M386,116 H552 M386,124 H552 M386,132 H552 M386,140 H552"/></g>
-  <rect class="box" x="556" y="100" width="44" height="144"/>
-  <path class="accs" d="M600,111 L600,133 L591,129 L591,115 Z"/>
-  <path class="accf" d="M597,113 V131 H601 V113 Z"/>
-  <path class="acc" d="M592,122 H556"/>
-  <path class="badl" d="M556,122 H468"/>
-  <path class="badf" d="M461,122 L470,117 L470,127 Z"/>
-  <text class="lbla" x="512" y="88" text-anchor="middle">41 mm Gewinde längs zur Faser</text>
-  <path class="gd" d="M512,92 L512,118"/>
-  <path class="wt" d="M556,256 V264 M600,256 V264 M556,260 H600"/>
-  <text class="lbl" x="578" y="278" text-anchor="middle">19 mm</text>
-  <text class="lbla" x="490" y="300" text-anchor="middle">hält wie 12 mm Gewinde</text>
-  <text class="lbl" x="490" y="318" text-anchor="middle">41 mm × Faktor 0,3 bei 0° zur Faser</text>
+<svg class="dg k" viewBox="0 0 360 190" role="img" aria-label="Boden stößt an die Seitenwand. Die schräge Tasche ist im Boden, die Schraube greift quer zur Faser in die Wand">
+  <rect class="er" x="230" y="20" width="44" height="150" /><path class="wt" d="M241,20 V170 M252,20 V170 M263,20 V170" />
+  <rect class="so" x="20" y="66" width="210" height="46" />
+  <path class="roh" d="M96,112 L176,90 L180,102 L144,112 Z" style="stroke-width:1.2" />
+  <path class="hel" d="M170,97 L258,73" style="stroke-width:5" />
+  <path class="grl" d="M232,80 L258,73" style="stroke-width:5" />
+  <text x="24" y="50">Boden (stößt an)</text><text x="282" y="60">Wand</text>
+  <text x="50" y="134">Tasche innen, unten</text>
+  <text x="282" y="84">hält quer</text><text x="282" y="99">zur Faser</text>
 </svg>
-<figcaption>Maßstäblich, 19 mm Material. Wenig Gewinde quer zur Faser hält so viel wie dreimal so viel Gewinde längs dazu. Nur die linke ist nach Norm bemessbar.</figcaption>
 </figure>
+T Ecke | Tasche bohren in | Zeigt nach
+  Regalboden an Seitenwand | den Boden | unten
+  Rahmen: Querholz an Pfosten | das Querholz | hinten
+  Tischrahmen an Bein | die Zarge | innen
+  Leiste an Platte | die Leiste | Rückseite
+  Deckel liegt auf der Seite | die Seite | innen
+T Holzdicke | Schraube
+  12 mm | 25 mm
+  16 bis 19 mm | 32 mm
+  22 bis 25 mm | 38 mm
+  32 mm | 51 mm
+  38 mm | 64 mm
+Lehre und Bohranschlag auf die gleiche Dicke stellen, Teile mit einer Zwinge bündig halten, Akkuschrauber niedrig einstellen. Grobes Gewinde für Weichholz und Platten, feines für Hartholz. Nicht in die Kante von Spanplatte.
 
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th data-s="num">Winkel Schraube zu Faser</th><th data-s="num">Faktor</th><th>Das ist</th><th>Quelle</th></tr></thead>
-<tbody>
-<tr><td><b>45° bis 90°</b></td><td>1,0</td><td class="txt">Schraube in Fläche oder Kante, auch die Pocket-Schraube mit etwa 75°</td><td class="txt">Bemessungstabellen nach DIN 1052 und ETA für Vollgewindeschrauben</td></tr>
-<tr><td><b>30°</b></td><td>Grenze</td><td class="txt">Darunter ist der Auszug nach Eurocode 5 nicht mehr bemessbar</td><td class="txt">DIN EN 1995-1-1, 8.7.2</td></tr>
-<tr><td><b>15°</b></td><td>ca. 0,5</td><td class="txt">Schraube schräg ins Hirnholz, linear zwischen 0° und 45° interpoliert</td><td class="txt">Bemessungstabellen nach DIN 1052 und ETA</td></tr>
-<tr><td><b>0°</b></td><td>0,3</td><td class="txt">Schraube gerade ins Hirnholz</td><td class="txt">Bemessungstabellen nach DIN 1052 und ETA</td></tr>
-<tr><td><b>0°</b>, Versuchsmittel</td><td>ca. 0,75</td><td class="txt">Wenn das Holz beim Eindrehen nicht spaltet, im Labor gemessen</td><td class="txt">USDA Wood Handbook, Kapitel 8</td></tr>
-<tr><td><b>0°</b>, Holzschrauben</td><td>0</td><td class="txt">Für Holzschrauben und Nägel im Hirnholz darf kein Auszugswert angesetzt werden, Sechskant-Holzschrauben bekommen 0,75</td><td class="txt">NDS for Wood Construction, USA</td></tr>
-</tbody>
-</table></div>
-<p class="note">Faktoren bezogen auf 90° zur Faser. Haltekraft wächst linear mit Gewindelänge und Durchmesser (Eurocode 5). Im Hirnholz lockert sich die Schraube bei Feuchtewechsel zuerst.</p>
+<h2>Wie fest hält was?</h2>
 
-<h3>Was Tests an ganzen Verbindungen zeigen</h3>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="txt">Verbindung</th><th data-s="num">Bruchlast</th><th>Prüfung</th><th>Quelle</th></tr></thead>
-<tbody>
-<tr><td><b>Pocket Hole</b></td><td>75 bis 140 lb, Mittel 111 lb (ca. 0,5 kN)</td><td class="txt">Querholz in Pfosten, Ahorn, Hebel bis zum Bruch. Versagen: Kopf bricht aus der Tasche oder Gewinde zieht aus dem Pfosten</td><td class="txt">Wandel, woodgears.ca</td></tr>
-<tr><td><b>Zwei Runddübel</b></td><td>230 bis 245 lb (ca. 1,05 kN)</td><td class="txt">gleicher Aufbau</td><td class="txt">Wandel, woodgears.ca</td></tr>
-<tr><td><b>Schlitz und Zapfen</b></td><td>270 bis 300 lb (ca. 1,3 kN)</td><td class="txt">gleicher Aufbau</td><td class="txt">Wandel, woodgears.ca</td></tr>
-<tr><td><b>Pocket Hole</b></td><td>698 lb (ca. 3,1 kN)</td><td class="txt">Rahmenecke, Kirsche, Prüfmaschine, 5 Proben je Verbindung, 18 Verbindungsarten</td><td class="txt">Fine Woodworking Nr. 203</td></tr>
-<tr><td><b>Ein Flachdübel</b></td><td>545 lb (ca. 2,4 kN)</td><td class="txt">gleicher Aufbau</td><td class="txt">Fine Woodworking Nr. 203</td></tr>
-<tr><td><b>Überblattung, Schlitzzapfen</b></td><td>stärkste im Feld, Zapfen rund 6 % darunter</td><td class="txt">gleicher Aufbau</td><td class="txt">Fine Woodworking Nr. 203</td></tr>
-<tr><td><b>Schlitz und Zapfen</b></td><td>1005 lb (ca. 4,5 kN) auf Scherung</td><td class="txt">über 100 Verbindungen zerstört</td><td class="txt">Wood Magazine Nr. 173</td></tr>
-<tr><td><b>Pocket Hole gegen Zapfen</b></td><td>707 lb gegen 453 lb (ca. 3,1 gegen 2,0 kN)</td><td class="txt">Scherung, von Kreg zitierter Test, andere Methodik als oben</td><td class="txt">Kreg, nach Wood Magazine</td></tr>
-</tbody>
-</table></div>
+<Balken titel="Haltekraft je nach Richtung zur Faser" hinweis="Rechenwerte für Vollgewindeschrauben. Unter 30° zur Faser gibt es nach Eurocode 5 keinen zulässigen Wert mehr." werte={[
+  { n: "Quer zur Faser (45 bis 90°)", v: 100, t: "100 %", f: "gruen" },
+  { n: "Schräg ins Hirnholz (15°)", v: 50, t: "etwa 50 %", f: "sonne" },
+  { n: "Gerade ins Hirnholz (0°)", v: 30, t: "30 %", f: "rot" },
+]} />
 
-<div class="warn"><b>Andere Prüfung, andere Zahl.</b> Wandel hebelt, Fine Woodworking drückt, Kreg schert. Gemeinsam: Pocket Hole versagt am Gewinde oder am Kopf, nie am Holz daneben.</div>
+<Balken titel="Rahmenecke bis zum Bruch belastet" hinweis="Zwei verschiedene Tests, deshalb nur innerhalb eines Tests vergleichen. Oben Wandel (Ahorn, gehebelt), unten Fine Woodworking (Kirsche)." werte={[
+  { n: "Test 1: Pocket Hole", v: 0.5, t: "0,5 kN", f: "warm" },
+  { n: "Test 1: zwei Runddübel", v: 1.05, t: "1,05 kN" },
+  { n: "Test 1: Schlitz und Zapfen", v: 1.3, t: "1,3 kN", f: "gruen" },
+  { n: "Test 2: Flachdübel", v: 2.4, t: "2,4 kN" },
+  { n: "Test 2: Pocket Hole", v: 3.1, t: "3,1 kN", f: "warm" },
+]} />
 
-<div class="tip"><b>Daraus folgt.</b> Schraube so lang wie möglich ohne Durchstoß, jeder Millimeter zählt. Wo gehebelt wird (Stuhl, Tischgestell): Leim dazu oder Dübel und Zapfen.</div>
+<p>Für Stuhl und Tischgestell heißt das: Leim dazu oder gleich Dübel und Zapfen.</p>
+
+<p><b>Muss die Schraube ins Hirnholz?</b> Bohre einen Holzdübel quer durch das Brett. Dann greift die Schraube in den Dübel statt ins Hirnholz.</p>
+
+<div class="warn"><b>Bohrer für Holz haben eine Zentrierspitze.</b> Forstnerbohrer nur langsam drehen, sonst brennt es. Schlagfunktion immer aus: Sie zerschlägt die Fasern.</div>
 
 <div class="srcs">
   <div class="sh">Quellen zu diesem Abschnitt</div>
   <ul>
-    <li>USDA Forest Products Laboratory, <i>Wood Handbook</i> (FPL-GTR-282), Kapitel 8 Fastenings: Auszug aus Hirnholz im Versuch etwa 75 % des Werts aus Langholz, sofern das Holz nicht spaltet.</li>
-    <li>American Wood Council, <i>National Design Specification for Wood Construction</i>: Faktor C<sub>eg</sub> = 0,75 für Sechskant-Holzschrauben im Hirnholz; für Holzschrauben und Nägel im Hirnholz kein Auszugswert.</li>
-    <li>DIN EN 1995-1-1 (Eurocode 5), 8.7.2: Bemessung axial beanspruchter Schrauben nur für Winkel ab 30° zur Faser; Tragfähigkeit proportional zu Durchmesser und Gewindelänge im Holz.</li>
-    <li>Bemessungstabellen nach DIN 1052 und ETA für Vollgewindeschrauben (SPAX, Würth ASSY): bei 0° zur Faser 30 % des Werts bei 90°, dazwischen bis 45° linear.</li>
-    <li>Matthias Wandel, woodgears.ca, <i>Testing pocket holes against mortise and tenon and dowel joints</i>.</li>
-    <li>Fine Woodworking Nr. 203 (2009), <i>Joinery Shootout</i>: 18 Rahmenverbindungen in Kirsche, je fünf Proben, servohydraulische Prüfmaschine.</li>
-    <li>Wood Magazine Nr. 173, <i>Wood Joint Torture Test</i>; Kreg Tool, Angaben zum zitierten Schertest.</li>
-    <li>McFeely's, Pocket-Hole-Schraubenlänge: Materialdicke plus 5/8 Zoll, damit rund 1/2 Zoll Gewinde im Gegenstück bleiben.</li>
+    <li>DIN EN 1995-1-1 (Eurocode 5), 8.7.2: axial beanspruchte Schrauben, Winkel ab 30° zur Faser.</li>
+    <li>Bemessungstabellen nach DIN 1052 und ETA für Vollgewindeschrauben: 30 % bei 0°, linear bis 45°.</li>
+    <li>USDA Wood Handbook (FPL-GTR-282), Kapitel 8: im Labor hält Hirnholz bis etwa 75 %, solange es nicht spaltet.</li>
+    <li>Matthias Wandel, woodgears.ca: Pocket Hole gegen Zapfen und Dübel. Fine Woodworking Nr. 203 (2009): 18 Rahmenverbindungen in Kirsche.</li>
   </ul>
-</div>
-
-<h3>Maße und Ablauf</h3>
-<div class="tbl-wrap"><table style="min-width:660px">
-<thead><tr><th data-s="num">Materialdicke</th><th data-s="num">Schraubenlänge</th><th>Gewinde</th></tr></thead>
-<tbody>
-<tr><td><b>12 mm</b></td><td>25 mm</td><td class="txt">grob in Weichholz und Platte, fein in Hartholz</td></tr>
-<tr><td><b>16 bis 19 mm</b></td><td>32 mm</td><td class="txt">grob in Weichholz und Platte, fein in Hartholz</td></tr>
-<tr><td><b>22 bis 25 mm</b></td><td>38 mm</td><td class="txt">grob in Weichholz und Platte, fein in Hartholz</td></tr>
-<tr><td><b>32 mm</b></td><td>51 mm</td><td class="txt">grob in Weichholz und Platte, fein in Hartholz</td></tr>
-<tr><td><b>38 mm</b></td><td>64 mm</td><td class="txt">grob in Weichholz und Platte, fein in Hartholz</td></tr>
-</tbody>
-</table></div>
-
-<div class="steps">
-  <div class="step"><h4>Bohrbuchse auf die Materialdicke stellen</h4><p>Die Lehre und der Tiefenanschlag am Stufenbohrer werden beide auf dieselbe Dicke eingestellt. Falsch eingestellt tritt die Schraube seitlich aus.</p></div>
-  <div class="step"><h4>Immer im dünneren oder anzusetzenden Teil bohren</h4><p>Die Tasche kommt in das Teil, das angesetzt wird, nicht in das durchgehende.</p></div>
-  <div class="step"><h4>Werkstücke bündig spannen</h4><p>Die Schraube zieht das Teil beim Anziehen seitlich weg. Eine Zwinge über die Fuge verhindert den Versatz.</p></div>
-  <div class="step"><h4>Mit Gefühl anziehen</h4><p>Kupplung niedrig einstellen. In Spanplatte und Weichholz reißt das Gewinde sonst aus.</p></div>
-</div>
-
-<div class="warn"><b>Nicht in die Kante von Spanplatte.</b> Dort bröselt das Gewinde aus. Multiplex, Massivholz und MDF gehen, Spanplatte verdübeln oder Exzenter nehmen.</div>
-
-<h2>Bohren</h2>
-<div class="tbl-wrap"><table style="min-width:720px">
-<thead><tr><th>Bohrertyp</th><th>Wofür</th><th>Hinweis</th></tr></thead>
-<tbody>
-<tr><td><b>Holzspiralbohrer mit Zentrierspitze</b></td><td class="txt">Vorbohren, Durchgangslöcher bis ca. 12 mm</td><td class="txt">Die Spitze verhindert Verlaufen. Kein Metallbohrer, der wandert</td></tr>
-<tr><td><b>Forstnerbohrer</b></td><td class="txt">Flachgründige Sacklöcher, Topfbänder mit 35 mm</td><td class="txt">Nur mit niedriger Drehzahl, sonst brennt das Holz an</td></tr>
-<tr><td><b>Senker</b></td><td class="txt">Kopfsitz für Senkkopfschrauben</td><td class="txt">Lieber zu flach als zu tief, nachsenken geht immer</td></tr>
-<tr><td><b>Dübelbohrer</b></td><td class="txt">Exakte Sacklöcher für Runddübel</td><td class="txt">Tiefenanschlag oder Kreppband am Bohrer nutzen</td></tr>
-</tbody>
-</table></div>
-
-<div class="stop"><b>Nie Schlagbohren in Holz.</b> Die Schlagfunktion ist für Stein und Beton. In Holz zerschlägt sie die Fasern, das Loch wird unrund und die Schraube hält schlechter. In Mauerwerk umgekehrt: Schlag an, aber niedrige Drehzahl.</div>
-
-<div class="warn"><b>Eiche und Eisen vertragen sich nicht.</b> Gerbsäure plus Eisen gibt schwarze Flecken, auch von einer nassen Zwinge über Nacht. Edelstahl nehmen, Zwingen mit Zulagen unterlegen.</div>
-
-<h2>Tipps aus der Praxis</h2>
-<div class="grid">
-  <div class="card"><h3>Torx statt Kreuz</h3><p>Bit sitzt, rutscht nicht ab, Kopf bleibt sauber. PZ und PH nie mischen.</p></div>
-  <div class="card"><h3>Gewinde durchs Wachs</h3><p>Bei Hartholz Schraube durch Kerzenwachs oder Seife ziehen. Nie Öl, das fleckt.</p></div>
-  <div class="card"><h3>Kreppband am Bohrer</h3><p>Tiefe markieren, dann bohrt niemand durch die Sichtseite.</p></div>
-  <div class="card"><h3>Querdübel im Hirnholz</h3><p>Schraube ins Hirnholz hält nicht. Holzdübel quer einsetzen, Schraube greift dann in Langholz.</p></div>
-  <div class="card"><h3>Kupplung eine Stufe zu niedrig</h3><p>Maschine stoppt vor dem Abreißen, letzte Umdrehung von Hand.</p></div>
-  <div class="card"><h3>Kopf unter Dübel verstecken</h3><p>Senkung 8 mm, Holzdübel einleimen, mit Einhandhobel bündig. Unsichtbar bei gleicher Faser.</p></div>
 </div>

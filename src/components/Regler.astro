@@ -1,0 +1,53 @@
+---
+/* Rechner mit Schiebereglern. Die Formel liegt in src/lib/rechner.mjs.
+   Das Startergebnis wird beim Build gerechnet, ohne JavaScript bleibt es stehen.
+   Im Slot kann ein SVG liegen; Elemente mit data-r reagieren auf die Regler. */
+import { RECHNER } from "../lib/rechner.mjs";
+interface Feld { k: string; label: string; min: number; max: number; step?: number; wert: number; einheit?: string; namen?: string[]; }
+interface Props { rechner: keyof typeof RECHNER; titel: string; felder: Feld[]; }
+const { rechner, titel, felder } = Astro.props;
+if (!RECHNER[rechner]) throw new Error(`Regler: Rechner "${rechner}" fehlt in rechner.mjs`);
+const start = RECHNER[rechner](Object.fromEntries(felder.map((f) => [f.k, f.wert])) as any);
+const zeig = (f: Feld) => f.namen ? f.namen[f.wert - f.min] : `${String(f.wert).replace(".", ",")} ${f.einheit || ""}`.trim();
+---
+<div class="calc regler" data-regler={rechner}>
+  <h4>{titel}</h4>
+  <slot />
+  <div class="rfelder">
+    {felder.map((f) => (
+      <label>
+        <span class="rl">{f.label}<output>{zeig(f)}</output></span>
+        <input type="range" data-k={f.k} min={f.min} max={f.max} step={f.step || 1} value={f.wert}
+          data-einheit={f.einheit || ""} data-namen={f.namen ? JSON.stringify(f.namen) : undefined} aria-valuetext={zeig(f)} />
+      </label>
+    ))}
+  </div>
+  <div class="out" data-out aria-live="polite">{start.out}</div>
+  <p class="hint" data-hint>{start.hint}</p>
+</div>
+
+<script>
+  import { RECHNER } from "../lib/rechner.mjs";
+  document.querySelectorAll<HTMLElement>("[data-regler]").forEach((box) => {
+    const rechne = (RECHNER as any)[box.dataset.regler!];
+    const regler = [...box.querySelectorAll<HTMLInputElement>("input[type=range]")];
+    const los = () => {
+      const v: Record<string, number> = {};
+      for (const r of regler) {
+        v[r.dataset.k!] = Number(r.value);
+        const namen = r.dataset.namen ? JSON.parse(r.dataset.namen) : null;
+        const text = namen ? namen[Number(r.value) - Number(r.min)] : `${r.value.replace(".", ",")} ${r.dataset.einheit}`.trim();
+        r.closest("label")!.querySelector("output")!.textContent = text;
+        r.setAttribute("aria-valuetext", text);
+      }
+      const e = rechne(v);
+      box.querySelector("[data-out]")!.textContent = e.out;
+      box.querySelector("[data-hint]")!.textContent = e.hint;
+      for (const [name, attr, wert] of e.set || []) {
+        box.querySelectorAll(`[data-r="${name}"]`).forEach((el) => el.setAttribute(attr, wert));
+      }
+    };
+    regler.forEach((r) => r.addEventListener("input", los));
+    los();
+  });
+</script>
