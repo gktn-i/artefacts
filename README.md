@@ -21,10 +21,10 @@ Zuerst fürs Handy gebaut, auf dem Desktop dieselben Bausteine in anderer Anordn
   Ein neuer Hub ohne Eintrag bekommt Grau und das Bild von Nachschlagen.
 - **Der gelbe Textmarker heißt immer „das ist die Antwort“:** Kurzantwort oben auf der
   Seite (erstes `<b>` in `.kurz`), Fundstelle der Suche, aktueller Eintrag in Listen.
-- **Logo:** Schriftzug gktn.dev, „.dev“ mit dem Marker angestrichen. Als Symbol ein g aus
-  weißem Bogen und gelbem Markerstrich auf dunklem Grund.
-  Vorlage ist `public/favicon.svg`; `apple-touch-icon.png` und `icon-*.png` sind daraus
-  gerendert und müssen bei Änderungen neu erzeugt werden.
+- **Logo:** ein Bündel aus den Bereichen (Blatt, Stecker, Messer, Schraubenschlüssel,
+  Antenne), zusammengehalten vom gelben Marker, daneben „gktn.dev“. `public/logo.svg` ist die
+  Vorlage, `public/favicon.svg` die vereinfachte Fassung mit drei Teilen für den Tab.
+  `apple-touch-icon.png` und `icon-*.png` sind daraus gerendert.
 - **Bereich:** Themen klappen auf und zeigen ihre Seiten. `hub-x.html#<modul-id>` öffnet
   ein Thema direkt.
 - **Thema:** Alle Abschnitte stehen im HTML, einer ist sichtbar. Abschnittsliste links
