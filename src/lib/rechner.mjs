@@ -129,4 +129,52 @@ export const RECHNER = {
     const strom = ma > 10 ? " Durch den Teiler fließt viel Strom, nimm zehnmal größere Widerstände." : "";
     return { out: `${de(ab, 2)} V am Abgriff, ${de(ma, 2)} mA fließen dauernd`, hint: pin + strom };
   },
+
+  /* ---- Bauteile ---- */
+  /* Ringe als Farbnummer 0 bis 9, Faktor von 0 (Silber, 0,01) bis 8 (Blau, 1 Mio) */
+  farbcode({ a, b, f }) {
+    const farbe = ["#1d1d1b", "#7b4a26", "#c8322b", "#e57a1f", "#ecc92f", "#3e8e41", "#2f6db5", "#7d4fa0", "#8b8d90", "#f4f3ef"];
+    const faktor = ["#b9bcc0", "#c9a14a", ...farbe];
+    const r = (a * 10 + b) * Math.pow(10, f - 2);
+    const wert = r >= 1e6 ? `${de(r / 1e6, r % 1e6 ? 1 : 0)} MΩ` : r >= 1000 ? `${de(r / 1000, r % 1000 ? 1 : 0)} kΩ` : `${de(r, r < 10 ? (r < 1 ? 2 : 1) : 0)} Ω`;
+    const e12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82], e24 = [11, 13, 16, 20, 24, 30, 36, 43, 51, 62, 75, 91];
+    const z = a * 10 + b;
+    return {
+      out: `${wert}`,
+      hint: e12.includes(z) ? "Üblicher Wert (Reihe E12), überall zu bekommen."
+        : e24.includes(z) ? "Wert aus der Reihe E24, etwas seltener."
+        : "Diesen Wert gibt es nicht zu kaufen. Vielleicht liest du von der falschen Seite.",
+      set: [["ring1", "style", `fill:${farbe[a]}`], ["ring2", "style", `fill:${farbe[b]}`], ["ring3", "style", `fill:${faktor[f]}`]],
+    };
+  },
+
+  ledwiderstand({ u, uf, ma }) {
+    const rest = u - uf;
+    if (rest < 0.3) return { out: "Die Spannung reicht nicht", hint: "Die LED braucht mehr, als die Quelle liefert. Weniger LEDs in Reihe oder höhere Spannung nehmen." };
+    const r = (rest / ma) * 1000;
+    const reihe = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82, 100];
+    const d = Math.pow(10, Math.floor(Math.log10(r)) - 1);
+    const wahl = reihe.find((x) => x * d >= r - 1e-9) * d;
+    const p = (rest * rest) / wahl;
+    const text = wahl >= 1000 ? `${de(wahl / 1000, wahl % 1000 ? 1 : 0)} kΩ` : `${de(wahl, wahl < 10 ? 1 : 0)} Ω`;
+    return {
+      out: `${text} nehmen, es fließen ${de((rest / wahl) * 1000, 1)} mA`,
+      hint: `Gerechnet ${de(r)} Ω, aufgerundet auf den nächsten Wert der Reihe E12. Der Widerstand wird mit ${de(p * 1000)} mW warm, ${p < 0.125 ? "0,25 W reichen." : p < 0.5 ? "nimm 1 W." : "besser einen Konstantstromtreiber nehmen."}`,
+    };
+  },
+
+  reglerwaerme({ ein, aus, ma }) {
+    const p = Math.max(0, ein - aus) * ma / 1000;
+    const t = 25 + p * 65;
+    const eta = Math.min(100, (aus / ein) * 100);
+    const urteil = ein < aus + 1 ? "Der Eingang liegt zu nah am Ausgang. Ein 7805 oder LM317 braucht 2 bis 3 V mehr, ein LDO weniger."
+      : t < 85 ? "Geht ohne Kühlkörper."
+      : t < 125 ? "Grenzwertig. Kühlkörper nehmen oder Schaltregler."
+      : "Zu heiß. Der Regler schaltet ab. Schaltregler nehmen.";
+    return {
+      out: `${de(p, 1)} W Wärme, etwa ${de(t)} °C im Chip`,
+      hint: `${urteil} Vom Strom kommen ${de(eta)} % der Energie am Ausgang an.`,
+      set: [["waerme", "width", Math.min(300, (Math.min(t, 175) - 25) * 2).toFixed(0)]],
+    };
+  },
 };

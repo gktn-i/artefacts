@@ -1,0 +1,72 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, kasten, kreis, masse, plus } from "../../lib/schaltzeichen.mjs";
+/* Servopuls: 20 ms Periode auf 140 px */
+const puls = (ms) => `h${(ms * 14).toFixed(0)}v26h${(132 - ms * 14).toFixed(0)}`;
+---
+<div class="kurz"><b>Ein Motor hängt nie direkt am Pin, sondern an einem Treiber mit eigener Versorgung.</b> Die Masse von Treiber und Board wird verbunden. Der Treiber muss den Anlaufstrom aushalten, nicht nur den Nennstrom.</div>
+
+<h2>Welcher Motor passt</h2>
+<Wahl zeilen={[
+  { wenn: "Einfach drehen: Lüfter, Pumpe", dann: "Gleichstrommotor", warum: "MOSFET für eine Richtung, H-Brücke für beide. Bürsten verschleißen" },
+  { wenn: "Langsam und kräftig: Räder, Klappe", dann: "Getriebemotor", warum: "Anschluss wie Gleichstrommotor" },
+  { wenn: "Winkel anfahren und halten", dann: "Servo", warum: "Treiber steckt schon drin" },
+  { wenn: "Genaue Position: 3D-Drucker, CNC", dann: "Schrittmotor NEMA 17", warum: "200 Schritte je Umdrehung. Der kleine 28BYJ-48 ist günstig, aber schwach" },
+  { wenn: "Sehr schnell und sparsam: Drohne, RC", dann: "Bürstenloser Motor (BLDC) mit ESC" },
+]} />
+<p>Stärken im Einzelnen: <a href="regelung-antriebe.html#motoren">Motoren im Vergleich</a>.</p>
+
+<h2>Welcher Treiber passt</h2>
+<ul>
+<li><b>DRV8833:</b> 2 Gleichstrommotoren. 1,5 A, bis 10,8 V. Klein, ideal am Akku.</li>
+<li><b>TB6612FNG:</b> 2 Gleichstrommotoren. 1,2 A, bis 13,5 V. Spitze 3,2 A, bleibt kühl.</li>
+<li><b>DRV8871:</b> 1 Gleichstrommotor, etwa 2 A, bis 45 V. Spitze 3,6 A, für 12 und 24 V.</li>
+<li><b>L298N:</b> 2 Gleichstrommotoren, bis 2 A, bis 46 V. Alt, verliert rund 2 V, wird heiß.</li>
+<li><b>A4988:</b> Schrittmotor. 1 A, gekühlt 2 A. Günstig, hörbar.</li>
+<li><b>DRV8825:</b> Schrittmotor. 1,5 A, gekühlt 2,2 A. Bis 1/32 Schritt.</li>
+<li><b>TMC2209:</b> Schrittmotor, etwa 1,2 A, gekühlt 2 A. Sehr leise, erste Wahl.</li>
+<li><b>ESC:</b> BLDC. Der Strom steht drauf, mit Reserve kaufen.</li>
+</ul>
+<Schaltung breite={360} hoehe={210} titel="Board steuert Treiber mit zwei Signalen, Motor hängt am Treiber, eigene Versorgung am Treiber, Massen verbunden" teile={[
+  kasten(10, 60, 80, 90, "Board"), kasten(150, 60, 90, 90, "Treiber"), `<path class="acc" d="M90 85h60M90 110h60"/>`, text(120, 78, "Signal", "m"),
+  plus(195, 40, "Motorstrom 12 V"), leitung("M195 40v20M240 80h50v0M240 130h50"), kreis(290, 80, "u", "M"), leitung("M50 150v20h145v-20M122 170v5"), knoten(122, 170), masse(122, 175), text(150, 194, "Masse verbunden"),
+]}>Board und Motor nie aus derselben dünnen Leitung versorgen. Der Anlaufstrom startet sonst das Board neu.</Schaltung>
+
+<h2>Diese Signale braucht er</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 200" role="img" aria-label="Servosignal: alle 20 Millisekunden ein Impuls, 1 Millisekunde für ein Ende, 1,5 für die Mitte, 2 für das andere Ende">
+{[[1, "1,0 ms", "ein Ende"], [1.5, "1,5 ms", "Mitte"], [2, "2,0 ms", "anderes Ende"]].map(([ms, t, was], i) => (
+  <g><path class="acc" d={`M10 ${46 + i * 54}v-26${puls(ms)}v-26${puls(ms)}`} /><text x="290" y={32 + i * 54} style="font-size:15px;font-weight:650">{t}</text><text class="l" x="290" y={50 + i * 54} style="font-size:14px">{was.replace("anderes", "and.")}</text></g>
+))}
+<path class="w" d="M10 172v10M142 172v10M10 177h132" /><text class="mi" x="76" y="196" style="font-size:14px">20 ms</text>
+</svg>
+<figcaption>Servo: Nur die Breite des Impulses zählt. Für volle 180° brauchen viele Servos 0,5 bis 2,5 ms.</figcaption>
+</figure>
+<ul>
+<li><b>Gleichstrommotor:</b> PWM für Tempo, Pegel für Richtung. Unter 20 kHz pfeift er hörbar, 20 kHz ist leise, wenn der Treiber es kann.</li>
+<li><b>Servo:</b> Impuls alle 20 ms. Siehe Bild.</li>
+<li><b>Endlos-Servo:</b> Wie Servo. 1,5 ms = Stopp, mehr oder weniger = Richtung und Tempo. Nullpunkt am Trimmer einstellen.</li>
+<li><b>Schrittmotor:</b> STEP und DIR. Ein Impuls = ein Schritt. Langsam beschleunigen, sonst gehen Schritte verloren.</li>
+<li><b>Mikroschritte:</b> Steckbrücken am Treiber. 1/2 bis 1/32. Leiser und feiner, aber mehr Impulse nötig.</li>
+<li><b>BLDC mit ESC:</b> Wie Servo. 1,0 ms = Stopp, 2,0 ms = Vollgas. Erst anlernen, Propeller dabei abnehmen.</li>
+</ul>
+
+<h2>Strom am Schrittmotor-Treiber einstellen</h2>
+<div class="steps">
+<div class="step"><h4>Zielstrom festlegen</h4>70 bis 80 % des Phasenstroms aus dem Motordatenblatt.</div>
+<div class="step"><h4>Motor einstecken, dann einschalten</h4>Nie einen Motor im Betrieb an- oder abstecken, das zerstört den Treiber.</div>
+<div class="step"><h4>Spannung am Trimmer gegen Masse messen</h4>Das ist V<sub>REF</sub>.</div>
+<div class="step"><h4>Trimmer in kleinen Schritten drehen</h4>Bis der Wert aus der Tabelle erreicht ist. Keramik- oder isolierten Schraubendreher nehmen.</div>
+</div>
+<Tab min={520} kopf={["Treiber", "Formel für den Spitzenstrom", "Bei 0,8 A"]} zeilen={[
+  ["A4988", "V<sub>REF</sub> / (8 × R<sub>S</sub>), R<sub>S</sub> = 0,05, 0,068 oder 0,1 Ω", "0,32, 0,44 oder 0,64 V"],
+  ["DRV8825", "V<sub>REF</sub> / (5 × R<sub>S</sub>), R<sub>S</sub> = 0,1 Ω", "0,40 V"],
+  ["TMC2209 mit 0,11 Ω", "Spitze ungefähr V<sub>REF</sub> in Ampere, effektiv 0,71 × V<sub>REF</sub>", "0,80 V"],
+]} />
+<p>R<sub>S</sub> steht auf den zwei großen Widerständen am Treiber: R050, R068, R100 oder R110. Motor zu heiß: Strom senken. Verliert er Schritte: etwas erhöhen.</p>
+<div class="stop"><b>Blockiert ein Motor, zieht er oft das Zehnfache.</b> Sicherung einbauen, Kühlkörper auf den Treiber kleben. Bei Schaltung mit einzelnem MOSFET gehört eine <a href="elektronik-grundlagen.html#lasten">Freilaufdiode</a> dazu.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li>Datenblätter: Allegro A4988, TI DRV8825, DRV8833, DRV8871, Toshiba TB6612FNG, ST L298, Trinamic TMC2209</li><li><a href="https://all3dp.com/2/vref-calculator-tmc2209-tmc2208-a4988/">All3DP: V<sub>REF</sub> für A4988 und TMC2209</a></li></ul></div>

@@ -1,0 +1,65 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Mit WLAN nimmst du einen ESP32, zum Lernen einen Arduino Uno oder Nano, mit Python einen Pi Pico 2 W.</b> Fast alle neuen Boards arbeiten mit 3,3 V. 5 V am Pin zerstören sie.</div>
+
+<h2>Welches Board passt</h2>
+<Wahl zeilen={[
+  { wenn: "WLAN, Bluetooth, Smart Home", dann: "ESP32 DevKit" },
+  { wenn: "Display, Kamera, viel Speicher", dann: "ESP32-S3" },
+  { wenn: "WLAN auf kleinstem Raum", dann: "ESP32-C3 Super Mini" },
+  { wenn: "Zigbee, Thread, Matter", dann: "ESP32-C6" },
+  { wenn: "Lernen, 5-V-Zubehör, robust", dann: "Arduino Uno oder Nano", warum: "Uno R4 rechnet viel schneller, die WiFi-Version hat Funk" },
+  { wenn: "Python, sparsam, genaue eigene Signale", dann: "Raspberry Pi Pico 2 (W)", warum: "Der PIO-Block erzeugt Signale unabhängig vom Programm" },
+  { wenn: "Motorregelung, Robotik", dann: "STM32", warum: "Genaue Timer und Messeingänge, steiler Einstieg" },
+  { wenn: "Audio, sehr schnell", dann: "Teensy 4" },
+  { wenn: "Bluetooth mit Batterie über Jahre", dann: "nRF52840" },
+  { wenn: "Eine winzige Aufgabe", dann: "ATtiny85" },
+  { wenn: "Desktop, Browser, Kamera-Software", dann: "Raspberry Pi 5 oder Zero 2 W", warum: "Kleiner Linux-Computer, kein Mikrocontroller" },
+]} />
+
+<h2>Die Boards im Vergleich</h2>
+<ul>
+<li><b>Arduino Uno R3, Nano:</b> 5 V. 1 × 16 MHz, 8 Bit, 2 kB RAM. Kein Funk.</li>
+<li><b>Arduino Uno R4:</b> 5 V. 1 × 48 MHz, 32 kB RAM. Funk nur in der WiFi-Version.</li>
+<li><b>ESP32:</b> 3,3 V. 2 × 240 MHz, 520 kB RAM. Funk: WLAN, Bluetooth.</li>
+<li><b>ESP32-S3:</b> 3,3 V. 2 × 240 MHz, 512 kB RAM, oft PSRAM. Funk: WLAN, Bluetooth LE.</li>
+<li><b>ESP32-C3:</b> 3,3 V. 1 × 160 MHz, 400 kB RAM. Funk: WLAN, Bluetooth LE.</li>
+<li><b>ESP8266:</b> 3,3 V. 1 × 80 oder 160 MHz, rund 50 kB frei. Nur WLAN.</li>
+<li><b>Pico 2 (W):</b> 3,3 V. 2 × 150 MHz, 520 kB RAM. Die W-Version hat WLAN und Bluetooth.</li>
+<li><b>STM32 Blue Pill:</b> 3,3 V. 1 × 72 MHz, 20 kB RAM. Kein Funk.</li>
+</ul>
+<p>Flash ist der Speicher für dein Programm, er bleibt ohne Strom erhalten. RAM ist der Arbeitsspeicher, er wird beim Ausschalten leer. Chipfamilien im Detail: <a href="embedded-firmware.html#mcus">Mikrocontroller auswählen</a>.</p>
+
+<h2>Mikrocontroller oder Raspberry Pi</h2>
+<div class="gb">
+<div class="gb-col"><h4>Mikrocontroller</h4><ul><li>Macht genau eine Aufgabe</li><li>Läuft sofort los, reagiert pünktlich</li><li>Ausschalten jederzeit erlaubt</li><li>Mit Schlafmodus Monate am Akku</li></ul></div>
+<div class="gb-col"><h4>Raspberry Pi</h4><ul><li>Linux, viele Programme zugleich</li><li>Startet in rund 30 Sekunden</li><li>Erst herunterfahren, sonst leidet die Karte</li><li>Braucht einige Watt</li></ul></div>
+</div>
+
+<h2>Strom ans Board</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 190" role="img" aria-label="USB oder VIN speist den Regler auf dem Board, der liefert 3,3 Volt für Chip und 3V3-Pin">
+  <rect class="fl0" x="100" y="10" width="250" height="170" rx="10" />
+  <rect class="so" x="6" y="24" width="70" height="40" rx="6" /><text class="mi" x="41" y="49" style="font-size:14px">USB 5 V</text>
+  <rect class="so" x="6" y="94" width="70" height="40" rx="6" /><text class="mi" x="41" y="119" style="font-size:14px">5V / VIN</text>
+  <path class="w" d="M76 44h34v70M76 114h54M124 108l7 6-7 6" /><rect class="accs" x="132" y="92" width="80" height="44" rx="6" /><text class="mi" x="172" y="119" style="font-size:14px">Regler</text>
+  <path class="w" d="M212 114h48M254 108l7 6-7 6M236 114v-56h24M254 52l7 6-7 6" />
+  <rect class="roh" x="262" y="36" width="80" height="44" rx="6" /><text class="mi" x="302" y="63" style="font-size:14px">Chip</text>
+  <rect class="roh" x="262" y="92" width="80" height="44" rx="6" /><text class="mi" x="302" y="119" style="font-size:14px">Pin 3V3</text>
+  <text class="mi" x="232" y="164" style="font-size:14px">3,3 V für kleine Sensoren</text>
+</svg>
+<figcaption>Aus dem 3V3-Pin nur kleine Sensoren versorgen. Motoren, Servos und LED-Streifen brauchen ein eigenes Netzteil mit verbundener Masse.</figcaption>
+</figure>
+<div class="warn"><b>VIN ist nicht überall gleich.</b> Uno R3: 7 bis 12 V. Uno R4: 6 bis 24 V. ESP32-DevKit: 5 V. Pico: VSYS mit 1,8 bis 5,5 V.</div>
+
+<h2>Womit programmieren</h2>
+<Wahl zeilen={[
+  { wenn: "Einstieg, viele Beispiele", dann: "Arduino IDE", warum: "Läuft mit allen Boards aus dem Vergleich" },
+  { wenn: "Schnell probieren mit Python", dann: "MicroPython mit Thonny", warum: "Pico und ESP32" },
+  { wenn: "Größeres Projekt", dann: "PlatformIO in VS Code" },
+  { wenn: "Smart Home ohne eigenes Programm", dann: "ESPHome" },
+  { wenn: "Alles aus dem ESP32 holen", dann: "ESP-IDF", warum: "Offizielles Werkzeug von Espressif" },
+]} />
