@@ -1,7 +1,7 @@
 # Artefakte
 
 Ein Handbuch zum Nachschlagen: Elektronik, Werkstatt, Robotik, Holz, Küche und
-Messer, Funk, Homelab und Foto. <https://bib.gktn.dev>
+Messer, Funk, Homelab, Foto, Draußen & Garten und Physik im Alltag. <https://bib.gktn.dev>
 
 Gebaut mit [Astro](https://astro.build), Volltextsuche über [Pagefind](https://pagefind.app).
 Jeder Push auf `main` baut und deployt automatisch (GitHub Actions → Pages).
@@ -85,8 +85,8 @@ allen Seiten des Hubs und in der Suchpalette (Startansicht und als Treffer
 vom Typ *aufgabe*, gefunden über `k`-Stichwörter). Man muss nicht mehr wissen,
 in welchem Modul etwas liegt. Der Build prüft jeden Link gegen Modul und
 Abschnitt.
-Hubs: ⚡ Elektronik · 🔧 Werkstatt & 3D-Druck · 🤖 Robotik & Drohnen · 🪵 Holz · 🍳 Küche & Messer · 📡 Funk · 🖥️ Homelab · 📷 Foto · 📖 Nachschlagen.
-Zusammen 34 Module mit 323 Abschnitten.
+Hubs: ⚡ Elektronik · 🔧 Werkstatt & 3D-Druck · 🤖 Robotik & Drohnen · 🪵 Holz · 🍳 Küche & Messer · 📡 Funk · 🖥️ Homelab · 📷 Foto · 🌲 Draußen & Garten · 🧲 Physik & Alltag · 📖 Nachschlagen.
+Zusammen 39 Module mit 358 Abschnitten.
 
 **Handbuch, kein Lernpfad.** Man schlägt nach, man arbeitet nichts der Reihe nach
 ab. Keine Stufenpläne, keine Lesereihenfolgen. Jedes Thema steht an genau einer
@@ -135,6 +135,14 @@ ist aufgelöst).
   Elektrotechnik) und die PID-Simulation sowie die LoRa-Rechner im
   Bereich Funk (Airtime, Antennenlänge).
   Jeder Baustein prüft zuerst, ob seine Elemente vorkommen.
+- **Schaubilder, Balken und Regler** (Survival, Wetter, Pflanzen, Physik, Reinigen):
+  `Tab.astro` baut Tabellen aus Daten, `Balken.astro` Balkendiagramme aus HTML und
+  `Regler.astro` Rechner mit Schiebereglern. Die Formeln stehen in `src/lib/rechner.mjs`
+  und laufen beim Build und im Browser, das Startergebnis steht also auch ohne JavaScript da.
+  Ein SVG im Slot reagiert über `data-r` auf die Regler. Farben und Bewegung der
+  Schaubilder liegen in `src/content/_wissen.css` und achten auf `prefers-reduced-motion`.
+  Dazu `Wahl.astro` (wenn, dann, warum) für Entscheidungen und `Werte.astro` für zwei bis
+  sechs große Zahlen. `_gross.css` setzt Schrift in Zeichnungen auf 14 und Regler auf 44 px.
 - **Eignungstabellen für Vergleiche:** `src/components/Profiles.astro` rendert
   eine Tabelle mit einer Zeile je Kandidat: Punkte je Kriterium (1–5, höher =
   besser, Spalten sortierbar) und die drei Spalten *Stark / Schwach / Nimm es

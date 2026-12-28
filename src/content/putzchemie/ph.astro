@@ -1,0 +1,33 @@
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+---
+<div class="kurz"><b>Sauer löst Kalk, Rost und Urinstein. Basisch löst Fett, Eiweiß und Eingebranntes.</b> Neutral ist für den Alltag und für alles Empfindliche.</div>
+<figure>
+<svg class="dg k" viewBox="0 0 400 200" role="img" aria-label="pH-Skala von 0 bis 14 mit Beispielen: Zitronensäure 2, Essig 2,5, Wasser 7, Natron 8, Seife 10, Waschsoda 11, Rohrreiniger 14">
+  <defs><linearGradient id="phg"><stop offset="0" stop-color="#d6402f"/><stop offset=".25" stop-color="#eba23a"/><stop offset=".5" stop-color="#58a65c"/><stop offset=".75" stop-color="#3a7fc4"/><stop offset="1" stop-color="#6b3fa0"/></linearGradient></defs>
+  <rect x="20" y="86" width="360" height="24" rx="6" fill="url(#phg)"/>
+  {[0, 7, 14].map((p) => <text class="mi" x={20 + p * 25.71} y="130">{p}</text>)}
+  <g class="wt"><path d="M71 86V60M84 110v28M200 86V60M226 110v34M277 86V60M303 110v28M374 86V34"/></g>
+  <text class="mi" x="66" y="52">Zitronensäure</text><text class="mi" x="78" y="154">Essig</text><text class="mi" x="200" y="52">Wasser</text><text class="mi" x="222" y="160">Natron</text><text class="mi" x="284" y="52">Seife</text><text class="mi" x="310" y="154">Waschsoda</text><text class="en" x="394" y="28">Rohrreiniger</text>
+  <text x="20" y="188" style="font-weight:700">sauer: gegen Kalk</text><text class="en" x="380" y="188" style="font-weight:700">basisch: gegen Fett</text>
+</svg>
+<figcaption>Jeder Schritt auf der Skala bedeutet zehnmal so stark. pH 2 ist also hundertmal saurer als pH 4.</figcaption>
+</figure>
+<h2>Fünf Mittel, die reichen</h2>
+<Tab min={560} kopf={["Mittel", "Gut für", "Nicht für", "Dosierung"]} zeilen={[
+  ["Zitronensäure", "Wasserkocher, Armaturen, Klo, Duschkopf", "Marmor, Naturstein, Emaille, heiß auf dicken Kalk", "2 Esslöffel auf 1 Liter kaltes Wasser"],
+  ["Waschsoda", "Fett, Backblech, Abfluss, Teeränder", "Aluminium, Holz, Wolle, Seide", "1 bis 2 Esslöffel auf 1 Liter heißes Wasser, Handschuhe"],
+  ["Natron", "Gerüche, sanftes Scheuern, Kühlschrank", "Dicke Fettschichten, dafür zu schwach", "Trocken streuen oder 1 Esslöffel auf 500 ml"],
+  ["Spülmittel", "Alles im Alltag, Böden, Fenster, Glas", "Kalk", "Wenige Tropfen. Viel hilft hier nicht viel, es schmiert"],
+  ["Alkohol (Spiritus)", "Fenster, Kleber, Filzstift", "Lack, Acrylglas, in der Nähe von Flammen", "Ein Schuss ins Putzwasser"],
+]} />
+<div class="warn"><b>Essig und Natron zusammen putzt kaum.</b> Es sprudelt schön, aber Säure und Base heben sich dabei auf. Übrig bleibt fast nur Salzwasser. Nacheinander benutzen, nicht gleichzeitig.</div>
+<h2>Was mehr bringt als mehr Chemie</h2>
+<Wahl zeilen={[
+  { wenn: "Mehr Zeit", dann: "10 Minuten einwirken lassen", warum: "Erspart das Schrubben" },
+  { wenn: "Mehr Wärme", dann: "10 °C wärmer", warum: "Reaktionen laufen grob doppelt so schnell. Zitronensäure auf dickem Kalk bleibt kalt" },
+  { wenn: "Mehr Reibung", dann: "Mikrofasertuch", warum: "Nimmt vieles schon nur mit Wasser mit" },
+  { wenn: "Andere Chemie", dann: "Sauer oder basisch wechseln", warum: "Nicht stärker, sondern passend" },
+]} />

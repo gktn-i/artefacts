@@ -1,0 +1,36 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Regler from "../../components/Regler.astro";
+---
+<div class="kurz"><b>Doppelt so langer Hebel oder doppelt so viele Seile: halbe Kraft.</b> Dafür ziehst du doppelt so weit. Geschenkt bekommst du nichts, aber du kannst es dir einteilen.</div>
+<h2>Wie viel Kraft am Hebel</h2>
+<Regler rechner="hebel" titel="Brechstange, Schubkarre, Nussknacker" felder={[
+  { k: "last", label: "Last", min: 10, max: 300, step: 10, wert: 100, einheit: "kg" },
+  { k: "lastarm", label: "Drehpunkt bis Last", min: 5, max: 100, step: 5, wert: 20, einheit: "cm" },
+  { k: "kraftarm", label: "Drehpunkt bis Hand", min: 20, max: 200, step: 10, wert: 100, einheit: "cm" },
+]}>
+  <svg class="dg k" viewBox="0 0 400 140" role="img" aria-label="Balken auf einem Drehpunkt, links die Last, rechts die Hand. Der Drehpunkt wandert mit dem Regler.">
+    <path class="erl" style="stroke-width:7" d="M30 88h340"/><rect class="hef" x="18" y="44" width="44" height="40" rx="4"/><text class="mi" x="40" y="69" style="fill:var(--surface);font-weight:700">Last</text>
+    <path class="grl hub" style="--h:8px;stroke-width:4" d="M362 34v42M350 64l12 14 12-14"/><text class="mi" x="362" y="26" style="font-weight:700">Hand</text>
+    <g data-r="dreh" transform="translate(87 0)"><path class="f" d="M0 93l18 28h-36z"/></g><path class="w" d="M10 122h380"/>
+  </svg>
+</Regler>
+<h2>Wie viel Kraft am Flaschenzug</h2>
+<div class="bilder">
+<figure><svg class="dg k" viewBox="0 0 200 190" role="img" aria-label="Eine feste Rolle: gleiche Kraft, andere Richtung"><path class="w" style="stroke-width:5" d="M40 12h120"/><path class="wt" d="M100 12v16"/><circle class="roh" cx="100" cy="46" r="18"/><path class="acc fluss" d="M82 46v84M118 46v94"/><rect class="hef" x="60" y="130" width="44" height="36" rx="4"/><text x="126" y="146">Du</text></svg><figcaption><b>1 tragendes Seil</b>Volles Gewicht, aber du ziehst bequem nach unten.</figcaption></figure>
+<figure><svg class="dg k" viewBox="0 0 200 190" role="img" aria-label="Eine lose Rolle: zwei Seile tragen, halbe Kraft"><path class="w" style="stroke-width:5" d="M30 12h140"/><path class="acc fluss" d="M58 14v84M94 98V46"/><path class="acc fluss" d="M130 46v94"/><path class="acc" d="M94 46a18 18 0 0 1 36 0"/><circle class="roh" cx="112" cy="46" r="14"/><path class="wt" d="M112 12v20"/><circle class="roh" cx="76" cy="98" r="18"/><path class="wt" d="M76 98v34"/><rect class="hef" x="54" y="132" width="44" height="36" rx="4"/><text x="138" y="146">Du</text></svg><figcaption><b>2 tragende Seile</b>Halbes Gewicht, doppelte Seillänge. Zähle die Seile, an denen die Last hängt.</figcaption></figure>
+</div>
+<Regler rechner="flaschenzug" titel="Wie viel musst du ziehen?" felder={[
+  { k: "last", label: "Last", min: 10, max: 300, step: 10, wert: 80, einheit: "kg" },
+  { k: "seile", label: "Tragende Seile", min: 1, max: 6, wert: 4 },
+]} />
+<div class="warn"><b>Nie Menschen über eine Baumarktrolle sichern</b> und nie unter der Last stehen. Der Haken oben trägt bei einer festen Rolle Last und Zug zusammen, also das Doppelte.</div>
+<h2>Rampe, Schraube und Rad</h2>
+<Tab min={480} kopf={["Maschine", "So spart sie Kraft", "Beispiel"]} zeilen={[
+  ["Schiefe Ebene", "Länger statt steiler", "Rampe 3 m lang, 0,5 m hoch: ein Sechstel des Gewichts plus Reibung"],
+  ["Schraube", "Aufgewickelte Rampe", "Wagenheber hebt mit einer Hand ein Auto"],
+  ["Keil", "Rampe, die sich bewegt", "Axt, Messer, Türstopper"],
+  ["Rad und Achse", "Hebel, der rundherum geht", "Lenkrad, Schraubendreher mit dickem Griff"],
+  ["Gangschaltung", "Übersetzung zum Umschalten", "Kleiner Gang am Berg: leichter treten, öfter treten"],
+]} />

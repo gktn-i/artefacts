@@ -1,0 +1,21 @@
+---
+/* Auswahlhilfe: links die Lage, rechts die Antwort. Ersetzt breite Vergleichstabellen am Seitenanfang.
+   zeilen: { wenn: Lage, dann: Antwort, warum?: kurzer Zusatz } · Texte dürfen HTML enthalten */
+interface Zeile { wenn: string; dann: string; warum?: string; }
+interface Props { zeilen: Zeile[]; }
+const { zeilen } = Astro.props;
+---
+<dl class="wahl">
+  {zeilen.map((z) => (
+    <div><dt set:html={z.wenn} /><dd><b set:html={z.dann} />{z.warum && <span set:html={z.warum} />}</dd></div>
+  ))}
+</dl>
+<style is:global>
+  .wahl{margin:0 0 24px;border-top:1px solid var(--border)}
+  .wahl>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 20px;padding:12px 0;border-bottom:1px solid var(--border)}
+  .wahl dt{color:var(--text)}
+  .wahl dd{margin:0}
+  .wahl dd b{display:block;color:var(--text)}
+  .wahl dd span{color:var(--muted)}
+  @media(max-width:480px){.wahl>div{grid-template-columns:1fr}.wahl dt{color:var(--muted)}}
+</style>

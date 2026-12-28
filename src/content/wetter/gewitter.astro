@@ -1,0 +1,37 @@
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+import Regler from "../../components/Regler.astro";
+---
+<div class="kurz"><b>Weniger als 30 Sekunden zwischen Blitz und Donner: sofort Schutz suchen.</b> Erst 30 Minuten nach dem letzten Donner wieder raus. 3 Sekunden sind etwa 1 Kilometer.</div>
+<Regler rechner="gewitter" titel="Wie weit ist das Gewitter weg?" felder={[{ k: "sek", label: "Sekunden zwischen Blitz und Donner", min: 1, max: 45, wert: 12, einheit: "s" }]}>
+  <svg class="dg k" viewBox="0 0 400 156" role="img" aria-label="Gewitterwolke links, Person rechts, der Abstand folgt dem Regler">
+    <path class="he" d="M50 122h192v14H50z"/><path class="gr" style="stroke:none" d="M242 122h158v14H242z"/>
+    <path class="roh" d="M20 62a16 16 0 0 1 8-30 26 26 0 0 1 48-8 20 20 0 0 1 18 38z"/><path class="sof blink" style="--t:2.6s" d="M56 62L42 92h14l-8 30 26-38H60l12-22z"/>
+    <g data-r="ich" transform="translate(140 0)"><circle class="f" cx="0" cy="84" r="7"/><path class="w" style="stroke-width:4" d="M0 92v16M0 96l-9 8M0 96l9 8M0 108l-7 13M0 108l7 13"/></g>
+    <text class="l mi" x="146" y="148">Gefahr, bis 10 km</text><text class="l mi" x="322" y="148">Zeit, um loszugehen</text>
+  </svg>
+</Regler>
+
+<h2>Wo du sicher bist</h2>
+<div class="gb">
+  <div class="gb-col good"><h4>Sicher</h4><ul><li>Festes Haus, Fenster zu</li><li>Auto, Bus, Bahn mit Metalldach. Fenster zu, nichts aus Metall außen anfassen</li><li>Notfalls: Mulde, in die Hocke, Füße eng zusammen, Arme um die Knie</li></ul></div>
+  <div class="gb-col bad"><h4>Gefährlich</h4><ul><li>Unter Bäumen, egal ob Buche oder Eiche</li><li>Auf Gipfeln, Feldern, am und im Wasser</li><li>Neben Zäunen, Masten, dem eigenen Fahrrad (3 m weg)</li><li>Im Zelt und in der offenen Schutzhütte an der Wand</li><li>Eng in der Gruppe: mindestens 3 m Abstand halten</li></ul></div>
+</div>
+<h3>Warum die Füße zusammen?</h3>
+<figure>
+<svg class="dg k" viewBox="0 0 400 170" role="img" aria-label="Nach dem Einschlag fällt die Spannung im Boden mit dem Abstand. Bei gespreizten Beinen liegt eine große Spannung zwischen den Füßen, bei geschlossenen fast keine.">
+  <path class="er" d="M0 120h400v50H0z"/><path class="sol blink" style="--t:2.4s;stroke-width:4" d="M44 4L30 46h20L36 120"/>
+  <g class="hel" style="stroke-width:1.4"><path class="puls" style="--s:1.06" d="M10 120a28 28 0 0 0 56 0"/></g><path class="hel" style="stroke-width:1.4" d="M84 120c0 14-4 28-14 44M126 120c0 18-4 34-12 48M190 120c0 20-3 36-8 48M280 120v48"/>
+  <path class="w" style="stroke-width:5" d="M156 76l-30 44M156 76l32 44M156 50v26"/><circle class="f" cx="156" cy="38" r="9"/><path class="w" style="stroke-width:5" d="M306 92l-6 28M306 92l6 28M306 76v16"/><circle class="f" cx="306" cy="66" r="9"/>
+  <text class="mi" x="156" y="18" style="font-weight:700">Viel Spannung</text><text class="mi" x="306" y="46" style="font-weight:700">Fast keine</text>
+</svg>
+<figcaption>Der Strom verteilt sich im Boden und wird nach außen schwächer. Zwischen zwei weit entfernten Füßen liegt deshalb Spannung, und Strom fließt durch die Beine. Das heißt Schrittspannung.</figcaption>
+</figure>
+<h2>Im Haus, nach einem Treffer, kurz davor</h2>
+<Wahl zeilen={[
+  { wenn: "Im Haus ohne Blitzschutz", dann: "Stecker ziehen, nicht duschen", warum: "Kein Kabeltelefon. Handy ohne Kabel ist harmlos" },
+  { wenn: "Jemand wurde getroffen", dann: "Sofort helfen, 112", warum: "Er steht nicht unter Strom. Atmung prüfen, wiederbeleben" },
+  { wenn: "Haare stehen zu Berge", dann: "Sofort in die Hocke", warum: "Der Einschlag steht kurz bevor" },
+]} />
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://www.vde.com/de/blitzschutz/ueber-uns/interessantes-aus-dem-abb/empfehlungen-bestaetigt">VDE: Verhalten bei Gewitter im Freien</a></li></ul></div>
