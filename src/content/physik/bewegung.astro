@@ -1,0 +1,35 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Regler from "../../components/Regler.astro";
+import Balken from "../../components/Balken.astro";
+---
+<p class="lede">Bremsen, fallen, rutschen, kippen. Vier Fragen aus dem Alltag, die mit wenig Physik klar werden.</p>
+<div class="kurz"><b>Doppelt so schnell heißt viermal so viel Energie.</b> Das gilt fürs Auto, für den Sturz, für das Sägeblatt und für die Drohne.</div>
+<h2>Bremsweg</h2>
+<Regler rechner="bremsweg" titel="Wie weit komme ich noch?" felder={[
+  { k: "tempo", label: "Tempo", min: 10, max: 180, step: 10, wert: 50, einheit: "km/h" },
+  { k: "belag", label: "Straße", min: 1, max: 4, wert: 1, namen: ["trocken", "nass", "Schnee", "Glatteis"] },
+]}>
+  <svg class="dg k" viewBox="0 0 400 74" role="img" aria-label="Balken aus Reaktionsweg und Bremsweg, die Länge folgt den Reglern">
+    <rect class="fl0" x="20" y="14" width="360" height="26" rx="4"/><rect class="sof" data-r="reaktion" x="20" y="14" width="50" height="26"/><rect class="hef" data-r="bremsen" x="70" y="14" width="46" height="26"/>
+    <rect class="sof" x="20" y="54" width="12" height="12"/><text x="38" y="65">Schrecksekunde</text><rect class="hef" x="160" y="54" width="12" height="12"/><text x="178" y="65">Bremsen</text><text class="l en" x="380" y="65">Balken: mind. 100 m</text>
+  </svg>
+</Regler>
+<p class="note">Gerechnet mit 1 Sekunde Reaktionszeit, guten Reifen und voller Bremsung. Eine Handynachricht lesen dauert 3 Sekunden, bei 50 km/h sind das 42 Meter blind.</p>
+
+<h2>Fallen</h2>
+<Balken titel="Aufprall nach freiem Fall" werte={[
+  { n: "Stuhl, 0,5 m", v: 11, t: "11 km/h", f: "gruen" }, { n: "Tisch, 1 m", v: 16, t: "16 km/h", f: "gruen" }, { n: "Leiter, 3 m", v: 28, t: "28 km/h", f: "sonne" }, { n: "Dach, 6 m", v: 39, t: "39 km/h", f: "rot" }, { n: "3. Stock, 10 m", v: 50, t: "50 km/h", f: "rot" }, { n: "Fallschirmspringer", v: 200, t: "um 200 km/h", f: "rot" },
+]} hinweis="Ohne Luftwiderstand fallen alle Dinge gleich schnell. Beim Springer hält die Luft irgendwann genauso stark dagegen, dann wird er nicht mehr schneller." />
+<h3>Warum Knautschen Leben rettet</h3>
+<p>Entscheidend ist nicht die Geschwindigkeit, sondern wie schnell sie weg ist. Zehnfacher Bremsweg bedeutet ein Zehntel der Kraft. Darum funktionieren Helm, Airbag, Kletterseil und in die Knie gehen beim Landen.</p>
+
+<h2>Rutschen und kippen</h2>
+<div class="bilder">
+<figure><svg class="dg k" viewBox="0 0 240 140" role="img" aria-label="Klotz auf Rampe: Gewicht zieht nach unten, Reibung hält dagegen"><path class="er" d="M14 124h206L220 40z"/><g transform="rotate(-22 130 74)"><rect class="roh" x="106" y="42" width="50" height="34"/><path class="grl" d="M160 68h36M188 60l10 8-10 8"/><path class="hel" d="M102 68H70M78 60l-10 8 10 8"/></g><text x="156" y="24">Reibung</text></svg><figcaption><b>Reibung</b>Hängt vom Material und vom Gewicht ab, kaum von der Fläche. Losreißen braucht mehr Kraft als Weiterschieben.</figcaption></figure>
+<figure><svg class="dg k" viewBox="0 0 240 140" role="img" aria-label="Zwei Kisten: Liegt der Schwerpunkt über der Standfläche, bleibt sie stehen, daneben kippt sie"><path class="w" d="M6 122h228"/><rect class="gr" x="26" y="62" width="60" height="60"/><circle class="f" cx="56" cy="96" r="5"/><path class="grl" d="M56 100v20"/><g transform="rotate(26 200 122)"><rect class="he" x="150" y="32" width="50" height="90"/><circle class="f" cx="175" cy="64" r="5"/></g><path class="hel" d="M203 60v60"/><text class="mi" x="56" y="50">steht</text><text class="mi" x="158" y="26">kippt</text></svg><figcaption><b>Schwerpunkt</b>Solange er über der Standfläche liegt, fällt nichts um. Schweres nach unten, Füße breit, Regale an die Wand schrauben.</figcaption></figure>
+</div>
+<Tab min={440} kopf={["Paarung", "Haftreibung", "Rampe bis"]} zeilen={[
+  ["Gummi auf trockenem Asphalt", "0,8 bis 1", "etwa 40°"], ["Holz auf Holz", "0,3 bis 0,5", "etwa 22°"], ["Stahl auf Stahl, geölt", "0,1", "6°"], ["Teflon auf Stahl", "0,04", "2°"], ["Schlittschuh auf Eis", "0,02", "1°"],
+]} />

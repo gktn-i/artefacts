@@ -1,0 +1,15 @@
+---
+/* Tabelle aus Daten statt aus HTML. Zellen dürfen HTML enthalten.
+   kopf: Spaltennamen · zeilen: Zeilen aus Zellen · min: Mindestbreite in px */
+interface Props { kopf: string[]; zeilen: string[][]; min?: number; }
+const { kopf, zeilen, min = 520 } = Astro.props;
+for (const z of zeilen) {
+  if (z.length !== kopf.length) throw new Error(`Tab: ${z.length} Zellen statt ${kopf.length} in Zeile "${z[0]}"`);
+}
+---
+<div class="tbl-wrap"><table style={`min-width:${min}px`}>
+<thead><tr>{kopf.map((k) => <th scope="col">{k}</th>)}</tr></thead>
+<tbody>
+{zeilen.map((z) => <tr>{z.map((c, i) => <td data-l={kopf[i]} set:html={i === 0 ? `<b>${c}</b>` : c} />)}</tr>)}
+</tbody>
+</table></div>

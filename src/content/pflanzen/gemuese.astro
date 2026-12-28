@@ -1,0 +1,49 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+/* v = drinnen vorziehen, p = draußen säen oder pflanzen, e = ernten. Je Zeichen ein Monat, Januar bis Dezember. */
+const kal: [string, string][] = [
+  ["Tomate", "  vvp  eee  "], ["Paprika, Chili", " vv p  eee  "], ["Gurke", "   vp eee   "], ["Zucchini", "   vp eeee  "],
+  ["Kürbis", "   vp   ee  "], ["Salat", "  pppppeee  "], ["Radieschen", "  ppeeeee   "], ["Möhre", "  ppp eeee  "],
+  ["Kartoffel", "   p  eeee  "], ["Buschbohne", "    ppeee   "], ["Zwiebel", "  pp  ee    "], ["Rote Bete", "   ppp eee  "],
+  ["Spinat", "  pee  ppe  "], ["Feldsalat", "ee     pp ee"], ["Grünkohl", "e   pp    ee"], ["Knoblauch", "      e  pp "],
+];
+const mon = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+const wort: Record<string, string> = { v: "vorziehen", p: "säen oder pflanzen", e: "ernten" };
+for (const [n, z] of kal) if (z.length !== 12) throw new Error(`Gemüsekalender: ${n} hat ${z.length} Monate`);
+---
+<p class="lede">Mit fünf unkomplizierten Sorten anfangen: Salat, Radieschen, Buschbohnen, Zucchini und eine Tomate im Kübel.</p>
+<div class="kurz"><b>Frost ist die Grenze.</b> Tomate, Gurke, Zucchini, Paprika und Bohne erst nach den Eisheiligen, also ab Mitte Mai, nach draußen.</div>
+<h2>Kalender für Mitteleuropa</h2>
+<div class="pills"><span class="b" style="background:var(--sonne);color:var(--surface)">V drinnen vorziehen</span><span class="b" style="background:var(--gruen);color:var(--surface)">P säen oder pflanzen</span><span class="b" style="background:var(--warm);color:var(--surface)">E ernten</span></div>
+<div class="tbl-wrap monate"><table style="min-width:560px">
+<thead><tr><th scope="col">Gemüse</th>{mon.map((x) => <th scope="col">{x}</th>)}</tr></thead>
+<tbody>{kal.map(([n, z]) => <tr><td>{n}</td>{[...z].map((c, i) => <td data-l={mon[i]}>{c !== " " && <span class={c} title={wort[c]}><abbr title={wort[c]} style="text-decoration:none">{c.toUpperCase()}</abbr></span>}</td>)}</tr>)}</tbody>
+</table></div>
+<p class="note">Vereinfacht: ein Feld je Monat mit der wichtigsten Arbeit. In den Bergen zwei bis drei Wochen später, am Rhein etwas früher. Auf der Samentüte steht der genaue Zeitraum der Sorte.</p>
+
+<h2>Wie viel Platz?</h2>
+<Tab min={500} kopf={["Gemüse", "Abstand", "Topf mindestens", "Pro Person"]} zeilen={[
+  ["Tomate", "60 cm", "20 Liter", "2 bis 3 Pflanzen"],
+  ["Zucchini", "100 cm", "40 Liter", "1 Pflanze reicht für zwei"],
+  ["Salat", "25 bis 30 cm", "5 Liter", "Alle 2 Wochen 3 nachpflanzen"],
+  ["Radieschen", "3 bis 5 cm", "Kasten, 15 cm tief", "Alle 2 Wochen eine Reihe"],
+  ["Möhre", "4 cm, Reihen 25 cm", "Tiefer Kübel, 30 cm", "2 Meter Reihe"],
+  ["Kartoffel", "30 cm, Reihen 60 cm", "Sack oder 30 Liter", "10 Knollen"],
+  ["Buschbohne", "5 Körner alle 30 cm", "10 Liter", "2 Meter Reihe"],
+]} />
+<h2>Fruchtwechsel: Wer darf nach wem?</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 400 230" role="img" aria-label="Vierjähriger Kreislauf: Starkzehrer, Mittelzehrer, Schwachzehrer, Gründüngung">
+  <g class="grl"><path class="fluss" d="M250 44c40 10 62 30 68 56M318 140c-10 28-30 44-62 52M146 192c-34-10-56-26-64-54M84 98c8-28 30-46 62-54"/></g>
+  <g class="gr"><rect x="142" y="14" width="116" height="52" rx="10"/><rect x="272" y="92" width="122" height="52" rx="10"/><rect x="142" y="168" width="116" height="52" rx="10"/><rect x="6" y="92" width="122" height="52" rx="10"/></g>
+  <g class="mi" style="font-weight:700"><text class="mi" x="200" y="36">1 Viel Hunger</text><text class="mi" x="333" y="114">2 Mittel</text><text class="mi" x="200" y="190">3 Wenig</text><text class="mi" x="67" y="114">4 Erholung</text></g>
+  <text class="l mi" x="200" y="54">Tomate, Kohl</text><text class="l mi" x="333" y="132">Möhre, Salat</text><text class="l mi" x="200" y="208">Bohne, Kräuter</text><text class="l mi" x="67" y="132">Klee, Kompost</text>
+</svg>
+<figcaption>Jedes Jahr rückt jede Gruppe ein Beet weiter. Dieselbe Pflanzenfamilie kommt erst nach drei bis vier Jahren wieder an dieselbe Stelle. So bleiben Krankheiten hungrig.</figcaption>
+</figure>
+<div class="gb">
+  <div class="gb-col good"><h4>Gute Nachbarn</h4><ul><li>Möhre und Zwiebel</li><li>Tomate und Basilikum</li><li>Mais, Stangenbohne und Kürbis</li><li>Salat und Radieschen</li></ul></div>
+  <div class="gb-col bad"><h4>Lieber getrennt</h4><ul><li>Tomate und Kartoffel: teilen sich die Krautfäule</li><li>Bohne und Zwiebel</li><li>Gurke und Tomate: eine mag es feucht, die andere trocken</li></ul></div>
+</div>
+<div class="tip"><b>Tomaten brauchen ein Dach.</b> Nasse Blätter bekommen Braunfäule. Unten gießen, Regen abhalten, bei Stabtomaten die Triebe in den Blattachseln ausbrechen.</div>
