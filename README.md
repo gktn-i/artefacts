@@ -23,6 +23,10 @@ Zuerst fürs Handy gebaut, auf dem Desktop dieselben Bausteine in anderer Anordn
   Seite (erstes `<b>` in `.kurz`), Fundstelle der Suche, aktueller Eintrag in Listen.
 - **Bereich:** Themen klappen auf und zeigen ihre Seiten. `hub-x.html#<modul-id>` öffnet
   ein Thema direkt.
+- **Szenarien:** Lagen aus dem Alltag („Internet geht nicht“) neben den Themen, auf dem
+  Handy umschaltbar. Zwei bis vier kurze Sätze, jeder führt auf die Seite, auf der es genau
+  steht. `hub-x.html#fall-<id>` öffnet eins direkt, die Suche findet sie über Titel und
+  Stichwörter. Kein Lernpfad: Jedes Szenario steht für sich.
 - **Thema:** Alle Abschnitte stehen im HTML, einer ist sichtbar. Abschnittsliste links
   (Desktop) oder als Blatt von unten (Handy). Jeder Wechsel ist ein eigener Eintrag im
   Verlauf, Zurück führt an die alte Leseposition.
@@ -54,6 +58,9 @@ src/data/redirects.json    Weiterleitungen aufgelöster Dateien: alte Adresse �
 src/content/<modul>/       Inhalte: eine .astro-Datei pro Abschnitt
                            + optional _style.css (modulspezifisches, gescopetes CSS)
 src/data/kurz.json         eine Zeile je Modul unter dem Namen (fehlt sie: Stichwörter)
+src/data/faelle.json       Szenarien je Bereich: Titel, Stichwörter (k), Sätze mit Ziel
+                           (modul#abschnitt oder modul#abschnitt--überschrift). Der Build
+                           prüft jedes Ziel. Werte im Satz müssen auf der Zielseite stehen
 src/data/rechner-namen.json  kurze Namen für die Rechnerliste
 src/pages/index.astro      Startseite
 src/pages/[slug].astro     Bereiche + Themen (URL bleibt <name>.html)

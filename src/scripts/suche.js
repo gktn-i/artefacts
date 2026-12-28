@@ -21,14 +21,15 @@ const json = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error
 /* Das kleine Verzeichnis zuerst, dann sind Seiten sofort findbar. */
 function laden() {
   return (laedt ||= (async () => {
-    const v = await json("/suche/seiten.json");
-    themen = v.themen;
+    const verz = await json("/suche/seiten.json");
+    themen = verz.themen;
     const dok = [], dazu = (d) => { d.id = D.length; D.push(d); dok.push(d); };
     for (const m of themen) {
       dazu({ a: "s", l: m.n, t: m.k, v: "", p: m.bn, w: m.w, m, url: m.f, unter: "Ganzes Thema" });
       for (const s of m.s) dazu({ a: "s", l: s[1], t: m.n, v: s[2], p: m.bn, w: s[3], m, url: `${m.f}#${s[0]}`, unter: m.n });
     }
-    for (const [n, mi, , id] of v.rechner) dazu({ a: "r", l: n, t: "Rechner ausrechnen berechnen", v: "", p: themen[mi].n, w: "", m: themen[mi], url: `${themen[mi].f}#${id}`, unter: `Rechner in ${themen[mi].n}` });
+    for (const [n, mi, , id] of verz.rechner) dazu({ a: "r", l: n, t: "Rechner ausrechnen berechnen", v: "", p: themen[mi].n, w: "", m: themen[mi], url: `${themen[mi].f}#${id}`, unter: `Rechner in ${themen[mi].n}` });
+    for (const [t, k, v, url, b, bn] of verz.faelle) dazu({ a: "f", l: t, t: k, v, p: bn, w: "Szenario", m: { b }, url, unter: `Szenario in ${bn}` });
     const s = neu(["l", "t", "v", "p", "w"]);
     s.addAll(dok);
     seiten = s;

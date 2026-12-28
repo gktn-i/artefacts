@@ -4,6 +4,7 @@
    ========================================================================== */
 import raw from "../data/registry.json";
 import kurz from "../data/kurz.json";
+import szenarien from "../data/faelle.json";
 
 /* Klonen, bevor Rückverweise (mod.hub, mod.area) entstehen — der Endpoint
    serialisiert dasselbe JSON-Modul und darf keine Zyklen sehen. */
@@ -64,4 +65,25 @@ for (const hub of hubs) {
       return { href: `${mod.file}#${sec.h}`, label: l.t || sec.t, mod, cross: mod.hub.id !== hub.id };
     }),
   }));
+}
+
+/* Szenarien je Hub: eine Lage aus dem Alltag, zwei bis vier kurze Sätze, jeder
+   mit Link auf die Seite, auf der es genau steht. Hier wird der Abschnitt
+   geprüft, nach dem Build auch die Überschrift (src/build/suche.mjs). */
+for (const id of Object.keys(szenarien)) if (!hubById(id)) throw new Error(`faelle.json: Bereich "${id}" existiert nicht`);
+for (const hub of hubs) {
+  const da = new Set();
+  hub.faelle = (szenarien[hub.id] || []).map((f) => {
+    if (da.has(f.id)) throw new Error(`faelle.json: ${hub.id}/${f.id} gibt es doppelt`);
+    da.add(f.id);
+    return {
+      ...f,
+      schritte: f.s.map(([text, ziel]) => {
+        const [m, h = ""] = (ziel || "").split("#");
+        const mod = byId.get(m), sec = mod?.sections.find((s) => s.h === h.split("--")[0]);
+        if (!sec) throw new Error(`faelle.json: ${hub.id}/${f.id} → "${ziel}" existiert nicht`);
+        return { text, href: `${mod.file}#${h}`, seite: sec.t === "Überblick" ? mod.name : sec.t };
+      }),
+    };
+  });
 }

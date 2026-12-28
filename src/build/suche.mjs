@@ -6,7 +6,7 @@
    Neue Inhalte tauchen damit von selbst in Suche und Rechnerliste auf.
    Volltext macht zusätzlich Pagefind (npm run build).
    ========================================================================== */
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { load } from "cheerio";
 
@@ -31,6 +31,15 @@ export default function suche() {
         const pfad = (f) => fileURLToPath(new URL(f, dir));
         const seiten = JSON.parse(await readFile(pfad("suche/seiten.json"), "utf8"));
         const antworten = [], rechner = [], ohneNamen = [];
+
+        /* Szenarien dürfen auf Überschriften zeigen. Gibt es eine nicht mehr, bricht der Build. */
+        for (const f of (await readdir(pfad("."))).filter((x) => /^hub-.*\.html$/.test(x))) {
+          const $ = load(await readFile(pfad(f), "utf8"));
+          for (const a of $(".faelle .innen a").toArray()) {
+            const [datei, anker] = $(a).attr("href").split("#");
+            if (!(await readFile(pfad(datei), "utf8")).includes(` id="${anker}"`)) throw new Error(`faelle.json: ${datei}#${anker} gibt es nicht`);
+          }
+        }
 
         for (const [mi, m] of seiten.themen.entries()) {
           const $ = load(await readFile(pfad(m.f), "utf8"));

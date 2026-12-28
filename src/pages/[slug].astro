@@ -1,7 +1,7 @@
 ---
 /* ============================================================================
    Eine dynamische Route für zwei Seitentypen:
-     Bereich  (hub-werkstatt.html, …): alle Themen, jedes klappt seine Seiten auf
+     Bereich  (hub-werkstatt.html, …): alle Themen und Szenarien, jedes klappt auf
      Thema    (loeten.html, …): alle Abschnitte im HTML, einer ist sichtbar
    Inhalte eines Themas liegen als src/content/<modul-id>/<abschnitt-hash>.astro.
 
@@ -69,16 +69,42 @@ const seite = mod && JSON.stringify({
 {!mod && (
   <Base title={`${hub.name} | bib`} description={`${hub.name}: ${hub.desc}`} art="bereich" b={hub.id}>
     <Band b={hub.id}><h1>{hub.name}</h1></Band>
-    <div class="breit"><div class="schmal">
-      <ul class="themen">
-        {hub.modules.map((m) => (
-          <li data-m={m.id}>
-            <button class="zeile tzeile" aria-expanded="false" aria-controls={`i-${m.id}`}><span><b>{m.name}</b><small>{m.kurz}</small></span><Ic n="ab" /></button>
-            <div class="innen" id={`i-${m.id}`}><ul>{m.sections.map((s) => <li><a href={`${m.file}#${s.h}`}>{s.t}</a></li>)}</ul></div>
-          </li>
-        ))}
-      </ul>
-    </div></div>
+    <div class:list={["breit", hub.faelle.length ? "bereich" : "nurthemen"]} data-zeigt="themen">
+      {hub.faelle.length > 0 && (
+        <Fragment>
+          {/* Vor dem ersten Bild, damit beim Zurückgehen nichts springt */}
+          <script is:inline>if (/^#(fall-|szenarien$)/.test(location.hash)) document.currentScript.parentElement.dataset.zeigt = "szenarien";</script>
+          <div class="ansicht" role="group" aria-label="Anzeigen">
+            <button data-ansicht="themen" aria-pressed="true">Themen</button>
+            <button data-ansicht="szenarien" aria-pressed="false">Szenarien</button>
+          </div>
+        </Fragment>
+      )}
+      <section class="s-themen" aria-label="Themen">
+        <h2 class="titel2">Themen</h2>
+        <ul class="themen">
+          {hub.modules.map((m) => (
+            <li data-m={m.id}>
+              <button class="zeile tzeile" aria-expanded="false" aria-controls={`i-${m.id}`}><span><b>{m.name}</b><small>{m.kurz}</small></span><Ic n="ab" /></button>
+              <div class="innen" id={`i-${m.id}`}><ul>{m.sections.map((s) => <li><a href={`${m.file}#${s.h}`}>{s.t}</a></li>)}</ul></div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {hub.faelle.length > 0 && (
+        <section class="s-szenarien" aria-label="Szenarien">
+          <h2 class="titel2">Szenarien</h2>
+          <ul class="themen faelle">
+            {hub.faelle.map((f) => (
+              <li data-m={`fall-${f.id}`}>
+                <button class="zeile tzeile" aria-expanded="false" aria-controls={`i-fall-${f.id}`}><span><b>{f.t}</b></span><Ic n="ab" /></button>
+                <div class="innen" id={`i-fall-${f.id}`}><ul>{f.schritte.map((s) => <li><a href={s.href}><span>{s.text}</span><small>{s.seite}</small></a></li>)}</ul></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
   </Base>
 )}
 
