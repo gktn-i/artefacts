@@ -232,7 +232,7 @@ export const FUNKRECHT = [
   q("", "ETSI EN 300 220-2", "https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.02.01_60/en_30022002v030201p.pdf", "Englisch, V3.2.1 von 2018", "Teilbänder, Sendeleistung und Sendezeit, Anhang B"),
   q("", "ERC/REC 70-03", "https://docdb.cept.org", "Englisch", "Europäische Tabelle für Funk mit kurzer Reichweite. Dazu EU-Beschlüsse 2006/771/EG und 2025/105"),
   q("", "Amateurfunkverordnung", "https://www.gesetze-im-internet.de/afuv_2005/__16.html", "Deutsch", "§ 16: Klartext Pflicht, Verschlüsseln verboten. § 11: Rufzeichen nennen"),
-  q("", "TDDDG", "https://www.gesetze-im-internet.de/tdddg/", "Deutsch", "§ 5 und § 27: Fremde Funkgespräche abhören ist strafbar"),
+  q("", "TDDDG", "https://www.gesetze-im-internet.de/ttdsg/__5.html", "Deutsch", "§ 5 und § 27: Fremde Funkgespräche abhören ist strafbar"),
 ];
 export const RUNDFUNK = [
   q("", "short-wave.info", "https://www.short-wave.info/", "Englisch", "Wer sendet gerade auf Kurzwelle, und in welcher Sprache"),
