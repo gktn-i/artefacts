@@ -1,0 +1,50 @@
+---
+import "./_style.css";
+---
+<div class="kurz"><b>Für die meisten Wohnungen: Zigbee für Sensoren und Lampen, WLAN nur für Geräte mit Steckdose, Matter dort, wo es das passende Gerät gibt.</b> Achte beim Kauf darauf, dass das Gerät ohne Hersteller-Cloud funktioniert. Das zählt mehr als der Funkstandard.</div>
+
+<h2>Standards im Vergleich</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Standard</th><th>Funk</th><th>Batterie hält</th><th>Netz</th><th>Stärke</th><th>Schwäche</th></tr></thead>
+<tbody>
+<tr><td>Zigbee</td><td>2,4 GHz</td><td><span class="b ok">Jahre</span></td><td>Mesh</td><td>Riesige Auswahl, günstig, komplett lokal</td><td>Teilt sich die Luft mit WLAN</td></tr>
+<tr><td>Thread</td><td>2,4 GHz</td><td><span class="b ok">Jahre</span></td><td>Mesh</td><td>Modernes Zigbee mit IP-Adressen, trägt Matter</td><td>Braucht einen Border Router, Fehlersuche ist mühsam</td></tr>
+<tr><td>Z-Wave</td><td>868 MHz</td><td><span class="b ok">Jahre</span></td><td>Mesh</td><td>Kein Streit mit WLAN, gute Reichweite durch Wände</td><td>Teurer, kleinere Auswahl</td></tr>
+<tr><td>WLAN</td><td>2,4 / 5 GHz</td><td><span class="b bad">Wochen bis Monate</span></td><td>direkt zum Router</td><td>Kein Zusatzgerät, viel Tempo</td><td>Stromhunger, viele Geräte belasten das WLAN</td></tr>
+<tr><td>Bluetooth LE</td><td>2,4 GHz</td><td><span class="b ok">Jahre</span></td><td>direkt</td><td>Billige Thermometer, Anwesenheit</td><td>Kurze Reichweite</td></tr>
+<tr><td>Homematic IP</td><td>868 MHz</td><td><span class="b ok">Jahre</span></td><td>über Zentrale</td><td>Stark bei Heizung und Rollladen, robust</td><td>Ein Hersteller</td></tr>
+<tr><td>EnOcean</td><td>868 MHz</td><td><span class="b ok">keine nötig</span></td><td>direkt</td><td>Schalter erzeugt den Strom beim Drücken selbst</td><td>Teuer, kleine Auswahl</td></tr>
+</tbody></table></div>
+
+<h2>Wie Matter und Thread zusammenhängen</h2>
+<figure>
+<svg class="dg l" viewBox="0 0 560 208" role="img" aria-label="Matter ist die Sprache, darunter liegen Thread, WLAN und Netzwerkkabel als Transportwege">
+  <rect class="accs" x="6" y="8" width="548" height="58" rx="8" /><text class="lblb" x="280" y="32" text-anchor="middle">Matter: die Sprache</text><text class="lbl" x="280" y="52" text-anchor="middle">„Lampe an, 40 Prozent, warmweiß“. Verstehen Apple, Google, Amazon und Home Assistant</text>
+  <path class="wt" d="M92 66V92M280 66V92M468 66V92" />
+  <rect class="box" x="6" y="92" width="172" height="58" rx="8" /><text class="lblb" x="92" y="116" text-anchor="middle">Thread</text><text class="lbl" x="92" y="136" text-anchor="middle">Batteriegeräte</text>
+  <rect class="box" x="194" y="92" width="172" height="58" rx="8" /><text class="lblb" x="280" y="116" text-anchor="middle">WLAN</text><text class="lbl" x="280" y="136" text-anchor="middle">Geräte mit Steckdose</text>
+  <rect class="box" x="382" y="92" width="172" height="58" rx="8" /><text class="lblb" x="468" y="116" text-anchor="middle">Netzwerkkabel</text><text class="lbl" x="468" y="136" text-anchor="middle">Bridges, TV</text>
+  <text class="lbla" x="280" y="184" text-anchor="middle">Zigbee-Geräte kommen über eine Bridge dazu, zum Beispiel die Hue Bridge.</text>
+</svg>
+<figcaption>Matter sagt, was gesprochen wird. Thread und WLAN sagen, wie es ankommt.</figcaption>
+</figure>
+<p><b>Thread Border Router</b> verbindet das Thread-Netz mit deinem Heimnetz. Das kann ein HomePod mini, ein Apple TV 4K mit Ethernet, ein Google Nest Hub der 2. Generation oder ein USB-Funkstick an Home Assistant sein.</p>
+<div class="tip"><b>Stand Dezember 2026:</b> Matter kennt seit Version 1.5 (November 2025) auch Kameras. Version 1.6 (Juni 2026) bringt das Einrichten per NFC und „Joint Fabric“, damit mehrere Systeme dasselbe Gerät leichter teilen. Was die Norm kann, kann aber noch lange nicht jede App. Vor dem Kauf prüfen, ob deine Zentrale genau diesen Gerätetyp unterstützt.</div>
+
+<h2>Kaufhilfe nach Gerät</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Ich suche</th><th>Nimm</th><th>Achte auf</th></tr></thead>
+<tbody>
+<tr><td>Fensterkontakt, Bewegung, Temperatur, Wasser</td><td>Zigbee</td><td>Batterietyp: CR2450 und AAA halten länger als CR2032</td></tr>
+<tr><td>Schaltbare Steckdose</td><td>Zigbee oder WLAN (Shelly)</td><td>Dauerlast: viele schaffen kurz 16 A, dauerhaft nur 10 A. Messfunktion mitnehmen</td></tr>
+<tr><td>Licht</td><td>Smarter Schalter hinter dem normalen</td><td>Dann geht das Licht auch, wenn der Server aus ist</td></tr>
+<tr><td>Heizkörper</td><td>Zigbee oder Homematic IP</td><td>Passender Ventiladapter, Fenstererkennung</td></tr>
+<tr><td>Rauchmelder</td><td>Normaler mit Prüfzeichen (EN 14604), gern vernetzt</td><td>Smart ist Zugabe. Der Alarm muss immer ohne Server funktionieren</td></tr>
+<tr><td>Kamera</td><td>Netzwerkkabel mit PoE, RTSP oder ONVIF</td><td>Läuft sie ohne Hersteller-Konto?</td></tr>
+<tr><td>Saugroboter</td><td>Modell mit Home-Assistant-Anbindung</td><td>Vorher nach lokaler Steuerung suchen</td></tr>
+</tbody></table></div>
+<div class="stop"><b>230 V sind Sache einer Elektrofachkraft.</b> Unterputz-Module, Schalter und Einbaudosen gehören dazu. Steckdosen zum Einstecken kannst du selbst nehmen, aber nie mehrere hintereinander und keine Heizlüfter an unbekannten Zwischensteckern.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li><a href="https://en.wikipedia.org/wiki/Matter_(standard)">Matter-Versionen im Überblick</a>, <a href="https://csa-iot.org/all-solutions/matter/">Connectivity Standards Alliance</a></li>
+<li><a href="https://www.tink.de/blog/zigbee-vs-z-wave-vs-thread-im-vergleich/">tink: Zigbee, Z-Wave, Thread im Vergleich</a></li>
+</ul></div>

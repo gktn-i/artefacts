@@ -1,8 +1,8 @@
 ---
-import "../_mecha.css";
+import "./_style.css";
 ---
 
-<div class="kurz"><b>Netzwerke sind geschichtet, damit jede Ebene für sich austauschbar bleibt.</b> Ein HTTP-Aufruf funktioniert über Kupfer, Glasfaser und Funk, ohne davon zu wissen. Wer Netzwerkprobleme sucht, arbeitet die Schichten von unten nach oben ab — das erspart die meiste Ratearbeit.</div>
+<div class="kurz"><b>Netzwerke sind geschichtet, damit jede Ebene für sich austauschbar bleibt.</b> Ein HTTP-Aufruf funktioniert über Kupfer, Glasfaser und Funk, ohne davon zu wissen. Wer Netzwerkprobleme sucht, arbeitet die Schichten von unten nach oben ab, das erspart die meiste Ratearbeit.</div>
 
 <h2>Das Schichtenmodell</h2>
 <div class="tbl-wrap"><table style="min-width:880px">
@@ -12,10 +12,11 @@ import "../_mecha.css";
 <tr><td><b>4 Transport</b></td><td>Transport</td><td>Ende-zu-Ende, Zuverlässigkeit, Multiplexen</td><td>TCP, UDP, QUIC</td><td>Portnummer</td></tr>
 <tr><td><b>3 Vermittlung</b></td><td>Internet</td><td>Wegewahl über Netzgrenzen</td><td>IPv4, IPv6, ICMP</td><td>IP-Adresse</td></tr>
 <tr><td><b>2 Sicherung</b></td><td>Netzzugang</td><td>Rahmen, Fehlererkennung, Medienzugriff</td><td>Ethernet, WLAN, CAN, PPP</td><td>MAC-Adresse</td></tr>
-<tr><td><b>1 Bitübertragung</b></td><td>Netzzugang</td><td>Pegel, Leitungscodierung, Stecker</td><td>100BASE-TX, 10BASE-T1S, Funkmodulation</td><td>—</td></tr>
+<tr><td><b>1 Bitübertragung</b></td><td>Netzzugang</td><td>Pegel, Leitungscodierung, Stecker</td><td>100BASE-TX, 10BASE-T1S, Funkmodulation</td><td>entfällt</td></tr>
 </tbody>
 </table></div>
-<svg class="dg l" viewBox="0 0 620 132" role="img" aria-label="Kapselung: jede Schicht legt ihren Kopf um die Daten der darüberliegenden Schicht">
+<figure>
+<svg class="dg l" viewBox="-36 0 656 132" role="img" aria-label="Kapselung: jede Schicht legt ihren Kopf um die Daten der darüberliegenden Schicht">
   <text class="lbl" x="52" y="22" text-anchor="end">Anwendung</text>
   <rect class="box" x="250" y="8" width="310" height="20" />
   <text class="lbl" x="405" y="22" text-anchor="middle">Nutzdaten</text>
@@ -31,6 +32,7 @@ import "../_mecha.css";
   <rect class="accs" x="560" y="86" width="44" height="20" /><text class="lbl" x="582" y="100" text-anchor="middle">FCS</text>
   <text class="lbla" x="310" y="124" text-anchor="middle">Overhead je Paket: 14 Byte Ethernet + 4 Byte FCS, 20 Byte IPv4 (40 bei IPv6), 20 Byte TCP</text>
 </svg>
+</figure>
 
 <h2>TCP oder UDP</h2>
 <div class="gb">
@@ -48,7 +50,7 @@ import "../_mecha.css";
     <li>Für Sensordaten mit hoher Rate, Zeitsynchronisation, Sprache und Video, Rundsendungen (Discovery)</li>
   </ul></div>
 </div>
-<p class="note"><b>Die Faustregel:</b> Wenn ein veralteter Wert schlimmer ist als ein fehlender, nimm UDP — ein Sensor, der zehnmal je Sekunde sendet, braucht keine Wiederholung. Wenn jedes Byte ankommen muss und Verzögerung zweitrangig ist, nimm TCP. QUIC ist der dritte Weg: TCP-artige Zuverlässigkeit je Datenstrom, aber auf UDP und ohne gemeinsames Head-of-Line-Blocking.</p>
+<p class="note"><b>Die Faustregel:</b> Wenn ein veralteter Wert schlimmer ist als ein fehlender, nimm UDP, ein Sensor, der zehnmal je Sekunde sendet, braucht keine Wiederholung. Wenn jedes Byte ankommen muss und Verzögerung zweitrangig ist, nimm TCP. QUIC ist der dritte Weg: TCP-artige Zuverlässigkeit je Datenstrom, aber auf UDP und ohne gemeinsames Head-of-Line-Blocking.</p>
 
 <h2>Adressen und Ports</h2>
 <div class="flist">
@@ -57,10 +59,10 @@ import "../_mecha.css";
   <div class="frow"><span class="fn">IPv4</span><span class="fe">192.168.1.42/24</span><span class="fx">32 Bit; /24 heißt: die ersten 24 Bit sind das Netz</span></div>
   <div class="frow"><span class="fn">IPv6</span><span class="fe">fd00::1/64</span><span class="fx">128 Bit; fc00::/7 sind eindeutige lokale Adressen, fe80::/10 Link-Local</span></div>
   <div class="frow"><span class="fn">Standardgateway</span><span class="fe">192.168.1.1</span><span class="fx">Wohin Pakete gehen, deren Ziel nicht im eigenen Netz liegt</span></div>
-  <div class="frow"><span class="fn">Port</span><span class="fe">443 · 1883 · 502</span><span class="fx">HTTPS, MQTT, Modbus TCP — identifiziert den Dienst auf dem Host</span></div>
+  <div class="frow"><span class="fn">Port</span><span class="fe">443 · 1883 · 502</span><span class="fx">HTTPS, MQTT, Modbus TCP, identifiziert den Dienst auf dem Host</span></div>
   <div class="frow"><span class="fn">Namensauflösung</span><span class="fe">sensor.local</span><span class="fx">mDNS/Bonjour funktioniert ohne Server im lokalen Netz</span></div>
 </div>
-<div class="tip"><b>Für Geräte im eigenen Netz:</b> mDNS (<code>geraet.local</code>) erspart feste Adressen und DHCP-Reservierungen; ESP32 und Raspberry Pi können das ab Werk. Für dauerhafte Installationen ist eine DHCP-Reservierung nach MAC-Adresse trotzdem robuster — mDNS scheitert in manchen Netzen an der Multicast-Filterung.</div>
+<div class="tip"><b>Für Geräte im eigenen Netz:</b> mDNS (<code>geraet.local</code>) erspart feste Adressen und DHCP-Reservierungen; ESP32 und Raspberry Pi können das ab Werk. Für dauerhafte Installationen ist eine DHCP-Reservierung nach MAC-Adresse trotzdem robuster, mDNS scheitert in manchen Netzen an der Multicast-Filterung.</div>
 
 <h2>Ethernet in der Praxis</h2>
 <div class="tbl-wrap"><table style="min-width:840px">
@@ -70,10 +72,10 @@ import "../_mecha.css";
 <tr><td><b>10BASE-T1L</b></td><td>10 Mbit/s</td><td>ein Paar</td><td>bis 1000 m</td><td>Prozessindustrie (Ethernet-APL), auch im Ex-Bereich</td></tr>
 <tr><td><b>100BASE-TX</b></td><td>100 Mbit/s</td><td>2 Paare, Cat5</td><td>100 m</td><td>Der Standard in der Industrieautomation</td></tr>
 <tr><td><b>1000BASE-T</b></td><td>1 Gbit/s</td><td>4 Paare, Cat5e</td><td>100 m</td><td>Bürobereich, Kameras, Server</td></tr>
-<tr><td><b>PoE (802.3af/at/bt)</b></td><td>—</td><td>Strom über dasselbe Kabel</td><td>bis 90 W ab Speisegerät (Typ 4)</td><td>Kameras, Access Points, Sensoren</td></tr>
+<tr><td><b>PoE (802.3af/at/bt)</b></td><td>entfällt</td><td>Strom über dasselbe Kabel</td><td>bis 90 W ab Speisegerät (Typ 4)</td><td>Kameras, Access Points, Sensoren</td></tr>
 </tbody>
 </table></div>
-<p><b>TSN (Time-Sensitive Networking)</b> ergänzt Ethernet um Zeitsynchronisation (IEEE 802.1AS), Zeitschlitze für garantierte Übertragung (802.1Qbv) und Redundanz — damit teilen sich harte Echtzeit und normaler Datenverkehr dasselbe Kabel. Deshalb setzen PROFINET, EtherCAT und OPC UA zunehmend darauf; Feldbusdetails in <a href="robotik.html#robotik">Automatisierung → Feldbusse</a>.</p>
+<p><b>TSN (Time-Sensitive Networking)</b> ergänzt Ethernet um Zeitsynchronisation (IEEE 802.1AS), Zeitschlitze für garantierte Übertragung (802.1Qbv) und Redundanz, damit teilen sich harte Echtzeit und normaler Datenverkehr dasselbe Kabel. Deshalb setzen PROFINET, EtherCAT und OPC UA zunehmend darauf.</p>
 
 <h2>Anwendungsprotokolle für Geräte</h2>
 <div class="tbl-wrap"><table style="min-width:860px">
@@ -90,10 +92,10 @@ import "../_mecha.css";
 
 <h2>Fehlersuche von unten nach oben</h2>
 <div class="steps">
-  <div class="step"><h4>Schicht 1 — Physik</h4>Link-LED an? Kabel getauscht? Bei Industrienetzen: Abschlusswiderstände vorhanden? Ein Kabeltester spart Stunden.</div>
-  <div class="step"><h4>Schicht 2 — Sicherung</h4>Ist die MAC-Adresse im Switch sichtbar? Bei WLAN verbunden, aber keine IP? Dann liegt es an DHCP oder Authentifizierung.</div>
-  <div class="step"><h4>Schicht 3 — Vermittlung</h4><code>ping</code> zur Gegenstelle, dann zum Gateway, dann nach draußen. Passen Adresse, Maske und Gateway zusammen? Zwei Geräte mit derselben Adresse erzeugen sporadische Ausfälle.</div>
-  <div class="step"><h4>Schicht 4 — Transport</h4>Ist der Port offen? <code>nc -vz host port</code> oder <code>ss -tlnp</code> auf dem Zielsystem. Häufigste Ursache: eine Firewall oder ein Dienst, der nur an 127.0.0.1 lauscht.</div>
+  <div class="step"><h4>Schicht 1, Physik</h4>Link-LED an? Kabel getauscht? Bei Industrienetzen: Abschlusswiderstände vorhanden? Ein Kabeltester spart Stunden.</div>
+  <div class="step"><h4>Schicht 2, Sicherung</h4>Ist die MAC-Adresse im Switch sichtbar? Bei WLAN verbunden, aber keine IP? Dann liegt es an DHCP oder Authentifizierung.</div>
+  <div class="step"><h4>Schicht 3, Vermittlung</h4><code>ping</code> zur Gegenstelle, dann zum Gateway, dann nach draußen. Passen Adresse, Maske und Gateway zusammen? Zwei Geräte mit derselben Adresse erzeugen sporadische Ausfälle.</div>
+  <div class="step"><h4>Schicht 4, Transport</h4>Ist der Port offen? <code>nc -vz host port</code> oder <code>ss -tlnp</code> auf dem Zielsystem. Häufigste Ursache: eine Firewall oder ein Dienst, der nur an 127.0.0.1 lauscht.</div>
   <div class="step"><h4>Anwendung</h4>Mit <a href="https://www.wireshark.org/">Wireshark</a> mitschneiden. Die meisten „unerklärlichen“ Probleme sind nach fünf Minuten Mitschnitt erklärt: sichtbare Neuübertragungen, ein abgelehnter Handshake, ein abgelaufenes Zertifikat.</div>
 </div>
 
@@ -104,6 +106,6 @@ import "../_mecha.css";
     <li><a href="https://beej.us/guide/bgnet/">Beej's Guide to Network Programming</a>, kostenlos.</li>
     <li>RFC 9293 (TCP, ersetzt RFC 793), RFC 768 (UDP), RFC 8200 (IPv6), RFC 9000 (QUIC), MQTT 5.0 (OASIS).</li>
     <li>IEEE 802.3 für die Ethernet-Varianten (802.3cg für 10BASE-T1S/T1L, 802.3bt für PoE), IEEE 802.1 für TSN.</li>
-    <li><a href="https://csa-iot.org/all-solutions/matter/">Connectivity Standards Alliance</a> — Matter-Spezifikation und Gerätetypen.</li>
+    <li><a href="https://csa-iot.org/all-solutions/matter/">Connectivity Standards Alliance</a>, Matter-Spezifikation und Gerätetypen.</li>
   </ul>
 </div>

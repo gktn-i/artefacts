@@ -1,40 +1,38 @@
-<h2>Grund-Setup im Heimnetz</h2>
+<div class="kurz"><b>Was der Server vom Netz wissen muss, steht hier: feste Adresse, Ports, Reverse Proxy.</b> Alles rund um Router, WLAN, Kabel und getrennte Netze hat ein eigenes Modul: <a href="heimnetz.html">Heimnetz &amp; WLAN</a>.</div>
+
+<h2>Drei Dinge zuerst</h2>
 <ul>
-<li><b>Feste Adresse:</b> DHCP-Reservierung im Router (z. B. FritzBox: „immer die gleiche IP zuweisen“) – besser als statische IP am Gerät</li>
-<li><b>Lokale Namen:</b> statt IPs Namen nutzen – Router-DNS (<code>server.fritz.box</code>), eigenes DNS (Pi-hole „Local DNS Records“) oder Tailscale MagicDNS</li>
-<li><b>IP-Plan notieren:</b> welche Geräte welche Adresse haben, Bereich für Reservierungen festlegen</li>
-<li><b>LAN statt WLAN</b> für Server – stabiler, schneller, geringere Latenz</li>
+<li><b>Feste Adresse:</b> im Router zuweisen (DHCP-Reservierung), nicht am Server. Wie du die Adressen sinnvoll aufteilst, zeigt der <a href="heimnetz.html#plan">IP-Plan</a></li>
+<li><b>Kabel statt WLAN:</b> stabiler, schneller, weniger Verzögerung</li>
+<li><b>Namen statt Zahlen:</b> <a href="heimnetz.html#dns">eigene Domain mit HTTPS</a>, ohne etwas ins Internet zu öffnen</li>
 </ul>
 
 <h2>Ports verstehen</h2>
-<div class="tbl-wrap">
-<table>
-<tr><th>Port</th><th>Dienst</th><th>Bemerkung</th></tr>
-<tr><td>22</td><td>SSH</td><td>Fernwartung; nur mit Key, nie ins Internet forwarden</td></tr>
-<tr><td>53</td><td>DNS</td><td>Pi-hole/AdGuard; Konflikt mit systemd-resolved beachten</td></tr>
-<tr><td>80 / 443</td><td>HTTP / HTTPS</td><td>Gehören dem Reverse Proxy – Apps dahinter</td></tr>
-<tr><td>445</td><td>SMB (Dateifreigabe)</td><td>Nur im LAN/VPN – niemals ins Internet</td></tr>
-<tr><td>51820</td><td>WireGuard (UDP)</td><td>Der einzige Port, den man guten Gewissens öffnen kann</td></tr>
-<tr><td>8080, 8443, 3000 …</td><td>App-Webinterfaces</td><td>Typische Docker-Ports; per Reverse Proxy bündeln</td></tr>
-</table>
-</div>
-<div class="note"><b>Ein Port = ein Dienst.</b> Belegte Ports checken mit <code>ss -tulpn</code>. Bei Docker Konflikte über die linke Seite des Mappings lösen: <code>8081:80</code> statt <code>8080:80</code>.</div>
+<p>Die IP-Adresse ist das Haus, der Port die Wohnungstür. Hinter jeder Tür wohnt genau ein Dienst.</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Port</th><th>Dienst</th><th>Bemerkung</th><th>Ins Internet?</th></tr></thead>
+<tbody>
+<tr><td>22</td><td>SSH</td><td>Fernwartung, nur mit Schlüssel</td><td><span class="b bad">nein</span></td></tr>
+<tr><td>53</td><td>DNS</td><td>AdGuard, Pi-hole. Konflikt mit systemd-resolved möglich</td><td><span class="b bad">nein</span></td></tr>
+<tr><td>80, 443</td><td>HTTP, HTTPS</td><td>Gehören dem Reverse Proxy</td><td><span class="b mid">nur wenn wirklich nötig</span></td></tr>
+<tr><td>445</td><td>SMB</td><td>Dateifreigabe</td><td><span class="b bad">niemals</span></td></tr>
+<tr><td>1883</td><td>MQTT</td><td>Smart Home</td><td><span class="b bad">nein</span></td></tr>
+<tr><td>2049</td><td>NFS</td><td>Freigabe zwischen Servern</td><td><span class="b bad">niemals</span></td></tr>
+<tr><td>8006</td><td>Proxmox</td><td>Verwaltung</td><td><span class="b bad">niemals</span></td></tr>
+<tr><td>8123</td><td>Home Assistant</td><td>Oberfläche</td><td><span class="b bad">nein</span></td></tr>
+<tr><td>51820 (UDP)</td><td>WireGuard</td><td>Antwortet Fremden gar nicht</td><td><span class="b ok">ja, falls gebraucht</span></td></tr>
+</tbody></table></div>
+<div class="tip"><b>Port schon belegt?</b> <code>ss -tulpn</code> zeigt, wer ihn hat. Bei Docker nur die linke Zahl ändern: <code>8081:80</code> statt <code>8080:80</code>.</div>
 
 <h2>Reverse Proxy</h2>
-<p>Ein Dienst, der vor allen Web-Apps steht: <code>jellyfin.home.example.de</code> → intern Port 8096. Vorteile: ein Einstiegspunkt, überall HTTPS, keine Portnummern merken.</p>
-<div class="tbl-wrap">
-<table>
-<tr><th>Proxy</th><th>Bedienung</th><th>Stärken</th><th>Für wen</th></tr>
-<tr><td><b>Nginx Proxy Manager</b></td><td>Web-UI</td><td>Klickbar, Let's-Encrypt integriert</td><td>Einsteiger-Standard</td></tr>
-<tr><td><b>Caddy</b></td><td>Config-Datei (sehr kurz)</td><td>Automatisches HTTPS, schlank</td><td>Wer Textconfig mag</td></tr>
-<tr><td><b>Traefik</b></td><td>Docker-Labels</td><td>Erkennt Container automatisch</td><td>Fortgeschrittene, viele Container</td></tr>
-</table>
-</div>
-<div class="tip"><b>HTTPS intern ohne offene Ports:</b> eigene Domain + Let's-Encrypt <b>DNS-Challenge</b> (Wildcard-Zertifikat). So gibt es gültige Zertifikate für interne Dienste, ohne dass etwas aus dem Internet erreichbar ist.</div>
+<p>Ein Türsteher vor allen Web-Apps. Er schaut auf den Namen und leitet weiter: <code>filme.home.example.de</code> geht zu Jellyfin. Du hast überall HTTPS und musst dir keine Portnummern merken.</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Proxy</th><th>Bedienung</th><th>Stärke</th><th>Für wen</th></tr></thead>
+<tbody>
+<tr><td>Nginx Proxy Manager</td><td>im Browser</td><td>Klickbar, Zertifikate eingebaut</td><td>Zum Anfangen</td></tr>
+<tr><td>Caddy</td><td>eine kurze Textdatei</td><td>HTTPS automatisch, sehr schlank</td><td>Wer Textdateien mag</td></tr>
+<tr><td>Traefik</td><td>Labels an den Containern</td><td>Erkennt neue Container selbst</td><td>Viele Container, Erfahrung vorhanden</td></tr>
+</tbody></table></div>
 
-<h2>Weiterführend</h2>
-<div class="grid">
-<div class="card"><div class="ct">VLAN / Netz-Trennung</div><div class="cd">Getrennte Netze für IoT, Gäste, Server.</div><ul><li>Braucht VLAN-fähigen Router/Switch (z. B. OpenWrt, UniFi, OPNsense)</li><li>IoT-Geräte raus aus dem Hauptnetz = großer Sicherheitsgewinn</li><li>Nice-to-have, kein Pflichtprogramm am Anfang</li></ul></div>
-<div class="card"><div class="ct">DynDNS</div><div class="cd">Heim-IP wechselt – DynDNS gibt ihr einen festen Namen.</div><ul><li>Anbieter: deSEC, DuckDNS, Cloudflare-API, Router-integriert</li><li>Nur nötig für selbst gehostetes VPN/Portfreigaben</li></ul></div>
-<div class="card"><div class="ct">IPv6 / CGNAT / DS-Lite</div><div class="cd">Stolperfalle bei Kabel-/Glasfaser-Anschlüssen.</div><ul><li>Ohne öffentliche IPv4 (DS-Lite/CGNAT) funktioniert klassisches Port-Forwarding nicht</li><li>Lösung: Tailscale/ZeroTier (lochen durch NAT) oder Cloudflare Tunnel</li></ul></div>
-</div>
+<h2>Anschluss ohne eigene IPv4</h2>
+<p>Bei vielen Kabel- und Glasfaseranschlüssen (DS-Lite, CGNAT) teilen sich mehrere Kunden eine Adresse. Portfreigaben klappen dann nicht. <a href="heimnetz.html#router">So prüfst du es</a>, und unter <a href="#zugriff">Fernzugriff</a> steht, was trotzdem geht.</p>

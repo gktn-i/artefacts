@@ -1,0 +1,104 @@
+---
+import "./_style.css";
+import Bars from "../../components/Bars.astro";
+/* 2,4-GHz-Kanäle: Mitte = 2407 + 5·Kanal, Breite 20 MHz. x = (f − 2395) · 5.6 */
+const X = (f: number) => (f - 2398) * 5.9;
+---
+<div class="kurz"><b>Schlechtes WLAN löst man selten mit einem stärkeren Router.</b> Es hilft fast immer ein zweiter Sender an der richtigen Stelle, der am Kabel hängt. Danach kommt der Kanal, ganz zum Schluss die WLAN-Generation.</div>
+
+<h2>Die drei Frequenzbänder</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Band</th><th>Reichweite</th><th>Tempo</th><th>Störungen</th><th>Wofür</th></tr></thead>
+<tbody>
+<tr><td>2,4 GHz</td><td><span class="b ok">weit</span></td><td><span class="b bad">langsam</span></td><td>viele: Nachbarn, Zigbee, Bluetooth, Mikrowelle</td><td>Smart-Home-Geräte, Garten, dicke Wände</td></tr>
+<tr><td>5 GHz</td><td><span class="b mid">mittel</span></td><td><span class="b ok">schnell</span></td><td>mäßig, teils Pausen wegen Wetterradar</td><td>Standard für Handy, Laptop, TV</td></tr>
+<tr><td>6 GHz</td><td><span class="b bad">kurz</span></td><td><span class="b ok">sehr schnell</span></td><td>kaum</td><td>Im selben Raum wie der Access Point. Verlangt WPA3.</td></tr>
+</tbody></table></div>
+
+<h3>Was in der Praxis ankommt</h3>
+<p>Grobe Erfahrungswerte für ein aktuelles Handy mit zwei Antennen. Auf der Packung stehen viel höhere Zahlen, weil dort alle Bänder und Antennen zusammengezählt werden.</p>
+<Bars label="WLAN-Tempo in der Praxis" max={1600} rows={[
+  { l: "2,4 GHz, mit Nachbarn", v: 80, t: "50–100 Mbit/s", c: "bad" },
+  { l: "5 GHz, eine Wand", v: 400, t: "300–500 Mbit/s", c: "mid" },
+  { l: "5 GHz, gleicher Raum", v: 750, t: "600–900 Mbit/s" },
+  { l: "6 GHz (160 MHz), gleicher Raum", v: 1500, t: "1,2–1,7 Gbit/s", c: "ok" },
+]} />
+
+<h2>Kanäle bei 2,4 GHz</h2>
+<figure>
+<svg class="dg l" viewBox="0 0 560 190" role="img" aria-label="Kanäle 1, 6 und 11 liegen nebeneinander, Kanal 3 überlappt mit 1 und 6">
+  <line class="wt" x1="8" y1="140" x2="552" y2="140" />
+  {[1, 6, 11].map((k) => {
+    const c = 2407 + 5 * k;
+    return <g><path class="accs" d={`M${X(c - 11)} 140 Q${X(c - 10)} 42 ${X(c - 6)} 42 H${X(c + 6)} Q${X(c + 10)} 42 ${X(c + 11)} 140Z`} /><text class="lblb" x={X(c + (k === 1 ? -5 : k === 6 ? 5 : 0))} y="100" text-anchor="middle">Kanal {k}</text></g>;
+  })}
+  <path class="badl" stroke-dasharray="5 4" d={`M${X(2411)} 140 Q${X(2412)} 26 ${X(2416)} 26 H${X(2428)} Q${X(2432)} 26 ${X(2433)} 140`} />
+  <text class="lbl" x={X(2422)} y="16" text-anchor="middle">Kanal 3 stört beide Nachbarn</text>
+  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((k) => <text class="lbl" x={X(2407 + 5 * k)} y="160" text-anchor="middle">{k}</text>)}
+  <text class="lbla" x="280" y="184" text-anchor="middle">Nimm 1, 6 oder 11. Und immer 20 MHz Breite.</text>
+</svg>
+<figcaption>Zwei Netze auf demselben Kanal wechseln sich ab. Zwei halb überlappende Netze stören sich nur.</figcaption>
+</figure>
+
+<h2>Kanäle bei 5 und 6 GHz</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Kanäle</th><th>Besonderheit</th><th>Empfehlung</th></tr></thead>
+<tbody>
+<tr><td>36 bis 48</td><td>Nur drinnen, kein Radar-Check, sofort da</td><td>Erste Wahl bei wenigen Nachbarn</td></tr>
+<tr><td>52 bis 64</td><td>Nur drinnen, muss auf Radar hören (DFS)</td><td>Gut, wenn unten alles voll ist</td></tr>
+<tr><td>100 bis 140</td><td>Auch draußen, höhere Sendeleistung, DFS</td><td>Oft leer. Nach einem Radar-Treffer wechselt der Router den Kanal und das WLAN ist kurz weg</td></tr>
+<tr><td>6 GHz (5945 bis 6425 MHz)</td><td>480 MHz Platz, kein DFS</td><td>160 MHz Breite. Die 320 MHz von Wi-Fi 7 passen in Europa nur ein einziges Mal hinein</td></tr>
+</tbody></table></div>
+<p><b>Kanalbreite bei 5 GHz:</b> 80 MHz ist der gute Mittelweg. In einem Haus mit vielen Nachbarn sind 40 MHz oft schneller, weil es weniger Streit um die Luft gibt.</p>
+
+<h2>Wohin mit dem Access Point?</h2>
+<div class="gb">
+<div class="gb-col good"><h4>So wird es gut</h4><ul><li>Decke oder hoch an der Wand, möglichst mittig</li><li>Am Netzwerkkabel angeschlossen</li><li>Ein Sender pro Etage, bei Stahlbeton mehr</li><li>Gleicher Name und gleiches Passwort auf allen Sendern</li><li>Sendeleistung eher runterdrehen, damit Handys rechtzeitig wechseln</li></ul></div>
+<div class="gb-col bad"><h4>So wird es schlecht</h4><ul><li>Im Schrank, hinter dem Fernseher, neben der Heizung</li><li>Repeater dort, wo der Empfang schon schlecht ist</li><li>Mehrere Repeater hintereinander</li><li>Fußbodenheizung und Spiegel zwischen Sender und Gerät</li></ul></div>
+</div>
+<h3>Was Wände schlucken</h3>
+<p>Dämpfung bei 5 GHz, grobe Richtwerte. Je 3 dB weniger halbiert sich die Leistung.</p>
+<Bars label="Dämpfung in Dezibel bei 5 GHz" rows={[
+  { l: "Rigips, Holztür", v: 4, t: "ca. 4 dB", c: "ok" },
+  { l: "Ziegelwand", v: 10, t: "ca. 10 dB", c: "mid" },
+  { l: "Betonwand", v: 20, t: "ca. 20 dB", c: "bad" },
+  { l: "Stahlbetondecke", v: 28, t: "25 dB und mehr", c: "bad" },
+  { l: "Wärmeschutzglas", v: 28, t: "25 dB und mehr", c: "bad" },
+]} />
+
+<h2>Repeater, Mesh, Access Point</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Lösung</th><th>Verbindung zum Router</th><th>Tempo</th><th>Wann</th></tr></thead>
+<tbody>
+<tr><td>Access Point am Kabel</td><td>Netzwerkkabel</td><td><span class="b ok">voll</span></td><td>Immer, wenn ein Kabel möglich ist</td></tr>
+<tr><td>Mesh mit drittem Band</td><td>Eigenes Funkband</td><td><span class="b mid">gut</span></td><td>Mietwohnung ohne Kabel</td></tr>
+<tr><td>Einfacher Repeater</td><td>Teilt sich die Luft mit deinen Geräten</td><td><span class="b bad">etwa halb</span></td><td>Ein einzelner Raum, wenig Ansprüche</td></tr>
+<tr><td>Powerline (dLAN)</td><td>Stromleitung</td><td><span class="b mid">Glückssache</span></td><td>Ausprobieren und bei Nichtgefallen zurückgeben</td></tr>
+<tr><td>MoCA / Koax</td><td>Altes Antennenkabel</td><td><span class="b ok">sehr gut</span></td><td>Wenn ungenutztes Koaxkabel in der Wand liegt</td></tr>
+</tbody></table></div>
+<div class="note">„Mesh“ heißt nur, dass sich die Sender absprechen und Geräte weiterreichen. Auch Access Points am Kabel können ein Mesh bilden. Das ist die beste Kombination.</div>
+
+<h2>Empfang richtig ablesen</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Signalstärke</th><th>Bedeutung</th><th>Reicht für</th></tr></thead>
+<tbody>
+<tr><td>besser als −55 dBm</td><td><span class="b ok">sehr gut</span></td><td>Alles, volle Geschwindigkeit</td></tr>
+<tr><td>−55 bis −67 dBm</td><td><span class="b ok">gut</span></td><td>4K-Video, Videoanrufe</td></tr>
+<tr><td>−67 bis −75 dBm</td><td><span class="b mid">wacklig</span></td><td>Surfen, Nachrichten</td></tr>
+<tr><td>schlechter als −75 dBm</td><td><span class="b bad">schlecht</span></td><td>Abbrüche</td></tr>
+</tbody></table></div>
+<p>Messen geht mit einer WLAN-Analyse-App auf Android oder mit der Mesh-Übersicht im Router. Lauf damit durch die Wohnung und notiere die Werte je Raum.</p>
+
+<h2>Welche Generation kaufen</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Name</th><th>Standard</th><th>Bänder</th><th>Lohnt sich, weil</th></tr></thead>
+<tbody>
+<tr><td>Wi-Fi 5</td><td>802.11ac</td><td>5 GHz</td><td>Nur noch weiterbenutzen, nicht neu kaufen</td></tr>
+<tr><td>Wi-Fi 6</td><td>802.11ax</td><td>2,4 und 5 GHz</td><td>Kommt mit vielen Geräten gut klar. Preis-Leistungs-Tipp</td></tr>
+<tr><td>Wi-Fi 6E</td><td>802.11ax</td><td>zusätzlich 6 GHz</td><td>Freie Luft in dicht bebauten Gegenden</td></tr>
+<tr><td>Wi-Fi 7</td><td>802.11be</td><td>alle drei</td><td>Nutzt Bänder gleichzeitig (MLO), weniger Aussetzer. Bringt nur mit passenden Geräten etwas</td></tr>
+</tbody></table></div>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li><a href="https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2021/20210714_WLAN6GHz.html">Bundesnetzagentur: WLAN im 6-GHz-Bereich</a>, <a href="https://www.mobiflip.de/daten/wlan-frequenzen/">mobiFlip: WLAN-Frequenzen in Deutschland</a></li>
+<li>Tempo- und Dämpfungswerte sind Richtwerte und hängen stark vom Gebäude ab.</li>
+</ul></div>

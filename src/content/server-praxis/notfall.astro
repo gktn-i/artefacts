@@ -1,0 +1,71 @@
+---
+import "./_style.css";
+---
+<div class="kurz"><b>Erst schauen, dann anfassen.</b> Die meisten Daten gehen nicht durch den Defekt verloren, sondern durch hektische Rettungsversuche danach. Solange du nichts überschreibst, ist fast alles noch zu retten.</div>
+
+<h2>Server reagiert nicht: was tun?</h2>
+<figure>
+<svg class="dg l" viewBox="0 0 560 330" role="img" aria-label="Entscheidungsweg: Ping, dann SSH, dann Bildschirm, dann Hardware">
+  {[
+    ["Antwortet er auf Ping?", "SSH probieren. Klappt das, Dienst prüfen: docker ps, journalctl -p err", "ja"],
+    ["Leuchtet die Netzwerk-LED?", "System hängt. Bildschirm anschließen, Meldung fotografieren", "ja"],
+    ["Startet er mit Bildschirm?", "Meldung lesen. Oft: volle Platte oder Fehler in /etc/fstab", "ja"],
+    ["Geht überhaupt etwas an?", "RAM neu stecken, alles Unnötige abziehen, erneut starten", "ja"],
+  ].map(([q, a], i) => (
+    <g>
+      <rect class="accs" x="6" y={6 + i * 74} width="216" height="48" rx="8" /><text class="lblb" x="114" y={35 + i * 74} text-anchor="middle">{q}</text>
+      <path class="good" d={`M222 ${30 + i * 74}H258`} /><text class="lbl" x="240" y={24 + i * 74} text-anchor="middle">ja</text>
+      <rect class="box" x="258" y={6 + i * 74} width="296" height="48" rx="8" />
+      {(() => { const w = String(a).split(" "); let l1 = ""; while (w.length && (l1 + " " + w[0]).length < 43) l1 += (l1 ? " " : "") + w.shift(); return <Fragment><text class="lbl" x="270" y={(w.length ? 26 : 35) + i * 74}>{l1}</text><text class="lbl" x="270" y={43 + i * 74}>{w.join(" ")}</text></Fragment>; })()}
+      <path class="badl" d={`M40 ${54 + i * 74}V${80 + i * 74}`} /><text class="lbl" x="50" y={71 + i * 74}>nein</text>
+    </g>
+  ))}
+  <text class="lblb" x="6" y="320">Netzteil und Steckdose tauschen. Die Daten sind meist noch heil.</text>
+</svg>
+</figure>
+
+<h2>Notfall nach Art</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Was ist passiert</th><th>Sofort tun</th><th>Auf keinen Fall</th></tr></thead>
+<tbody>
+<tr><td>Datei gelöscht</td><td>Im Schnappschuss nachsehen, dann im Backup</td><td>Auf derselben Platte weiterarbeiten, wenn es kein Backup gibt</td></tr>
+<tr><td>Platte im Verbund defekt</td><td>Backup prüfen, dann <a href="#zfs">Platte tauschen</a></td><td>Die gesunde Platte ziehen</td></tr>
+<tr><td>Einzige Platte klackert</td><td>Ausschalten. Einmal mit <code>ddrescue</code> kopieren, oder an ein Rettungslabor geben</td><td><code>fsck</code>, wiederholt neu starten</td></tr>
+<tr><td>Update hat alles zerlegt</td><td>Schnappschuss zurücksetzen</td><td>Fünf Sachen gleichzeitig ausprobieren</td></tr>
+<tr><td>Dateien verschlüsselt, Erpressertext</td><td>Netzwerkkabel ziehen, Server aus, Backup-Platte abstecken</td><td>Backup an das befallene System anschließen</td></tr>
+<tr><td>Passwort vergessen (Linux)</td><td>Im Startmenü GRUB mit „e“ bearbeiten, <code>init=/bin/bash</code> anhängen, <code>mount -o remount,rw /</code>, dann <code>passwd</code></td><td>Neu installieren</td></tr>
+<tr><td>Wasser</td><td>Sicherung raus, dann erst anfassen. Akkus und Platten ausbauen, trocknen lassen</td><td>„Nur kurz“ einschalten</td></tr>
+</tbody></table></div>
+
+<h2>Platte voll, nichts geht mehr</h2>
+<div class="steps">
+<div class="step"><h4>Wo ist es voll?</h4><code>df -h</code>, und falls dort noch Platz ist, <code>df -i</code> (zu viele kleine Dateien).</div>
+<div class="step"><h4>Schnell Luft schaffen</h4><code>sudo journalctl --vacuum-size=200M</code> und <code>sudo apt clean</code></div>
+<div class="step"><h4>Docker aufräumen</h4><code>docker system df</code> ansehen, dann <code>docker image prune -a</code>. Das löscht nur unbenutzte Images. Nie <code>--volumes</code> anhängen, das löscht Daten.</div>
+<div class="step"><h4>Großen Brocken finden</h4><code>sudo ncdu -x /</code></div>
+</div>
+
+<h2>Kompletter Neuaufbau aus dem Backup</h2>
+<p>Mit guter Vorbereitung dauert das einen Nachmittag. Reihenfolge:</p>
+<div class="steps">
+<div class="step"><h4>System installieren</h4>Proxmox oder Debian, gleicher Name, gleiche IP-Adresse über die Reservierung im Router.</div>
+<div class="step"><h4>Zugang herstellen</h4>SSH-Schlüssel, Updates, Docker.</div>
+<div class="step"><h4>Bei Proxmox: Gäste zurückspielen</h4>Backup-Speicher einbinden, VMs auswählen, „Wiederherstellen“. Dann bist du fertig.</div>
+<div class="step"><h4>Ohne Proxmox: Dateien zurückholen</h4><code>restic restore latest --target /</code> für <code>/opt/stacks</code> und die Daten.</div>
+<div class="step"><h4>Datenbanken einspielen</h4>Nur die Datenbank starten, dann <code>docker compose exec -T db psql -U paperless -d postgres &lt; db.sql</code></div>
+<div class="step"><h4>Dienste einzeln starten</h4>DNS, Reverse Proxy, Passwörter, danach der Rest.</div>
+<div class="step"><h4>Backup wieder einschalten</h4>Wird gern vergessen.</div>
+</div>
+
+<h2>Das Notfallblatt</h2>
+<p>Ausdrucken und zu den wichtigen Unterlagen legen. Es hilft dir, wenn der Passwortmanager selbst auf dem toten Server liegt, und deiner Familie, wenn du nicht da bist.</p>
+<ul class="check">
+<li>Passwort des Passwortmanagers und Wiederherstellungscode der Zwei-Faktor-Anmeldung</li>
+<li>Passwort der Backups und wo sie liegen</li>
+<li>Adresse und Zugang von Router und Proxmox</li>
+<li>Anbieter und Kundennummer: Internet, Domain, Cloudspeicher</li>
+<li>Wie man das Internet ohne den Server wieder zum Laufen bringt: im Router den DNS-Server auf „vom Anbieter“ zurückstellen</li>
+<li>Welche Dienste es gibt und welche man einfach abschalten kann</li>
+<li>Wer helfen kann, mit Telefonnummer</li>
+</ul>
+<div class="tip"><b>Der beste Test:</b> Gib das Blatt jemandem aus der Familie und lass die Person das Internet ohne Server wieder herstellen, während du daneben sitzt und nichts sagst.</div>

@@ -1,0 +1,83 @@
+---
+import "./_style.css";
+import Bars from "../../components/Bars.astro";
+const caddyfile = String.raw`*.home.example.de {
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+	}
+
+	@fotos host fotos.home.example.de
+	handle @fotos {
+		reverse_proxy immich-server:2283
+	}
+
+	@filme host filme.home.example.de
+	handle @filme {
+		reverse_proxy jellyfin:8096
+	}
+
+	handle {
+		abort
+	}
+}`;
+---
+<div class="kurz"><b>Ziel: <code>https://fotos.home.example.de</code> eintippen statt <code>http://192.168.178.20:2283</code>.</b> Dafür braucht es drei Dinge: einen Namen (DNS), einen Türsteher (Reverse Proxy) und ein Zertifikat. Ins Internet muss dafür nichts geöffnet werden.</div>
+
+<h2>Was beim Aufruf passiert</h2>
+<figure>
+<svg class="dg l" viewBox="0 0 560 238" role="img" aria-label="Browser fragt DNS nach der Adresse, bekommt die IP des Reverse Proxys, spricht ihn verschlüsselt an, der leitet zur App weiter">
+  <defs><marker id="dnsar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" class="accf" /></marker></defs>
+  <rect class="box" x="6" y="92" width="110" height="54" rx="8" /><text class="lblb" x="61" y="124" text-anchor="middle">Browser</text>
+  <rect class="box" x="214" y="8" width="150" height="54" rx="8" /><text class="lblb" x="289" y="31" text-anchor="middle">Eigener DNS</text><text class="lbl" x="289" y="49" text-anchor="middle">AdGuard, Pi-hole</text>
+  <rect class="accs" x="214" y="136" width="150" height="54" rx="8" /><text class="lblb" x="289" y="159" text-anchor="middle">Reverse Proxy</text><text class="lbl" x="289" y="177" text-anchor="middle">Caddy, NPM</text>
+  <rect class="box" x="440" y="92" width="114" height="42" rx="8" /><text class="lblb" x="497" y="118" text-anchor="middle">Immich</text>
+  <rect class="box" x="440" y="146" width="114" height="42" rx="8" /><text class="lblb" x="497" y="172" text-anchor="middle">Jellyfin</text>
+  <path class="acc" d="M80 92V28H208" marker-end="url(#dnsar)" /><text class="lbl" x="86" y="20">1 Wo ist fotos…?</text>
+  <path class="wt" stroke-dasharray="4 4" d="M214 50H102V88" /><text class="lbl" x="110" y="68">2 Auf 10.0.20.5</text>
+  <path class="acc" d="M80 146V174H208" marker-end="url(#dnsar)" /><text class="lbl" x="88" y="194">3 HTTPS, Port 443</text>
+  <text class="lbl" x="408" y="152">4</text><path class="acc" d="M364 156H402V113H434" marker-end="url(#dnsar)" />
+  <text class="lbla" x="280" y="226" text-anchor="middle">Alle Namen zeigen auf den Proxy. Er schaut auf den Namen und verteilt.</text>
+</svg>
+</figure>
+
+<h2>Einrichten</h2>
+<div class="steps">
+<div class="step"><h4>Domain besorgen</h4>Eine .de-Domain kostet meist unter 10 € im Jahr. Wichtig ist, dass der DNS-Anbieter eine API hat (Cloudflare, deSEC, Hetzner und viele andere).</div>
+<div class="step"><h4>Lokalen Namen anlegen</h4>In AdGuard Home unter „Filter, DNS-Umschreibungen“: <code>*.home.example.de</code> zeigt auf die IP des Proxys.</div>
+<div class="step"><h4>Reverse Proxy starten</h4>Er bekommt die Ports 80 und 443. Alle anderen Apps brauchen dann keinen offenen Port mehr.</div>
+<div class="step"><h4>Zertifikat per DNS-Challenge</h4>Der Proxy beweist über einen DNS-Eintrag, dass dir die Domain gehört. Deshalb muss kein Port ins Internet offen sein, und ein Zertifikat gilt für alle Unteradressen.</div>
+</div>
+<h3>Beispiel: Caddyfile</h3>
+<pre><code>{caddyfile}</code></pre>
+<p class="note">Das normale Caddy-Image kann keine DNS-Challenge. Man baut es einmal mit dem passenden Zusatz, siehe <a href="server-praxis.html#rezepte">Server-Praxis, Compose-Rezepte</a>. Wer lieber klickt, nimmt Nginx Proxy Manager, dort ist es eingebaut.</p>
+<div class="warn"><b>FritzBox zeigt eine Fehlermeldung statt der Seite?</b> Der „DNS-Rebind-Schutz“ blockt eigene Domains, die auf interne Adressen zeigen. Unter Heimnetz, Netzwerk, Netzwerkeinstellungen die Domain <code>home.example.de</code> als Ausnahme eintragen.</div>
+
+<h2>Welcher Name für zuhause?</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Endung</th><th>Echtes Zertifikat möglich</th><th>Einschätzung</th></tr></thead>
+<tbody>
+<tr><td>Eigene Domain, z. B. home.example.de</td><td><span class="b ok">ja</span></td><td>Beste Lösung, funktioniert mit allen Apps</td></tr>
+<tr><td>.home.arpa</td><td><span class="b bad">nein</span></td><td>Offiziell für Heimnetze reserviert (RFC 8375)</td></tr>
+<tr><td>.internal</td><td><span class="b bad">nein</span></td><td>Von der ICANN für private Netze zurückgelegt</td></tr>
+<tr><td>.fritz.box</td><td><span class="b bad">nein</span></td><td>Bringt die FritzBox mit, für den Anfang gut</td></tr>
+<tr><td>.local</td><td><span class="b bad">nein</span></td><td>Gehört mDNS. Nicht im eigenen DNS-Server benutzen, sonst gibt es seltsame Fehler</td></tr>
+</tbody></table></div>
+
+<h2>Zertifikate laufen immer kürzer</h2>
+<p>Let’s Encrypt verkürzt die Laufzeit schrittweise. Von Hand erneuern ist damit endgültig keine Option mehr. Dein Proxy macht das automatisch, du brauchst nur eine Warnung, falls es einmal klemmt.</p>
+<Bars label="Laufzeit von Let's-Encrypt-Zertifikaten in Tagen" rows={[
+  { l: "bis Februar 2027", v: 90, t: "90 Tage" },
+  { l: "ab 10. Februar 2027", v: 64, t: "64 Tage" },
+  { l: "ab 16. Februar 2028", v: 45, t: "45 Tage" },
+]} />
+<div class="tip"><b>Prüfen:</b> Steht irgendwo ein fester Erneuerungsabstand von 60 Tagen (alte Skripte, Cronjobs)? Dann umstellen. Faustregel: nach zwei Dritteln der Laufzeit erneuern. Uptime Kuma kann vor dem Ablauf warnen.</div>
+
+<h2>DNS als Werbeblocker</h2>
+<div class="grid2">
+<div class="card"><div class="ct">So funktioniert es</div><div class="cd">Fragt ein Gerät nach einer bekannten Werbeadresse, antwortet dein DNS-Server: gibt es nicht. Die Werbung wird gar nicht erst geladen.</div><ul><li>Wirkt für alle Geräte, auch TV und Handy-Apps</li><li>Wirkt nicht bei YouTube-Werbung, die kommt von derselben Adresse wie das Video</li></ul></div>
+<div class="card"><div class="ct">Damit das Internet nicht ausfällt</div><div class="cd">Ist der DNS-Server aus, wirkt es, als wäre das ganze Internet weg.</div><ul><li>Zwei Instanzen auf zwei Geräten betreiben, beide im Router eintragen</li><li>Kein öffentlicher DNS als „zweiter“ Eintrag: Geräte nutzen beide gemischt, und die Werbung kommt zurück</li></ul></div>
+</div>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>Let’s Encrypt: <a href="https://letsencrypt.org/2025/12/02/from-90-to-45.html">Von 90 auf 45 Tage</a> und <a href="https://letsencrypt.org/2026/10/07/64-day-certs.html">64-Tage-Zertifikate</a></li>
+<li>RFC 8375 (home.arpa), RFC 6762 (mDNS und .local)</li>
+</ul></div>

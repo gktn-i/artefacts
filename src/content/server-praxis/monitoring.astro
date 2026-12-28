@@ -1,0 +1,59 @@
+---
+import "./_style.css";
+---
+<div class="kurz"><b>Überwache wenige Dinge, die dich wirklich betreffen.</b> Fünf gute Alarme sind besser als fünfzig, die du nach einer Woche stumm schaltest. Regel: Ein Alarm kommt nur, wenn du etwas tun musst.</div>
+
+<h2>Die fünf wichtigsten Alarme</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Was</th><th>Alarm bei</th><th>Warum</th><th>Womit</th></tr></thead>
+<tbody>
+<tr><td>Backup</td><td>älter als 26 Stunden</td><td>Fällt sonst erst im Ernstfall auf</td><td>Uptime Kuma, Push-Monitor</td></tr>
+<tr><td>Plattenplatz</td><td>über 85 Prozent</td><td>Volle Platte legt Datenbanken lahm</td><td>Beszel</td></tr>
+<tr><td>Plattengesundheit</td><td>jeder neue SMART-Fehler</td><td>Vorwarnung vor dem Ausfall</td><td>Scrutiny, smartd</td></tr>
+<tr><td>Dienst erreichbar</td><td>3 Fehlversuche in Folge</td><td>Merken, bevor sich jemand beschwert</td><td>Uptime Kuma</td></tr>
+<tr><td>Zertifikat</td><td>weniger als 14 Tage gültig</td><td>Automatik ist hängen geblieben</td><td>Uptime Kuma</td></tr>
+</tbody></table></div>
+
+<h2>Welches Werkzeug?</h2>
+<figure>
+<svg class="dg l" viewBox="0 0 560 178" role="img" aria-label="Uptime Kuma sagt ob etwas läuft, Beszel zeigt Auslastung, Grafana mit Prometheus zeigt alles, bei steigendem Aufwand">
+  <path class="wt" d="M8 146H552" /><path class="f" d="M552 146l-9-4v8z" /><text class="lbl" x="552" y="168" text-anchor="end">mehr Aufwand, mehr Einblick</text>
+  {[["Uptime Kuma", "Läuft es?", "10 Minuten", 68], ["Beszel", "Wie ausgelastet?", "20 Minuten", 92], ["Prometheus + Grafana", "Warum, seit wann?", "ein Wochenende", 122]].map(([a, b, c, h], i) => (
+    <g><rect class={i < 2 ? "accs" : "box"} x={8 + i * 182} y={146 - Number(h)} width="172" height={h} rx="6" /><text class="lblb" x={94 + i * 182} y={146 - Number(h) + 20} text-anchor="middle">{a}</text><text class="lbl" x={94 + i * 182} y={146 - Number(h) + 38} text-anchor="middle">{b}</text><text class="lbla" x={94 + i * 182} y={146 - Number(h) + 55} text-anchor="middle">{c}</text></g>
+  ))}
+</svg>
+<figcaption>Die ersten beiden reichen den meisten. Grafana macht Spaß, ist aber ein eigenes Hobby.</figcaption>
+</figure>
+
+<h2>Welche Werte sind normal?</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Messwert</th><th><span class="b ok">gut</span></th><th><span class="b mid">hinschauen</span></th><th><span class="b bad">handeln</span></th></tr></thead>
+<tbody>
+<tr><td>Prozessor im Leerlauf</td><td>unter 10 %</td><td>dauerhaft über 40 %</td><td>dauerhaft über 90 %</td></tr>
+<tr><td>Prozessor-Temperatur</td><td>unter 60 °C</td><td>70 bis 85 °C</td><td>über 90 °C</td></tr>
+<tr><td>RAM verfügbar</td><td>über 20 %</td><td>unter 10 %</td><td>Auslagerung (Swap) wächst ständig</td></tr>
+<tr><td>Festplatte, Temperatur</td><td>25 bis 42 °C</td><td>45 bis 50 °C</td><td>über 55 °C</td></tr>
+<tr><td>SSD (NVMe), Temperatur</td><td>unter 60 °C</td><td>über 70 °C</td><td>über 80 °C, wird gedrosselt</td></tr>
+<tr><td>Plattenplatz belegt</td><td>unter 75 %</td><td>80 %</td><td>90 %</td></tr>
+</tbody></table></div>
+
+<h2>SMART-Werte, auf die es ankommt</h2>
+<p>Auslesen mit <code>sudo smartctl -a /dev/sda</code>. Von den vielen Zeilen zählen diese:</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Wert</th><th>Gut ist</th><th>Sonst</th></tr></thead>
+<tbody>
+<tr><td>5 Reallocated Sectors</td><td>0</td><td>Kaputte Stellen wurden ersetzt. Steigt die Zahl, Platte tauschen</td></tr>
+<tr><td>197 Current Pending Sector</td><td>0</td><td>Stellen, die nicht lesbar sind. Backup prüfen, Ersatz bestellen</td></tr>
+<tr><td>198 Offline Uncorrectable</td><td>0</td><td>Daten verloren. Sofort tauschen</td></tr>
+<tr><td>199 UDMA CRC Error</td><td>bleibt gleich</td><td>Meist nur das SATA-Kabel. Tauschen und beobachten</td></tr>
+<tr><td>Percentage Used (NVMe)</td><td>unter 80 %</td><td>Verschleiß. Bei 100 % ist die zugesagte Schreibmenge erreicht, sie läuft meist weiter</td></tr>
+<tr><td>Media and Data Integrity Errors (NVMe)</td><td>0</td><td>SSD tauschen</td></tr>
+</tbody></table></div>
+
+<h2>Meldungen richtig verteilen</h2>
+<div class="grid">
+<div class="card"><div class="ct">Sofort aufs Handy</div><ul><li>Backup gescheitert</li><li>Platte defekt</li><li>DNS oder Router weg</li><li>Wasser im Keller</li></ul></div>
+<div class="card"><div class="ct">Einmal am Tag gesammelt</div><ul><li>Neue Versionen</li><li>Platz wird knapp</li><li>Ein unwichtiger Dienst war kurz weg</li></ul></div>
+<div class="card"><div class="ct">Gar nicht</div><ul><li>„Alles in Ordnung“</li><li>Prozessor kurz bei 100 %</li><li>Jeder Login</li></ul></div>
+</div>
+<div class="warn"><b>Der blinde Fleck:</b> Läuft die Überwachung auf demselben Server, meldet sie dessen Ausfall nicht. Eine zweite Instanz auf einem Raspberry Pi oder einem kleinen Mietserver schließt die Lücke.</div>

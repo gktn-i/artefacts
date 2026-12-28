@@ -8,11 +8,12 @@
 <h2>Was sichern? (Prioritäten)</h2>
 <div class="tbl-wrap">
 <table>
-<tr><th>Priorität</th><th>Daten</th><th>Beispiele</th><th>Strategie</th></tr>
-<tr><td><span class="b b-rot">Unersetzlich</span></td><td>Persönliche Daten</td><td>Fotos, Dokumente, Passwort-Tresor (Vaultwarden!), Paperless-Archiv</td><td>Voll 3-2-1, verschlüsselt, täglich/automatisch</td></tr>
-<tr><td><span class="b b-gelb">Aufwendig</span></td><td>Konfiguration</td><td>Docker-Compose, .env, AppData, Home-Assistant-Config, VM-Backups</td><td>Täglich automatisch, mind. 2 Ziele</td></tr>
-<tr><td><span class="b b-gruen">Ersetzbar</span></td><td>Wiederbeschaffbares</td><td>Medien, ISOs, Downloads</td><td>Optional; oft reicht 1 Kopie oder gar keine</td></tr>
-</table>
+<thead><tr><th>Priorität</th><th>Daten</th><th>Beispiele</th><th>Strategie</th></tr></thead>
+<tbody>
+<tr><td><span class="b bad">Unersetzlich</span></td><td>Persönliche Daten</td><td>Fotos, Dokumente, Passwort-Tresor (Vaultwarden!), Paperless-Archiv</td><td>Voll 3-2-1, verschlüsselt, täglich/automatisch</td></tr>
+<tr><td><span class="b mid">Aufwendig</span></td><td>Konfiguration</td><td>Docker-Compose, .env, AppData, Home-Assistant-Config, VM-Backups</td><td>Täglich automatisch, mind. 2 Ziele</td></tr>
+<tr><td><span class="b ok">Ersetzbar</span></td><td>Wiederbeschaffbares</td><td>Medien, ISOs, Downloads</td><td>Optional; oft reicht 1 Kopie oder gar keine</td></tr>
+</tbody></table>
 </div>
 
 <h2>Snapshots vs. Backup</h2>
@@ -24,29 +25,32 @@
 <h2>Werkzeuge</h2>
 <div class="tbl-wrap">
 <table>
-<tr><th>Tool</th><th>Typ</th><th>Stärken</th><th>Typischer Einsatz</th></tr>
+<thead><tr><th>Tool</th><th>Typ</th><th>Stärken</th><th>Typischer Einsatz</th></tr></thead>
+<tbody>
 <tr><td><b>Restic</b></td><td>CLI, dedupliziert + verschlüsselt</td><td>Schnell, viele Backends (lokal, SFTP, S3/B2), <code>restic check</code></td><td>Standard-Tipp für Datei-Backups → Cloud &amp; Platte</td></tr>
 <tr><td><b>Borg / Borgmatic</b></td><td>CLI, dedupliziert + verschlüsselt</td><td>Sehr effizient, ausgereift</td><td>Backups auf eigenes Ziel (SSH/BorgBase)</td></tr>
 <tr><td><b>Proxmox Backup Server</b></td><td>Server-Anwendung</td><td>VM/LXC-Backups inkrementell + verifiziert</td><td>Proxmox-Setups, gern auf Zweitgerät</td></tr>
 <tr><td><b>Duplicati</b></td><td>Web-UI</td><td>Einfach klickbar</td><td>Einsteiger; Restore regelmäßig testen</td></tr>
 <tr><td><b>rsync</b></td><td>CLI, 1:1-Kopie</td><td>Simpel, überall vorhanden</td><td>Medien spiegeln; keine Versionierung!</td></tr>
-<tr><td><b>Syncthing</b></td><td>Sync (kein Backup!)</td><td>Geräte-Sync in Echtzeit</td><td>Verteilen von Daten – löscht auch synchron ⚠️</td></tr>
-</table>
+<tr><td><b>Syncthing</b></td><td>Sync (kein Backup!)</td><td>Geräte-Sync in Echtzeit</td><td>Verteilen von Daten, löscht auch synchron ⚠️</td></tr>
+</tbody></table>
 </div>
-<div class="warn"><b>Sync ≠ Backup:</b> Nextcloud/Syncthing spiegeln auch das Löschen und Verschlüsseln (Ransomware) sofort auf alle Geräte. Backups brauchen <b>Versionierung</b> und am besten ein Ziel, das der Server nicht überschreiben kann (Pull-Backup, Append-only oder Offline-Platte).</div>
+<div class="stop"><b>Sync ≠ Backup:</b> Nextcloud/Syncthing spiegeln auch das Löschen und Verschlüsseln (Ransomware) sofort auf alle Geräte. Backups brauchen <b>Versionierung</b> und am besten ein Ziel, das der Server nicht überschreiben kann (Pull-Backup, Append-only oder Offline-Platte).</div>
 
 <h2>Beispiel-Backup-Plan (bewährt)</h2>
 <div class="tbl-wrap">
 <table>
-<tr><th>Wann</th><th>Was</th><th>Wohin</th><th>Womit</th></tr>
+<thead><tr><th>Wann</th><th>Was</th><th>Wohin</th><th>Womit</th></tr></thead>
+<tbody>
 <tr><td>täglich, nachts</td><td>AppData + Configs + Dokumente/Fotos</td><td>zweite interne/USB-Platte</td><td>Restic (verschlüsselt, versioniert)</td></tr>
 <tr><td>täglich, nachts</td><td>Unersetzliches (Fotos, Doks, Tresor)</td><td>Cloud (B2/Storage Box)</td><td>Restic, gleicher Job, zweites Repo</td></tr>
 <tr><td>wöchentlich</td><td>VMs/LXC komplett</td><td>PBS oder NAS</td><td>Proxmox-Backup</td></tr>
-<tr><td>monatlich</td><td>Restore-Stichprobe: 1 Datei + 1 Ordner zurückholen</td><td>—</td><td>Hand + Kalender-Erinnerung</td></tr>
-</table>
+<tr><td>monatlich</td><td>Restore-Stichprobe: 1 Datei + 1 Ordner zurückholen</td><td>entfällt</td><td>Hand + Kalender-Erinnerung</td></tr>
+</tbody></table>
 </div>
 <ul>
-<li><b>Benachrichtigung einrichten:</b> Backup-Job meldet Erfolg/Fehler (ntfy, E-Mail, Gotify) – stille Fehler sind der Klassiker</li>
-<li><b>Aufbewahrung (Retention):</b> z. B. 7 täglich, 4 wöchentlich, 6 monatlich – schützt auch vor „Fehler erst spät bemerkt“</li>
-<li><b>Verschlüsselungs-Passwort des Backups</b> außerhalb des Servers sichern (Passwortmanager + Zettel) – ohne ist alles weg</li>
+<li><b>Benachrichtigung einrichten:</b> Backup-Job meldet Erfolg/Fehler (ntfy, E-Mail, Gotify), stille Fehler sind der Klassiker</li>
+<li><b>Aufbewahrung (Retention):</b> z. B. 7 täglich, 4 wöchentlich, 6 monatlich, schützt auch vor „Fehler erst spät bemerkt“</li>
+<li><b>Verschlüsselungs-Passwort des Backups</b> außerhalb des Servers sichern (Passwortmanager + Zettel), ohne ist alles weg</li>
 </ul>
+<div class="tip"><b>Fertig zum Übernehmen:</b> Skript, Zeitplan und Meldung aufs Handy stehen unter <a href="server-praxis.html#sicherung">Backup mit Restic</a>. Wie du alles zurückholst, steht unter <a href="server-praxis.html#notfall">Notfall</a>.</div>

@@ -1,0 +1,77 @@
+---
+import "./_style.css";
+const compose = `services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports: ["1883:1883"]
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+
+  zigbee2mqtt:
+    image: koenkk/zigbee2mqtt:2
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    ports: ["8080:8080"]
+    volumes:
+      - ./z2m:/app/data
+      - /run/udev:/run/udev:ro
+    devices:
+      # Fester Name statt ttyUSB0, der sich ändern kann
+      - /dev/serial/by-id/DEIN-STICK:/dev/ttyACM0
+    environment:
+      - TZ=Europe/Berlin`;
+const conf = `listener 1883
+allow_anonymous false
+password_file /mosquitto/config/passwd
+persistence true
+persistence_location /mosquitto/data/`;
+const pw = `# Datei leer anlegen, dann Benutzer "z2m" mit Passwort eintragen
+touch mosquitto/config/passwd
+docker compose run --rm mosquitto mosquitto_passwd -c /mosquitto/config/passwd z2m
+docker compose up -d`;
+const test = `# Alles mitlesen, was gerade gesendet wird
+mosquitto_sub -h 10.0.20.10 -u z2m -P 'PASSWORT' -t '#' -v
+
+# Eine Lampe einschalten
+mosquitto_pub -h 10.0.20.10 -u z2m -P 'PASSWORT' \\
+  -t 'zigbee2mqtt/kueche_lampe/set' -m '{"state":"ON","brightness":120}'`;
+---
+<div class="kurz"><b>MQTT ist ein schwarzes Brett.</b> Geräte heften Zettel mit einer Überschrift an, zum Beispiel „Küche, Temperatur: 21,4“. Wer sich für diese Überschrift interessiert, bekommt den Zettel sofort. Sender und Empfänger müssen sich nicht kennen.</div>
+
+<h2>Das Prinzip</h2>
+<figure>
+<svg class="dg l" viewBox="0 0 560 196" role="img" aria-label="Sensoren senden an den Broker, Home Assistant und Grafana haben Themen abonniert und bekommen die Nachricht">
+  <defs><marker id="mqar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" class="accf" /></marker></defs>
+  <rect class="box" x="6" y="20" width="136" height="50" rx="8" /><text class="lblb" x="74" y="50" text-anchor="middle">Thermometer</text>
+  <rect class="box" x="6" y="112" width="136" height="50" rx="8" /><text class="lblb" x="74" y="142" text-anchor="middle">Steckdose</text>
+  <rect class="accs" x="212" y="42" width="136" height="98" rx="8" /><text class="lblb" x="280" y="84" text-anchor="middle">Broker</text><text class="lbl" x="280" y="104" text-anchor="middle">Mosquitto</text>
+  <rect class="box" x="418" y="20" width="136" height="50" rx="8" /><text class="lblb" x="486" y="50" text-anchor="middle">Home Assistant</text>
+  <rect class="box" x="418" y="112" width="136" height="50" rx="8" /><text class="lblb" x="486" y="142" text-anchor="middle">Grafana</text>
+  <path class="acc" d="M142 45L206 74" marker-end="url(#mqar)" /><path class="acc" d="M142 137L206 110" marker-end="url(#mqar)" />
+  <path class="acc" d="M348 74L412 47" marker-end="url(#mqar)" /><path class="acc" d="M348 110L412 135" marker-end="url(#mqar)" />
+  <text class="lbl" x="176" y="32" text-anchor="middle">sendet</text><text class="lbl" x="384" y="32" text-anchor="middle">bekommt</text>
+  <text class="lbla" x="280" y="186" text-anchor="middle">Thema: zigbee2mqtt/kueche_klima   Inhalt: &#123;"temperature":21.4&#125;</text>
+</svg>
+</figure>
+
+<h2>Die vier Begriffe</h2>
+<div class="flist">
+<div class="frow hd"><span>Begriff</span><span>Beispiel</span><span>Bedeutung</span></div>
+<div class="frow"><span class="fn">Topic</span><span class="fe">haus/kueche/temperatur</span><span class="fx">Die Überschrift, mit Schrägstrichen gegliedert</span></div>
+<div class="frow"><span class="fn">Platzhalter</span><span class="fe">haus/+/temperatur, haus/#</span><span class="fx"><code>+</code> steht für eine Ebene, <code>#</code> für alles darunter</span></div>
+<div class="frow"><span class="fn">Retain</span><span class="fe">letzter Wert bleibt hängen</span><span class="fx">Neue Abonnenten bekommen sofort den letzten Stand. Gut für Zustände, schlecht für Tastendrücke</span></div>
+<div class="frow"><span class="fn">QoS</span><span class="fe">0, 1 oder 2</span><span class="fx">Wie sicher zugestellt wird. 0 reicht für Messwerte, 1 für Befehle</span></div>
+</div>
+
+<h2>Mosquitto und Zigbee2MQTT mit Docker</h2>
+<h3>compose.yaml</h3><pre><code>{compose}</code></pre>
+<h3>mosquitto/config/mosquitto.conf</h3><pre><code>{conf}</code></pre>
+<h3>Benutzer anlegen und starten</h3><pre><code>{pw}</code></pre>
+<p>Danach <code>http://SERVER:8080</code> öffnen. Zigbee2MQTT fragt beim ersten Start nach Stick, Broker-Adresse und Zugang. Als Adresse des Brokers trägst du <code>mqtt://mosquitto:1883</code> ein.</p>
+<div class="warn"><b>Name des Sticks finden:</b> <code>ls -l /dev/serial/by-id/</code>. In Home Assistant OS brauchst du das alles nicht, dort gibt es beides als Erweiterung.</div>
+
+<h2>Testen und mitlesen</h2>
+<pre><code>{test}</code></pre>
+<p>Lieber mit Fenstern und Mausklick? Das kostenlose Programm „MQTT Explorer“ zeigt alle Themen als Baum.</p>

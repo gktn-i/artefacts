@@ -1,0 +1,179 @@
+---
+import "./_style.css";
+const R = [
+  ["AdGuard Home", "Werbung und Tracker für das ganze Netz blocken", "http://SERVER:3000 für die Einrichtung, danach http://SERVER:8053", 
+`services:
+  adguard:
+    image: adguard/adguardhome:v1.0.3
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "3000:3000"      # nur für die erste Einrichtung
+      - "8053:80"        # Oberfläche danach
+    volumes:
+      - ./work:/opt/adguardhome/work
+      - ./conf:/opt/adguardhome/conf`,
+   "Port 53 belegt? Auf Ubuntu lauscht dort systemd-resolved. In /etc/systemd/resolved.conf DNSStubListener=no setzen und den Dienst neu starten."],
+  ["Uptime Kuma und ntfy", "Merken, wenn etwas ausfällt, und Meldung aufs Handy", "Kuma auf Port 3001, ntfy auf Port 8090",
+`services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    restart: unless-stopped
+    ports: ["3001:3001"]
+    volumes: ["./kuma:/app/data"]
+
+  ntfy:
+    image: binwiederhier/ntfy:v2.40.0
+    command: serve
+    restart: unless-stopped
+    ports: ["8090:80"]
+    environment:
+      - TZ=Europe/Berlin
+      - NTFY_BASE_URL=https://ntfy.home.example.de
+      - NTFY_UPSTREAM_BASE_URL=https://ntfy.sh   # nötig für iPhone
+      - NTFY_CACHE_FILE=/var/lib/ntfy/cache.db
+      - NTFY_AUTH_FILE=/var/lib/ntfy/user.db
+      - NTFY_AUTH_DEFAULT_ACCESS=deny-all
+    volumes: ["./ntfy:/var/lib/ntfy"]`,
+   "Benutzer anlegen: docker compose exec ntfy ntfy user add --role=admin anna. Kuma am besten auf einem anderen Gerät betreiben als die Dienste, die es überwacht."],
+  ["Jellyfin", "Filme, Serien und Musik streamen", "Port 8096",
+`services:
+  jellyfin:
+    image: jellyfin/jellyfin:12.4
+    restart: unless-stopped
+    ports: ["8096:8096"]
+    user: "1000:1000"
+    group_add: ["993"]            # Nummer aus: getent group render
+    devices: ["/dev/dri:/dev/dri"]
+    environment: ["TZ=Europe/Berlin"]
+    volumes:
+      - ./config:/config
+      - ./cache:/cache
+      - /srv/medien:/media:ro`,
+   "Vor dem ersten Start: mkdir config cache && sudo chown 1000:1000 config cache. In der Oberfläche unter Wiedergabe „Intel QuickSync“ oder „VA-API“ einschalten."],
+  ["Vaultwarden", "Passwörter selbst verwalten, mit allen Bitwarden-Apps", "Nur über HTTPS nutzbar, also hinter dem Reverse Proxy",
+`services:
+  vaultwarden:
+    image: vaultwarden/server:1.38.0
+    restart: unless-stopped
+    environment:
+      - DOMAIN=https://tresor.home.example.de
+      - SIGNUPS_ALLOWED=true      # nach dem ersten Konto auf false
+    volumes: ["./data:/data"]
+    networks: [proxy]
+
+networks:
+  proxy:
+    external: true`,
+   "Konto anlegen, dann sofort SIGNUPS_ALLOWED=false setzen und docker compose up -d. Regelmäßig einen verschlüsselten Export außerhalb des Servers ablegen."],
+  ["Paperless-ngx", "Papierkram scannen, durchsuchen, wiederfinden", "Port 8000",
+`services:
+  broker:
+    image: valkey/valkey:9-alpine
+    restart: unless-stopped
+    volumes: ["./redis:/data"]
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    volumes: ["./db:/var/lib/postgresql"]   # ab Version 18 ohne /data
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: \${DB_PASS}
+
+  paperless:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
+    restart: unless-stopped
+    depends_on: [db, broker]
+    ports: ["8000:8000"]
+    volumes:
+      - ./data:/usr/src/paperless/data
+      - ./media:/usr/src/paperless/media
+      - ./export:/usr/src/paperless/export
+      - ./eingang:/usr/src/paperless/consume
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBENGINE: postgresql
+      PAPERLESS_DBHOST: db
+      PAPERLESS_DBPASS: \${DB_PASS}
+      PAPERLESS_SECRET_KEY: \${SECRET_KEY}
+      PAPERLESS_URL: https://papier.home.example.de
+      PAPERLESS_OCR_LANGUAGE: deu+eng
+      PAPERLESS_TIME_ZONE: Europe/Berlin
+      USERMAP_UID: 1000
+      USERMAP_GID: 1000`,
+   "Alles, was im Ordner „eingang“ landet, wird eingelesen und dort gelöscht. Viele Scanner können direkt auf eine SMB-Freigabe speichern. DB_PASS und SECRET_KEY stehen in der .env, erzeugen mit openssl rand -hex 32."],
+];
+const caddyDocker = `FROM caddy:2.11-builder AS build
+RUN xcaddy build --with github.com/caddy-dns/cloudflare
+
+FROM caddy:2.11
+COPY --from=build /usr/bin/caddy /usr/bin/caddy`;
+const caddyCompose = `services:
+  caddy:
+    build: .
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      - CF_API_TOKEN=\${CF_API_TOKEN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data:/data              # hier liegen die Zertifikate
+      - ./config:/config
+    networks: [proxy]
+
+networks:
+  proxy:
+    external: true                # einmal: docker network create proxy`;
+const update = `cd /opt/stacks/paperless
+docker compose pull          # neue Images laden
+docker compose up -d         # Container neu erstellen
+docker compose logs -f       # eine Minute zusehen
+docker image prune           # alte Images wegräumen`;
+---
+<div class="kurz"><b>Fertige Vorlagen zum Kopieren.</b> Für jeden Dienst ein eigener Ordner unter <code>/opt/stacks</code>, darin die <code>compose.yaml</code>. Starten mit <code>docker compose up -d</code>. Die Versionsnummern sind Stand 28. Dezember 2026, vor dem Einsatz kurz auf neuere prüfen.</div>
+
+<h2>So liest du eine Compose-Datei</h2>
+<div class="flist">
+<div class="frow hd"><span>Zeile</span><span>Beispiel</span><span>Bedeutung</span></div>
+<div class="frow"><span class="fn">image</span><span class="fe">jellyfin/jellyfin:12.4</span><span class="fx">Welche App, welche Version. Mit fester Version kannst du zurück</span></div>
+<div class="frow"><span class="fn">ports</span><span class="fe">8096:8096</span><span class="fx">Links der Port am Server, rechts der im Container. Bei Konflikten nur links ändern</span></div>
+<div class="frow"><span class="fn">volumes</span><span class="fe">./config:/config</span><span class="fx">Links der Ordner bei dir, rechts im Container. Das Linke musst du sichern</span></div>
+<div class="frow"><span class="fn">environment</span><span class="fe">TZ=Europe/Berlin</span><span class="fx">Einstellungen. Geheimes gehört in die Datei <code>.env</code> daneben</span></div>
+<div class="frow"><span class="fn">restart</span><span class="fe">unless-stopped</span><span class="fx">Startet nach Absturz und Neustart von allein</span></div>
+</div>
+
+{R.map(([n, w, p, y, h]) => <Fragment><h2>{n}</h2><p><b>{w}.</b> {p}.</p><pre><code>{y}</code></pre><div class="note">{h}</div></Fragment>)}
+
+<h2>Caddy als Reverse Proxy mit echtem Zertifikat</h2>
+<p>Das passende <code>Caddyfile</code> und die Erklärung dazu stehen unter <a href="heimnetz.html#dns">DNS, Domain und HTTPS</a>. Das Beispiel nutzt Cloudflare als DNS-Anbieter, für andere gibt es eigene Zusätze.</p>
+<h3>Dockerfile</h3><pre><code>{caddyDocker}</code></pre>
+<h3>compose.yaml</h3><pre><code>{caddyCompose}</code></pre>
+<p>Alle Dienste, die Caddy erreichen soll, hängen im selben Netz <code>proxy</code>. Dann brauchen sie keinen eigenen offenen Port mehr.</p>
+
+<h2>Immich, Nextcloud und andere große Pakete</h2>
+<p>Bei diesen gehören mehrere Container zusammen, deren Versionen zueinander passen müssen. Nimm deshalb immer die offizielle Datei des Projekts: <a href="https://immich.app/docs/install/docker-compose">Immich</a>, <a href="https://github.com/nextcloud/all-in-one">Nextcloud All-in-One</a>.</p>
+
+<h2>Aktualisieren</h2>
+<div class="steps">
+<div class="step"><h4>Sichern</h4>Schnappschuss der VM oder ein frisches Backup.</div>
+<div class="step"><h4>Änderungen lesen</h4>Bei einem Sprung der ersten Zahl (3.x auf 4.x) immer.</div>
+<div class="step"><h4>Versionsnummer in der Datei hochsetzen, dann:</h4><pre><code>{update}</code></pre></div>
+<div class="step"><h4>Kaputt?</h4>Alte Nummer eintragen, Daten aus dem Backup zurückholen, <code>docker compose up -d</code>. Bei Datenbanken reicht die alte Nummer allein nicht, weil das Update die Daten umgebaut hat.</div>
+</div>
+<div class="warn"><b>PostgreSQL nie einfach auf die nächste Hauptversion heben.</b> Von 17 auf 18 startet die Datenbank nicht mehr. Erst mit <code>pg_dumpall</code> exportieren, dann neu anlegen und einspielen. Oder beim alten Stand bleiben, er bekommt fünf Jahre lang Updates.</div>
+
+<h2>Neue Versionen mitbekommen</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Werkzeug</th><th>Macht</th><th>Einschätzung</th></tr></thead>
+<tbody>
+<tr><td>Diun</td><td>Schickt nur eine Nachricht</td><td><span class="b ok">Empfehlung</span> Du entscheidest selbst</td></tr>
+<tr><td>What’s Up Docker (WUD)</td><td>Übersicht im Browser, Nachricht, auf Wunsch Update</td><td><span class="b ok">gut</span></td></tr>
+<tr><td>Watchtower</td><td>Aktualisiert von allein</td><td><span class="b bad">nicht mehr nehmen</span> Das Original wird seit Dezember 2025 nicht mehr gepflegt</td></tr>
+</tbody></table></div>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>Versionen: Docker Hub, abgerufen am 28.12.2026. <a href="https://github.com/paperless-ngx/paperless-ngx/tree/main/docker/compose">Vorlage von Paperless-ngx</a></li>
+<li><a href="https://linuxiac.com/docker-update-tool-watchtower-reaches-end-of-maintenance/">Ende von Watchtower</a></li>
+</ul></div>

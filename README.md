@@ -69,6 +69,9 @@ src/lib/anchors.mjs        vergibt beim Build die IDs aller Überschriften (h2�
 src/content.config.ts      schaltet Astros Auto-Collections für src/content/ ab
 src/styles/app.css         Design-Tokens, Shell, Palette, Dashboard, Panels,
                            Modul-Workspace, Content-System (.mx-sys)
+src/content/_homelab.css   Codeblöcke, Balken und Checklisten der Homelab-Module (.mx-homelab)
+src/components/Bars.astro  Balkendiagramm als Liste (Homelab)
+public/assets/mod-homelab.js  Homelab-Rechner: data-hl="raid|strom|usv|subnetz|poe|ki"
 public/assets/mod-<id>.js  Funktions-JS einzelner Module (Rechner, Tabellen, Folds)
 public/assets/palette.js   globale Suche (⌘K): Registry-Treffer + Pagefind-Volltext
 ```
@@ -86,7 +89,7 @@ vom Typ *aufgabe*, gefunden über `k`-Stichwörter). Man muss nicht mehr wissen,
 in welchem Modul etwas liegt. Der Build prüft jeden Link gegen Modul und
 Abschnitt.
 Hubs: ⚡ Elektronik · 🔧 Werkstatt & 3D-Druck · 🤖 Robotik & Drohnen · 🪵 Holz · 🍳 Küche & Messer · 📡 Funk · 🖥️ Homelab & Foto · 📖 Nachschlagen.
-Zusammen 34 Module mit 323 Abschnitten.
+Zusammen 37 Module mit 348 Abschnitten.
 
 **Handbuch, kein Lernpfad.** Man schlägt nach, man arbeitet nichts der Reihe nach
 ab. Keine Stufenpläne, keine Lesereihenfolgen. Jedes Thema steht an genau einer

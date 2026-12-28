@@ -1,0 +1,41 @@
+---
+import "./_style.css";
+---
+<div class="kurz"><b>Die wichtigste Frage beim Smart Home: Was passiert, wenn der Server aus ist?</b> Licht, Heizung, Türen und Rauchmelder müssen dann trotzdem funktionieren. Alles andere ist Komfort und darf ausfallen.</div>
+
+<h2>Drei Schichten</h2>
+<figure>
+<svg class="dg l" viewBox="0 0 560 220" role="img" aria-label="Unten Grundfunktion ohne Netz, darüber direkte Verknüpfung, oben Automationen mit Server">
+  <rect class="box" x="100" y="8" width="360" height="54" rx="8" /><text class="lblb" x="280" y="31" text-anchor="middle">Komfort: Automationen</text><text class="lbl" x="280" y="50" text-anchor="middle">braucht Server und Netz, darf ausfallen</text>
+  <rect class="box" x="56" y="74" width="448" height="54" rx="8" /><text class="lblb" x="280" y="97" text-anchor="middle">Direkt verknüpft</text><text class="lbl" x="280" y="116" text-anchor="middle">Taster schaltet Lampe per Zigbee-Bindung, ohne Server</text>
+  <rect class="accs" x="6" y="140" width="548" height="60" rx="8" /><text class="lblb" x="280" y="166" text-anchor="middle">Grundfunktion</text><text class="lbl" x="280" y="186" text-anchor="middle">normaler Lichtschalter, Schlüssel, Drehrad am Heizkörper, Rauchmelder piept selbst</text>
+</svg>
+<figcaption>Bau von unten nach oben. Jede Schicht muss ohne die darüber funktionieren.</figcaption>
+</figure>
+
+<h2>Was geht noch, wenn …</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Gerät</th><th>Internet weg</th><th>Server weg</th><th>Besser machen</th></tr></thead>
+<tbody>
+<tr><td>Zigbee-Lampe mit Zigbee-Taster</td><td><span class="b ok">geht</span></td><td><span class="b bad">nein</span></td><td>Taster und Lampe direkt binden (Zigbee2MQTT, Reiter „Bind“)</td></tr>
+<tr><td>Smartes Relais hinter normalem Schalter</td><td><span class="b ok">geht</span></td><td><span class="b ok">geht</span></td><td>Die beste Lösung fürs Licht</td></tr>
+<tr><td>WLAN-Gerät mit Hersteller-App</td><td><span class="b bad">oft nicht</span></td><td><span class="b ok">geht</span></td><td>Lokale Steuerung einschalten oder anderes Gerät</td></tr>
+<tr><td>Heizkörper-Thermostat</td><td><span class="b ok">geht</span></td><td><span class="b mid">hält letzten Wert</span></td><td>Zeitplan im Gerät selbst hinterlegen</td></tr>
+<tr><td>Smartes Türschloss</td><td><span class="b mid">je nach Modell</span></td><td><span class="b mid">je nach Modell</span></td><td>Echter Schlüssel an sicherem Ort außerhalb der Wohnung</td></tr>
+<tr><td>Sprachassistent</td><td><span class="b bad">nein</span></td><td><span class="b mid">je nach System</span></td><td>Nie als einzigen Weg vorsehen</td></tr>
+</tbody></table></div>
+
+<h2>Verhalten nach Stromausfall einstellen</h2>
+<ul class="check">
+<li>Lampen und Relais: „Verhalten beim Einschalten“ auf „letzter Zustand“ oder „aus“. Sonst brennt nachts nach einem kurzen Ausfall überall Licht</li>
+<li>Geräte mit Heizelement: immer auf „aus“</li>
+<li>Kühlschrank, Gefriertruhe, Router: nie an eine schaltbare Steckdose, oder das Ausschalten im Gerät sperren</li>
+<li>Router, Switch und Server an eine <a href="server-praxis.html#usv">USV</a> hängen</li>
+</ul>
+
+<h2>Datenschutz in zwei Minuten</h2>
+<div class="grid">
+<div class="card"><div class="ct">Beim Kauf</div><ul><li>Geht es ohne Konto?</li><li>Gibt es eine lokale Schnittstelle?</li><li>Wie lange verspricht der Hersteller Updates?</li></ul></div>
+<div class="card"><div class="ct">Im Netz</div><ul><li>Eigenes WLAN für smarte Geräte, siehe <a href="heimnetz.html#vlan">Netze trennen</a></li><li>Kameras den Weg ins Internet sperren</li></ul></div>
+<div class="card"><div class="ct">Kameras</div><ul><li>Nur das eigene Grundstück filmen, nicht Gehweg oder Nachbarn</li><li>Keine Kamera in Schlafzimmer und Bad</li><li>Aufnahmen nach wenigen Tagen automatisch löschen</li></ul></div>
+</div>

@@ -1,0 +1,64 @@
+---
+import "./_style.css";
+import Bars from "../../components/Bars.astro";
+---
+<div class="kurz"><b>Faustregel: Ein Watt, das immer läuft, kostet rund 3,30 € im Jahr.</b> Gerechnet mit 38 Cent je Kilowattstunde, dem Durchschnitt im ersten Halbjahr 2026. Deshalb lohnt sich die Suche nach Dauerläufern mehr als die nach Geräten, die kurz viel ziehen.</div>
+
+<h2>Was kostet das Gerät?</h2>
+<div class="calc" data-hl="strom">
+  <h4>Stromkosten</h4>
+  <div class="row">
+    <div><label for="st-w">Leistung (W)</label><input id="st-w" type="number" data-k="w" value="15" min="0" step="0.5" /></div>
+    <div><label for="st-h">Stunden am Tag</label><input id="st-h" type="number" data-k="h" value="24" min="0" max="24" step="0.5" /></div>
+    <div><label for="st-p">Preis (ct/kWh)</label><input id="st-p" type="number" data-k="p" value="38" min="0" step="0.5" /></div>
+  </div>
+  <div class="out" data-out aria-live="polite">131 kWh und 49,93 € im Jahr</div>
+  <div class="hint" data-hint>Das sind 4,16 € im Monat.</div>
+</div>
+
+<h2>Was typische Dauerläufer im Jahr kosten</h2>
+<Bars label="Jahreskosten bei Dauerbetrieb und 38 Cent je kWh" rows={[
+  { l: "Fernseher im Standby (0,5 W)", v: 1.7, t: "2 €", c: "ok" },
+  { l: "Raspberry Pi 5 (3 W)", v: 10, t: "10 €", c: "ok" },
+  { l: "FritzBox (10 W)", v: 33, t: "33 €", c: "ok" },
+  { l: "Mini-PC mit N150 (9 W)", v: 30, t: "30 €", c: "ok" },
+  { l: "NAS mit 4 Festplatten (35 W)", v: 117, t: "117 €", c: "mid" },
+  { l: "Alter Kühlschrank (Ø 40 W)", v: 133, t: "133 €", c: "mid" },
+  { l: "Alter Spiele-PC als Server (60 W)", v: 200, t: "200 €", c: "bad" },
+  { l: "Gebrauchter Rack-Server (120 W)", v: 399, t: "399 €", c: "bad" },
+]} />
+
+<h2>Womit messen?</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Was</th><th>Womit</th><th>Gut zu wissen</th></tr></thead>
+<tbody>
+<tr><td>Einzelnes Gerät</td><td>Steckdose mit Messfunktion (Zigbee, Shelly)</td><td>Unter etwa 2 W werden viele ungenau</td></tr>
+<tr><td>Ganzes Haus, digitaler Zähler</td><td>Infrarot-Lesekopf auf den Zähler, per WLAN</td><td>Oft ist eine PIN nötig, die der Messstellenbetreiber herausgibt</td></tr>
+<tr><td>Einzelne Stromkreise</td><td>Messmodul mit Klappwandlern im Zählerschrank</td><td>Einbau durch eine Elektrofachkraft</td></tr>
+<tr><td>Solaranlage, Balkonkraftwerk</td><td>Anbindung des Wechselrichters</td><td>Auf lokale Schnittstelle achten</td></tr>
+</tbody></table></div>
+
+<h2>Dauerverbrauch finden</h2>
+<div class="steps">
+<div class="step"><h4>Grundlast ablesen</h4>Nachts, wenn alle schlafen, die aktuelle Leistung am Zähler ansehen. In vielen Haushalten liegt sie zwischen 100 und 300 W.</div>
+<div class="step"><h4>In Euro umrechnen</h4>Watt mal 3,3 ergibt Euro im Jahr. 200 W sind also rund 660 €.</div>
+<div class="step"><h4>Sicherungen einzeln ausschalten</h4>So siehst du, in welchem Raum der Verbrauch sitzt. Vorher Server sauber herunterfahren.</div>
+<div class="step"><h4>Geräte in diesem Raum messen</h4>Eine Mess-Steckdose jeweils einen Tag lang dranlassen.</div>
+</div>
+
+<h2>Server sparsamer machen</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Maßnahme</th><th>Bringt etwa</th><th>Aufwand</th></tr></thead>
+<tbody>
+<tr><td>Unbenutzte Grafikkarte ausbauen</td><td class="numcell">10–30 W</td><td><span class="b ok">gering</span></td></tr>
+<tr><td>Viele kleine Festplatten durch wenige große ersetzen</td><td class="numcell">4–6 W je Platte</td><td><span class="b mid">mittel</span></td></tr>
+<tr><td><code>powertop</code> prüfen, tiefe C-States im BIOS erlauben</td><td class="numcell">2–10 W</td><td><span class="b mid">mittel</span></td></tr>
+<tr><td>Passendes, effizientes Netzteil statt 750-W-Klotz</td><td class="numcell">3–10 W</td><td><span class="b mid">mittel</span></td></tr>
+<tr><td>2,5 Gbit/s statt 10 Gbit/s über RJ45</td><td class="numcell">3–8 W</td><td><span class="b ok">gering</span></td></tr>
+<tr><td>Backup-Server nur nachts einschalten (Wake-on-LAN)</td><td class="numcell">fast alles</td><td><span class="b mid">mittel</span></td></tr>
+</tbody></table></div>
+<div class="note">Festplatten schlafen legen spart je Platte etwa 4 bis 5 W. Es lohnt sich nur, wenn sie wirklich viele Stunden schlafen. Ständiges Anlaufen nutzt sie ab.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li><a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/09/PD26_345_61243.html">Destatis: 37,97 Cent je kWh im 1. Halbjahr 2026</a></li>
+<li><a href="https://computingforgeeks.com/raspberry-pi-5-vs-n150-mini-pc/">Messwerte Raspberry Pi 5 und N150</a>. Die übrigen Leistungswerte sind typische Größenordnungen.</li>
+</ul></div>

@@ -1,0 +1,94 @@
+---
+import "./_style.css";
+const env = `# /etc/restic/env   (Rechte: chmod 600)
+RESTIC_REPOSITORY=sftp:backup@10.0.20.11:/srv/restic
+RESTIC_PASSWORD_FILE=/etc/restic/passwort
+NTFY_TOKEN=tk_DEIN_TOKEN            # erzeugen: ntfy token add anna`;
+const script = `#!/bin/bash
+# /usr/local/bin/sicherung.sh
+set -euo pipefail
+set -a; source /etc/restic/env; set +a
+
+melden() { curl -fsS -H "Authorization: Bearer $NTFY_TOKEN" -d "$1" https://ntfy.home.example.de/server || true; }
+trap 'melden "FEHLER: Backup auf $(hostname) ist gescheitert"' ERR
+
+# Datenbank sauber ausgeben, bevor kopiert wird
+cd /opt/stacks/paperless
+docker compose exec -T db pg_dumpall -U paperless > /opt/stacks/paperless/db.sql
+
+restic backup /etc /opt/stacks /srv/fotos \\
+  --exclude /opt/stacks/paperless/db --exclude '*/cache'
+
+restic forget --prune --keep-daily 7 --keep-weekly 4 --keep-monthly 12
+restic check --read-data-subset=2%
+
+melden "Backup auf $(hostname) fertig"`;
+const unit = `# /etc/systemd/system/sicherung.service
+[Unit]
+Description=Tägliche Sicherung
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sicherung.sh
+Nice=10
+
+# /etc/systemd/system/sicherung.timer
+[Unit]
+Description=Sicherung jede Nacht
+
+[Timer]
+OnCalendar=*-*-* 03:30
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target`;
+const go = `sudo -i
+set -a; source /etc/restic/env; set +a
+restic init                         # Ablage einmalig anlegen
+chmod +x /usr/local/bin/sicherung.sh
+/usr/local/bin/sicherung.sh         # einmal von Hand testen
+systemctl daemon-reload
+systemctl enable --now sicherung.timer
+systemctl list-timers sicherung.timer`;
+const rest = [
+  ["restic snapshots", "Welche Stände gibt es?"],
+  ["restic ls latest /srv/fotos", "Was steckt im neuesten Stand?"],
+  ["restic find 'rechnung*.pdf'", "In welchem Stand liegt die Datei?"],
+  ["restic restore latest --target /tmp/zurueck --include /srv/fotos/2025", "Einen Ordner woanders hin zurückholen"],
+  ["restic mount /mnt/restic", "Alle Stände wie normale Ordner durchsehen"],
+];
+---
+<div class="kurz"><b>Ein Skript, ein Zeitplan, eine Meldung aufs Handy.</b> Restic verschlüsselt, speichert nur Änderungen und hebt alte Stände auf. Die Grundregeln, was wohin gehört, stehen im Modul <a href="homeserver-101.html#backup">Homeserver, Backup</a>.</div>
+
+<h2>Welche Stände bleiben erhalten</h2>
+<figure>
+<svg class="dg l" viewBox="0 0 560 134" role="img" aria-label="Sieben tägliche, vier wöchentliche und zwölf monatliche Stände auf einer Zeitachse">
+  <line class="wt" x1="8" y1="64" x2="552" y2="64" />
+  {Array.from({ length: 7 }, (_, i) => <circle class="accf" cx={544 - i * 15} cy="64" r="6" />)}
+  {Array.from({ length: 4 }, (_, i) => <circle class="accs" cx={426 - i * 24} cy="64" r="8" />)}
+  {Array.from({ length: 12 }, (_, i) => <circle class="box" cx={322 - i * 27} cy="64" r="9" />)}
+  <text class="lblb" x="499" y="36" text-anchor="middle">7 Tage</text><text class="lblb" x="390" y="36" text-anchor="middle">4 Wochen</text><text class="lblb" x="174" y="36" text-anchor="middle">12 Monate</text>
+  <text class="lbl" x="552" y="96" text-anchor="end">heute</text><text class="lbl" x="8" y="96">vor einem Jahr</text>
+  <text class="lbl" x="280" y="124" text-anchor="middle">Insgesamt etwa 20 Stände. Gleiche Daten liegen nur einmal auf der Platte.</text>
+</svg>
+</figure>
+
+<h2>Einrichten</h2>
+<h3>1. Ziel und Passwort</h3><pre><code>{env}</code></pre>
+<p>Andere Ziele: <code>/mnt/usbplatte/restic</code> für eine Platte, <code>s3:https://…</code> für Cloudspeicher. Das Passwort zusätzlich in den Passwortmanager und auf Papier. Ohne Passwort ist das Backup verloren.</p>
+<h3>2. Skript</h3><pre><code>{script}</code></pre>
+<h3>3. Zeitplan</h3><pre><code>{unit}</code></pre>
+<h3>4. Starten</h3><pre><code>{go}</code></pre>
+<div class="tip"><b>Und wenn gar keine Meldung kommt?</b> Ein Skript, das nie startet, meldet auch keinen Fehler. In Uptime Kuma einen „Push“-Monitor anlegen, den das Skript am Ende aufruft. Bleibt der Aufruf 26 Stunden aus, schlägt Kuma Alarm.</div>
+
+<h2>Zurückholen</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Befehl</th><th>Macht</th></tr></thead><tbody>{rest.map(([c, d]) => <tr><td><code>{c}</code></td><td>{d}</td></tr>)}</tbody></table></div>
+<p>Einmal im Monat eine beliebige Datei zurückholen und öffnen. Das dauert drei Minuten.</p>
+
+<h2>Warum Datenbanken extra behandelt werden</h2>
+<div class="gb">
+<div class="gb-col good"><h4>Richtig</h4><ul><li>Vorher mit <code>pg_dump</code> oder <code>pg_dumpall</code> in eine Datei ausgeben</li><li>Oder den Container kurz anhalten, kopieren, wieder starten</li><li>Oder einen Schnappschuss von Proxmox oder ZFS sichern</li></ul></div>
+<div class="gb-col bad"><h4>Falsch</h4><ul><li>Den Datenbank-Ordner im laufenden Betrieb kopieren</li><li>Das klappt oft, und irgendwann ist die Kopie unbrauchbar</li><li>Du merkst es erst, wenn du sie brauchst</li></ul></div>
+</div>
