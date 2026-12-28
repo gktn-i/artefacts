@@ -1,121 +1,65 @@
-<h2>Verbrauchsmaterial</h2>
-<div class="kurz"><b>Merken:</b> Lotdraht <b>0,7–0,8 mm mit Flussmittelseele</b> (Hobby: Sn63Pb37, Verkauf: SAC305) · Flux in drei Konsistenzen, <b>flüssig</b> für THT/Drag, <b>Tacky-Gel</b> für SMD/Rework, <b>Nano</b> fürs Mikroskop.</div>
-<p>Was du für welche Methode brauchst:</p>
-<div class="tbl-wrap"><table style="min-width:640px">
-<thead><tr><th>Methode</th><th>Lot / Material</th><th>Flussmittel</th></tr></thead>
-<tbody>
-<tr><td><span class="b b-kolben">Lötkolben</span> THT</td><td>Lotdraht 0,8–1,0 mm (mit Flussmittelseele)</td><td>meist keins extra nötig</td></tr>
-<tr><td><span class="b b-kolben">Lötkolben</span> SMD-Chips</td><td>Lotdraht 0,5–0,8 mm</td><td>Tacky-Flux hilft sehr</td></tr>
-<tr><td><span class="b b-kolben">Lötkolben</span> ICs (Drag)</td><td>wenig Lotdraht an der Spitze</td><td>Flux-Pen + reichlich Tacky-Flux</td></tr>
-<tr><td><span class="b b-luft">Heißluft</span> Rework</td><td>Lötpaste oder verzinnte Pads</td><td>Tacky-Flux / Gel</td></tr>
-<tr><td><span class="b b-platte">Reflow</span> Heizplatte/Ofen</td><td>Lötpaste (per Schablone oder Spritze)</td><td>steckt schon in der Paste</td></tr>
-<tr><td><span class="b b-warn">Entlöten</span></td><td>Entlötlitze, -pumpe, Low-Melt-Legierung</td><td>Flux-Pen / Gel</td></tr>
-</tbody>
-</table></div>
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+import Balken from "../../components/Balken.astro";
+---
+<div class="kurz"><b>Nimm Lotdraht mit 0,7 oder 0,8 mm und Flussmittel im Kern.</b> Zum Üben und Reparieren Sn63Pb37 (bleihaltig, schmilzt bei 183 °C). Für alles, was du verkaufst, SAC305 (bleifrei, 217 bis 220 °C).</div>
 
-<h2>Lötzinn (Lot)</h2>
-<p>Zwei Welten: Bleihaltig lötet sich leichter und bei niedrigerer Temperatur, bleifrei ist RoHS-konform und Pflicht für alles, das in den Verkauf geht. Die gängigen Draht-Legierungen:</p>
-<div class="tbl-wrap"><table style="min-width:720px">
-<thead><tr><th>Legierung</th><th>Blei?</th><th>Schmelzpunkt</th><th>Eigenschaften &amp; wofür</th></tr></thead>
-<tbody>
-<tr><td><b>Sn63Pb37</b> (eutektisch)</td><td><span class="b b-warn">Blei</span></td><td>183 °C (scharf)</td><td>verzeiht am meisten, erstarrt schlagartig: der <b>Hobby-Liebling</b> zum Üben</td></tr>
-<tr><td><b>Sn60Pb40</b></td><td><span class="b b-warn">Blei</span></td><td>183–190 °C</td><td>fast gleichwertig, kleiner „Teig"-Bereich statt scharfem Punkt</td></tr>
-<tr><td><b>Sn62Pb36Ag2</b></td><td><span class="b b-warn">Blei</span></td><td>179 °C</td><td>mit 2 % Silber: löst versilberte Kontakte nicht so schnell an, etwas fester. Für versilberte Bauteile und HF</td></tr>
-<tr><td><b>SAC305</b> (Sn96,5Ag3Cu0,5)</td><td><span class="b b-ok">frei</span></td><td>217–220 °C</td><td>der bleifreie <b>Standard</b>, silberhaltig, benetzt gut; braucht heißere Spitze, wird satiniert-matt (normal)</td></tr>
-<tr><td><b>Sn99,3Cu0,7</b> (SnCu)</td><td><span class="b b-ok">frei</span></td><td>227 °C</td><td>das <b>günstigste bleifrei</b> (ohne Silber), fließt etwas zäher: gängig für Consumer/Klempner-nahe Ware</td></tr>
-<tr><td><b>Sn96,5Ag3,5</b> (SnAg)</td><td><span class="b b-ok">frei</span></td><td>221 °C</td><td>silberhaltig, mechanisch fest: eher industriell</td></tr>
-<tr><td><b>Sn42Bi58</b> (SnBi, Low-Temp)</td><td><span class="b b-ok">frei</span></td><td>138 °C</td><td>sehr niedrige Temperatur, schonend, aber <b>spröde</b>, nicht mit bleihaltigem Lot mischen (meist als Paste, selten als Draht)</td></tr>
-</tbody>
-</table></div>
-<div class="note"><b>Immer Draht mit Flussmittelseele</b> (Flussmittel im Kern). Niemals Sanitär- oder Stangenlot für Elektronik. Fürs Hobby ist <b>Sn63Pb37</b> am gutmütigsten; wenn bleifrei, dann <b>SAC305</b> (löten) oder <b>Sn99,3Cu0,7</b> (günstig).</div>
+<h2>Welches Lot</h2>
+<Wahl zeilen={[
+  { wenn: "Üben, Hobby, Reparatur an altem bleihaltigem Gerät", dann: "Sn63Pb37", warum: "Verzeiht am meisten, wird schlagartig fest. Sn60Pb40 ist fast gleich" },
+  { wenn: "Verkauf in der EU, bleifreies Gerät reparieren", dann: "SAC305 (Sn96,5Ag3Cu0,5)", warum: "Bleifreier Standard. Wird von selbst etwas matt" },
+  { wenn: "Bleifrei und billig", dann: "Sn99,3Cu0,7", warum: "Ohne Silber, fließt zäher" },
+  { wenn: "Versilberte Kontakte, Hochfrequenz", dann: "Sn62Pb36Ag2", warum: "Das Silber im Lot bremst, dass sich die Silberschicht auflöst" },
+  { wenn: "Sehr wärmeempfindliche Teile", dann: "Sn42Bi58, meist als Paste", warum: "Spröde. Nichts für Stecker und Kabel" },
+]} />
+<Balken titel="Schmelzpunkt des Lots" werte={[
+  { n: "Sn42Bi58", v: 138, t: "138 °C", f: "gruen" },
+  { n: "Sn62Pb36Ag2", v: 179, t: "179 °C", f: "sonne" },
+  { n: "Sn63Pb37", v: 183, t: "183 °C", f: "sonne" },
+  { n: "Sn60Pb40", v: 190, t: "183 bis 190 °C", f: "sonne" },
+  { n: "SAC305", v: 220, t: "217 bis 220 °C", f: "gruen" },
+  { n: "Sn96,5Ag3,5", v: 221, t: "221 °C", f: "gruen" },
+  { n: "Sn99,3Cu0,7", v: 227, t: "227 °C", f: "gruen" },
+]} hinweis="Gelb enthält Blei, Grün ist bleifrei. Die Spitze muss viel heißer sein, weil Pad und Bauteil Wärme abziehen." />
+<div class="warn"><b>Bismut-Lot nie mit Blei mischen.</b> Es entsteht eine spröde Mischung, die schon bei rund 96 °C schmilzt. Auch Blei auf bleifreiem Altlot nicht einfach belassen: erst alles absaugen, dann neu löten.</div>
 
-<h4>Welcher Durchmesser wofür?</h4>
-<p>Der Durchmesser bestimmt, wie fein du dosieren kannst. Dünner = präziser, aber du musst mehr nachschieben; dicker = schneller viel Lot, aber gröber. Ein dünner Draht ist der bessere Allrounder: für dicke Stellen schiebst du einfach mehr nach.</p>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Durchmesser</th><th>Am besten für</th></tr></thead>
-<tbody>
-<tr><td><b>0,3–0,4 mm</b></td><td>feines SMD (0402/0603), IC-Pins, Drag-Soldering: sehr genaue Dosierung</td></tr>
-<tr><td><b>0,5–0,6 mm</b></td><td>SMD-Chips, kleine THT-Bauteile, die meisten Feinarbeiten</td></tr>
-<tr><td><b>0,7–0,8 mm</b></td><td><span class="b b-ok">Allrounder</span>: deckt vom SMD bis zum normalen THT fast alles ab; wenn du nur eine Rolle kaufst, diese</td></tr>
-<tr><td><b>1,0–1,5 mm</b></td><td>große THT-Pads, Massflächen, dicke Kabel, Steckverbinder: viel Lot auf einmal</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Einsteiger:</b> Eine Rolle <b>0,7 oder 0,8 mm</b> reicht für den Anfang. Eine zweite dünne Rolle (<b>0,3–0,4 mm</b>) lohnt sich, sobald du feines SMD lötest.</div>
+<h2>Welcher Durchmesser</h2>
+<Tab min={360} kopf={["Draht", "Gut für"]} zeilen={[
+  ["0,3 bis 0,4 mm", "0402, 0603, feine IC-Pins. Lohnt sich als zweite Rolle"],
+  ["0,5 bis 0,6 mm", "SMD-Chips und kleine bedrahtete Teile"],
+  ["0,7 bis 0,8 mm", "Fast alles. Diese Rolle zuerst kaufen"],
+  ["1,0 bis 1,5 mm", "Dicke Kabel, Masseflächen, große Stecker"],
+]} />
+<p>Stangenlot und Lot aus dem Sanitärbereich gehören nicht auf Elektronik.</p>
 
-<h2>Flussmittel (Flux)</h2>
-<p>Entfernt die Oxidschicht auf den Metallflächen und lässt das Lot fließen und benetzen. Die Flussmittelseele im Lotdraht reicht für einfaches THT. Extra Flux ist der entscheidende Helfer bei SMD, Rework und beim Entlöten.</p>
-
-<h4>Die vier Typen</h4>
+<h2>Lötpaste</h2>
+<p>Paste ist feines Lotpulver mit Flussmittel. Sie wird mit Schablone oder Spritze auf die Pads gebracht und mit <a href="#reflow">Heizplatte</a>, Ofen oder <a href="#heissluft">Heißluft</a> geschmolzen.</p>
+<Tab min={480} kopf={["Paste", "Schmilzt bei", "Spitze der Kurve", "Beispiele"]} zeilen={[
+  ["Sn63Pb37, zum Einstieg", "183 °C", "205 bis 225 °C", "Chip Quik SMD291AX, Kester EP256, Mechanic XG-Z40"],
+  ["SAC305, für Verkauf", "217 bis 220 °C", "235 bis 250 °C", "Chip Quik SMD291SNL"],
+  ["Sn42Bi57,6Ag0,4 oder Sn42Bi57Ag1, schonend", "etwa 138 °C", "165 bis 185 °C", "Chip Quik SMDLTLFP, MG Chemicals 4902P"],
+]} />
+<Tab min={420} kopf={["Körnung", "Pulver", "Kleinster Pinabstand", "Gut für"]} zeilen={[
+  ["T3", "25 bis 45 µm", "0,5 mm", "Chips ab 0603, SOIC"],
+  ["T4", "20 bis 38 µm", "0,4 mm", "Standard: 0402, QFN, TSSOP, auch aus der Spritze"],
+  ["T5", "15 bis 25 µm", "0,3 mm", "0201, feine QFN, dünne Nadeln. Oxidiert schneller"],
+]} />
 <ul>
-<li><b>No-Clean:</b> minimaler, trockener Rückstand darf meist drauf bleiben. Der bequeme Standard fürs Hobby.</li>
-<li><b>RMA (Kolophonium, mild aktiviert):</b> klassisch, gute Aktivität, klebrige Rückstände mit IPA entfernen.</li>
-<li><b>Kolophonium / Rosin (fest):</b> günstiger Klassiker, Spitze oder Litze eintauchen. Rückstand mit IPA.</li>
-<li><b>Wasserlöslich (OA):</b> sehr aggressiv, muss zwingend gründlich abgewaschen werden, im Hobby eher meiden.</li>
+<li><b>Lagern:</b> bei 2 bis 10 °C, nicht einfrieren. Hält meist 6 bis 12 Monate.</li>
+<li><b>Vor Gebrauch:</b> 2 bis 4 Stunden verschlossen warm werden lassen. Sonst sammelt sich Wasser und die Paste spritzt.</li>
+<li><b>Danach:</b> sofort verschließen. Reste nicht zurück in die Dose.</li>
 </ul>
 
-<h4>Das Kürzel auf dem Datenblatt (J-STD-004)</h4>
-<p>Seriöse Hersteller geben die Flux-Klasse als Code aus drei Teilen an, zum Beispiel <b>ROL0</b> oder <b>ROM1</b>. Damit lässt sich jedes Produkt einordnen, auch ohne Werbetext.</p>
-<div class="tbl-wrap"><table style="min-width:640px">
-<thead><tr><th>Teil</th><th>Bedeutung</th><th>Werte</th></tr></thead>
-<tbody>
-<tr><td><b>1–2: Basis</b></td><td>Woraus das Flux besteht</td><td><b>RO</b> Kolophonium (Rosin) · <b>RE</b> Kunstharz · <b>OR</b> organisch (meist wasserlöslich) · <b>IN</b> anorganisch (Säure, nicht für Elektronik)</td></tr>
-<tr><td><b>3: Aktivität</b></td><td>Wie stark es Oxid angreift</td><td><b>L</b> niedrig (typisch No-Clean) · <b>M</b> mittel (RMA, RA) · <b>H</b> hoch (muss runter)</td></tr>
-<tr><td><b>4: Halogen</b></td><td>Halogenid-Anteil</td><td><b>0</b> praktisch halogenfrei · <b>1</b> enthält Halogenide</td></tr>
-</tbody>
-</table></div>
-<div class="note"><b>Faustregel:</b> <b>L0/L1</b> darf meist bleiben (No-Clean). <b>M</b> und <b>H</b> gehören nach dem Löten runter. Je höher die Aktivität, desto besser gegen alte, oxidierte Stellen, desto wichtiger aber das Reinigen.</div>
-
-<h4>Konkrete Produkte und wofür</h4>
-<div class="tbl-wrap"><table style="min-width:680px">
-<thead><tr><th>Produkt (Beispiele)</th><th>Typ</th><th>Form</th><th>Reinigen?</th><th>Am besten für</th></tr></thead>
-<tbody>
-<tr><td><b>Kester #951</b>, Kester 959T</td><td>No-Clean, low-solids (951: ORL0, halogenfrei)</td><td>Flux-Pen / Flasche (flüssig, dünn)</td><td>nein</td><td><span class="b b-kolben">Lötkolben</span> THT, Kabel und Pads verzinnen, alte Lötstellen auffrischen, Drag-Soldering und Pins über die Reihe benetzen</td></tr>
-<tr><td><b>Kester 186</b></td><td>RMA (Kolophonium)</td><td>Flux-Pen / Flasche (flüssig)</td><td>ja, mit IPA</td><td><span class="b b-kolben">Lötkolben</span> wie #951, aber kräftiger: angelaufene Drähte, alte Bauteile, Kabel</td></tr>
-<tr><td><b>ChipQuik SMD291</b>, <b>ChipQuik NC191</b>, <b>MG Chemicals 8341</b>, AMTECH NC-559</td><td>No-Clean (8341: ROL1)</td><td>Tacky-Gel / Paste (Spritze oder Dose)</td><td>nein (optional)</td><td><span class="b b-kolben">SMD</span> <span class="b b-luft">Heißluft</span> Chips, QFN/QFP, BGA-Reballing, Rework. Zäh, hält Bauteile an Ort</td></tr>
-<tr><td><b>AMTECH RMA-223</b>, MG Chemicals 8342 (RA)</td><td>RMA / RA (Kolophonium)</td><td>Gel/Paste (Spritze)</td><td>ja, mit IPA</td><td><span class="b b-luft">Rework</span> hartnäckige Oxidation, wenn du ohnehin reinigst</td></tr>
-<tr><td><b>„Nano-Flux"</b> (Mechanic, Relife, Amaoe u. ä.)</td><td>No-Clean, sehr niedrigviskos</td><td>Mini-Spritze mit feiner Nadel</td><td>nein (Rest ist minimal)</td><td><span class="b b-kolben">Micro</span> <span class="b b-luft">BGA</span> Arbeiten unterm Mikroskop: 0201/01005, feine BGA-Kugeln, Fädeldraht-Reparatur</td></tr>
-<tr><td>Kolophonium / Rosin</td><td>Kolophonium</td><td>fester Block</td><td>ja, mit IPA</td><td><span class="b b-kolben">Lötkolben</span> günstiger Klassiker, Spitze/Entlötlitze eintauchen</td></tr>
-</tbody>
-</table></div>
-
-<div class="note"><b>MG Chemicals 8341:</b> No-Clean-<b>Tacky-Flux</b> auf Kolophoniumbasis (ROL1: niedrige Aktivität, Halogenide unter 0,5 %, also <b>nicht</b> halogenfrei) wie SMD291. Für SMD, Rework und BGA, <b>kein</b> Pen-Ersatz für THT. Rückstände dürfen bleiben. Vorteil: regulärer Markenhersteller, im Fachhandel echt zu bekommen (AMTECH wird massiv gefälscht). Achtung: Schwesterartikel <b>8342</b> ist RA-Flux, die Rückstände <b>müssen</b> mit IPA runter.</div>
-<h4>Was „Nano-Flux" bedeutet</h4>
-<p>Kein Markenname und keine eigene Chemie, sondern eine <b>Produktklasse</b> aus der Handy-/Micro-Reparatur: ein No-Clean-Gel, das bewusst <b>sehr dünn</b> eingestellt ist und in einer kleinen Spritze mit Kanüle kommt.</p>
-<div class="grid">
-<div class="card"><div class="ct">✓ Stärken</div><div class="cd">Kriecht durch Kapillarwirkung unter QFN-Böden und zwischen BGA-Kugeln, wo zähes Gel nicht hinkommt. Sehr wenig Rückstand: auf Boards, die man nicht waschen kann, ein echter Vorteil. Punktgenau dosierbar, verdeckt unterm Mikroskop nichts.</div></div>
-<div class="card"><div class="ct">✗ Grenzen</div><div class="cd">Zu dünn zum <b>Halten</b> von Bauteilen: beim Platzieren und bei Heißluft schwimmt das Teil weg. Dafür weiter Tacky-Gel nehmen. Und die Aktivität ist niedrig: gegen starke Oxidation oder alte, graue Lötstellen kommt es nicht an, da ist RMA die bessere Wahl.</div></div>
-<div class="card"><div class="ct">⚠ Beim Kauf</div><div class="cd">Die Kategorie ist voll von Kopien mit wechselnder Qualität. Kaufkriterien: Herstellungs-/Haltbarkeitsdatum aufgedruckt, Sicherheitsdatenblatt verfügbar, Spritze dicht verschlossen. Im Zweifel bei einem Markenprodukt bleiben: schlechtes Flux hinterlässt korrosive Rückstände, die Monate später als Grünspan zurückkommen.</div></div>
-</div>
-<div class="tip"><b>Die drei Flux-Konsistenzen im Überblick:</b> <b>flüssig</b> (Pen/Flasche) für THT, Kabel und Drag-Soldering · <b>Tacky-Gel</b> zum Platzieren und Festhalten von SMD · <b>Nano/dünnes Gel</b> für alles unter dem Mikroskop, wo es hineinkriechen soll. Wer alle drei hat, deckt jede Arbeit ab. Was von welchem Typ nach dem Löten <b>runter muss</b> und womit: Tab <a class="goto" href="#finish">Reinigen &amp; Schützen</a>.</div>
-
-<div class="warn"><b>Fälschungen:</b> AMTECH-Spritzen werden massenhaft gefälscht, lieber ChipQuik oder MG Chemicals beim seriösen Händler. Und <b>niemals Klempner-Lötwasser oder Lötfett</b> (säurehaltig) auf Elektronik.</div>
-
-<h2>Lötpaste (Solder Paste)</h2>
-<p>Gemisch aus winzigen Lotkügelchen und Flussmittel. Nur für Reflow per Heizplatte, Heißluft oder Ofen.</p>
-<ul>
-<li><b>Auftrag:</b> per Schablone (Stencil) oder dünn mit der Spritze auf die Pads.</li>
-<li><b>Lagerung:</b> kühl bei 2–10 °C (Kühlschrank, nicht Gefrierfach), vor Gebrauch <b>verschlossen</b> 2–4 Stunden auf Raumtemperatur kommen lassen, sonst kondensiert Wasser in der Paste und sie spritzt beim Reflow. Haltbarkeit meist 6–12 Monate gekühlt.</li>
-<li><b>Geöffnete Paste</b> trocknet an der Luft aus: Spritze immer wieder verschließen, Reste nicht zurück in die Dose.</li>
-</ul>
-<div class="tbl-wrap"><table style="min-width:620px">
-<thead><tr><th>Korngröße</th><th>Pulver</th><th>Kleinster Pitch</th><th>Für</th></tr></thead>
-<tbody>
-<tr><td><b>T3</b></td><td>25–45 µm</td><td>≥ 0,5 mm</td><td>Grobe Bestückung, Chips ab 0603, SOIC. Günstig, lange haltbar</td></tr>
-<tr><td><b>T4</b></td><td>20–38 µm</td><td>≥ 0,4 mm</td><td><span class="b b-ok">Allrounder</span> fürs Hobby: 0402, QFN, TSSOP, auch aus der Spritze</td></tr>
-<tr><td><b>T5</b></td><td>15–25 µm</td><td>≥ 0,3 mm</td><td>0201, feine QFN/CSP, dünne Spritzennadeln. Oxidiert schneller</td></tr>
-</tbody>
-</table></div>
-
-<h4>Konkrete Pasten und wann</h4>
-<div class="tbl-wrap"><table style="min-width:700px">
-<thead><tr><th>Legierung (Typ)</th><th>Schmelzpunkt</th><th>Beispielprodukte</th><th>Am besten für</th></tr></thead>
-<tbody>
-<tr><td><b>Sn63Pb37</b> (bleihaltig)</td><td>183 °C</td><td>Chip Quik SMD291AX, Mechanic XG-Z40</td><td>einfachster Einstieg, verzeiht am meisten. Peak 205–225 °C</td></tr>
-<tr><td><b>SAC305</b> (bleifrei)</td><td>217–220 °C</td><td>Chip Quik SMD291SNL, Kester EP256</td><td>RoHS, alles zum Verkauf. Braucht ein heißeres Profil, Peak 235–250 °C</td></tr>
-<tr><td><b>Sn42Bi57,6Ag0,4</b> / <b>Sn42Bi57Ag1</b> (bleifrei, Low-Temp)</td><td>~138 °C</td><td>Chip Quik SMDLTLFP, MG Chemicals 4902P</td><td>schonend für empfindliche Bauteile, ideal für Hobby-Heißluft und Heizplatte. Peak 165–185 °C</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Einsteiger-Tipp:</b> <b>Sn63Pb37</b> ist zum Üben am gutmütigsten. Wer bleifrei will oder empfindliche Teile schont, nimmt die <b>Low-Temp-Paste (SnBiAg, ~138 °C)</b> mit deutlich niedrigerer Reflow-Temperatur. Korngröße <b>T4</b> deckt fast alles ab. Seriöse Marken: Chip Quik, Kester, MG Chemicals; günstige China-Pasten (Mechanic, Relife) gehen, schwanken aber in Qualität.</div>
-<div class="warn"><b>Low-Temp-Paste (SnBi) beachten:</b> Bismut-Lot ist <b>spröder</b>, nicht für mechanisch belastete Stellen (Steckverbinder, Kabel). Und <b>nie mit bleihaltigem Lot mischen</b>: Sn-Pb-Bi bildet eine Phase, die schon bei rund 96 °C schmilzt und spröde ist.</div>
-
-<div class="note">Draht, Entlötlitze und die Nacharbeit stehen in den Tabs <a class="goto" href="#draht">Draht &amp; Litze</a> und <a class="goto" href="#finish">Reinigen &amp; Schützen</a>.</div>
+<h2>Was du für welche Arbeit brauchst</h2>
+<Tab min={420} kopf={["Arbeit", "Lot", "Flussmittel"]} zeilen={[
+  ["Bedrahtete Teile", "Draht 0,8 bis 1,0 mm", "Meist reicht der Kern im Draht"],
+  ["SMD-Chips", "Draht 0,5 bis 0,8 mm", "Klebriges Gel hilft sehr"],
+  ["ICs, Pinreihe ziehen", "Wenig Draht an der Spitze", "Stift und viel Gel"],
+  ["Heißluft", "Paste oder verzinnte Pads", "Klebriges Gel"],
+  ["Heizplatte, Ofen", "Paste", "Steckt in der Paste"],
+  ["Entlöten", "Litze, Pumpe oder Low-Melt", "Stift oder Gel"],
+]} />
+<p>Welches Produkt: <a href="#flux">Flussmittel wählen</a>.</p>
+<div class="srcs"><div class="sh">Quellen</div>Datenblätter: <a href="https://topline.tv/drawings/pdf/Solder_Paste/Kester_EP256.pdf">Kester EP256</a> (Sn63Pb37 und Sn62Pb36Ag2, enthält Blei). Schmelzpunkte und Kurven: Datenblatt deines Lots geht vor.</div>

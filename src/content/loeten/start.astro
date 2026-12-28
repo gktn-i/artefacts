@@ -1,95 +1,48 @@
 ---
 import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { rect, pfad, text } from "../../lib/loetbild.mjs";
 ---
+<div class="kurz"><b>Erst Pad und Bein erwärmen, dann Lot dazugeben.</b> Das Lot soll in etwa 2 Sekunden fließen. Startwert mit Kartuschen-Station: 310 °C bleihaltig, 340 °C bleifrei. Klassische Station: rund 20 °C mehr.</div>
 
-<div class="kurz"><b>Faustregel:</b> Lötkolben für alles mit zugänglichen Pins · Heißluft für Pads unterm Gehäuse und zum Entlöten · Heizplatte für ganze SMD-Platinen. Immer: niedrigste Temperatur, die in ~2 s fließt.</div>
-<h2>Die drei Methoden im Überblick</h2>
-<p>Welches Werkzeug du nimmst, hängt vor allem vom Bauteil ab. Faustregel: Lötkolben für alles mit zugänglichen Pins, Heißluft für Bauteile mit Pads unter dem Gehäuse oder zum Entlöten, Heizplatte, wenn viele SMD-Teile auf einmal auf eine Platine sollen.</p>
+<h2>Welches Werkzeug passt</h2>
+<Wahl zeilen={[
+  { wenn: "Bauteile mit Beinen, Kabel, Chips ab Größe 0603, ICs mit sichtbaren Pins", dann: "Lötkolben", warum: 'Deckt rund 90 % ab. <a href="#tht">Bedrahtet</a>, <a href="#smd">SMD</a>, <a href="#kabel">Kabel</a>' },
+  { wenn: "Pads liegen unter dem Gehäuse (QFN, LGA) oder ein IC soll heil runter", dann: "Heißluft", warum: '320 °C bleihaltig, 350 °C bleifrei, 30 % Luft, 1 bis 2 cm Abstand. <a href="#heissluft">So geht es</a>' },
+  { wenn: "Viele SMD-Teile auf einer Seite", dann: "Lötpaste und Heizplatte", warum: 'Alles in einem Durchgang. <a href="#reflow">Reflow</a>' },
+  { wenn: "Chip mit Kugeln darunter (BGA)", dann: "Heizplatte von unten, Heißluft von oben", warum: 'Nur mit Vorwärmung. <a href="#reballing">BGA aus- und einlöten</a>' },
+]} />
 
-<div class="grid">
-<div class="card">
-<div class="ct"><span class="b b-kolben">Lötkolben</span></div>
-<div class="cd">Die Allzweckwaffe. Punktgenaue Hitze über eine Spitze.</div>
-<ul>
-<li><b>Stark bei:</b> THT (bedrahtete Teile), Chip-SMD ab 0603, ICs mit sichtbaren Pins (SOIC, QFP), Kabel, Reparaturen</li>
-<li><b>Schwach bei:</b> Bauteilen mit Pads nur unter dem Gehäuse (QFN, BGA)</li>
-<li><b>Pflicht:</b> temperaturgeregelte Station, keine ungeregelten Baumarkt-Heizstäbe</li>
-</ul>
-</div>
-<div class="card">
-<div class="ct"><span class="b b-luft">Heißluft</span></div>
-<div class="cd">Heißer Luftstrom erwärmt das ganze Bauteil gleichmäßig.</div>
-<ul>
-<li><b>Stark bei:</b> QFN, QFP, kleinen Chips, Entlöten von Multipin-Bauteilen, Nacharbeit</li>
-<li><b>Schwach bei:</b> großen Masseflächen, einzelnen dicken Kabeln</li>
-<li><b>Startwert:</b> 320 °C bleihaltig / 350 °C bleifrei, 30 % Luft, Düse ≈ Bauteil, 1–2 cm</li>
-<li><b>Achtung:</b> Nachbarbauteile mit Kapton schützen</li>
-</ul>
-</div>
-<div class="card">
-<div class="ct"><span class="b b-platte">Heizplatte</span></div>
-<div class="cd">Erwärmt die ganze Platine von unten. Reflow im Kleinen.</div>
-<ul>
-<li><b>Stark bei:</b> kompletter einseitiger SMD-Bestückung mit Lötpaste, Self-Alignment, Kleinserien</li>
-<li><b>Schwach bei:</b> doppelseitigen Platinen, einzelnen Korrekturen</li>
-<li><b>Bonus:</b> als Vorwärmer für Heißluft und BGA</li>
-</ul>
-</div>
-</div>
-
-<div class="note"><b>Realistisches Einsteiger-Setup:</b> Eine gute Lötstation deckt 90 Prozent ab. Heißluft kommt dazu, sobald du QFN oder feine ICs verbaust. Eine Heizplatte lohnt erst, wenn du eigene SMD-Platinen in kleinen Stückzahlen bestückst.</div>
-<h2>Workflow am Lötkolben</h2>
-<p>Der Ablauf einer Session in Kurzform, plus Spickzettel für die häufigsten Aufgaben. Die ausführlichen Anleitungen stehen in den Tabs <a class="goto" href="#tht">THT löten</a>, <a class="goto" href="#smd">SMD löten</a> und <a class="goto" href="#fehler">Fehler</a>.</p>
-
-<h3>Jede Session</h3>
+<h2>Das Grundmuster</h2>
+<Schaltung breite={360} hoehe={200} titel="Lötspitze berührt links Pad und Beinchen zugleich, der Lotdraht kommt von rechts an Pad und Beinchen" teile={[
+  rect("gr", 40, 140, 280, 24, 2), rect("erf", 140, 134, 80, 6), rect("roh", 174, 60, 12, 120),
+  pfad("M174 134L160 134L78 60L104 36L174 116z", "roh"), pfad("M186 134h16q-14-4-16-22z", "accs"),
+  pfad("M192 128L290 60", "acc"), text(30, 28, "1 Spitze", "l"), text(238, 48, "2 Lotdraht", "l"),
+  text(196, 76, "Bein"), text(226, 134, "Pad"), text(180, 196, "Platine", "m", true),
+]}>Spitze an Pad und Bein. Eine Sekunde warten. Lot von der anderen Seite. Erst Lot weg, dann Spitze.</Schaltung>
 <div class="steps">
-<div class="step"><b>Temperatur einstellen und aufheizen.</b> Kartuschen-Station (C245, T12): bleihaltig <b>310 °C</b>, bleifrei <b>340 °C</b>. Klassische Station rund 20 °C mehr (Details im Abschnitt <a class="goto" href="#temp">Temperaturen</a>). Warten, bis die Anzeige die Zieltemperatur hält.</div>
-<div class="step"><b>Spitze putzen und verzinnen.</b> Spitze in der Messingwolle abstreifen. Etwas Lotdraht direkt an die Spitze halten, bis er schmilzt und sie überzieht, nochmal kurz abstreifen. Die Spitze muss jetzt silbrig glänzen. Wenn nicht: wiederholen oder Tip Tinner.</div>
-<div class="step"><b>Arbeitsplatz richten.</b> Platine in die dritte Hand klemmen. Lot, Flussmittel, Pinzette und Entlötlitze in Griffweite. Kolben zwischen den Stellen immer in den Halter, nie auf den Tisch.</div>
-<div class="step"><b>Löten.</b> Ablauf je nach Bauteil: Tab <a class="goto" href="#tht">THT</a> oder <a class="goto" href="#smd">SMD</a>. Grundmuster immer gleich: Spitze anlegen → warten → Lot zugeben → Lot weg → Spitze weg.</div>
-<div class="step"><b>Prüfen.</b> Jede Stelle ansehen (konkave Kehle? benetzt?), bei Zweifeln mit dem Multimeter Durchgang messen. Strom erst danach.</div>
-<div class="step"><b>Aufräumen.</b> Flussmittelreste mit IPA und Wattestäbchen entfernen. Spitze abstreifen, dick mit frischem Lot überziehen (Schutzschicht), dann erst ausschalten.</div>
+<div class="step"><h4>Spitze putzen und verzinnen</h4>In Messingwolle abstreifen, Lot darauf schmelzen, kurz abstreifen. Sie muss silbrig glänzen.</div>
+<div class="step"><h4>Platine festklemmen</h4>Lot, Flussmittel, Pinzette und Litze liegen bereit. Der Kolben kommt immer in den Halter.</div>
+<div class="step"><h4>Löten</h4>Anlegen, warten, Lot zugeben, Lot weg, Spitze weg. 2 bis 3 Sekunden nichts bewegen.</div>
+<div class="step"><h4>Prüfen</h4>Ist die Lotkehle nach innen gewölbt und liegt am Metall an? Dann Durchgang und Kurzschluss messen, erst danach Strom anlegen.</div>
+<div class="step"><h4>Reinigen und parken</h4><a href="#finish">Flussmittelreste</a> entfernen. Die Spitze dick verzinnen und ausschalten.</div>
 </div>
 
-<h3>Spickzettel</h3>
-<div class="grid">
-<div class="card">
-<div class="ct"><span class="b b-kolben">THT</span> Lötstelle</div>
-<ul>
-<li>Spitze an Pad <b>und</b> Beinchen, ca. 2 Sekunden</li>
-<li>Lot zugeben, bis sich eine konkave Kehle bildet</li>
-<li>Erst Lot weg, dann Spitze, dann Bein kürzen</li>
-</ul>
-<a class="goto" href="#tht">Vollständige Anleitung →</a>
-</div>
-<div class="card">
-<div class="ct"><span class="b b-all">SMD</span> Chip (0603–1206)</div>
-<ul>
-<li>Ein Pad verzinnen, Flussmittel auf beide</li>
-<li>Bauteil mit Pinzette ins schmelzende Lot schieben</li>
-<li>Spitze weg → erst dann Pinzette loslassen</li>
-<li>Sitz prüfen, zweite Seite löten, erste nachlöten</li>
-</ul>
-<a class="goto" href="#smd">Vollständige Anleitung →</a>
-</div>
-<div class="card">
-<div class="ct"><span class="b b-all">SMD</span> IC mit Pins (Drag)</div>
-<ul>
-<li>Eckpin tacken, ausrichten, Gegenecke löten</li>
-<li>Reichlich Flussmittel, mit wenig Lot über die Reihe ziehen</li>
-<li>Brücken mit Entlötlitze abziehen</li>
-</ul>
-<a class="goto" href="#smd">Vollständige Anleitung →</a>
-</div>
-<div class="card">
-<div class="ct"><span class="b b-warn">Entlöten</span> ohne Heißluft</div>
-<ul>
-<li>THT: Lot schmelzen, mit Pumpe absaugen oder Litze</li>
-<li>SMD-Chip: beide Pads abwechselnd heizen, wegkippen</li>
-<li>Litze: kurz abschneiden, Flux, auflegen, Spitze drauf, Lot saugt ein</li>
-</ul>
-<a class="goto" href="#heissluft">Entlöten mit Heißluft →</a>
-</div>
-</div>
+<h2>Wenn es nicht klappt</h2>
+<Wahl zeilen={[
+  { wenn: "Lot fließt nicht", dann: "Spitze reinigen, Flussmittel dazu, größere Spitze", warum: "Erst wenn das nicht reicht: 10 bis 20 °C mehr" },
+  { wenn: "Lot verbindet zwei Pins", dann: "Flussmittel darauf, mit Entlötlitze abziehen", warum: '<a href="#entloeten">Brücke entfernen</a>' },
+  { wenn: "Lot sitzt als Kugel auf", dann: "Flussmittel dazu und neu aufschmelzen", warum: 'Kalte Lötstelle. <a href="#fehler">Alle Fehlerbilder</a>' },
+]} />
 
-<div class="tip"><b>Schnellhilfe:</b> Lot fließt nicht? Spitze säubern und frisch verzinnen, Flussmittel dazu, größere Spitze, erst dann 10–20 °C höher. Brücke? Flussmittel drauf, Überschuss mit Entlötlitze abziehen. Kugelig und schlecht benetzt? Kalte Stelle: frisches Flussmittel dazu und neu aufschmelzen.</div>
+<h2>Was fast jede Lötstelle rettet</h2>
+<ul>
+<li><b>Lot ans Werkstück</b>, nicht an die Spitze. Dort verbrennt das Flussmittel, bevor es wirkt.</li>
+<li><b>Größere Spitze vor mehr Temperatur.</b> Sie bringt mehr Wärme und du bist schneller fertig.</li>
+<li><b>Frisches Flussmittel</b> löst bei SMD die meisten Probleme.</li>
+<li><b>Kurz heiß</b> schadet weniger als lange lauwarm. Lange Hitze löst Pads ab.</li>
+<li><b>An alten Platinen üben</b>, bevor es ans echte Gerät geht.</li>
+</ul>
+<div class="stop"><b>Vorher:</b> Akku und Netzteil ab, Absaugung an. Mehr dazu unter <a href="#sicherheit">Sicherheit beim Löten</a>.</div>
+<p><b>Was du zuerst brauchst:</b> eine gute geregelte Lötstation. Heißluft kommt dazu, sobald du QFN oder feine ICs lötest. Eine Heizplatte lohnt sich erst für eigene SMD-Platinen und für BGA.</p>

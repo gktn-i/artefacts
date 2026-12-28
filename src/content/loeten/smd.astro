@@ -1,104 +1,50 @@
-<div class="kurz"><b>SMD mit dem Kolben:</b> Pad verzinnen → Bauteil mit Pinzette anschieben → eine Seite tacken → andere Seite löten → erste Seite nachlöten. Flux macht den Unterschied.</div>
-<h2><span class="b b-kolben">Lötkolben</span> SMD löten</h2>
-<h3>Chip-Bauteile (Widerstand, Kondensator, 0603–1206)</h3>
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { rect, pfad, pfeil, text, haken, kreuz } from "../../lib/loetbild.mjs";
+const board = (x) => [rect("gr", x, 100, 165, 20, 2), rect("erf", x + 18, 94, 44, 6), rect("erf", x + 103, 94, 44, 6)];
+const chip = (x) => [rect("roh", x + 40, 64, 85, 29, 2), rect("fl0", x + 41, 65, 14, 27), rect("fl0", x + 110, 65, 14, 27), pfad(`M${x + 55} 64v29M${x + 110} 64v29`, "wt")];
+const pins = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => rect("roh", 46 + i * 32, 62, 16, 46, 1));
+---
+<div class="kurz"><b>Ein Pad verzinnen, Bauteil mit der Pinzette ins flüssige Lot schieben, dann die andere Seite löten.</b> Immer Flussmittel dazu. Bis Größe 0402 geht es mit dem Kolben, Pads unter dem Gehäuse brauchen <a href="#heissluft">Heißluft</a>.</div>
+
+<h2>Widerstand und Kondensator</h2>
+<Schaltung breite={370} hoehe={160} titel="Links guter Sitz: Chip liegt flach, an beiden Enden eine Lotkehle. Rechts Grabstein: Chip steht hochkant auf einem Pad" teile={[
+  ...board(10), pfad("M28 94Q46 90 50 70v24zM157 94Q139 90 135 70v24z", "accs"), ...chip(10), haken(12, 26), text(36, 31, "liegt flach"), text(92, 146, "Kehle an beiden Enden", "m"),
+  ...board(195), `<g transform="rotate(-62 252 92)">${chip(205).join("")}</g>`, pfad("M215 94Q236 84 246 78L262 94z", "accs"), kreuz(326, 34), text(366, 72, "Grabstein", "e"), text(278, 146, "nur ein Ende hat Kontakt", "m"),
+]} />
 <div class="steps">
-<div class="step"><b>Ein Pad verzinnen.</b> Spitze auf <b>eines</b> der beiden Pads (1 Sekunde), etwas Lot zugeben, Spitze weg. Auf dem Pad bleibt ein kleiner Lothügel. Kolben in den Halter.</div>
-<div class="step"><b>Flussmittel.</b> Einen Tupfer Flussmittel auf beide Pads (Pen oder Gel-Spritze).</div>
-<div class="step"><b>Bauteil auflegen.</b> Mit der Pinzette seitlich greifen und so auf die Pads legen, dass beide Enden auf ihren Pads liegen. Pinzette hält das Bauteil: <b>nicht loslassen</b>.</div>
-<div class="step"><b>Einschieben.</b> Kolben in die freie Hand. Spitze auf den Lothügel drücken, das Lot wird flüssig: jetzt das Bauteil mit der Pinzette in das flüssige Lot schieben, bis es plan aufliegt.</div>
-<div class="step"><b>Spitze weg, dann erst loslassen.</b> Spitze abheben, 1–2 Sekunden warten (Lot wird fest), dann die Pinzette öffnen. Wer vorher loslässt, verschiebt das Bauteil.</div>
-<div class="step"><b>Sitz prüfen.</b> Liegt es gerade und plan auf beiden Pads? Wenn nicht: Lothügel wieder schmelzen und mit der Pinzette nachschieben.</div>
-<div class="step"><b>Zweite Seite löten.</b> Spitze an Pad + Bauteilende (1 Sekunde), Lot zugeben bis ein kleines Fillet entsteht, Lot weg, Spitze weg.</div>
-<div class="step"><b>Erste Seite fertig machen.</b> Dort ist bis jetzt nur der Lothügel: Spitze nochmal kurz an Pad + Bauteilende, bei Bedarf einen Hauch Lot dazu, bis auch hier ein sauberes Fillet steht.</div>
+<div class="step"><h4>Ein Pad verzinnen</h4>Etwa 1 Sekunde, ein kleiner Hügel reicht. Flussmittel auf beide Pads.</div>
+<div class="step"><h4>Bauteil einschieben</h4>Mit der Pinzette halten, Hügel schmelzen, Bauteil flach hineinschieben.</div>
+<div class="step"><h4>Spitze weg, dann loslassen</h4>Mit der Pinzette 1 bis 2 Sekunden weiter halten.</div>
+<div class="step"><h4>Zweite Seite löten</h4>Spitze an Pad und Bauteilende, etwas Lot dazu.</div>
+<div class="step"><h4>Erste Seite nachlöten</h4>Kurz erwärmen, bis auch dort eine glatte Kehle steht.</div>
 </div>
+<p><b>Temperatur (Kartusche):</b> 290 bis 320 °C bleihaltig, 320 bis 350 °C bleifrei. Für 0402 und kleiner 280 bis 300 °C oder 310 bis 330 °C mit feiner Spitze. Die Spitze an das Pad halten, nicht an den Keramikkörper, sonst reißt er.</p>
 
-<div class="gb">
-<div class="gb-col good"><h4>✓ Guter Sitz</h4>
-<svg class="sk" viewBox="0 0 230 125" role="img" aria-label="SMD-Chip korrekt verlötet: liegt plan, Lot-Fillets an beiden Enden">
-  <rect class="pcb" x="15" y="88" width="200" height="20" rx="2"/>
-  <rect class="pad" x="48" y="81" width="40" height="7" rx="2"/>
-  <rect class="pad" x="142" y="81" width="40" height="7" rx="2"/>
-  <rect class="body" x="84" y="57" width="62" height="24" rx="2"/>
-  <rect class="lead" x="70" y="57" width="14" height="24" rx="1"/>
-  <rect class="lead" x="146" y="57" width="14" height="24" rx="1"/>
-  <path class="sold" d="M52,81 C58,79 66,68 70,60 L70,81 Z"/>
-  <path class="sold" d="M178,81 C172,79 164,68 160,60 L160,81 Z"/>
-  <text class="mark-ok" x="25" y="30">✓</text>
-  <text class="lbl" x="115" y="120" text-anchor="middle">liegt plan · Fillet an beiden Enden</text>
-</svg>
-</div>
-<div class="gb-col bad"><h4>✗ Tombstone (Grabstein)</h4>
-<svg class="sk" viewBox="0 0 230 125" role="img" aria-label="SMD-Chip steht senkrecht auf einem Pad: Tombstoning">
-  <rect class="pcb" x="15" y="88" width="200" height="20" rx="2"/>
-  <rect class="pad" x="48" y="81" width="40" height="7" rx="2"/>
-  <rect class="pad" x="142" y="81" width="40" height="7" rx="2"/>
-  <g transform="rotate(-55 74 86)">
-    <rect class="body" x="84" y="62" width="62" height="24" rx="2"/>
-    <rect class="lead" x="70" y="62" width="14" height="24" rx="1"/>
-    <rect class="lead" x="146" y="62" width="14" height="24" rx="1"/>
-  </g>
-  <path class="sold" d="M52,81 C60,76 74,72 82,78 L86,81 Z"/>
-  <text class="mark-bad" x="200" y="30">✗</text>
-  <text class="lbl" x="115" y="120" text-anchor="middle">ein Ende hochgezogen · kein Kontakt</text>
-</svg>
-</div>
-</div>
-<p style="font-size:12.5px;color:var(--muted)">Tombstoning passiert beim Reflow, wenn ein Pad deutlich früher schmilzt als das andere: die Oberflächenspannung zieht das Bauteil hoch. Abhilfe: gleichmäßig erwärmen, Pastenmenge auf beiden Pads gleich.</p>
-
-<h3>ICs mit vielen Pins (SOIC, TSSOP, QFP) per Drag-Soldering</h3>
+<h2>ICs mit vielen Pins: Lot ziehen</h2>
+<Schaltung breite={370} hoehe={175} titel="Lötspitze mit Lottropfen wird langsam über eine mit Flussmittel bedeckte Pinreihe gezogen" teile={[
+  rect("so", 34, 84, 302, 34, 10), rect("roh", 34, 20, 302, 44, 3), text(185, 47, "IC von oben", "m"), ...pins, ...[0, 1, 2, 3, 4].map((i) => rect("accs", 45 + i * 32, 82, 18, 28, 3)),
+  pfad("M196 90l22 0l46 62h-34z", "roh"), `<circle class="accs" cx="206" cy="94" r="10"/>`, pfeil(280, 136, 340, 136), text(20, 142, "Flussmittel auf"), text(20, 160, "allen Pins"), text(366, 162, "2 bis 3 s je cm", "e"),
+]}>Die Spitze zieht einen kleinen Lottropfen mit. Flussmittel sorgt dafür, dass es an den Pins bleibt und nicht dazwischen.</Schaltung>
 <div class="steps">
-<div class="step"><b>Ein Eck-Pad verzinnen.</b> Nur eines: Spitze drauf, etwas Lot, Spitze weg, übrig bleibt ein kleiner Lothügel.</div>
-<div class="step"><b>IC auflegen und ausrichten.</b> Mit der Pinzette so platzieren, dass <b>alle</b> Pins genau auf ihren Pads liegen (Pin-1-Markierung beachten!). Pinzette hält die Position.</div>
-<div class="step"><b>Eckpin antacken.</b> Spitze auf den verzinnten Eckpin, der Lothügel schmilzt und verbindet Pin und Pad. Spitze weg, 1 Sekunde warten, Pinzette loslassen.</div>
-<div class="step"><b>Ausrichtung kontrollieren.</b> Unter der Lupe: Sitzen wirklich alle Pins auf ihren Pads? Wenn nicht: Eckpin wieder schmelzen und das IC nachrichten, jetzt geht das noch.</div>
-<div class="step"><b>Gegenecke festlöten.</b> Den diagonal gegenüberliegenden Eckpin normal löten (Spitze dran, Lot dazu, Lot weg, Spitze weg). Das IC sitzt jetzt fest.</div>
-<div class="step"><b>Flussmittel auftragen.</b> Großzügig über alle Pins einer Reihe: das ist der eigentliche Trick.</div>
-<div class="step"><b>Drag.</b> Einen kleinen Lottropfen an die Spitze nehmen (Hufeisen-/BC-Spitze ideal, bleihaltig ~310 °C, bleifrei ~340 °C). Spitze flach am Anfang der Pinreihe aufsetzen und langsam (ca. 1 cm in 2–3 Sekunden) über alle Pins ziehen. Das Lot verteilt sich von selbst, das Flussmittel verhindert Brücken.</div>
-<div class="step"><b>Alle Seiten gleich.</b> Pro Pinreihe: erst Flussmittel, dann Drag.</div>
-<div class="step"><b>Brücken entfernen.</b> Flussmittel auf die Brücke, Entlötlitze auflegen, Spitze auf die Litze drücken: die Brücke saugt sich ein. Litze <b>zusammen mit der Spitze</b> abheben, nie kalt abreißen (reißt Pads ab).</div>
-<div class="step"><b>Kontrolle.</b> Unter Lupe/Mikroskop jeden Pin ansehen, benachbarte Pins mit dem Multimeter auf Kurzschluss prüfen.</div>
+<div class="step"><h4>Eckpin anheften</h4>Ein Eckpad verzinnen, IC ausrichten, anheften. Pin 1 beachten.</div>
+<div class="step"><h4>Unter der Lupe prüfen</h4>Alle Pins auf ihren Pads? Jetzt lässt es sich noch schieben.</div>
+<div class="step"><h4>Gegenecke anlöten</h4>Nun sitzt es fest.</div>
+<div class="step"><h4>Viel Flussmittel auftragen</h4>Über die ganze Reihe.</div>
+<div class="step"><h4>Lot ziehen</h4>Kleiner Tropfen an die Hufeisenspitze, flach aufsetzen, langsam ziehen. 300 bis 330 °C bleihaltig, 330 bis 360 °C bleifrei.</div>
+<div class="step"><h4>Brücken abziehen und messen</h4>Mit <a href="#entloeten">Litze</a>. Danach jeden Pin ansehen und Nachbarpins auf Kurzschluss messen.</div>
 </div>
-<div class="tip"><b>Merksatz für feine ICs:</b> Lieber bewusst Brücken ziehen und dann mit Litze sauber abziehen, als jeden Pin einzeln treffen zu wollen. Flussmittel macht den Unterschied.</div>
+<div class="tip"><b>Keine Angst vor Brücken.</b> Reihe ziehen und mit Litze säubern geht schneller, als jeden Pin einzeln zu treffen.</div>
 
-<h3>SMD entlöten (mit dem Lötkolben)</h3>
-<p>Ohne Heißluft geht das Abnehmen über den Trick, <b>alle Anschlüsse gleichzeitig flüssig zu halten</b>. Immer reichlich frisches Flussmittel dazugeben.</p>
-
-<h4>Chip-Bauteile (2-polig: Widerstand, Kondensator, LED)</h4>
-<div class="steps">
-<div class="step"><b>Flussmittel auf beide Pads.</b> Das senkt die nötige Temperatur und lässt das Lot besser fließen.</div>
-<div class="step"><b>Wippen:</b> beide Enden abwechselnd kurz erwärmen, das Bauteil mit der Pinzette leicht ankippen und hin- und herwippen, bis es frei ist.</div>
-<div class="step"><b>Oder Lotbrücke:</b> so viel frisches Lot auf beide Enden geben, dass ein durchgehender Lotklecks beide Pads überbrückt. Mit der Spitze gleichzeitig flüssig halten und das Bauteil seitlich abschieben.</div>
-<div class="step"><b>Pads säubern.</b> Restliches Lot mit Entlötlitze abziehen, Flussmittelreste mit IPA entfernen.</div>
-</div>
-
-<h4>Multipin-ICs (SOIC, TSSOP, QFP)</h4>
-<div class="steps">
-<div class="step"><b>Am einfachsten mit Low-Melt-Legierung.</b> Eine niedrigschmelzende Legierung (z. B. Chip Quik SMD1, schmilzt selbst bei 58 °C) mit Flussmittel über alle Pins einer Reihe verteilen. Sie mischt sich mit dem Altlot, die Mischung bleibt weit unter dem normalen Schmelzpunkt flüssig, und so lassen sich alle Pins gleichzeitig flüssig halten. Kolben dafür auf nur ~250–300 °C.</div>
-<div class="step"><b>Beide Seiten flüssig halten.</b> Bei zwei Pinreihen Legierung auf beide auftragen, abwechselnd nachheizen, bis das ganze IC „schwimmt".</div>
-<div class="step"><b>Abheben.</b> Mit der Pinzette sanft anheben, sobald alle Pins flüssig sind: nicht hebeln, sonst reißen Pads ab.</div>
-<div class="step"><b>Pads aufbereiten.</b> Alte Legierung <b>restlos</b> mit Entlötlitze + Flussmittel entfernen (zwei, drei Durchgänge, dazwischen frisches Lot einarbeiten), mit IPA reinigen, dann neu verzinnen. Bleibt Low-Melt-Rest im Pad, wird die neue Lötstelle spröde.</div>
-</div>
-<div class="note"><b>Für QFN, BGA und thermisch kräftige Bauteile</b> (große Masseflächen) ist Heißluft die schonendere Methode, siehe Tab <a class="goto" href="#heissluft">Heißluft</a>. BGA-Chips, die wieder eingebaut werden sollen, brauchen danach neue Lotkugeln: Tab <a class="goto" href="#reballing">Reballing</a>. Litzen-Technik im Detail (Breite, Länge, Winkel): <a class="goto" href="#draht">Draht &amp; Litze → Entlötlitze</a>.</div>
-
-<h3>SMD-Troubleshooting: was tun, wenn …</h3>
-<p class="note">Die häufigsten SMD-Pannen direkt am Kolben. Vollständige Fehlerbilder-Tabelle: Tab <a class="goto" href="#fehler">Fehler &amp; Regeln</a>.</p>
-<div class="gb">
-<div class="gb-col bad"><h4>Zu viel Lot / Lotbrücke zwischen Pins</h4><ul>
-<li>Frisches Flussmittel über die Stelle geben.</li>
-<li>Saubere Entlötlitze auflegen, Spitze fest draufdrücken: das überschüssige Lot saugt sich in die Litze.</li>
-<li>Litze <b>zusammen mit der Spitze</b> abheben (nie kalt abreißen: reißt Pads).</li>
-<li>Bei einer echten Brücke reicht oft schon: Flussmittel drauf und mit sauberer, heißer Spitze einmal drüberstreichen, die Oberflächenspannung zieht das Lot auseinander.</li>
-</ul></div>
-<div class="gb-col good"><h4>Zu wenig Lot / Pin hängt in der Luft</h4><ul>
-<li>Flussmittel auf den Pin, Spitze mit einem Hauch frischem Lot an Pin und Pad, bis ein kleines Fillet steht.</li>
-<li>Kein zusätzliches Bauteil-Lot nötig: nur so viel, dass die Kehle geschlossen ist.</li>
-</ul></div>
-</div>
-<div class="card"><ul>
-<li><b>Bauteil sitzt schief / verrutscht:</b> eine Seite wieder aufschmelzen und mit der Pinzette nachschieben, dann festhalten bis das Lot fest ist.</li>
-<li><b>Tombstone (ein Ende hochgestellt):</b> beide Enden gleichzeitig erwärmen (Spitze quer über beide oder Heißluft), dann legt sich der Chip flach zurück.</li>
-<li><b>Lot fließt nicht, bildet Kugeln:</b> zu wenig oder verbrauchtes Flussmittel → frisches Flux dazu; Spitze sauber und heiß genug?</li>
-<li><b>Pin lässt sich nicht treffen / zu klein:</b> nicht einzeln kämpfen. Reichlich Flussmittel und die ganze Reihe per Drag-Soldering ziehen, Brücken danach mit Litze abziehen.</li>
-<li><b>Pad hat sich gelöst (Lifted Pad):</b> weniger Hitze/Zeit, nicht hebeln; wenn schon ab, die Leiterbahn freikratzen und mit dünnem Draht überbrücken.</li>
-</ul></div>
-<div class="tip"><b>Wichtigste Regel bei Problemen:</b> Fast alles wird besser mit <b>frischem Flussmittel</b> und einer <b>sauberen, verzinnten Spitze</b>. Und: die Stelle zwischendurch abkühlen lassen, nicht endlos draufbraten. Lange Hitze löst Pads.</div>
+<h2>Wenn etwas schiefgeht</h2>
+<Tab min={420} kopf={["Du siehst", "Das hilft"]} zeilen={[
+  ["Lot zwischen zwei Pins", "Flussmittel darauf, mit sauberer heißer Spitze darüberstreichen. Reicht das nicht: Litze"],
+  ["Pin hängt in der Luft", "Flussmittel, dann mit einem Hauch Lot an der Spitze Pin und Pad berühren"],
+  ["Bauteil schief", "Eine Seite schmelzen, mit der Pinzette schieben, halten bis fest"],
+  ["Grabstein", "Beide Enden zugleich erwärmen, dann legt es sich hin"],
+  ["Lot bildet Kugeln", "Frisches Flussmittel. Spitze sauber und verzinnt?"],
+  ["Pad abgelöst", 'Nicht weiter heizen. Bahn freikratzen und <a href="#draht">mit Draht überbrücken</a>'],
+]} />
+<p>Zwischen zwei Versuchen abkühlen lassen. Langes Heizen löst Pads. Welche Bauform wie schwer ist: <a href="#bauteile">Bauformen</a>.</p>
