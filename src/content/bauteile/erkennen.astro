@@ -1,0 +1,75 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+/* Chips von oben: n Beine je Seite */
+const chip = (x, y, b, h, n, pin) => {
+  const s = b / n; let d = "";
+  for (let i = 0; i < n; i++) d += `M${(x + s * (i + 0.5)).toFixed(1)} ${y}v-${pin}M${(x + s * (i + 0.5)).toFixed(1)} ${y + h}v${pin}`;
+  return d;
+};
+---
+<div class="kurz"><b>Längste Zeichenfolge auf dem Bauteil suchen, „datasheet“ dahinter schreiben, Gehäuse vergleichen.</b> Kurze Codes auf kleinen SMD sind mehrdeutig. Dort entscheidet die Messung.</div>
+
+<h2>Schritt für Schritt</h2>
+<div class="steps">
+<div class="step"><h4>Aufdruck fotografieren</h4>Schräges Licht hilft, dazu Handy-Lupe oder etwas Isopropanol. Alle Zeilen notieren.</div>
+<div class="step"><h4>Typ vom Datum trennen</h4>Vier Ziffern wie 2438 sind meist das Datum: Jahr 24, Woche 38. Der Typ ist die längste Folge.</div>
+<div class="step"><h4>Beine zählen, Gehäuse benennen</h4>Bilder dazu stehen unten.</div>
+<div class="step"><h4>Suchen</h4>„Typ datasheet“. Bei kurzen Codes „SMD code“ plus Gehäuse.</div>
+<div class="step"><h4>Umgebung ansehen</h4>Acht Beine neben Spule und Elko: Schaltregler. Quarz daneben: Mikrocontroller. Am USB-Stecker: USB-Chip oder Schutz.</div>
+<div class="step"><h4>Pinbelegung nachmessen</h4>Ohne Strom Masse und Plus auf Durchgang prüfen. Passt es nicht zum Datenblatt, ist es ein anderes Teil.</div>
+</div>
+
+<h2>Gehäuse und Pin 1</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 330" role="img" aria-label="Gehäuse von oben: DIP-8, SOIC-8, TSSOP-16, QFN, SOT-23 und SOT-223, Pin 1 ist jeweils markiert">
+  <path class="w" d={chip(30, 40, 100, 50, 4, 14)} /><rect class="roh" x="30" y="40" width="100" height="50" /><path class="w" d="M30 57a8 8 0 0 1 0 16" /><circle class="accf" cx="42.500" cy="80" r="4" />
+  <text class="mi" x="80" y="126" style="font-size:14px;font-weight:650">DIP-8</text><text class="l mi" x="80" y="144" style="font-size:14px">Beine 2,54 mm</text>
+  <path class="w" d={chip(230, 46, 64, 42, 4, 10)} /><rect class="roh" x="230" y="46" width="64" height="42" /><circle class="accf" cx="239" cy="79" r="4" />
+  <text class="mi" x="262" y="126" style="font-size:14px;font-weight:650">SOIC-8</text><text class="l mi" x="262" y="144" style="font-size:14px">Beine 1,27 mm</text>
+  <path class="wt" d={chip(40, 186, 80, 44, 8, 8)} /><rect class="roh" x="40" y="186" width="80" height="44" /><circle class="accf" cx="48" cy="221" r="4" />
+  <text class="mi" x="80" y="260" style="font-size:14px;font-weight:650">TSSOP-16</text><text class="l mi" x="80" y="278" style="font-size:14px">Beine 0,65 mm</text>
+  <rect class="roh" x="160" y="180" width="56" height="56" /><path class="w" d="M168 180v6M178 180v6M188 180v6M198 180v6M208 180v6M168 230v6M178 230v6M188 230v6M198 230v6M208 230v6M160 188h6M160 198h6M160 208h6M160 218h6M160 228h6M210 188h6M210 198h6M210 208h6M210 218h6M210 228h6" /><circle class="accf" cx="172" cy="192" r="4" />
+  <text class="mi" x="188" y="260" style="font-size:14px;font-weight:650">QFN</text><text class="l mi" x="188" y="278" style="font-size:14px">Kontakte unten</text>
+  <path class="w" d="M296 196v-12M280 224v12M312 224v12" /><rect class="roh" x="268" y="196" width="56" height="28" /><circle class="accf" cx="280" cy="216" r="4" />
+  <text class="mi" x="300" y="260" style="font-size:14px;font-weight:650">SOT-23</text><text class="l mi" x="300" y="278" style="font-size:14px">3 mm lang</text>
+  <circle class="accf" cx="60" cy="312" r="5" /><text x="74" y="317" style="font-size:14px">Pin 1, dann gegen den Uhrzeigersinn zählen</text>
+</svg>
+<figcaption>Pin 1 erkennst du an Punkt, Kerbe oder abgeschrägter Kante. Kerbe links heißt: Pin 1 ist unten links.</figcaption>
+</figure>
+
+<h2>Bestellnummer entziffern</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 120" role="img" aria-label="LM358DR zerlegt: LM358 ist der Typ, D das Gehäuse SOIC, R die Rolle">
+  <text x="70" y="42" style="font-size:34px;font-weight:650;letter-spacing:2px">LM358</text><text x="206" y="42" style="font-size:34px;font-weight:650">D</text><text x="256" y="42" style="font-size:34px;font-weight:650">R</text>
+  <path class="acc" d="M70 54h116M206 54h26M256 54h24M128 54v14M219 54v14M268 54v14" />
+  <text class="mi" x="118" y="86" style="font-size:14px">Typ</text><text class="mi" x="210" y="86" style="font-size:14px">Gehäuse</text><text class="mi" x="292" y="86" style="font-size:14px">auf Rolle</text>
+  <text class="l mi" x="210" y="106" style="font-size:14px">SOIC</text>
+</svg>
+<figcaption>Der Chip ist immer derselbe. Falsche Endung heißt falsches Gehäuse, der häufigste Fehlkauf. Buchstaben je Hersteller verschieden, hier Texas Instruments.</figcaption>
+</figure>
+<ul>
+<li><b>P, N:</b> DIP, passt ins Steckbrett.</li>
+<li><b>D:</b> SOIC, noch gut von Hand zu löten.</li>
+<li><b>PW:</b> TSSOP, feine Beine.</li>
+<li><b>DBV:</b> SOT-23 mit 5 oder 6 Beinen.</li>
+<li><b>C, I, Q:</b> 0 bis 70 °C, −40 bis 85 °C, für Autos geprüft.</li>
+<li><b>R, T&amp;R:</b> Rolle, oft große Mindestmenge.</li>
+<li><b>G, G4, LF:</b> Bleifrei.</li>
+</ul>
+
+<h2>Kurze Codes auf SMD</h2>
+<ul>
+<li><b>1AM:</b> MMBT3904, NPN-Transistor</li>
+<li><b>2A:</b> MMBT3906, PNP-Transistor</li>
+<li><b>1A:</b> BC846A oder FMMT3904, NPN-Transistor</li>
+<li><b>A09T:</b> AO3400A, N-MOSFET</li>
+<li><b>M7:</b> 1N4007 als SMD, Diode</li>
+<li><b>SS14, SS34:</b> 40 V, 1 A oder 3 A, Schottky-Diode</li>
+<li><b>472:</b> 4,7 kΩ, <a href="#widerstand">Widerstand</a></li>
+<li><b>107 auf gelbem Quader:</b> 100 µF, <a href="#kondensator">Tantal</a></li>
+<li><b>101 auf dunklem Würfel:</b> 100 µH, Spule</li>
+</ul>
+<div class="warn"><b>Ein Code kann zu mehreren Teilen gehören.</b> Erst Gehäuse vergleichen, dann mit Diodentest oder <a href="messen-fehlersuche.html#lcrp1">Komponententester</a> prüfen.</div>
+<p>Auf der Platine helfen die Buchstaben daneben: <b>R</b> Widerstand, <b>C</b> Kondensator, <b>L</b> Spule, <b>D</b> Diode, <b>Q</b> Transistor, <b>U</b> oder <b>IC</b> Chip, <b>Y</b> oder <b>X</b> Quarz, <b>F</b> Sicherung, <b>FB</b> Ferritperle, <b>J</b> Stecker.</p>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://uni-goettingen.de/en/582708.html">Uni Göttingen: SMD-Codes sind mehrdeutig (1A)</a></li></ul></div>

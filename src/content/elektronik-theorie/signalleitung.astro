@@ -1,0 +1,61 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Balken from "../../components/Balken.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { text, widerstand, leitung, kasten } from "../../lib/schaltzeichen.mjs";
+import { linie, strich, wort, achsen, skala, ring } from "../../lib/kurve.mjs";
+/* Reflexionen: Quelle 20 Ω, Leitung 50 Ω, Ende offen. Spannung am Ende nach jedem Hin und Her */
+const rs = (20 - 50) / (20 + 50), v0 = 50 / 70;
+const stufen = [0]; let sum = 0, w = v0;
+for (let i = 0; i < 6; i++) { sum += 2 * w; stufen.push(sum); w *= rs; }
+const X = skala(0, 12, 44, 340), Y = skala(0, 1.6, 150, 20);
+let offen = `M44 150`; stufen.forEach((s, i) => { offen += `V${Y(s).toFixed(1)}H${X(Math.min(12, i * 2 + 1)).toFixed(1)}`; });
+---
+<div class="kurz"><b>Nicht der Takt macht eine Leitung schwierig, sondern die steile Flanke.</b> Bei 1 ns Anstiegszeit ist auf der Platine ab etwa 2,5 cm Schluss mit „einfach verbinden“. Dann braucht die Leitung einen passenden Widerstand.</div>
+
+<h2>Reflexionen und Wellenwiderstand</h2>
+<Schaltung breite={360} hoehe={188} titel="Signal am Leitungsende: ohne Widerstand schwingt es bis 43 Prozent über das Ziel, mit Serienwiderstand steigt es sauber" teile={[
+  achsen(44, 150, 350, 12), strich(`M44 ${Y(1)}H340`), linie(offen, "hel"), linie(`M44 150H${X(1.15)}V${Y(1)}H340`, "grl"), wort(40, Y(1) + 5, "Soll", "e", "l"), wort(X(3.3), Y(1.36), "ohne Widerstand", "l", "hef"), wort(X(4), Y(0.42), "mit 30 Ω in Reihe", "l", "grf"), wort(350, 168, "Zeit in Laufzeiten der Leitung", "e", "l"),
+]}>Treiber mit 20 Ω an einer 50-Ω-Leitung. Am offenen Ende läuft das Signal zurück und schwingt.</Schaltung>
+<div class="fbox"><span class="f">kritische Länge = Anstiegszeit × Tempo / 6</span><span class="l">Tempo auf FR4: 15 cm je ns auf Innenlagen, 16 bis 18 cm je ns außen. 1 ns × 15 / 6 = 2,5 cm.</span></div>
+<Schaltung breite={360} hoehe={95} titel="Serienterminierung: Ausgang, 33-Ohm-Widerstand direkt daneben, lange Leitung, Eingang" teile={[
+  kasten(5, 25, 70, 44, "Ausgang"), leitung("M75 47h10M135 47H285"), widerstand(85, 47, "r"), kasten(285, 25, 70, 44, "Eingang"), text(110, 30, "33 Ω", "m"), wort(210, 38, "lange Leitung 50 Ω", "m", "l"), wort(110, 85, "direkt am Ausgang", "m", "l"),
+]}>Meist reichen 22 bis 47 Ω. Ausgang plus Widerstand sollen zusammen so groß sein wie der Wellenwiderstand.</Schaltung>
+<Balken titel="Wellenwiderstand üblicher Leitungen" werte={[
+  { n: "Koax RG-58, Microstrip", v: 50, t: "50 Ω" },
+  { n: "Koax RG-59, RG-6 (TV)", v: 75, t: "75 Ω" },
+  { n: "USB-Datenpaar", v: 90, t: "90 Ω" },
+  { n: "Ethernet Cat 5e, Cat 6", v: 100, t: "100 Ω" },
+  { n: "CAN, RS-485", v: 120, t: "120 Ω" },
+]} hinweis="CAN und RS-485 bekommen an beiden Enden 120 Ω zwischen die zwei Adern. Dazwischen keinen." />
+
+<h2>Strom fließt nur noch außen (Skin-Effekt)</h2>
+<Schaltung breite={360} hoehe={125} titel="Drei Querschnitte eines 1 Millimeter dicken Kupferdrahts: bei 1 Kilohertz fließt der Strom überall, bei 100 Kilohertz in einem Ring, bei 1 Megahertz nur in einer dünnen Haut" teile={[
+  ...[[60, 40, "1 kHz"], [180, 16.8, "100 kHz"], [300, 5.3, "1 MHz"]].map(([x, d, t]) => `<circle class="hel" style="stroke-width:${d}" cx="${x}" cy="48" r="${40 - d / 2}"/>` + ring(x, 48, 40, "w") + wort(x, 112, t, "m")),
+]}>Draht mit 1 mm Durchmesser. Farbig ist der Bereich, in dem der Strom fließt.</Schaltung>
+<div class="fbox"><span class="f">Eindringtiefe in Kupfer = 66 mm / √f</span><span class="l">f in Hertz. In dieser Tiefe fließen noch 37 % der Stromdichte von außen.</span></div>
+<ul>
+<li><b>50 Hz: 9,3 mm.</b> Nur bei dicken Sammelschienen wichtig.</li>
+<li><b>100 kHz: 0,21 mm.</b> Spulen in Schaltnetzteilen mit HF-Litze wickeln, also vielen dünnen isolierten Drähten.</li>
+<li><b>1 MHz: 0,066 mm.</b> Kupferdicke bringt nichts mehr, nur Breite.</li>
+<li><b>1 GHz: 2 µm.</b> Sogar die Rauheit der Kupferfolie dämpft.</li>
+</ul>
+<p>In eng gewickelten Spulen verdrängen sich die Drähte zusätzlich gegenseitig den Strom (Proximity-Effekt). Das macht oft mehr aus als der Skin-Effekt.</p>
+
+<h2>Verdrillen und schirmen</h2>
+<div class="gb">
+<div class="gb-col"><h4>Verdrillen gegen Magnetfelder</h4><ul><li>In jeder Schlaufe entsteht die Störung andersherum und hebt sich auf</li><li>Kostet nichts, hilft schon bei Sensorkabeln</li></ul></div>
+<div class="gb-col"><h4>Schirm gegen elektrische Felder</h4><ul><li>Langsame Messsignale: nur an <b>einem</b> Ende anschließen, sonst brummt es</li><li>Funk und Datenbusse: an <b>beiden</b> Enden</li></ul></div>
+</div>
+<div class="tip"><b>Das hilft am meisten:</b> Hin- und Rückleiter dicht nebeneinander. Je kleiner die Fläche dazwischen, desto weniger fängt die Leitung ein und strahlt sie ab. Auf der Platine erledigt das eine durchgehende Massefläche. Mehr: <a href="#emv">Störungen vermeiden</a>, <a href="leiterplatte-kicad.html#signal">Signale auf der Leiterplatte</a>.</div>
+<p>Kabelquerschnitt und Spannungsfall bei 230 V oder 12 V stehen in <a href="elektrotechnik.html#leitungen">Kabel und Querschnitt</a>.</p>
+
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul>
+    <li>Johnson, Graham, <i>High-Speed Digital Design</i> (kritische Länge, Reflexion).</li>
+    <li>Henry W. Ott, <i>Electromagnetic Compatibility Engineering</i> (Schirm, Verdrillen).</li>
+    <li>ISO 11898-2 (CAN) und TIA/EIA-485 (RS-485): Abschluss mit 120 Ω.</li>
+  </ul>
+</div>

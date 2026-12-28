@@ -1,0 +1,72 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { wort, flaeche, skala, strich, linie } from "../../lib/kurve.mjs";
+const U = skala(0, 5, 170, 20);
+const saeule = (x, vcc, il, ih, n, v) => [flaeche(x, U(vcc), 66, U(ih) - U(vcc), "gr", 0), flaeche(x, U(ih), 66, U(il) - U(ih), "so", 0), flaeche(x, U(il), 66, U(0) - U(il), "wa", 0), wort(x + 33, U(vcc) + 20, "1", "m"), wort(x + 33, U((il + ih) / 2) + 5, "unklar", "m", "l"), wort(x + 33, U(il / 2) + 5, "0", "m"), wort(x + 33, 190, n, "m"), wort(x + 33, 207, v, "m", "l")];
+/* I²C-Flanken: 200 pF, 400 kHz, 1,3 µs tief, 1,2 µs hoch */
+const T = skala(0, 5, 40, 345), P = skala(0, 1, 140, 20);
+const lade = (t, tau) => 1 - Math.exp(-t / tau);
+const flanke = (kOhm) => {
+  const tau = kOhm * 0.2; let d = `M40 140`;
+  for (const s of [0.65, 3.15]) { d += `H${T(s).toFixed(1)}`; for (let i = 1; i <= 24; i++) d += `L${T(s + i * 0.05).toFixed(1)} ${P(lade(i * 0.05, tau)).toFixed(1)}`; d += `V140`; }
+  return d + "H345";
+};
+---
+<div class="kurz"><b>3,3 V reichen für einen 74HC-Chip an 5 V nicht sicher.</b> Er braucht 3,5 V für eine 1. Am Tisch geht es oft trotzdem, bei Kälte oder mit dem nächsten Chip nicht mehr. Nimm dafür 74HCT.</div>
+
+<h2>Ab wann ist es 1</h2>
+<Schaltung breite={360} hoehe={215} titel="Eingangspegel: 74HC an 5 Volt braucht 3,5 Volt, 74HCT nur 2 Volt, 74LVC an 3,3 Volt 2 Volt" teile={[
+  ...saeule(60, 5, 1.5, 3.5, "74HC", "an 5 V"), ...saeule(160, 5, 0.8, 2, "74HCT", "an 5 V"), ...saeule(260, 3.3, 0.8, 2, "74LVC", "an 3,3 V"), strich(`M44 ${U(3.3)}H345`), wort(40, U(3.3) + 5, "3,3 V", "e", "hef"), wort(40, U(5) + 5, "5 V", "e", "l"), wort(40, U(0) + 4, "0", "e", "l"),
+]}>Gestrichelt: ein 3,3-V-Pin. Bei 74HC landet er im unklaren Bereich.</Schaltung>
+<ul>
+<li><b>74HC</b> (2 bis 6 V): 0 unter 30 %, 1 über 70 % der Versorgung.</li>
+<li><b>74HCT</b> (5 V): 0 unter 0,8 V, 1 über 2,0 V. Der Standard von 3,3 V nach 5 V.</li>
+<li><b>74LVC</b> (1,65 bis 3,6 V): bei 3,3 V ebenfalls 0,8 V und 2,0 V. Viele Typen vertragen 5 V am Eingang.</li>
+<li><b>1,8-V-Logik:</b> 0 unter 0,63 V, 1 über 1,17 V.</li>
+<li><b>74LS</b> (alt, 5 V): Schwellen wie HCT. Der Ausgang liefert nur sicher 2,7 V, das ist für 74HC zu wenig.</li>
+<li><b>LVDS:</b> zwei Leitungen mit etwa ±350 mV Unterschied. Schnell und störfest, für Displays und Kameras.</li>
+</ul>
+
+<h2>Zwischen 3,3 V und 5 V wandeln</h2>
+<Wahl zeilen={[
+  { wenn: "3,3 V nach 5 V", dann: "74HCT125 oder 74HCT14 an 5 V", warum: "Der 74HCT14 kehrt das Signal um" },
+  { wenn: "5 V nach 3,3 V, langsam", dann: "Teiler aus 10 kΩ und 20 kΩ", warum: "Ergibt 3,3 V. Bis einige 100 kHz" },
+  { wenn: "5 V nach 3,3 V, schnell", dann: "74LVC125 oder 74LVC245 an 3,3 V", warum: "Eingänge vertragen 5 V" },
+  { wenn: "I²C und andere Open-Drain-Busse", dann: "BSS138-Modul, PCA9306 oder TXS0102", warum: "Geht in beide Richtungen" },
+  { wenn: "Beide Richtungen, normale Ausgänge", dann: "74LVC1T45 oder 74LVC8T245", warum: "Zwei Versorgungen, ein Pin legt die Richtung fest" },
+  { wenn: "Wie oben, aber ohne Richtungspin", dann: "TXB0108", warum: "Erkennt die Richtung selbst. Schwacher Ausgang, verträgt keine kräftigen Pull-ups und keine langen Leitungen" },
+]} />
+<p>Manche 3,3-V-Pins vertragen 5 V. Bei STM32 steht dann „FT“ im Datenblatt. Der ESP32 verträgt es nicht.</p>
+
+<h2>Pull-up für I²C wählen</h2>
+<Schaltung breite={360} hoehe={165} titel="Anstieg der Leitung bei 400 Kilohertz und 200 Picofarad mit 1,5, 4,7 und 10 Kiloohm" teile={[
+  linie("M40 140H350", "gd"), strich(`M40 ${P(0.7)}H350`), linie(flanke(10), "hel"), linie(flanke(4.7), "wal"), linie(flanke(1.5), "acc"), wort(36, P(0.7) + 5, "70 %", "e", "l"), wort(T(1.05), 14, "1,5 kΩ", "m", "accf"), wort(T(1.92), P(0.68) + 20, "4,7 kΩ", "l", "waf"), wort(T(1.92), P(0.34), "10 kΩ", "l", "hef"), wort(345, 159, "400 kHz, 200 pF", "e", "l"),
+]}>Zu großer Widerstand: Die Leitung kommt nicht rechtzeitig hoch.</Schaltung>
+<div class="fbox"><span class="f">R_max = t_r / (0,847 × C)</span><span class="f">R_min = (U − 0,4 V) / 3 mA</span><span class="l">t_r ist die erlaubte Anstiegszeit: 1000 ns bei 100 kHz, 300 ns bei 400 kHz. Kleinster Wert bei 3,3 V: rund 1 kΩ.</span></div>
+<ul>
+<li><b>Kurzer Bus, 100 pF, 400 kHz:</b> höchstens 3,5 kΩ. Nimm 2,2 kΩ.</li>
+<li><b>100 pF, 100 kHz:</b> höchstens 11,8 kΩ. 4,7 kΩ passt.</li>
+<li><b>400 pF, 400 kHz:</b> höchstens 885 Ω, aber mindestens 967 Ω. Das geht nicht auf. Kabel kürzen, langsamer takten oder einen Bus-Puffer einsetzen.</li>
+<li><b>Eingebaute Pull-ups</b> (20 bis 50 kΩ) reichen für Taster, nicht für I²C.</li>
+<li><b>Mehrere Module am Bus</b> bringen oft eigene Pull-ups mit. Die liegen parallel und werden zusammen kleiner.</li>
+</ul>
+
+<h2>Eingänge richtig behandeln</h2>
+<ul>
+<li><b>Nie offen lassen:</b> Ein offener Eingang pendelt, der Chip zieht mehr Strom und kann schwingen. An Masse oder Plus legen, direkt oder über 10 kΩ.</li>
+<li><b>Langsame Flanken:</b> brauchen einen Schmitt-Trigger, also 74HC14 oder 74HC132. Mikrocontroller haben ihn meist eingebaut.</li>
+<li><b>Viele Eingänge an einem Ausgang:</b> Jeder hat 3 bis 10 pF, dazu etwa 1 pF je Zentimeter Leiterbahn. Die Flanken werden flacher.</li>
+<li><b>Schnelle Leitungen über einige Zentimeter:</b> 22 bis 47 Ω direkt am Ausgang, siehe <a href="#signalleitung">Leitungen</a>.</li>
+</ul>
+<div class="warn"><b>Vorsicht bei Boot-Pins.</b> ESP32 und STM32 lesen beim Einschalten einige Pins. Zieht dort deine Schaltung, startet der Chip nicht. Vorher in der Pinliste nachsehen.</div>
+
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul>
+    <li>Texas Instruments, <a href="https://www.ti.com/lit/sg/scyt129e/scyt129e.pdf">Logic Guide</a>, <i>I²C Bus Pullup Resistor Calculation</i> (SLVA689), Datenblatt TXB0108.</li>
+    <li>NXP, <a href="https://www.nxp.com/docs/en/user-guide/UM10204.pdf">UM10204</a>: I²C-Spezifikation mit Anstiegszeiten.</li>
+  </ul>
+</div>

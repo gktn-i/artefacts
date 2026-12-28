@@ -1,0 +1,82 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Balken from "../../components/Balken.astro";
+const f = "font-size:14px";
+/* Pegel bei 2,4 GHz: 20 dBm gesendet, 40 dB Verlust auf dem ersten Meter, danach 10·n·log10(d) */
+const x = (m) => 50 + Math.log10(m) * 100;
+const y = (p) => 20 + (-10 - p) * 2.1;
+const kurve = (n) => "M" + Array.from({ length: 31 }, (_, i) => 10 ** (i / 10)).map((m) => [x(m), -20 - 10 * n * Math.log10(m)]).filter(([, p]) => p >= -110).map(([a, p]) => `${a.toFixed(1)} ${y(p).toFixed(1)}`).join("L");
+---
+<div class="kurz"><b>Kommt zu wenig an, liegt es meist an der Antenne: Metall oder Kupfer zu nah, Gehäuse aus Metall, falsche Länge.</b> Das kostet schnell 10 dB. Mehr Sendeleistung holt das nicht auf und ist gesetzlich begrenzt.</div>
+
+<h2>So schnell wird das Signal schwächer</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 270" role="img" aria-label="Empfangspegel bei 2,4 Gigahertz über der Entfernung: im Freien reicht es bis zur Grenze von minus 90 dBm rund 3 Kilometer, im Gebäude rund 100 Meter">
+{[1, 10, 100, 1000].map((m) => <path class="gd" d={`M${x(m)} 20V230`} />)}
+{[-30, -60, -90].map((p) => <g><path class="gd" d={`M50 ${y(p)}H355`} /><text class="l en" x="44" y={y(p) + 5} style={f}>{"−" + -p}</text></g>)}
+<rect class="he" x="50" y={y(-90)} width="305" height={230 - y(-90)} style="opacity:.6" />
+<path class="wal" d={kurve(2)} /><path class="hel" d={kurve(3.5)} />
+<text class="en" x="352" y={y(-52)} style={f}>im Freien</text><text class="en" x="196" y={y(-77)} style={f}>im Gebäude</text>
+<text x="58" y={y(-103)} style={f}>WLAN bricht ab</text>
+<text x="0" y="14" style={f}>dBm</text>
+{[[1, "1 m"], [10, "10 m"], [100, "100 m"], [1000, "1 km"]].map(([m, t]) => <text class="l mi" x={x(m)} y="248" style={f}>{t}</text>)}
+<text class="mi" x="200" y="266" style={f}>Entfernung</text>
+</svg>
+<figcaption>Rechenbeispiel mit 2,4 GHz und 20 dBm Sendeleistung. Im Freien kostet doppelte Entfernung 6 dB, im Gebäude hier gut 10 dB.</figcaption>
+</figure>
+<p><b>dB in einfach:</b> 3 dB sind die doppelte Leistung, 10 dB die zehnfache. Je negativer der Pegel in dBm, desto schwächer das Signal. Plane 10 bis 20 dB Reserve ein.</p>
+
+<h2>Was Wände schlucken</h2>
+<Balken titel="Verlust bei 2,4 GHz" werte={[
+  { n: "Gipskartonwand", v: 5, t: "3 bis 5 dB", f: "gruen" },
+  { n: "Stahlbetonwand", v: 30, t: "15 bis 30 dB", f: "warm" },
+  { n: "Metallgehäuse", v: 40, t: "über 40 dB", f: "rot" },
+]} hinweis="868 MHz kommt weiter: gut 8 dB weniger Verlust auf derselben Strecke, und Wände stören weniger." />
+
+<h2>Antenne richtig einbauen</h2>
+<div class="bilder">
+<figure>
+<svg class="dg k" viewBox="0 0 250 150" role="img" aria-label="Richtig: Das Funkmodul sitzt am Rand der Platine, die Antenne ragt über den Rand hinaus und hat kein Kupfer darunter">
+<rect class="gr" x="10" y="62" width="230" height="80" rx="4" /><rect class="roh" x="80" y="58" width="90" height="70" />
+<rect class="roh" x="80" y="26" width="90" height="32" /><path class="acc" d="M90 50V34h12v16h12V34h12v16h12V34h12v16" />
+<text class="mi" x="125" y="98" style={f}>Modul</text><text class="mi" x="125" y="16" style={f}>frei halten</text>
+</svg>
+<figcaption><b>Gut</b>Modul am Rand, Antenne ragt über die Platine hinaus oder hat rundum kein Kupfer.</figcaption>
+</figure>
+<figure>
+<svg class="dg k" viewBox="0 0 250 150" role="img" aria-label="Falsch: Das Funkmodul sitzt mitten auf der Platine, unter der Antenne liegt Kupfer, daneben ein Akku">
+<rect class="gr" x="10" y="6" width="230" height="138" rx="4" /><rect class="roh" x="30" y="58" width="90" height="70" />
+<rect class="he" x="30" y="26" width="90" height="32" /><path class="hel" d="M40 50V34h12v16h12V34h12v16h12V34h12v16" />
+<text class="mi" x="75" y="98" style={f}>Modul</text><rect class="er" x="140" y="26" width="86" height="102" rx="4" /><text class="mi" x="183" y="82" style={f}>Akku</text>
+</svg>
+<figcaption><b>Schlecht</b>Kupfer unter der Antenne, Akku direkt daneben. Beides verstimmt sie.</figcaption>
+</figure>
+</div>
+<ul>
+<li><b>Länge bei Draht:</b> ein Viertel der Wellenlänge. 8,6 cm bei 868 MHz, 3,1 cm bei 2,4 GHz, in der Praxis einige Prozent kürzer.</li>
+<li><b>Anpassung:</b> Zwischen Funkchip und Antenne gehören 50 Ω und das Netzwerk aus dem Datenblatt. Ein fertiges Modul hat das schon.</li>
+<li><b>Gehäuse:</b> Kunststoff ist in Ordnung. Bei Metall muss die Antenne nach außen oder hinter ein Fenster aus Kunststoff.</li>
+<li><b>Gleich ausrichten:</b> Um 90° verdrehte Stabantennen verlieren bis zu 20 dB, im Freien am meisten.</li>
+<li><b>Weite Strecken:</b> Nicht nur die Sichtlinie muss frei sein, sondern auch der Raum darum (Fresnelzone). Ein Baum knapp daneben stört schon. Höher hängen hilft.</li>
+</ul>
+<p>Regeln für die Platine: <a href="leiterplatte-kicad.html#masse">Layout in KiCad</a>.</p>
+
+<h2>Reserve selbst ausrechnen</h2>
+<p><b>Reserve = Sendeleistung + Gewinn beider Antennen − Verlust − Empfindlichkeit</b>, alles in dB und dBm.</p>
+<ul>
+<li><b>WLAN, langsamste Stufen:</b> hört bis etwa −90 dBm</li>
+<li><b>Bluetooth LE, 1 Mbit/s (nRF54L15):</b> hört bis etwa −96 dBm</li>
+<li><b>LoRa SF7, 125 kHz:</b> hört bis etwa −122 dBm</li>
+<li><b>LoRa SF12, 125 kHz:</b> hört bis etwa −137 dBm</li>
+</ul>
+<p><b>Beispiel:</b> LoRa sendet mit 14 dBm, der Empfänger hört bis −137 dBm. Dazwischen dürfen 151 dB verloren gehen, mit 15 dB Reserve also 136 dB. Bei WLAN mit 20 dBm sind es nur 95 dB. Deshalb reicht LoRa so weit.</p>
+
+<div class="srcs">
+<div class="sh">Quellen</div>
+<ul>
+<li>Texas Instruments, <a href="https://www.ti.com/lit/an/swra161b/swra161b.pdf">Antenna Selection Guide</a></li>
+<li>Hardware Design Guidelines von Espressif, Nordic und Semtech. Die Abstände dort sind Pflicht, keine Empfehlung</li>
+<li><a href="https://www.nordicsemi.com/products/nrf54l15">Nordic, nRF54L15</a>, Seeed, Datenblatt Wio-SX1262 (Empfindlichkeit)</li>
+</ul>
+</div>

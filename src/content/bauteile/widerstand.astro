@@ -1,0 +1,83 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Regler from "../../components/Regler.astro";
+import Wahl from "../../components/Wahl.astro";
+const farben = ["Schwarz 0", "Braun 1", "Rot 2", "Orange 3", "Gelb 4", "Grün 5", "Blau 6", "Violett 7", "Grau 8", "Weiß 9"];
+/* Die Farben der Ringe sind echt, deshalb hier feste Werte wie im Rechner farbcode */
+const tafel = [
+  ["Schwarz", "#1d1d1b", "0", "keine", ""], ["Braun", "#7b4a26", "1", "1", "±1 %"], ["Rot", "#c8322b", "2", "2", "±2 %"], ["Orange", "#e57a1f", "3", "3", ""],
+  ["Gelb", "#ecc92f", "4", "4", ""], ["Grün", "#3e8e41", "5", "5", "±0,5 %"], ["Blau", "#2f6db5", "6", "6", "±0,25 %"], ["Violett", "#7d4fa0", "7", "7", "±0,1 %"],
+  ["Grau", "#8b8d90", "8", "", "±0,05 %"], ["Weiß", "#f4f3ef", "9", "", ""], ["Gold", "#c9a14a", "", "× 0,1", "±5 %"], ["Silber", "#b9bcc0", "", "× 0,01", "±10 %"],
+];
+---
+<div class="kurz"><b>Goldener oder brauner Ring nach rechts, dann von links lesen.</b> Die ersten Ringe sind Ziffern, der vorletzte sagt, wie viele Nullen folgen. Eine Polung gibt es nicht.</div>
+
+<h2>Farbringe ablesen</h2>
+<Regler rechner="farbcode" titel="Stelle die Ringe ein" felder={[
+  { k: "a", label: "Ring 1, erste Ziffer", min: 1, max: 9, wert: 4, namen: farben.slice(1) },
+  { k: "b", label: "Ring 2, zweite Ziffer", min: 0, max: 9, wert: 7, namen: farben },
+  { k: "f", label: "Ring 3, Nullen", min: 0, max: 8, wert: 4, namen: ["Silber × 0,01", "Gold × 0,1", "Schwarz, keine", "Braun, 1", "Rot, 2", "Orange, 3", "Gelb, 4", "Grün, 5", "Blau, 6"] },
+]}>
+<svg class="dg k" viewBox="0 0 340 120" role="img" aria-label="Widerstand mit vier Ringen: Ziffer, Ziffer, Nullen, Toleranz in Gold">
+  <path class="w" d="M6 50h62M272 50h62" />
+  <path class="roh" d="M68 50c0-20 10-28 26-28 12 0 16 5 28 5h96c12 0 16-5 28-5 16 0 26 8 26 28s-10 28-26 28c-12 0-16-5-28-5h-96c-12 0-16 5-28 5-16 0-26-8-26-28z" />
+  <rect data-r="ring1" x="88" y="22" width="14" height="56" style="fill:#ecc92f" />
+  <rect data-r="ring2" x="128" y="27" width="14" height="46" style="fill:#7d4fa0" />
+  <rect data-r="ring3" x="160" y="27" width="14" height="46" style="fill:#c8322b" />
+  <rect x="236" y="22" width="14" height="56" style="fill:#c9a14a" />
+  <text class="mi" x="95" y="100" style="font-size:14px">1</text><text class="mi" x="135" y="100" style="font-size:14px">2</text><text class="mi" x="167" y="100" style="font-size:14px">3</text><text class="mi" x="243" y="100" style="font-size:14px">Toleranz</text>
+</svg>
+</Regler>
+<figure>
+<svg class="dg k" viewBox="0 0 360 336" role="img" aria-label="Farbtafel: Schwarz 0, Braun 1, Rot 2, Orange 3, Gelb 4, Grün 5, Blau 6, Violett 7, Grau 8, Weiß 9. Toleranz: Braun 1 Prozent, Rot 2, Grün 0,5, Blau 0,25, Violett 0,1, Grau 0,05, Gold 5, Silber 10 Prozent">
+<text x="34" y="16" style="font-size:14px;font-weight:650">Farbe</text><text class="mi" x="138" y="16" style="font-size:14px;font-weight:650">Ziffer</text><text class="mi" x="216" y="16" style="font-size:14px;font-weight:650">Nullen</text><text class="en" x="356" y="16" style="font-size:14px;font-weight:650">Toleranz</text>
+{tafel.map(([name, hex, ziffer, nullen, tol], i) => (
+  <g transform={`translate(0 ${26 + i * 26})`}>
+    <rect class="roh" x="2" y="2" width="22" height="18" rx="3" style={`fill:${hex}`} />
+    <text x="34" y="16" style="font-size:15px">{name}</text><text class="mi" x="138" y="16" style="font-size:15px;font-weight:650">{ziffer}</text><text class="mi" x="216" y="16" style="font-size:15px">{nullen}</text><text class="en" x="356" y="16" style="font-size:15px">{tol}</text>
+  </g>
+))}
+</svg>
+</figure>
+<ul>
+<li><b>Vier Ringe:</b> zwei Ziffern, Nullen, Toleranz. Meist Kohleschicht mit goldenem Ring.</li>
+<li><b>Fünf Ringe:</b> drei Ziffern, Nullen, Toleranz. Meist Metallschicht mit braunem Ring. Gelb, Violett, Schwarz, Braun, Braun = 470 und eine Null = 4,7 kΩ.</li>
+<li><b>Unsicher?</b> Nachmessen. Rot, Braun und Orange sehen bei Lampenlicht fast gleich aus.</li>
+</ul>
+
+<h2>Zahlen auf SMD-Widerständen</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 170" role="img" aria-label="Vier SMD-Widerstände: 472 ist 4,7 Kiloohm, 4702 ist 47 Kiloohm, 4R7 ist 4,7 Ohm, 0 ist eine Drahtbrücke">
+{[["472", "47 und 2 Nullen", "4,7 kΩ"], ["4702", "470 und 2 Nullen", "47 kΩ"], ["4R7", "R ist das Komma", "4,7 Ω"], ["0", "Brücke", "0 Ω"]].map(([code, wie, wert], i) => (
+  <g transform={`translate(${(i % 2) * 185} ${Math.floor(i / 2) * 88})`}>
+    <rect class="fl0" x="4" y="6" width="84" height="40" rx="3" /><rect class="roh" x="16" y="6" width="60" height="40" />
+    <text class="mi" x="46" y="32" style="font-size:17px;font-weight:650">{code}</text>
+    <text x="98" y="32" style="font-size:15px;font-weight:650">{wert}</text>
+    <text class="l" x="4" y="66" style="font-size:14px">{wie}</text>
+  </g>
+))}
+</svg>
+<figcaption>Die letzte Ziffer zählt die Nullen. 1-%-Typen der Größe 0603 tragen statt Zahlen oft einen Code wie 01C (EIA-96). Den liest du aus einer Tabelle oder misst nach.</figcaption>
+</figure>
+
+<h2>Welcher Wert wofür</h2>
+<Wahl zeilen={[
+  { wenn: "LED an 3,3 V oder 5 V", dann: "220 bis 470 Ω", warum: '<a href="#diode">Genau berechnen</a>' },
+  { wenn: "Pull-up für Taster", dann: "10 kΩ" },
+  { wenn: "Pull-up für I²C", dann: "2,2 bis 4,7 kΩ" },
+  { wenn: "Vor dem Gate eines MOSFET", dann: "100 Ω, dazu 10 kΩ nach Masse" },
+  { wenn: "Basis eines kleinen Transistors", dann: "1 kΩ", warum: "Reicht bei 5 V am Pin für etwa 80 mA Last" },
+  { wenn: "Strom messen", dann: "Shunt mit 0,01 bis 0,1 Ω" },
+]} />
+<p>Es gibt nur feste Werte. Die Reihe E12 reicht fast immer: <b>10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82</b> und alles mal 10, 100, 1000. Zum Strombegrenzen den nächsthöheren nehmen.</p>
+
+<h2>Wie viel Watt</h2>
+<p>Wärme = Spannung am Widerstand × Strom. <b>Nimm die doppelte Wattzahl.</b> Beispiel: 12 V an 220 Ω machen 0,65 W. Ein üblicher 0,25-W-Typ würde braun, hier gehört ein 2-W-Typ hin.</p>
+<ul>
+<li><b>Bedrahtet, klein</b> (etwa 6 mm lang): 0,25 W</li>
+<li><b>Bedrahtet, groß</b> (etwa 11 mm lang): 1 W</li>
+<li><b>SMD 0603</b> (1,6 × 0,8 mm): 0,1 W</li>
+<li><b>SMD 0805</b> (2,0 × 1,25 mm): 0,125 W</li>
+<li><b>SMD 1206</b> (3,2 × 1,6 mm): 0,25 W</li>
+</ul>

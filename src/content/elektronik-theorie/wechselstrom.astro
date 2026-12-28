@@ -1,126 +1,84 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Schaltung from "../../components/Schaltung.astro";
+import { text } from "../../lib/schaltzeichen.mjs";
+import { linie, strich, pfeil, mass, wort, achsen, skala, log, kurve, punkt } from "../../lib/kurve.mjs";
+const X = skala(0, 2, 40, 300), Y = skala(-1, 1, 160, 30), sin = (t) => Math.sin(2 * Math.PI * t);
+const phasen = [["Widerstand R", 0, "Strom und Spannung gleichzeitig. Z = R"], ["Kondensator C", 0.25, "Strom eine Viertelwelle früher. Z = 1 / (2π × f × C), sinkt mit f"], ["Spule L", -0.25, "Strom eine Viertelwelle später. Z = 2π × f × L, steigt mit f"]];
+const PX = skala(0, 1.5, 14, 216), PY = skala(-1, 1, 88, 16), PI = skala(-1, 1, 76, 28);
+/* Impedanz über der Frequenz: R 100 Ω, L 10 mH, C 1 µF wie im Rechner */
+const F = log(100, 25000, 50, 340), Z = log(10, 2000, 160, 24), w = (f) => 2 * Math.PI * f;
+const xl = (f) => w(f) * 0.01, xc = (f) => 1 / (w(f) * 1e-6), zg = (f) => Math.hypot(100, xl(f) - xc(f));
 ---
+<div class="kurz"><b>230 V Netzspannung haben Spitzen von 325 V.</b> Angegeben wird bei Wechselstrom immer der Effektivwert, also die Gleichspannung mit derselben Heizwirkung. Beim Sinus ist die Spitze 1,414-mal so hoch.</div>
 
-<div class="kurz"><b>Bei Wechselstrom reicht eine Zahl nicht mehr, es braucht Betrag und Phase.</b> Der Widerstand wird zur Impedanz, Kondensator und Spule verschieben Strom und Spannung gegeneinander. Das Zeigerbild macht daraus Geometrie, die komplexe Rechnung Algebra: aus d/dt wird ·jω.</div>
+<h2>Die Werte einer Sinuswelle</h2>
+<Schaltung breite={360} hoehe={195} titel="Sinusspannung im Netz: Scheitelwert 325 Volt, Effektivwert 230 Volt, Spitze zu Spitze 650 Volt, Periode 20 Millisekunden" teile={[
+  linie("M40 95H306", "w"), strich(`M40 ${Y(0.707)}H306`), kurve(sin, 0, 2, X, Y, "acc"), wort(36, Y(1) + 5, "325", "e", "l"), wort(36, Y(0.707) + 7, "230", "e", "accf"), wort(36, 100, "0", "e", "l"), wort(36, Y(-1) + 2, "−325", "e", "l"),
+  mass(316, 30, 316, 160), wort(324, 100, "650"), mass(X(0.25), 176, X(1.25), 176), wort(X(0.75), 193, "eine Periode, 20 ms", "m", "l"), wort(X(0.72), 44, "effektiv", "m", "accf"),
+]}>Volt über der Zeit. Das Oszilloskop zeigt die 650 V, das Multimeter die 230 V.</Schaltung>
+<ul>
+<li><b>Effektivwert U = 0,707 × û:</b> für Leistung und Wärme. Alle Netzangaben meinen ihn.</li>
+<li><b>Scheitelwert û = 1,414 × U:</b> für die Spannungsfestigkeit. Ein Gleichrichter lädt seinen Elko auf etwa 325 V, dort sitzen darum 400-V-Typen.</li>
+<li><b>Gleichrichtwert = 0,637 × û:</b> Das misst ein billiges Multimeter und rechnet es auf Sinus um. Bei anderen Formen ist das falsch, dann „True RMS“ nehmen.</li>
+<li><b>Scheitelfaktor û / U = 1,414:</b> Beim Strom von Schaltnetzteilen sind es oft 3 und mehr.</li>
+</ul>
 
-<h2>Die Kennwerte einer Sinusgröße</h2>
-<svg class="dg l" viewBox="0 0 620 190" role="img" aria-label="Sinusschwingung mit Scheitelwert, Effektivwert, Periodendauer und Spitze-Spitze-Wert">
-  <path class="gd" d="M50,100 H580" />
-  <path class="w" d="M50,20 V180 M50,100 H580" />
-  <path class="acc" d="M50,100 C77,100 77,32 104,32 C131,32 131,168 158,168 C185,168 185,32 212,32 C239,32 239,168 266,168 C293,168 293,32 320,32 C347,32 347,168 374,168 C401,168 401,32 428,32 C455,32 455,168 482,168 C509,168 509,100 536,100" />
-  <path class="gd" d="M50,32 H536 M50,168 H536 M50,52 H300 M104,32 V100 M212,32 V100" />
-  <text class="lbl" x="46" y="36" text-anchor="end">û</text>
-  <text class="lbl" x="46" y="56" text-anchor="end">U_eff</text>
-  <text class="lbl" x="46" y="172" text-anchor="end">−û</text>
-  <path class="acc" d="M104,186 H212" /><path class="accf" d="M104,186 l8,-4 v8 z" /><path class="accf" d="M212,186 l-8,-4 v8 z" />
-  <text class="lbla" x="158" y="182" text-anchor="middle">T</text>
-  <text class="lbla" x="556" y="104">t</text>
-  <path class="midl" d="M560,32 V168" /><path class="badf" d="M560,32 l-4,8 h8 z" /><path class="badf" d="M560,168 l-4,-8 h8 z" />
-  <text class="lbl" x="566" y="104">U_ss</text>
-</svg>
-<div class="tbl-wrap"><table style="min-width:760px">
-<thead><tr><th>Kennwert</th><th>Beziehung (Sinus)</th><th>Bedeutung</th></tr></thead>
-<tbody>
-<tr><td><b>Scheitelwert û</b></td><td>û = √2 · U ≈ 1,414 · U</td><td>Höchster Momentanwert; entscheidet über Spannungsfestigkeit</td></tr>
-<tr><td><b>Spitze-Spitze U_ss</b></td><td>U_ss = 2·û</td><td>Was das Oszilloskop von Haus aus misst</td></tr>
-<tr><td><b>Effektivwert U_eff</b></td><td>U_eff = û/√2 ≈ 0,707·û</td><td>Die Gleichspannung mit derselben Wärmeleistung; alle Netzangaben sind Effektivwerte</td></tr>
-<tr><td><b>Gleichrichtwert</b></td><td>|U| = 2·û/π ≈ 0,637·û</td><td>Billige Multimeter messen das und rechnen auf Sinus hoch, bei anderen Kurvenformen falsch („True RMS“ nötig)</td></tr>
-<tr><td><b>Scheitelfaktor (Crest)</b></td><td>û/U_eff ≈ 1,414</td><td>Bei Schaltnetzteil-Stromaufnahme leicht 3 und mehr</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>230 V sind 325 V.</b> Das Netz führt 230 V Effektivwert, also û = 325 V, U_ss = 650 V. Jeder Gleichrichter lädt seinen Elko auf rund 325 V. Deshalb stehen dort 400-V-Typen, und deshalb ist „nur 230 V“ kein Grund zur Entwarnung.</div>
-
-<h2>R, L und C bei Wechselstrom</h2>
-<div class="grid3">
-  <div class="card"><div class="ct">Widerstand R</div><div class="cd">Strom und Spannung <b>in Phase</b>; frequenzunabhängig.</div><div class="cd"><span class="formula">Z = R</span></div></div>
-  <div class="card"><div class="ct">Kondensator C</div><div class="cd">Strom eilt der Spannung um 90° <b>voraus</b>; je höher f, desto niederohmiger.</div><div class="cd"><span class="formula">Z = 1/(jωC), X_C = 1/(ωC)</span></div></div>
-  <div class="card"><div class="ct">Spule L</div><div class="cd">Strom eilt der Spannung um 90° <b>nach</b>; je höher f, desto hochohmiger.</div><div class="cd"><span class="formula">Z = jωL, X_L = ωL</span></div></div>
+<h2>Was R, C und L mit dem Strom machen</h2>
+<div class="bilder">
+{phasen.map(([n, v, t]) => (
+  <Schaltung breite={230} hoehe={104} titel={`${n}: ${t}`} teile={[
+    linie("M14 52H222", "wt"), kurve(sin, 0, 1.5, PX, PY, "acc"), kurve((x) => sin(x + v), 0, 1.5, PX, PI, "hel"),
+  ]}><b>{n}</b>{t}</Schaltung>
+))}
 </div>
-<p><b>Merkhilfe:</b> „<b>I</b>n<b>d</b>uktivität: <b>I</b> kommt <b>d</b>anach.“ Beim Kondensator umgekehrt: Erst muss Ladung hinfließen, dann steht Spannung an den Platten.</p>
+<p>Blau (große Welle) ist die Spannung, orange (kleine Welle) der Strom. Der Wechselstromwiderstand heißt <b>Impedanz Z</b>. Beispiel: 1 µF hat bei 50 Hz 3183 Ω, bei 1 kHz nur 159 Ω. Zum Behalten: In den Kondensator muss erst Strom fließen, damit Spannung entsteht. Bei der Spule „kommt der Strom später“.</p>
 
-<h2>Zeigerbild und komplexe Rechnung</h2>
-<div class="fbox">
-  <span class="f">u = L·di/dt&nbsp;&nbsp;→&nbsp;&nbsp;U = jωL·I&nbsp;&nbsp;&nbsp;&nbsp;i = C·du/dt&nbsp;&nbsp;→&nbsp;&nbsp;I = jωC·U</span>
-  <span class="l">Euler: e<sup>jωt</sup> ableiten ergibt denselben Ausdruck mal jω. Differentialgleichungen werden Multiplikationen. Ab hier gelten <b>alle</b> Gleichstromregeln unverändert (Reihe, Parallel, Teiler, Thévenin), nur komplex. Dieselbe Idee steckt hinter der Laplace-Transformation (s statt jω) in <a href="regelung-antriebe.html#modell">Regelung → Modellbildung</a>.</span>
-</div>
-<svg class="dg m" viewBox="0 0 380 200" role="img" aria-label="Zeigerdiagramm einer RL-Reihenschaltung mit Spannungsdreieck">
-  <path class="w" d="M40,170 H340 M40,170 V20" />
-  <path class="acc" d="M40,170 H230" /><path class="accf" d="M230,170 l-9,-5 v10 z" />
-  <path class="acc" d="M230,170 V70" /><path class="accf" d="M230,70 l-5,9 h10 z" />
-  <path class="badl" d="M40,170 L230,70" /><path class="badf" d="M230,70 l-11,1 l5,9 z" />
-  <path class="gd" d="M40,70 H230" />
-  <text class="lbla" x="135" y="188" text-anchor="middle">U_R = I·R</text>
-  <text class="lbla" x="240" y="124">U_L = I·X_L</text>
-  <text class="lbl" x="118" y="112" style="fill:var(--bad)">U_ges</text>
-  <path class="wt" d="M75,170 a35,35 0 0 0 8,-19" />
-  <text class="lbl" x="86" y="162">φ</text>
-  <text class="lbl" x="46" y="34">Im</text>
-  <text class="lbl" x="326" y="186">Re</text>
-</svg>
-<div class="fbox">
-  <span class="f">U_ges = √(U_R² + U_L²)&nbsp;&nbsp;&nbsp;&nbsp;tan φ = X_L / R</span>
-  <span class="l">Reihenschaltung: alle Zeiger auf den Strom bezogen; parallel: auf die Spannung, Ströme addieren.</span>
-</div>
-<div class="warn"><b>Die Falle:</b> Teilspannungen addieren sich <b>nicht</b> arithmetisch. 80 V an R plus 60 V an L ergeben 100 V gesamt, nicht 140 V.</div>
-<div class="tbl-wrap"><table style="min-width:720px">
-<thead><tr><th>Form</th><th>Schreibweise</th><th>Gut für</th></tr></thead>
-<tbody>
-<tr><td><b>Kartesisch</b></td><td>Z = R + jX</td><td>Addition (Reihenschaltung)</td></tr>
-<tr><td><b>Polar</b></td><td>Z = |Z|·e<sup>jφ</sup> bzw. |Z| ∠ φ</td><td>Multiplikation und Division (Teiler, Übertragungsfunktionen)</td></tr>
-<tr><td><b>Umrechnung</b></td><td>|Z| = √(R²+X²), φ = arctan(X/R); R = |Z|·cos φ, X = |Z|·sin φ</td><td>Zwischenrechnung in der Form, die der Operation entspricht</td></tr>
-</tbody>
-</table></div>
+<h2>Spannungen im Rechteck addieren</h2>
+<Schaltung breite={320} hoehe={190} titel="Zeigerbild: 80 Volt am Widerstand waagerecht, 60 Volt an der Spule senkrecht, zusammen 100 Volt schräg, Winkel 37 Grad" teile={[
+  pfeil(40, 160, 240, 160, "acc"), pfeil(240, 160, 240, 10, "wal"), pfeil(40, 160, 238, 11.5, "hel"), linie("M85 160A45 45 0 0 0 76 133", "wt"), wort(94, 152, "37°"), text(140, 180, "80 V am Widerstand", "m"), wort(250, 92, "60 V", "l"), wort(250, 109, "Spule", "l", "l"), wort(125, 78, "100 V", "e", "hef"), wort(102, 95, "gesamt", "e", "l"),
+]}>80 V und 60 V ergeben 100 V, nicht 140 V. Die Spitzen kommen nicht gleichzeitig.</Schaltung>
+<div class="fbox"><span class="f">U = √(UR² + UL²)</span>
+<span class="f">Z = √(R² + (XL − XC)²)</span>
+<span class="f">tan φ = (XL − XC) / R</span></div>
+<p>In Reihe ist der Strom überall gleich, du addierst Spannungen. Parallel ist die Spannung gleich, dann addierst du Ströme.</p>
 
-<h2>Impedanz und Frequenzgang</h2>
+<h2>Impedanz und Resonanz</h2>
+<Schaltung breite={360} hoehe={200} titel="R, L und C in Reihe: Die Impedanz fällt bis zur Resonanz bei 1592 Hertz auf 100 Ohm und steigt danach wieder" teile={[
+  achsen(50, 160, 350, 12), strich(`M${F(1592).toFixed(0)} 160V${Z(100).toFixed(0)}`), kurve(xc, 100, 15900, F, Z, "hel", 60, true), kurve(xl, 159.2, 25000, F, Z, "wal", 60, true), kurve(zg, 100, 25000, F, Z, "acc", 120, true), punkt(F(1592), Z(100)),
+  ...[10, 100, 1000].map((v) => wort(44, Z(v) + 5, v, "e", "l")), ...[[100, "100 Hz"], [1000, "1 kHz"], [10000, "10 kHz"]].map(([v, t]) => wort(F(v) + (v === 100 ? 12 : 0), 177, t, "m", "l")), wort(60, 22, "Ohm", "l", "l"), wort(F(4800), Z(14), "nur C", "e", "hef"), wort(F(290), Z(36), "nur L", "e", "waf"), wort(F(1592), Z(100) - 26, "Resonanz", "m", "accf"),
+]}>100 Ω, 10 mH und 1 µF in Reihe. Bei Resonanz heben sich L und C auf, übrig bleibt nur R.</Schaltung>
+<p><b>Resonanzfrequenz</b> <span class="formula">f₀ = 1 / (2π × √(L × C))</span>. In Reihe hat der Kreis dort den kleinsten Widerstand (Saugkreis), parallel den größten (Sperrkreis).</p>
 <div class="calc" data-calc="impedanz">
-  <h4>Reihen-RLC bei einer Frequenz</h4>
+  <h4>R, L und C in Reihe bei einer Frequenz</h4>
   <div class="row">
-    <div><label>f in Hz</label><input data-k="f" type="number" step="any" value="1000" /></div>
-    <div><label>R in Ω</label><input data-k="r" type="number" step="any" value="100" /></div>
-    <div><label>L in mH</label><input data-k="l" type="number" step="any" value="10" /></div>
-    <div><label>C in µF</label><input data-k="c" type="number" step="any" value="1" /></div>
+    <div><label>f in Hz<br /><input data-k="f" type="number" step="any" value="1000" /></label></div>
+    <div><label>R in Ω<br /><input data-k="r" type="number" step="any" value="100" /></label></div>
+    <div><label>L in mH<br /><input data-k="l" type="number" step="any" value="10" /></label></div>
+    <div><label>C in µF<br /><input data-k="c" type="number" step="any" value="1" /></label></div>
   </div>
   <div class="out" data-out></div>
   <div class="hint" data-hint hidden></div>
 </div>
-<div class="tbl-wrap"><table style="min-width:780px">
-<thead><tr><th>Schaltung</th><th>Verhalten</th><th>Grenz-/Resonanzfrequenz</th><th>Wofür</th></tr></thead>
-<tbody>
-<tr><td><b>RC-Tiefpass</b> (R längs, C nach Masse)</td><td>H(jω) = 1/(1 + jωRC); hohe Frequenzen werden kurzgeschlossen</td><td>f_g = 1/(2πRC)</td><td>Entstören, Glätten, Antialiasing</td></tr>
-<tr><td><b>RC-Hochpass</b> (C längs, R nach Masse)</td><td>Gleichanteil wird geblockt</td><td>f_g = 1/(2πRC)</td><td>Signalkopplung ohne DC</td></tr>
-<tr><td><b>RL-Tiefpass</b></td><td>wie RC, mit Spule längs</td><td>f_g = R/(2πL)</td><td>Versorgungsfilter, Motorleitungen</td></tr>
-<tr><td><b>Reihenschwingkreis</b></td><td>minimale Impedanz bei Resonanz</td><td>f₀ = 1/(2π√(LC))</td><td>Saugkreis, Bandpass</td></tr>
-<tr><td><b>Parallelschwingkreis</b></td><td>maximale Impedanz bei Resonanz</td><td>f₀ = 1/(2π√(LC))</td><td>Sperrkreis, Oszillator</td></tr>
-</tbody>
-</table></div>
-<p class="note">An der Grenzfrequenz: Amplitude auf 1/√2 (−3 dB), Phase −45°; darüber fällt ein RC-Glied mit 20 dB/Dekade. Beispiel: R = 1 kΩ, C = 100 nF → f_g = 1,59 kHz. Bode-Diagramme und Filterentwurf: <a href="#filter">Filter &amp; Frequenzgang</a>.</p>
 
-<h2>Ortskurven und der Übergang zu s</h2>
-<svg class="dg m" viewBox="0 0 380 200" role="img" aria-label="Ortskurve eines RC-Tiefpasses als Halbkreis in der unteren Halbebene">
-  <path class="w" d="M30,60 H350 M60,20 V180" />
-  <text class="lbl" x="342" y="54">Re</text><text class="lbl" x="66" y="30">Im</text>
-  <path class="acc" d="M300,60 a120,60 0 0 1 -240,0" />
-  <circle class="accf" cx="300" cy="60" r="4" />
-  <circle class="accf" cx="60" cy="60" r="4" />
-  <circle class="badf" cx="180" cy="120" r="4" />
-  <text class="lbl" x="300" y="50" text-anchor="middle">ω = 0</text>
-  <text class="lbl" x="60" y="50" text-anchor="middle">ω → ∞</text>
-  <text class="lbl" x="180" y="138" text-anchor="middle">ω = 1/RC  (−45°)</text>
-  <path class="gd" d="M60,60 L180,120" />
-</svg>
+<h2>Mit komplexen Zahlen rechnen</h2>
+<p>Statt Dreiecke zu zeichnen, schreibt man Z als Zahl mit zwei Teilen: R zeigt nach rechts, der Teil mit <b>j</b> nach oben. Dann gelten alle Regeln vom Gleichstrom weiter: Reihe, Parallel, Teiler, Ersatzquelle.</p>
 <ul>
-  <li><b>Ortskurve:</b> Weg einer komplexen Größe, wenn ein Parameter (meist f) durchfahren wird. Für den RC-Tiefpass ein Halbkreis von 1 (voller Durchgang) in den Ursprung.</li>
-  <li><b>Nyquist-Diagramm</b> der Regelungstechnik ist genau so eine Ortskurve. Aus der Lage zum Punkt −1 liest man Stabilität ab: <a href="regelung-antriebe.html#stabilitaet">Regelung → Stabilität</a>.</li>
-  <li><b>s = σ + jω:</b> Laplace erweitert jω um einen Dämpfungsanteil und beschreibt auch das Einschwingen. σ = 0 gesetzt, ist man wieder beim Frequenzgang. Wer jω verstanden hat, hat die halbe Regelungstechnik im Gepäck.</li>
+<li><b>Spule:</b> Z = jωL. <b>Kondensator:</b> Z = 1 / (jωC). Dabei ist ω = 2π × f.</li>
+<li><b>Addieren</b> (Reihe) geht in der Form R + jX.</li>
+<li><b>Malnehmen und Teilen</b> geht mit Betrag und Winkel: Beträge malnehmen, Winkel addieren. |Z| = √(R² + X²), φ = arctan(X / R). Zurück: R = |Z| × cos φ, X = |Z| × sin φ.</li>
+<li><b>RC-Tiefpass:</b> H = 1 / (1 + jωRC). Bei ω = 1 / RC ist der Betrag 1 / √2 = 0,707 und der Winkel −45°.</li>
 </ul>
+<Schaltung breite={300} hoehe={165} titel="Ortskurve des RC-Tiefpasses: Halbkreis von 1 bei Frequenz null bis 0 bei sehr hoher Frequenz" teile={[
+  pfeil(40, 40, 290, 40, "w"), linie("M50 20V155", "wt"), linie("M250 40A100 100 0 0 1 50 40", "acc"), linie("M50 40L150 140", "wt"), punkt(250, 40), punkt(50, 40), punkt(150, 140, "hef"), wort(250, 28, "f = 0", "m", "l"), wort(58, 28, "f sehr hoch", "l", "l"), wort(170, 158, "Grenzfrequenz: 0,707 und −45°", "m", "hef"),
+]}>Ortskurve: Der Punkt wandert mit steigender Frequenz auf dem Halbkreis von rechts nach links.</Schaltung>
+<p>Mit solchen Kurven prüft man, ob ein Regler stabil ist: <a href="regelung-antriebe.html#stabilitaet">Stabilität</a>. Ersetzt man jω durch s = σ + jω, beschreibt dieselbe Formel auch das Einschwingen (<a href="regelung-antriebe.html#modell">Laplace</a>). Filterkurven stehen bei <a href="#filter">Filter</a>.</p>
 
 <div class="srcs">
   <div class="sh">Quellen</div>
   <ul>
-    <li>Albach, <i>Grundlagen der Elektrotechnik 2</i>, Kapitel Wechselstromtechnik und komplexe Rechnung.</li>
-    <li>Lothar Papula, <i>Mathematik für Ingenieure und Naturwissenschaftler</i>, Band 1 (komplexe Zahlen), Band 2 (Laplace).</li>
-    <li><a href="https://www.allaboutcircuits.com/textbook/alternating-current/">All About Circuits: AC Circuits</a>; <a href="https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/">MIT OCW 6.002</a>.</li>
-    <li><a href="https://www.falstad.com/circuit/">Falstad Circuit Simulator</a>: zeigt Phasenverschiebung und Zeigerbilder live im Browser.</li>
+    <li>Albach, <i>Grundlagen der Elektrotechnik 2</i>. Papula, <i>Mathematik für Ingenieure</i>, Band 1 und 2.</li>
+    <li><a href="https://www.allaboutcircuits.com/textbook/alternating-current/">All About Circuits: AC</a>, <a href="https://www.falstad.com/circuit/">Falstad-Simulator</a> (zeigt Phase und Zeiger live).</li>
   </ul>
 </div>

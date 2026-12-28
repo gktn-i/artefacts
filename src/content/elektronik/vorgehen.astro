@@ -1,82 +1,66 @@
 ---
-import "../_mecha.css";
+import "./_style.css";
+import Balken from "../../components/Balken.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { akzent, kasten, text } from "../../lib/schaltzeichen.mjs";
 ---
+<div class="kurz"><b>Schreib zuerst auf, woran du merkst, dass es fertig ist.</b> Zum Beispiel „hält die Temperatur auf 1 Grad“. Dann probiere das aus, was am ehesten schiefgeht, bevor du etwas Schönes baust.</div>
 
-<div class="kurz"><b>Ob ein Projekt fertig wird, entscheidet sich selten an der Technik.</b> Es entscheidet sich daran, ob am Anfang klar war, was „fertig“ heißt — und ob der Umfang klein genug geschnitten war. Projektideen mit Erfolgskriterium stehen unter <a href="#projekte">Projekte</a>.</div>
-
-<h2>Der Ablauf</h2>
+<h2>Schritt für Schritt</h2>
+<Schaltung breite={360} hoehe={110} titel="Vom Steckbrett über Lochraster zur eigenen Platine" teile={[
+  kasten(2, 20, 100, 48, "Steckbrett"), kasten(130, 20, 100, 48, "Lochraster"), kasten(258, 20, 100, 48, "Platine"), akzent("M106 44h18M118 38l6 6-6 6M234 44h18M246 38l6 6-6 6"),
+  text(52, 92, "geht es?", "m", true), text(180, 92, "hält es?", "m", true), text(308, 92, "bleibt es?", "m", true),
+]}>Jeder Aufbau muss für sich laufen, bevor der nächste kommt.</Schaltung>
 <div class="steps">
-  <div class="step"><h4>1 · Aufschreiben, was es können soll</h4>Eine halbe Seite: Was macht das Gerät, für wen, unter welchen Bedingungen — und was macht es ausdrücklich <b>nicht</b>? Die zweite Frage begrenzt den Umfang und ist die wichtigere.</div>
-  <div class="step"><h4>2 · Erfolgskriterium festlegen</h4>Eine prüfbare Bedingung: „regelt auf ±1 K“, „läuft vier Wochen mit einer Batterie“, „positioniert auf 0,1 mm“. Ohne sie ist ein Projekt nie fertig, sondern nur unterbrochen.</div>
-  <div class="step"><h4>3 · Risiken zuerst prüfen</h4>Was könnte grundsätzlich nicht funktionieren? Genau das zuerst ausprobieren — Steckbrett, fertiges Modul, Simulation. Ein Nachmittag hier spart Wochen.</div>
-  <div class="step"><h4>4 · Blockschaltbild und Bauteilauswahl</h4>Baugruppen und Schnittstellen festlegen, Bauteile auswählen und Verfügbarkeit prüfen — <b>bevor</b> der Schaltplan gezeichnet wird.</div>
-  <div class="step"><h4>5 · Aufbau in Stufen</h4>Steckbrett → Lochraster oder Modulaufbau → eigene Platine (<a href="leiterplatte-kicad.html#start">Leiterplatte &amp; KiCad</a>). Jede Stufe funktioniert für sich; übersprungen wird nur, was man schon kennt.</div>
-  <div class="step"><h4>6 · Firmware in Modulen</h4>Jedes Modul einzeln mit einem minimalen Testprogramm in Betrieb nehmen, erst danach zusammensetzen.</div>
-  <div class="step"><h4>7 · Fehlerfälle einbauen</h4>Sensorausfall, Spannungseinbruch, Kommunikationsabbruch, Bedienfehler — diese Frage gehört vor die Fertigstellung, nicht danach.</div>
-  <div class="step"><h4>8 · Gehäuse und Bedienung</h4>Wird regelmäßig unterschätzt: Ein Gerät ohne Gehäuse wird nicht benutzt, und ein erst am Ende entworfenes Gehäuse passt nicht.</div>
-  <div class="step"><h4>9 · Dokumentieren und benutzen</h4>Schaltplan als PDF, Pinbelegung, Bedienung, bekannte Einschränkungen — für das eigene Ich in zwei Jahren. Erst im Betrieb zeigt sich, was fehlt; die zweite Version ist immer die gute.</div>
+<div class="step"><h4>Aufschreiben, was es kann und was nicht</h4>Eine halbe Seite. Das „nicht“ begrenzt die Arbeit. Dazu ein Ziel, das du messen kannst: „läuft vier Wochen mit einer Batterie“.</div>
+<div class="step"><h4>Das Riskanteste zuerst testen</h4>Mit Steckbrett oder fertigem Modul. Ein Nachmittag spart hier Wochen.</div>
+<div class="step"><h4>Kästen zeichnen und Bauteile wählen</h4>Was hängt woran, welche Spannung, welcher Bus? Prüfen, ob es die Teile gibt, erst dann den <a href="#schaltplan">Schaltplan</a> zeichnen.</div>
+<div class="step"><h4>Teil für Teil in Betrieb nehmen</h4>Jeden Sensor und jeden Motor einzeln mit kleinem Testprogramm. Erst danach zusammensetzen.</div>
+<div class="step"><h4>Fehler durchspielen</h4>Sensor ab, Strom weg, Kabel gezogen, falsch bedient: Was macht das Gerät dann?</div>
+<div class="step"><h4>Gehäuse früh mitplanen</h4>Am Ende passt es sonst nicht. Ohne Gehäuse wird das Gerät kaum benutzt.</div>
+<div class="step"><h4>Benutzen und aufschreiben</h4>Schaltplan als PDF, Pinbelegung, bekannte Schwächen. Was fehlt, zeigt erst der Alltag.</div>
 </div>
+<p>Zur eigenen Platine: <a href="leiterplatte-kicad.html#start">Ablauf mit KiCad</a>. Noch keine Idee? <a href="#projekte">Projektideen</a>.</p>
 
-<h2>Umfang begrenzen</h2>
+<h2>Wie lange es wirklich dauert</h2>
+<Balken titel="Kleine Baugruppe, geschätzt war jeweils ein Abend" werte={[
+  { n: "Steckbrett", v: 1, t: "1 Abend" },
+  { n: "Grundprogramm", v: 2.5, t: "2 bis 3 Abende" },
+  { n: "Kleine Platine", v: 3, t: "3 Abende" },
+]} hinweis="Bei der Platine ist ein Abend nur zum Prüfen da." />
+<ul>
+<li><b>Fehlersuche</b> ist etwa die Hälfte der ganzen Zeit. Fast niemand plant sie ein.</li>
+<li><b>Gehäuse und Mechanik</b> dauern oft so lange wie die Elektronik.</li>
+<li><b>Aufschreiben</b> kostet zwei bis vier Stunden, wenn du es erst am Ende machst.</li>
+<li><b>Faustregel:</b> Schätzung verdoppeln und die nächstgrößere Einheit nehmen. Aus drei Stunden werden sechs Tage.</li>
+</ul>
+
+<h2>Damit es fertig wird</h2>
 <div class="gb">
-  <div class="gb-col bad"><h4>Woran Projekte scheitern</h4><ul>
+  <div class="gb-col bad"><h4>Daran scheitert es</h4><ul>
     <li>Zu viele Funktionen in Version 1</li>
     <li>Drei unbekannte Techniken gleichzeitig</li>
-    <li>Kein definiertes Ende — „ich könnte noch …“</li>
-    <li>Perfektionismus am falschen Ort: drei Wochen Layout, während die Grundfunktion ungetestet ist</li>
-    <li>Auf ein Bauteil warten, statt am Rest weiterzuarbeiten</li>
-    <li>Vier Projekte parallel</li>
+    <li>Kein festes Ende, „ich könnte noch“</li>
+    <li>Drei Wochen Platine zeichnen, Grundfunktion nie getestet</li>
+    <li>Vier Projekte nebeneinander, Warten auf ein Bauteil</li>
   </ul></div>
-  <div class="gb-col good"><h4>Was hilft</h4><ul>
-    <li>Eine Funktion, die vollständig läuft, statt fünf halber</li>
-    <li>Alles Optionale auf eine „Version 2“-Liste schreiben — nicht diskutieren, aufschreiben</li>
-    <li>Fertige Module verwenden, wo das Thema nicht das Lernziel ist</li>
-    <li>Jede Woche ein sichtbarer Fortschritt, auch ein kleiner</li>
-    <li>Zeitbudget je Teilschritt setzen und bei Überschreitung neu entscheiden</li>
+  <div class="gb-col good"><h4>Das hilft</h4><ul>
+    <li>Eine Funktion, die ganz läuft, statt fünf halbe</li>
+    <li>Alles andere auf eine Liste „Version 2“</li>
+    <li>Fertige Module, wo dich das Thema nicht interessiert</li>
+    <li>Jede Woche ein sichtbarer Schritt</li>
+    <li>Zeit je Schritt festlegen und bei Überschreiten neu entscheiden</li>
   </ul></div>
 </div>
+<p><b>Aufhören ist erlaubt.</b> Ziel erreicht: Version 1 ist fertig, erst benutzen, dann über Version 2 nachdenken. Keine Lust mehr oder etwas fehlt dir noch: Stand notieren, Teile in eine Kiste, später weitermachen.</p>
 
-<h2>Was in jedes Projekt gehört</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="text">Element</th><th>Warum</th></tr></thead>
-<tbody>
-<tr><td><b>Versionsverwaltung ab der ersten Datei</b></td><td>Firmware, Schaltplan, Layout, Stückliste, Notizen in einem Repository — auch beim Wochenendprojekt. Aufwand: eine Minute → <a href="embedded-firmware.html#software">Digitaltechnik → Software</a></td></tr>
-<tr><td><b>Prüfpunkte und Diagnoseausgabe</b></td><td>Auf der Platine und in der Firmware. Kosten fast nichts und sparen beim ersten Problem Stunden → <a href="messen-fehlersuche.html#fehlersuche">Debugging-Strategie</a></td></tr>
-<tr><td><b>Versionsnummer im Gerät</b></td><td>Über die serielle Schnittstelle abfragbar, auf der Platine sichtbar. Zwei Exemplare mit unterschiedlichem Stand sind sonst nicht unterscheidbar</td></tr>
-<tr><td><b>Definierter sicherer Zustand</b></td><td>Was tut das Gerät beim Einschalten, im Fehlerfall, nach einem Watchdog-Reset? Eine bewusste Entscheidung, nicht „letzter Zustand“</td></tr>
-<tr><td><b>Notizdatei</b></td><td>Datum, was gemacht, was gemessen, was entschieden und warum. Nach drei Monaten die wertvollste Datei im Projekt</td></tr>
-<tr><td><b>Stückliste mit Bezugsquellen</b></td><td>Damit ein zweites Exemplar in zwei Jahren noch baubar ist</td></tr>
-</tbody>
-</table></div>
-
-<h2>Zeitschätzung ehrlich machen</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="text">Tätigkeit</th><th>Erste Schätzung</th><th>Realität</th></tr></thead>
-<tbody>
-<tr><td><b>Schaltung auf dem Steckbrett</b></td><td>ein Abend</td><td>meist zutreffend</td></tr>
-<tr><td><b>Firmware-Grundfunktion</b></td><td>ein Abend</td><td>zwei bis drei — die Peripherie-Initialisierung dauert immer länger</td></tr>
-<tr><td><b>Layout einer kleinen Platine</b></td><td>ein Abend</td><td>zwei Abende plus einer für die Prüfung</td></tr>
-<tr><td><b>Fehlersuche</b></td><td>nicht eingeplant</td><td>rund die Hälfte der Gesamtzeit</td></tr>
-<tr><td><b>Gehäuse und Mechanik</b></td><td>„mach ich schnell“</td><td>oft so lang wie die Elektronik</td></tr>
-<tr><td><b>Dokumentation</b></td><td>nicht eingeplant</td><td>zwei bis vier Stunden, wenn sie nicht laufend entsteht</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Faustregel:</b> die eigene Schätzung verdoppeln und die nächsthöhere Zeiteinheit nehmen — aus „drei Stunden“ wird „sechs Tage“. Klingt absurd, trifft es erstaunlich oft. Wichtiger als eine genaue Schätzung ist ohnehin, den Umfang so zu schneiden, dass ein Teilergebnis früh benutzbar ist.</div>
-
-<h2>Wann man aufhört</h2>
-<div class="steps">
-  <div class="step"><h4>Erfolgskriterium erreicht</h4>Version 1 ist fertig. Alles Weitere ist Version 2 — und die beginnt nach einer Pause, in der man das Gerät benutzt hat.</div>
-  <div class="step"><h4>Lernziel erreicht, Gerät nicht fertig</h4>Auch ein legitimer Abschluss: aufschreiben, was man gelernt hat, Stand dokumentieren, Bauteile zurücklegen. Kein schlechtes Gewissen.</div>
-  <div class="step"><h4>Es ist zur Pflicht geworden</h4>Weglegen. Ein Hobbyprojekt ohne Freude wird nicht besser, wenn man sich zwingt.</div>
-  <div class="step"><h4>Die Voraussetzungen fehlen</h4>Feststellen, was fehlt, es gezielt lernen, später zurückkommen. Ein pausiertes Projekt mit klarer Notiz ist kein Scheitern.</div>
-</div>
-
-<div class="srcs">
-  <div class="sh">Weiterführend</div>
-  <ul>
-    <li>Elecia White, <i>Making Embedded Systems</i> — Kapitel zu Projektstruktur und Entwurfsentscheidungen.</li>
-    <li>Ablauf für die Leiterplatte: <a href="leiterplatte-kicad.html#start">Leiterplatte &amp; KiCad → Start &amp; Workflow</a>.</li>
-    <li>Versionsverwaltung und Werkzeuge: <a href="embedded-firmware.html#software">Digitaltechnik → Software &amp; Werkzeuge</a>.</li>
-    <li>Firmware-Struktur und Zustandsautomaten: <a href="embedded-firmware.html#cpraxis">Embedded → C in der Praxis</a>.</li>
-  </ul>
-</div>
+<h2>Gehört in jedes Projekt</h2>
+<ul>
+<li><b>Git ab der ersten Datei:</b> Programm, Schaltplan, Platine, Stückliste, Notizen. <a href="embedded-firmware.html#software">Git und Tests</a>.</li>
+<li><b>Messpunkte und Textausgabe:</b> kosten fast nichts, sparen bei der <a href="messen-fehlersuche.html#fehlersuche">Fehlersuche</a> Stunden.</li>
+<li><b>Versionsnummer</b> auf der Platine und im Programm abfragbar.</li>
+<li><b>Sicherer Zustand:</b> Lege fest, was beim Einschalten, bei einem Fehler und nach einem Watchdog-Neustart passiert. Heizung und Motor sind dann aus.</li>
+<li><b>Notizdatei</b> mit Datum: gemacht, gemessen, entschieden und warum.</li>
+<li><b>Stückliste mit Händlern,</b> damit du es in zwei Jahren noch einmal bauen kannst.</li>
+</ul>
+<p>Zum Weiterlesen: Elecia White, <i>Making Embedded Systems</i>, über Aufbau und Entscheidungen bei Geräteprogrammen.</p>

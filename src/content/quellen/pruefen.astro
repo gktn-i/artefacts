@@ -1,79 +1,46 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Balken from "../../components/Balken.astro";
 ---
+<div class="kurz"><b>Eine gute Quelle nennt Zahl, Einheit, Bedingung und woher sie es weiß.</b> „Wird warm“ hilft nicht. „78 °C bei 2 A und 25 °C Raumluft, gemessen“ kannst du nachprüfen.</div>
 
-<div class="kurz"><b>Dieser Hub ist eine Sortierung fremden Wissens, keine eigene Forschung.</b> Damit das nachvollziehbar bleibt, steht am Ende jedes Abschnitts, worauf er beruht. Hier stehen die Kriterien, nach denen ausgewählt wurde — und wie man selbst prüft, ob eine Quelle trägt.</div>
-
-<h2>Die Rangfolge der Quellen</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th>Rang</th><th>Art</th><th>Beispiele</th><th>Wann verbindlich</th></tr></thead>
-<tbody>
-<tr><td><b>1</b></td><td>Norm- und Gesetzestext</td><td>IEC, DIN, EN, EU-Verordnungen</td><td>Immer, wenn es um Sicherheit, Zulassung oder Abnahme geht</td></tr>
-<tr><td><b>2</b></td><td>Herstellerdatenblatt und Referenzhandbuch</td><td>Datasheet, Reference Manual, Errata</td><td>Für alles, was ein konkretes Bauteil betrifft. Grenzwerte gelten nur so, wie sie dort stehen</td></tr>
-<tr><td><b>3</b></td><td>Anwendungsberichte des Herstellers</td><td>Application Notes, Design Guides</td><td>Sehr gut für Auslegung und Layout; mit dem erwartbaren Fokus auf eigene Produkte</td></tr>
-<tr><td><b>4</b></td><td>Lehrbücher und Fachliteratur</td><td>Albach, Horowitz &amp; Hill, Lunze, Ott</td><td>Für Verständnis und Herleitung; Auflagen beachten</td></tr>
-<tr><td><b>5</b></td><td>Begutachtete Veröffentlichungen</td><td>IEEE, Springer, ACM</td><td>Für Verfahren und Grenzen; oft hinter Bezahlschranke</td></tr>
-<tr><td><b>6</b></td><td>Fachblogs und Vorträge mit nachprüfbaren Angaben</td><td>Interrupt, Rick Hartley, Analog Dialogue</td><td>Gut, wenn Messungen, Quellen oder Code beigefügt sind</td></tr>
-<tr><td><b>7</b></td><td>Foren und Videos</td><td>mikrocontroller.net, EEVblog, YouTube</td><td>Für Erfahrungswerte und Fehlerbilder; einzelne Aussagen immer gegenprüfen</td></tr>
-<tr><td><b>8</b></td><td>Antworten von Sprachmodellen</td><td>—</td><td>Als Einstieg und zum Sortieren brauchbar. <b>Nie</b> als Beleg: Bauteilnummern, Grenzwerte und Normbezüge werden erfunden</td></tr>
-</tbody>
-</table></div>
-
-<h2>Sieben Prüffragen an jede Quelle</h2>
+<h2>Fünf schnelle Fragen</h2>
 <div class="steps">
-  <div class="step"><h4>Wer sagt das, und woher weiß er es?</h4>Eine Angabe ohne nachvollziehbare Herkunft ist eine Behauptung. Bei Herstellern: Steht es im Datenblatt oder im Werbetext?</div>
-  <div class="step"><h4>Gibt es eine Zahl mit Einheit und Bedingung?</h4>„Wird warm“ ist wertlos, „78 °C bei 2 A und 25 °C Umgebung“ ist überprüfbar. Ohne Randbedingung ist auch eine Zahl wenig wert.</div>
-  <div class="step"><h4>Wurde gemessen oder gerechnet?</h4>Beides ist gültig — aber Messungen decken Effekte auf, die kein Modell enthält, und Rechnungen zeigen Zusammenhänge, die eine Einzelmessung nicht zeigt.</div>
-  <div class="step"><h4>Wie alt ist die Angabe?</h4>Bei Bauteilempfehlungen, Werkzeugen und Normen zählt das Datum. Ein Layoutgrundsatz von 1990 gilt oft noch; eine Bauteilempfehlung von 2015 selten.</div>
-  <div class="step"><h4>Wird ein Interessenkonflikt sichtbar?</h4>Ein Anwendungsbericht empfiehlt naturgemäß den eigenen Baustein. Das macht ihn nicht falsch — aber der Vergleich mit Wettbewerbern fehlt.</div>
-  <div class="step"><h4>Sagt eine zweite, unabhängige Quelle dasselbe?</h4>Bei allem, was Geld oder Sicherheit kostet, gehört eine zweite Quelle dazu. Zwei Quellen, die voneinander abgeschrieben haben, zählen als eine.</div>
-  <div class="step"><h4>Passt es zur eigenen Erfahrung — und wenn nicht, warum?</h4>Ein Widerspruch ist kein Grund, die Quelle zu verwerfen, sondern eine Frage, die geklärt werden will. Oft unterscheiden sich die Randbedingungen.</div>
+  <div class="step"><h4>Woher weiß er das?</h4>Datenblatt, Norm oder eigene Messung ist gut. Nichts genannt heißt: nur behauptet.</div>
+  <div class="step"><h4>Steht die Bedingung dabei?</h4>Temperatur, Strom, Spannung, Version. Ohne sie ist die Zahl wertlos.</div>
+  <div class="step"><h4>Wie alt ist es?</h4>Physik altert nicht. Programme, Bauteile, Normen und Gesetze schon.</div>
+  <div class="step"><h4>Will jemand etwas verkaufen?</h4>Hersteller messen oft gut, loben aber ihr eigenes Teil und zeigen den Vergleich nicht.</div>
+  <div class="step"><h4>Sagt es noch jemand Unabhängiges?</h4>Zwei Seiten, die voneinander abschreiben, zählen als eine.</div>
 </div>
 
-<h2>Typische Irrtümer, die sich hartnäckig halten</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th>Behauptung</th><th>Warum sie so nicht stimmt</th></tr></thead>
-<tbody>
-<tr><td><b>„Analog- und Digitalmasse müssen getrennt werden“</b></td><td>Gilt für langsame Präzisionsanalogtechnik mit Sternpunkt. Ein Schlitz in der Massefläche erzeugt bei heutigen Flankensteilheiten mehr Probleme, als er löst</td></tr>
-<tr><td><b>„Ein 10-µF-Kondensator hat 10 µF“</b></td><td>Klasse-2-Keramikkondensatoren verlieren unter Gleichspannung bis zu 80 % ihrer Kapazität</td></tr>
-<tr><td><b>„Die Diode hat 0,7 V“</b></td><td>Ein Wert für einen bestimmten Strom. Bei 1 mA sind es eher 0,6 V, bei 1 A eher 1,0 V</td></tr>
-<tr><td><b>„Der MOSFET schaltet bei U_GS(th)“</b></td><td>Bei der Schwellenspannung fließen einige Mikroampere. Für vollen Durchlass braucht es deutlich mehr</td></tr>
-<tr><td><b>„Höhere Taktfrequenz bedeutet mehr EMV-Probleme“</b></td><td>Die Flankensteilheit bestimmt das Spektrum, nicht die Wiederholrate</td></tr>
-<tr><td><b>„Mehr Auflösung bedeutet mehr Genauigkeit“</b></td><td>Auflösung, Genauigkeit und Wiederholbarkeit sind drei verschiedene Größen</td></tr>
-<tr><td><b>„Ein Schrittmotor positioniert exakt“</b></td><td>Nur solange er nicht überlastet wird. Schrittverlust wird ohne Encoder nicht bemerkt</td></tr>
-<tr><td><b>„Mikroschritt erhöht die Genauigkeit“</b></td><td>Er verbessert vor allem die Laufruhe; das Haltemoment zwischen den Vollschritten sinkt stark</td></tr>
-<tr><td><b>„Festigkeitsklasse 12.9 ist immer die bessere Wahl“</b></td><td>Höher fest heißt auch spröder und kerbempfindlicher. Bei Schlag, Wechsellast oder Korrosion ist 8.8 oft die haltbarere Schraube</td></tr>
-<tr><td><b>„Das Anzugsmoment bestimmt die Vorspannung“</b></td><td>Rund 90 % des Moments gehen in Gewinde- und Kopfreibung. Trocken gegen geölt unterscheidet sich um Faktor zwei, die Streuung liegt bei ±25 %</td></tr>
-<tr><td><b>„Ein Kugellager hält, bis es kaputt ist“</b></td><td>Bei sauberer Montage bestimmt meist das Fett die Lebensdauer, nicht die Wälzkörper — Temperatur und Drehzahl gehen direkt ein</td></tr>
-<tr><td><b>„Ein Cobot ist sicher, weil er ein Cobot ist“</b></td><td>Sicher oder unsicher ist die Anwendung, nicht der Roboter: Werkzeug, Werkstück, Geschwindigkeit und Umgebung entscheiden (EN ISO 10218-2)</td></tr>
-<tr><td><b>„In der Simulation läuft es“</b></td><td>Reibung, Spiel, Sensorrauschen und Latenz sind dort idealisiert. Der Übergang auf echte Hardware ist ein eigener Arbeitsschritt</td></tr>
-<tr><td><b>„CRC schützt vor Manipulation“</b></td><td>Ein CRC ist gegen zufällige Fehler stark und gegen absichtliche Änderung wertlos</td></tr>
-<tr><td><b>„volatile macht Zugriffe atomar“</b></td><td>Es verhindert nur Wegoptimierung. Atomarität braucht Sperren oder Atomics</td></tr>
-</tbody>
-</table></div>
+<h2>Wem glaube ich mehr?</h2>
+<Balken titel="Von verbindlich bis unsicher" werte={[
+  { n: "Gesetz und Norm", v: 6, t: "Sicherheit, Zulassung", f: "gruen" },
+  { n: "Datenblatt, Errata", v: 5.4, t: "Werte vom Bauteil", f: "gruen" },
+  { n: "Fachbuch, Studie", v: 4.6, t: "Verstehen, Rechnen", f: "gruen" },
+  { n: "App Note, Fachblog", v: 3.8, t: "gut mit Messung", f: "sonne" },
+  { n: "Forum, Video", v: 2.4, t: "Erfahrung, prüfen", f: "sonne" },
+  { n: "KI-Antwort", v: 1.2, t: "nur als Einstieg", f: "rot" },
+]} hinweis="Nur eine Rangfolge, keine gemessenen Werte." />
+<div class="warn"><b>KI erfindet Teilenummern, Grenzwerte und Normen, und klingt dabei sicher.</b> Lass dir die Quelle nennen und öffne sie selbst. Bei Netzspannung, Akku und Maschinen zählt nur das Original.</div>
 
-<h2>Was in diesem Hub wie belegt ist</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Zahlenwerte und Grenzwerte</div><div class="cd">Wo möglich aus Normen oder Datenblättern. Wo Größenordnungen genannt werden, ist das als Richtwert gekennzeichnet — sie ersetzen keine Auslegung am konkreten Bauteil.</div></div>
-  <div class="card"><div class="ct">Aktualität</div><div class="cd">Normfassungen, Werkzeugversionen und Bauteilfamilien sind auf dem Stand von September 2026 recherchiert. Bei Normen ist die Fassung mit angegeben, weil Übergangsfristen laufen.</div></div>
-  <div class="card"><div class="ct">Empfehlungen</div><div class="cd">Sind als solche formuliert und begründet. Wo mehrere Wege vertretbar sind, steht das dabei — technische Entscheidungen haben selten genau eine richtige Antwort.</div></div>
-  <div class="card"><div class="ct">Grenzen</div><div class="cd">Dieser Hub ersetzt keine Ausbildung, keine Risikobeurteilung und keine Fachplanung. Bei Netzspannung, Maschinen und Produkten, die in Verkehr gebracht werden, gehört eine fachkundige Person dazu.</div></div>
-</div>
+<h2>Oft gelesen, trotzdem falsch</h2>
+<Wahl zeilen={[
+  { wenn: "„Die Diode hat 0,7 V“", dann: "Nur bei einem bestimmten Strom", warum: "Bei 1 mA eher 0,6 V, bei 1 A eher 1 V" },
+  { wenn: "„Der MOSFET schaltet bei U<sub>GS(th)</sub>“", dann: "Da fließt erst ein Hauch Strom", warum: "Ganz an ist er erst bei der Spannung, für die R<sub>DS(on)</sub> angegeben ist" },
+  { wenn: "„10 µF sind 10 µF“", dann: "Kleine Keramikkondensatoren verlieren unter Spannung bis zu 80 %" },
+  { wenn: "„Mehr Bits messen genauer“", dann: "Nur feiner", warum: "Genau wird es durch Referenz und Kalibrieren" },
+  { wenn: "„Analog- und Digitalmasse trennen“", dann: "Meist ist eine durchgehende Fläche besser", warum: "Ein Schlitz macht bei schnellen Signalen mehr Störung" },
+  { wenn: "„Hoher Takt stört mehr“", dann: "Steile Flanken stören", warum: "Auch bei langsamem Takt" },
+  { wenn: "„Mikroschritt macht genauer“", dann: "Vor allem ruhiger", warum: "Zwischen den vollen Schritten hält der Motor schwächer. Verlorene Schritte merkt er nicht" },
+  { wenn: "„12.9 ist die beste Schraube“", dann: "Fester, aber spröder", warum: "Bei Schlag und Rost hält 8.8 oft länger" },
+  { wenn: "„Mit dem richtigen Drehmoment sitzt sie“", dann: "Rund 90 % gehen in Reibung", warum: "Geölt oder trocken macht bis Faktor zwei aus" },
+  { wenn: "„Ein Cobot ist sicher“", dann: "Sicher ist nur die ganze Anwendung", warum: "Ein Messer in der Hand bleibt gefährlich" },
+  { wenn: "„CRC schützt vor Fälschung“", dann: "Nur vor Zufallsfehlern", warum: "Gegen Absicht hilft eine Signatur" },
+  { wenn: "„volatile macht Zugriffe sicher“", dann: "Es verhindert nur, dass der Compiler sie weglässt", warum: "Für Interrupts und Threads braucht es Sperren oder Atomics" },
+]} />
 
-<h2>Wenn etwas falsch ist</h2>
-<p>Normen ändern sich, Bauteile werden abgekündigt, Irrtümer schleichen sich ein. Zwei Regeln fangen das ab:</p>
-<ul>
-  <li><b>Im Zweifel der Primärquelle folgen.</b> Datenblatt und Normtext gehen jeder Zusammenfassung vor — auch dieser hier.</li>
-  <li><b>Widersprüche als Frage behandeln.</b> Passt eine Angabe nicht zur eigenen Messung: Stimmen die Randbedingungen überein, oder ist der Text veraltet? Beides kommt vor.</li>
-</ul>
-
-<div class="srcs">
-  <div class="sh">Übergreifend verwendete Quellen</div>
-  <ul>
-    <li><b>Normen:</b> IEC, DIN, EN und EU-Rechtsakte wie unter <a href="#normen">Normen &amp; Standards</a> aufgeführt.</li>
-    <li><b>Lehrbücher:</b> Albach, Horowitz &amp; Hill, Tietze/Schenk/Gamm, Fricke, Lunze, Åström &amp; Murray, Ott, Fischer, Patterson &amp; Hennessy, Roloff/Matek, Gross u. a., Craig — Einzelnachweise unter <a href="#buecher">Bücher &amp; Kurse</a>.</li>
-    <li><b>Herstellerdokumentation:</b> Analog Devices, Texas Instruments, STMicroelectronics, Espressif, Nordic Semiconductor, Infineon, Würth Elektronik, Trinamic/ADI, NXP, Raspberry Pi; für die mechanische Seite SKF, igus, Mädler, Festo und Heidenhain.</li>
-    <li><b>Frei zugängliche Quellen:</b> <a href="https://www.electropedia.org/">Electropedia</a>, <a href="https://eur-lex.europa.eu/">EUR-Lex</a>, <a href="https://www.bipm.org/">BIPM</a>, <a href="https://physics.nist.gov/cuu/Constants/">NIST CODATA</a>, <a href="https://ocw.mit.edu/">MIT OpenCourseWare</a>, <a href="https://fbswiki.org/">Feedback Systems</a>, <a href="https://www.dspguide.com/">dspguide.com</a>.</li>
-    <li><b>Aktualitätsprüfung:</b> Versions- und Normstände wurden im September 2026 gegen die Seiten der Herausgeber abgeglichen — zuletzt geprüft: IPC-2221C, IPC-A-610J, IEC 61131-3:2025, EN ISO 10218:2025, ISO 21920, ISO 22081.</li>
-  </ul>
-</div>
+<h2>Und dieses Handbuch?</h2>
+<p>Es sammelt fremdes Wissen, die Quellen stehen am Ende der Seiten. Passt etwas nicht zu deinem Datenblatt, gilt das Datenblatt. Bei Netzspannung, Maschinen und Geräten für andere gehört eine Fachkraft dazu.</p>

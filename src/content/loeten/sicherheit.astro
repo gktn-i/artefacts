@@ -1,27 +1,60 @@
-<div class="kurz"><b>Immer:</b> Absaugung an, Kolben in den Halter, Heißluft nur in der Ablage abkühlen lassen, Akku raus vor jeder Wärme, IPA fern von Spitze und Düse. Blei und Low-Melt-Legierungen: nicht essen oder trinken am Platz, Hände waschen.</div>
-<h2>Sicherheit und Gesundheit</h2>
-<p class="note">Hier geht es um <b>thermische und chemische</b> Gefahren beim Löten. Die <b>elektrischen</b> Gefahren (Spannung, Kondensatoren, 230 V) stehen in <a href="messen-fehlersuche.html#sicherheit">Sicherheit</a>.</p>
-<div class="grid">
-<div class="card"><div class="ct">Lötrauch <span class="b b-warn">wichtig</span></div><div class="cd">Der sichtbare Rauch ist verdampftes Flussmittel, nicht Blei. Kolophonium-Dämpfe reizen die Atemwege und können eine Allergie und Asthma auslösen, die bleibt.</div><ul><li>Absaugung mit Aktivkohle- oder besser HEPA+Aktivkohle-Filter, direkt neben der Lötstelle</li><li>Nicht direkt über der Lötstelle atmen, Gesicht seitlich</li><li>Filter nach Herstellerangabe tauschen, gesättigte Kohle filtert nichts mehr</li></ul></div>
-<div class="card"><div class="ct">Blei (bei bleihaltigem Lot)</div><div class="cd">Blei verdampft bei Löttemperatur praktisch nicht. Die Gefahr ist die Aufnahme über Hände und Mund.</div><ul><li>Nach dem Löten Hände waschen</li><li>Am Arbeitsplatz nicht essen oder trinken</li><li>Lotreste, Litze, Tücher nicht in den Hausmüll: Sondermüll / Wertstoffhof</li></ul></div>
-<div class="card"><div class="ct">Verbrennungen</div><div class="cd">Spitze und Heißluft sind 300 °C und mehr, Bauteile und Platine bleiben lange heiß.</div><ul><li>Kolben immer in den Halter, nie auf den Tisch</li><li>Heiße Teile mit Pinzette, nie mit den Fingern prüfen</li><li>Entlötlitze wird bis zur Rolle heiß: kurz abschneiden</li></ul></div>
-<div class="card"><div class="ct">Augen</div><div class="cd">Lot und Flux können spritzen, abgeknipste Beinchen fliegen.</div><ul><li>Schutzbrille, vor allem beim Entlöten und beim Kürzen von Beinchen</li><li>Beim Abschneiden Finger über das Bein halten</li></ul></div>
-<div class="card"><div class="ct">Akkus <span class="b b-warn">wichtig</span></div><div class="cd">Lithium-Zellen gehen ab ~60 °C in einen kritischen Bereich und können durchgehen (Thermal Runaway).</div><ul><li>Vor Heißluft und Heizplatte immer abklemmen und entfernen</li><li>Nie direkt auf eine Zelle löten, nur an Lötfahnen</li><li>Beim Arbeiten an Akkukabeln nur ein Kabel gleichzeitig abisolieren</li></ul></div>
-<div class="card"><div class="ct">IPA, Kältespray, Flux-Remover</div><div class="cd">Isopropanol ist leicht entzündlich, die Dämpfe sind schwerer als Luft und sammeln sich am Tisch.</div><ul><li>Fern von Spitze und Heißluft, nie Heißluft in nasses IPA</li><li>Kältespray und viele Flux-Remover enthalten brennbare Treibgase</li><li>Flasche verschlossen und nicht neben der Heizplatte</li></ul></div>
-<div class="card"><div class="ct">ESD-Schutz</div><div class="cd">Statische Entladung beschädigt empfindliche ICs, oft unbemerkt.</div><ul><li>Erdungsarmband und ESD-Matte bei kritischen Teilen</li><li>ESD-Pinzetten, Station mit geerdeter Spitze</li></ul></div>
-<div class="card"><div class="ct">Arbeitsplatz</div><div class="cd">Ordnung verhindert Unfälle.</div><ul><li>Hitzefeste Unterlage (Silikonmatte)</li><li>Kabel so legen, dass nichts hängen bleibt, Kolbenkabel nicht über die Heizplatte</li><li>Station nach der Arbeit ausschalten: Standby ist kein Aus</li></ul></div>
-</div>
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { rect, pfad, pfeil, kreis, text } from "../../lib/loetbild.mjs";
+---
+<div class="kurz"><b>Absaugung an, Akku raus, Kolben in den Halter, Hände waschen.</b> Der Rauch ist verdampftes Flussmittel und kann Asthma auslösen. Blei kommt nicht mit dem Rauch, sondern über die Finger in den Mund.</div>
 
-<h3>Brandgefahr bei Heißluft und Heizplatte</h3>
-<div class="tbl-wrap"><table style="min-width:680px">
-<thead><tr><th>Situation</th><th>Risiko</th><th>So vermeiden</th></tr></thead>
-<tbody>
-<tr><td>Heißluft-Handstück abgelegt, aber nicht in der Halterung</td><td>Bläst 300–400 °C auf Tisch, Kabel oder Papier</td><td>Immer in die Halterung, der Sensor startet dort den Cooldown</td></tr>
-<tr><td>Station sofort ausgeschaltet</td><td>Restwärme im Handstück, Kunststoff leidet</td><td>Cooldown durchlaufen lassen, dann aus</td></tr>
-<tr><td>Heizplatte nach der Arbeit</td><td>Bleibt 15–30 Minuten heiß, sieht kalt aus</td><td>Warnleuchte beachten, nichts darauf abstellen</td></tr>
-<tr><td>IPA-getränkte Tücher neben der Platte</td><td>Dämpfe entzünden sich an heißen Flächen</td><td>Tücher in eine geschlossene Metalldose, Flasche weg</td></tr>
-<tr><td>Kapton-Ersatz aus Malerkrepp oder Tesa</td><td>Schmilzt, klebt fest, kann verschmoren</td><td>Nur echtes Polyimid-Band (Kapton) oder Alufolie</td></tr>
-</tbody>
-</table></div>
+<h2>Rauch absaugen</h2>
+<Schaltung breite={370} hoehe={215} titel="Der Rauch steigt senkrecht auf. Die Absaugung steht seitlich dicht an der Lötstelle, das Gesicht bleibt neben der Rauchfahne" teile={[
+  rect("gr", 60, 168, 230, 14, 2), pfad("M168 168L118 74l22-10l36 100z", "roh"),
+  pfad("M182 160q-10-20 6-34t34-22t42-6", "fluss er").replace("er\"", "\" style=\"stroke:var(--muted);stroke-width:3;fill:none\""), rect("roh", 276, 60, 60, 74, 6), pfad("M286 72v50M298 72v50M310 72v50M322 72v50", "wt"),
+  text(306, 48, "Absaugung", "m"), kreis("roh", 48, 48, 24), pfad("M40 44v3M56 44v3M41 57q7 5 14 0", "w"), text(48, 100, "Gesicht", "m"), text(48, 118, "seitlich", "m"), text(185, 206, "Absaugung so nah wie möglich", "m"),
+]} />
+<ul>
+<li><b>Kolophonium</b> reizt die Atemwege und kann eine Allergie auslösen, die bleibt. Husten oder Atemnot beim Löten ernst nehmen und zum Arzt gehen.</li>
+<li><b>Filter:</b> Schwebstofffilter (HEPA) für Rauch, Aktivkohle für Gase. Nach Herstellerangabe wechseln, volle Kohle hält nichts mehr.</li>
+<li><b>Ohne Absaugung</b> höchstens ausnahmsweise löten, Fenster auf, Luft vom Gesicht wegziehen lassen. Ein Ventilator verteilt nur.</li>
+<li><b>Bleifrei raucht auch.</b> Oft sogar mehr, weil heißer gelötet wird.</li>
+</ul>
 
-<div class="legend">Richtwerte für Hobby-Elektronik. Temperaturen und Materialien je nach Hersteller, Spitze und Bauteil anpassen. Im Zweifel an einem Reststück testen.</div>
+<h2>Blei</h2>
+<ul>
+<li>Bei Löttemperatur verdampft Blei praktisch nicht. Es klebt an Fingern, Tisch und Werkzeug.</li>
+<li>Am Platz nicht essen, trinken oder rauchen. Danach Hände mit Seife waschen.</li>
+<li>Schwangere und Kinder nehmen bleifreies Lot.</li>
+<li>Lotreste, volle Litze und Wischtücher gehören zum Schadstoffmobil oder Wertstoffhof, nicht in den Hausmüll. Das gilt auch für Low-Melt mit Blei.</li>
+</ul>
+
+<h2>Akkus</h2>
+<div class="stop"><b>Akku ausbauen, bevor Heißluft oder Heizplatte angehen.</b> Lithium-Zellen vertragen höchstens etwa 60 °C. Werden sie heißer oder kurzgeschlossen, können sie sich selbst weiter aufheizen und brennen.</div>
+<ul>
+<li><b>Nie direkt auf eine Zelle löten.</b> Nur an angeschweißte Lötfahnen, kurz und mit breiter Spitze.</li>
+<li><b>Nur ein Kabel zur Zeit</b> abisolieren. Den anderen Pol abkleben.</li>
+<li><b>Aufgebläht, gequetscht oder zischend?</b> Nicht mehr daran arbeiten. Wenn es gefahrlos geht, ins Freie auf Stein legen, Abstand halten.</li>
+<li><b>Brennt er:</b> raus aus dem Raum, Tür zu, 112. Der Rauch ist giftig. Kleine Brände mit viel Wasser kühlen, nur wenn du dich nicht gefährdest.</li>
+</ul>
+
+<h2>Verbrennung und Augen</h2>
+<ul>
+<li><b>Verbrannt:</b> sofort unter kühles bis lauwarmes Leitungswasser, bis der Schmerz nachlässt, etwa 10 Minuten. Kein Eis, keine Salbe. Blasen, Gesicht, Gelenke oder größer als die Handfläche: zum Arzt.</li>
+<li><b>Kolben fällt:</b> fallen lassen, nicht fangen.</li>
+<li><b>Schutzbrille</b> beim Entlöten und beim Abschneiden von Beinchen. Lot spritzt, Enden fliegen.</li>
+<li><b>Lot oder Flussmittel im Auge:</b> 10 bis 15 Minuten mit Wasser spülen, dann sofort zum Augenarzt.</li>
+<li>Platine und Bauteile bleiben lange heiß. Mit der Pinzette anfassen.</li>
+</ul>
+
+<h2>Brand verhindern</h2>
+<Tab min={420} kopf={["Situation", "So vermeidest du es"]} zeilen={[
+  ["Heißluft liegt neben der Halterung", "Immer einhängen. Sie bläst sonst mit 300 bis 400 °C auf den Tisch"],
+  ["Station sofort ausgeschaltet", "Erst kalt blasen lassen, dann Netzschalter"],
+  ["Heizplatte sieht kalt aus", "Bleibt 15 bis 30 Minuten heiß. Nichts darauf ablegen"],
+  ["IPA oder Tücher am Platz", "Flasche zu und weg. Tücher in eine geschlossene Metalldose. Dämpfe sinken nach unten und sammeln sich auf dem Tisch"],
+  ["Kältespray, Flux-Entferner", "Treibgas oft brennbar. Nicht in der Nähe heißer Geräte sprühen"],
+  ["Tesa oder Malerkrepp statt Kapton", "Schmilzt und verschmort. Nur Polyimid-Band oder Alufolie"],
+  ["Platz verlassen", "Station aus. Standby ist nicht aus"],
+]} />
+<p>Hitzefeste Unterlage, nichts Brennbares im Umkreis, Kabel nicht über die Heizplatte legen. Statische Ladung zerstört Chips: Bei empfindlichen Teilen Erdungsarmband, ESD-Matte und eine Station mit geerdeter Spitze nehmen.</p>
+<div class="warn"><b>Strom ist ein eigenes Thema.</b> 230 V, Netzteile und geladene Kondensatoren: <a href="messen-fehlersuche.html#sicherheit">elektrische Sicherheit</a>.</div>
+<div class="srcs"><div class="sh">Quellen</div>BG ETEM: <a href="https://medien.bgetem.de/medienportal/artikel/U1owMjA-/s017-06-weichloeten-mit-loetkolben-und-bleifreiem.pdf/@@download/file">Weichlöten mit Lötkolben und bleifreiem Lot</a> (Lötrauch kann sensibilisieren, Absaugung, Ess- und Rauchverbot).</div>

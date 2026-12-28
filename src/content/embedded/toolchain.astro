@@ -1,83 +1,63 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+const f = "font-size:14px";
+const stufen = [["main.c", "Dein Text"], ["main.o", "Maschinencode, noch ohne Adressen"], ["firmware.elf", "Alles mit Adressen, dazu Debug-Infos"], ["firmware.bin", "Nur das, was in den Flash kommt"]];
+const wege = ["Compiler", "Linker", "objcopy"];
 ---
+<div class="kurz"><b>Compiler-Fehler nennen Datei und Zeile, Linker-Fehler nennen einen Namen oder einen Speicherbereich.</b> „undefined reference“ heißt fast immer: Eine Datei oder Bibliothek fehlt im Build.</div>
 
-<div class="kurz"><b>Vom C-Quelltext zur Datei im Flash sind es vier Schritte:</b> Präprozessor, Compiler, Assembler, Linker. Wer weiß, welcher Schritt gerade meckert, findet den Fehler in Minuten — die meisten unverständlichen Meldungen kommen vom Linker.</div>
+<h2>Der Weg in den Flash</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 330" role="img" aria-label="Aus main.c macht der Compiler main.o, der Linker daraus mit Bibliotheken und Linker-Skript firmware.elf, objcopy daraus firmware.bin für den Flash">
+{stufen.map(([n, t], i) => (<g><rect class="accs" x="4" y={4 + i * 92} width="106" height="38" rx="6" /><text class="mi" x="57" y={28 + i * 92} style={f}>{n}</text><text class="l" x="120" y={28 + i * 92} style={f}>{t}</text></g>))}
+{wege.map((n, i) => (<g><path class="acc" d={`M57 ${44 + i * 92}v44M51 ${81 + i * 92}l6 8 6-8`} /><text x="70" y={71 + i * 92} style={f + ";font-weight:650"}>{n}</text></g>))}
+<path class="w" d="M172 158h-32M147 153l-8 5 8 5" />
+<text x="178" y="155" style={f}>Bibliotheken und</text><text x="178" y="172" style={f}>Linker-Skript</text>
+</svg>
+<figcaption>Vor dem Compiler setzt der Präprozessor alle <code>#include</code> und <code>#define</code> ein. Sein Ergebnis zeigt <code>gcc -E</code>.</figcaption>
+</figure>
 
-<h2>Der Weg vom Quelltext zum Gerät</h2>
-<div class="steps">
-  <div class="step"><h4>Präprozessor</h4>Löst <code>#include</code>, <code>#define</code> und bedingte Übersetzung auf. Fehlerbild: fehlende Header, falsche Include-Pfade, doppelte Makros. Ergebnis ansehen mit <code>gcc -E</code>.</div>
-  <div class="step"><h4>Compiler</h4>Erzeugt je Übersetzungseinheit Assembler. Fehlerbild: Syntax, Typen, unbekannte Bezeichner. Warnungen ernst nehmen — sie zeigen fast immer echte Probleme.</div>
-  <div class="step"><h4>Assembler</h4>Erzeugt Objektdateien (.o). Selten die Fehlerquelle.</div>
-  <div class="step"><h4>Linker</h4>Fügt Objektdateien und Bibliotheken zusammen und legt sie nach dem Linker-Skript im Speicher ab → <a href="#speicherbild">Speicherbild &amp; Linker</a>.</div>
-  <div class="step"><h4>Umwandeln und Flashen</h4><code>objcopy</code> macht aus der ELF-Datei ein .bin oder .hex. Geflasht wird per Debug-Adapter, Bootloader oder Massenspeicher-Emulation (Tabelle unten).</div>
-</div>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th data-s="text">Linker-Meldung</th><th>Bedeutet</th><th>Übliche Ursache</th></tr></thead>
-<tbody>
-<tr><td><b>undefined reference to …</b></td><td>Symbol wird benutzt, aber nirgends definiert</td><td>Quelldatei nicht im Build, Bibliothek nicht eingebunden, C++-Namensdekoration ohne <code>extern "C"</code></td></tr>
-<tr><td><b>multiple definition of …</b></td><td>Symbol mehrfach definiert</td><td>Variable im Header statt in einer .c-Datei — dort nur <code>extern</code> deklarieren</td></tr>
-<tr><td><b>region FLASH overflowed</b></td><td>Programm größer als der Speicherbereich</td><td>Zu viel Code oder zu große Konstanten; mit <code>-Os</code> und <code>--gc-sections</code> prüfen</td></tr>
-<tr><td><b>region RAM overflowed</b></td><td>Statische Daten passen nicht ins RAM</td><td>Große Puffer, Tabellen ohne <code>const</code>, zu groß dimensionierte Stacks</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Zwei Befehle, die man kennen sollte:</b> <code>arm-none-eabi-size firmware.elf</code> zeigt die Belegung (text = Code und Konstanten im Flash, data = initialisierte Variablen, bss = uninitialisierte; Flash = text + data, RAM = data + bss). <code>arm-none-eabi-nm --size-sort -S firmware.elf</code> listet die größten Symbole — der schnellste Weg zur Frage, warum das Programm plötzlich 40 kB größer ist.</div>
+<h2>Was die Linker-Meldung bedeutet</h2>
+<Tab min={560} kopf={["Du liest", "Ursache", "Das hilft"]} zeilen={[
+  ["undefined reference to …", "Der Name wird benutzt, aber nirgends gebaut", 'Quelldatei oder Bibliothek in den Build aufnehmen. C-Code aus C++: <code>extern "C"</code>'],
+  ["multiple definition of …", "Variable steht im Header und damit in jeder Datei", "Im Header nur <code>extern</code>, die Variable selbst in eine .c-Datei"],
+  ["region FLASH overflowed", "Programm ist zu groß", "<code>-Os</code> und <code>--gc-sections</code>, große Tabellen und Schriften prüfen"],
+  ["region RAM overflowed", "Feste Daten passen nicht ins RAM", "Puffer verkleinern, Tabellen mit <code>const</code> in den Flash legen, Stacks prüfen"],
+]} />
+<ul>
+<li><b>Wie voll ist der Chip?</b> <code>arm-none-eabi-size firmware.elf</code>. Flash = text + data, RAM = data + bss.</li>
+<li><b>Was ist so groß?</b> <code>arm-none-eabi-nm --size-sort -S firmware.elf</code> listet alles nach Größe, das Größte unten.</li>
+</ul>
 
-<h2>Die SDK-Landschaft</h2>
-<div class="tbl-wrap"><table style="min-width:920px">
-<thead><tr><th data-s="text">SDK</th><th>Für</th><th>Build</th><th>Charakter</th></tr></thead>
-<tbody>
-<tr><td><b>Arduino Core</b></td><td>fast alles</td><td>Arduino CLI, PlatformIO</td><td>Einfachster Einstieg, riesige Bibliothekssammlung. Auf modernen Cores (ESP32, RP2350, STM32) liegt darunter das Hersteller-SDK — beides lässt sich mischen</td></tr>
-<tr><td><b>ESP-IDF</b></td><td>ESP32-Familie</td><td>CMake, idf.py</td><td>Vollständig, FreeRTOS eingebaut, Konfiguration über menuconfig, sehr gute Dokumentation</td></tr>
-<tr><td><b>STM32Cube (HAL/LL)</b></td><td>STM32</td><td>CMake oder Makefile, CubeIDE</td><td>CubeMX erzeugt Initialisierungscode aus einer grafischen Pinbelegung — spart Zeit, erzeugt viel Code</td></tr>
-<tr><td><b>Pico SDK</b></td><td>RP2040 / RP2350</td><td>CMake</td><td>Schlank, sauber dokumentiert, mit PIO-Assembler für eigene Schnittstellen</td></tr>
-<tr><td><b>nRF Connect SDK</b></td><td>Nordic nRF</td><td>West (Zephyr)</td><td>Basiert auf Zephyr; steile Lernkurve, dafür sehr vollständig für Funkanwendungen</td></tr>
-<tr><td><b>Zephyr</b></td><td>herstellerübergreifend</td><td>West, CMake, Kconfig, Devicetree</td><td>Portabel über Hunderte Boards, LTS-Zweig für Produkte. Der Preis ist die Einarbeitung in das Konfigurationssystem</td></tr>
-<tr><td><b>MicroPython / CircuitPython</b></td><td>ESP32, RP2, nRF, STM32</td><td>—</td><td>Interaktiv über REPL, ideal zum Ausprobieren von Sensoren. Für zeitkritische Aufgaben zu langsam und zu wenig deterministisch</td></tr>
-</tbody>
-</table></div>
+<h2>Auf den Chip laden</h2>
+<Wahl zeilen={[
+  { wenn: "Entwickeln, Fehler suchen", dann: "SWD oder JTAG mit Adapter", warum: 'ST-Link, J-Link, CMSIS-DAP oder Raspberry Pi Debug Probe. Der einzige Weg mit Haltepunkten. <a href="#debug">Anschließen</a>' },
+  { wenn: "ESP32", dann: "USB oder UART mit <code>esptool</code>", warum: "Startet er nicht: Boot-Pin beim Einschalten prüfen. S3, C3, C5, C6 und andere neue Typen debuggen auch über USB" },
+  { wenn: "Raspberry Pi Pico", dann: "BOOTSEL halten, .uf2-Datei auf das Laufwerk ziehen" },
+  { wenn: "STM32 ohne Adapter", dann: "USB-DFU mit <code>dfu-util</code> oder UART mit <code>stm32flash</code>", warum: "Der Bootloader sitzt fest im Chip" },
+]} />
+<p>Freie Programme für den Adapter: <b>probe-rs</b> ist schnell eingerichtet, <b>OpenOCD</b> kennt sehr viele Adapter und Chips.</p>
 
-<h2>Konfiguration: Kconfig und Devicetree</h2>
-<div class="grid2">
-  <div class="card"><div class="ct">Kconfig — welche Software</div><div class="cd">Legt fest, <b>was übersetzt wird</b>: Netzwerkstack ja oder nein, Log-Stufe, Puffergrößen. Aus dem Linux-Kernel übernommen, in Zephyr und ESP-IDF verwendet.</div></div>
-  <div class="card"><div class="ct">Devicetree — welche Hardware</div><div class="cd">Beschreibt, <b>was vorhanden ist</b>: welcher Sensor an welchem I²C-Bus mit welcher Adresse, welcher Pin eine LED ist. Der Code greift über Aliase zu, statt Pinnummern fest einzutragen.</div></div>
-</div>
-<p class="note">Der Aufwand lohnt, sobald eine Firmware auf mehreren Boardvarianten laufen soll: statt <code>#ifdef</code>-Ketten ändert man eine Overlay-Datei. Für ein einzelnes Bastelprojekt ist es Überbau, für ein Produkt mit drei Hardwareständen die einzige saubere Lösung.</p>
-
-<h2>Flashen und Debuggen</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th data-s="text">Weg</th><th>Werkzeug</th><th>Debuggen</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>SWD / JTAG</b></td><td>ST-Link, J-Link, CMSIS-DAP, Raspberry Pi Debug Probe</td><td><b>ja</b></td><td>Der Standardweg: Breakpoints, Speicheransicht, Live-Variablen → <a href="#debug">Debuggen &amp; Messen</a></td></tr>
-<tr><td><b>USB-DFU</b></td><td>dfu-util</td><td>nein</td><td>Bootloader im ROM, kein Adapter nötig</td></tr>
-<tr><td><b>UART-Bootloader</b></td><td>stm32flash, esptool</td><td>nein</td><td>Bei ESP32 der Normalfall; Boot-Pins beim Start beachten</td></tr>
-<tr><td><b>Massenspeicher</b></td><td>Datei auf ein Laufwerk kopieren</td><td>nein</td><td>Pico im BOOTSEL-Modus, viele mbed-Boards</td></tr>
-<tr><td><b>OpenOCD / probe-rs</b></td><td>quelloffen</td><td><b>ja</b></td><td>Sehr viele Adapter und Ziele; probe-rs ist deutlich einfacher einzurichten</td></tr>
-</tbody>
-</table></div>
-
-<h2>Compiler- und Linker-Schalter</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th data-s="text">Schalter</th><th>Wirkung</th><th>Wann</th></tr></thead>
-<tbody>
-<tr><td><b>-Og</b></td><td>Optimierung, die Debuggen erlaubt</td><td>Während der Entwicklung</td></tr>
-<tr><td><b>-O2</b></td><td>Standardoptimierung</td><td>Für die Auslieferung</td></tr>
-<tr><td><b>-Os</b></td><td>Auf Größe optimieren</td><td>Wenn der Flash knapp wird</td></tr>
-<tr><td><b>-Wall -Wextra</b></td><td>Warnungen einschalten</td><td>Immer</td></tr>
-<tr><td><b>-ffunction-sections -fdata-sections</b></td><td>Jede Funktion in eine eigene Sektion</td><td>Zusammen mit <code>-Wl,--gc-sections</code>: entfernt ungenutzten Code</td></tr>
-<tr><td><b>-g3</b></td><td>Volle Debug-Information</td><td>Immer — sie landet in der ELF-Datei, nicht im Flash</td></tr>
-<tr><td><b>-Wl,-Map=firmware.map</b></td><td>Erzeugt die Speicherkarte des Linkers</td><td>Wenn Flash oder RAM knapp werden: zeigt, welches Objekt wie viel belegt</td></tr>
-<tr><td><b>--specs=nano.specs</b></td><td>Kleine C-Bibliothek (newlib-nano)</td><td>Spart mehrere Kilobyte gegenüber der vollen printf-Implementierung</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Optimierungsstufe ändert Verhalten — aber nie korrekten Code.</b> Wenn ein Programm mit <code>-O0</code> läuft und mit <code>-O2</code> nicht, liegt fast immer ein echter Fehler vor: eine Variable, die eine ISR ändert, ohne <code>volatile</code>; ein Zugriff über einen Zeiger falschen Typs; eine Warteschleife ohne Nebenwirkung. Details unter <a href="#cpraxis">C-Praxis &amp; Fallstricke</a>.</div>
+<h2>Schalter, die du brauchst</h2>
+<ul>
+<li><b>Immer:</b> <code>-Wall -Wextra</code> warnt vor typischen Fehlern.</li>
+<li><b>Immer:</b> <code>-g3</code> gibt dem Debugger Infos. Sie liegen nur in der ELF-Datei, nicht im Flash.</li>
+<li><b>Beim Entwickeln:</b> <code>-Og</code>, schnell genug und gut zu debuggen.</li>
+<li><b>Für die Auslieferung:</b> <code>-O2</code>, schneller Code.</li>
+<li><b>Flash knapp:</b> <code>-Os</code>, kleiner Code.</li>
+<li><b>Unbenutzten Code weglassen:</b> <code>-ffunction-sections</code> <code>-fdata-sections</code> und beim Linken <code>-Wl,--gc-sections</code>. Wirkt nur zusammen.</li>
+<li><b>Wissen, was wo liegt:</b> <code>-Wl,-Map=firmware.map</code></li>
+<li><b>Kleine C-Bibliothek:</b> <code>--specs=nano.specs</code> spart einige kB bei <code>printf</code>.</li>
+</ul>
+<div class="warn"><b>Läuft mit -O0, aber nicht mit -O2?</b> Dann steckt fast immer ein Fehler im Code, nicht im Compiler. Oft fehlt <code>volatile</code> an einer Variablen, die ein Interrupt ändert. <a href="#cpraxis">Fallen in C</a></div>
 
 <div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li><a href="https://docs.espressif.com/projects/esp-idf/">ESP-IDF Programming Guide</a>, <a href="https://docs.zephyrproject.org/">Zephyr Documentation</a>, <a href="https://www.raspberrypi.com/documentation/microcontrollers/">Raspberry Pi Pico Documentation</a>.</li>
-    <li><a href="https://interrupt.memfault.com/blog/how-to-write-linker-scripts-for-firmware">Interrupt: How to Write a Linker Script for Firmware</a> und weitere Artikel zur Toolchain.</li>
-    <li><a href="https://probe.rs/">probe-rs</a> — quelloffener Debug- und Flash-Werkzeugkasten; GNU-Handbücher zu GCC und ld.</li>
-    <li>Werkzeugketten, Versionsverwaltung und Bauserver: <a href="#software">Digitaltechnik → Softwaretechnik &amp; Werkzeuge</a>.</li>
-  </ul>
+<div class="sh">Quellen</div>
+<ul>
+<li><a href="https://interrupt.memfault.com/blog/how-to-write-linker-scripts-for-firmware">Interrupt: Linker-Skripte für Firmware</a></li>
+<li><a href="https://probe.rs/">probe-rs</a>, Handbücher zu GCC und GNU ld</li>
+</ul>
 </div>

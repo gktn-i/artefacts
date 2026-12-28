@@ -1,0 +1,11 @@
+---
+/* Schaltbild aus den Bausteinen in src/lib/schaltzeichen.mjs.
+   Der Slot ist die Bildunterschrift. breite höchstens 400, sonst wird die Schrift am Handy zu klein */
+interface Props { breite: number; hoehe: number; titel: string; teile: string[]; }
+const { breite, hoehe, titel, teile } = Astro.props;
+if (breite > 400) throw new Error(`Schaltung "${titel}": breite ${breite} ist mehr als 400`);
+---
+<figure>
+  <svg class="dg k" viewBox={`0 0 ${breite} ${hoehe}`} style={`max-width:${Math.round(breite * 1.25)}px`} role="img" aria-label={titel} set:html={teile.join("")} />
+  {Astro.slots.has("default") && <figcaption><slot /></figcaption>}
+</figure>

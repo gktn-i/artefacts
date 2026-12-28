@@ -1,0 +1,57 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, punkt, kasten, spitze } from "../../lib/schaltzeichen.mjs";
+---
+<div class="kurz"><b>Eine einzige durchgehende Massefläche, ohne Schlitze, direkt unter den Signalen.</b> Und an jeden Versorgungspin 100 nF, so nah wie möglich. Damit löst du die meisten Störprobleme, bevor sie entstehen.</div>
+
+<h2>Warum ein Schlitz schadet</h2>
+<div class="bilder">
+<Schaltung breite={300} hoehe={150} titel="Durchgehende Massefläche: Der Rückstrom fließt direkt unter der Leiterbahn zurück" teile={[
+  flaeche("er", 10, 10, 280, 130, 4), linie("acc", "M40 70H260"), linie("wal", "M260 78H40"), linie("waf", "M52 78l12-6v12z"), punkt("accf", 40, 70, 6), punkt("accf", 260, 70, 6),
+  wort(150, 58, "Signal", "m"), wort(150, 102, "Rückstrom darunter", "m"),
+]}><b>Gut</b>Hin- und Rückweg liegen übereinander. Fast nichts strahlt ab.</Schaltung>
+<Schaltung breite={300} hoehe={150} titel="Schlitz in der Massefläche: Der Rückstrom muss außen um den Schlitz herum und bildet eine große Schleife" teile={[
+  flaeche("er", 10, 10, 280, 130, 4), flaeche("roh", 143, 10, 14, 96), linie("acc", "M40 40H260"), linie("hel", "M260 48c-50 0-60 72-110 72S90 48 40 48"), linie("hef", "M44 48l12-5-1 12z"), punkt("accf", 40, 40, 6), punkt("accf", 260, 40, 6),
+  wort(80, 30, "Signal", "m"), wort(62, 100, "Umweg", "m"), wort(200, 30, "Schlitz", "m"), linie("wt", "M174 26l-14 0"),
+]}><b>Schlecht</b>Die Schleife wirkt wie eine Antenne. Häufigste Ursache für Funkstörungen.</Schaltung>
+</div>
+<p>Schnelle Ströme nehmen nicht den kürzesten Rückweg, sondern den direkt unter der Leiterbahn.</p>
+<div class="warn"><b>Analog- und Digitalmasse nicht trennen.</b> Ein Schlitz schadet fast immer mehr, als er nützt. Trenne durch Platzieren: Leistung auf die eine Seite, Analog auf die andere. Ausnahme: Der Wandler hat eigene AGND- und DGND-Pins und das Datenblatt verlangt es.</div>
+<ul>
+<li><b>Lagenwechsel:</b> Neben das Via eines schnellen Signals kommt ein Massevia.</li>
+<li><b>Lose Kupferinseln</b> mit Masse verbinden oder löschen. Sie wirken wie Antennen.</li>
+<li><b>Leistung:</b> Der Rückstrom von Motor oder Schaltregler darf nicht unter dem Analogteil durchlaufen.</li>
+<li><b>Sehr genaue, langsame Messungen:</b> Hier hilft ein Sternpunkt. Alle Masseanschlüsse der Messung treffen sich an einem Punkt, damit Lastströme die Messung nicht verschieben. Die Fläche bleibt trotzdem ganz.</li>
+</ul>
+
+<h2>Abblockkondensator richtig setzen</h2>
+<div class="bilder">
+<Schaltung breite={300} hoehe={190} titel="Richtig: Der Kondensator sitzt direkt neben Versorgungspin und Massepin, das Massevia direkt daneben" teile={[
+  flaeche("roh", 10, 30, 110, 130, 4), wort(60, 100, "Chip", "m"), flaeche("sof", 112, 52, 26, 14), flaeche("sof", 112, 112, 26, 14),
+  flaeche("erf", 138, 53, 42, 12), flaeche("erf", 138, 113, 42, 12), flaeche("sof", 160, 48, 30, 20), flaeche("sof", 160, 110, 30, 20), flaeche("roh", 160, 66, 30, 46),
+  flaeche("erf", 190, 52, 54, 12), flaeche("erf", 188, 114, 26, 12), punkt("erf", 220, 120, 11), punkt("roh", 220, 120, 5),
+  wort(104, 63, "VCC", "e"), wort(104, 124, "GND", "e"), wort(200, 94, "100 nF"), wort(250, 63, "3,3 V"), wort(220, 150, "Massevia", "m"),
+]}><b>Gut</b>Erst Kondensator, dann Pin. Alles in 2 bis 3 mm, Via direkt daneben.</Schaltung>
+<Schaltung breite={300} hoehe={190} titel="Falsch: Der Kondensator sitzt weit weg und hängt an langen dünnen Bahnen" teile={[
+  flaeche("roh", 10, 30, 80, 130, 4), wort(46, 96, "Chip", "m"), flaeche("sof", 82, 52, 24, 14), flaeche("sof", 82, 112, 24, 14),
+  linie("hel", "M106 59H230M106 119H140V150H230V130"), flaeche("sof", 215, 52, 30, 20), flaeche("sof", 215, 112, 30, 20), flaeche("roh", 215, 70, 30, 44), 
+  wort(206, 96, "100 nF", "e"), wort(160, 46, "20 mm", "m"), linie("wt", "M106 40v10M215 40v10"),
+]}><b>Schlecht</b>Die langen Bahnen bremsen. Der Kondensator kommt zu spät.</Schaltung>
+</div>
+<p>Jeder Millimeter Bahn wirkt wie eine Spule mit etwa 1 nH. 5 mm haben bei 100 MHz schon 3 Ω. Deshalb zählt der kurze Weg mehr als der genaue Wert.</p>
+<Tab min={440} kopf={["Kondensator", "Wohin", "Wofür"]} zeilen={[
+  ["100 nF, 0402 oder 0603", "An jeden Versorgungspin", "Kurze Stromspitzen im Chip"],
+  ["1 bis 10 µF, 0805 oder 1206", "Einmal je Versorgung, nah am Chip", "Langsamere Lastwechsel"],
+  ["10 bis 470 µF Elko", "Am Eingang der Platine", "Vorrat für alles"],
+]} />
+<p>Zwei verschiedene Werte reichen meist. Viele verschiedene parallel können sich gegenseitig aufschaukeln und neue Störstellen machen.</p>
+
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>Henry W. Ott, <i>Electromagnetic Compatibility Engineering</i>, Kapitel 16 und 17</li>
+<li>Rick Hartley, <i>How to Achieve Proper Grounding</i>, Vortrag auf YouTube</li>
+<li>Störungen allgemein: <a href="elektronik-theorie.html#emv">EMV in der Elektronik-Theorie</a></li>
+</ul></div>

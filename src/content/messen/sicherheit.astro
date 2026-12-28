@@ -1,144 +1,82 @@
-<div class="kurz"><b>Die Schutzgrenze liegt bei 50 V Wechsel bzw. 120 V Gleich</b> — darunter gilt Berühren bei <b>trockener</b> Haut als sicher, darüber nicht mehr. Netzspannung ist nie sicher. Elkos bleiben nach dem Ausschalten geladen: messen, entladen, nachmessen, dann anfassen.</div>
-<h2>Die wichtigste Grundregel</h2>
-<div class="danger-box">
-<p style="margin:0"><b>Nicht die Spannung tötet, sondern der Strom durch den Körper.</b> Die Spannung ist nur der Druck, der diesen Strom treibt. Schon weniger als ein Zehntel Ampere durch den Brustkorb kann tödlich sein. Deshalb ist die entscheidende Frage immer: <b>wie viel Strom kann durch mich fließen?</b></p>
-</div>
-<p>Für die Praxis gibt es <b>zwei getrennte Welten</b> — mit völlig unterschiedlichen Regeln. Verwechsle sie nie:</p>
-<div class="grid2">
-<div class="card"><h3>🔋 Kleinspannung — dein Alltag</h3><p>Batterie, USB, Steckernetzteil, Labornetzteil: <b>3,3 V bis 24 V</b>. Berühren ist bei trockener Haut ungefährlich. Die echten Risiken heißen hier <b>Brand, Verbrennung, explodierender Akku</b> — nicht Stromschlag.</p></div>
-<div class="card"><h3>⚡ Netzspannung — eigene Liga</h3><p>Alles ab der Steckdose: <b>230 V</b>. Hier reicht ein Fehler für einen tödlichen Unfall. Andere Regeln, andere Schutzausrüstung, andere Erfahrung nötig. Ohne Vorwissen: Finger weg.</p></div>
-</div>
+---
+import "../_mecha.css"; import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+/* Stromskala in mA, logarithmisch von unten (0,3) nach oben (400) */
+const y = (ma) => 330 - (Math.log10(ma / 0.3) / Math.log10(400 / 0.3)) * 310;
+const zonen = [[0.5, 10, "sof", "spürbar, ab 5 mA", "schmerzhaft"], [10, 30, "hef", "Hand verkrampft,", "loslassen geht nicht"], [30, 50, "hef", "Atmung stockt"], [50, 400, "badf", "Herz kann flimmern,", "Lebensgefahr"]];
+const faelle = [[24 / 3250 * 1000, "24 V"], [50 / 2600 * 1000, "50 V"], [230 / 1350 * 1000, "230 V"]];
+const cat = [["Hausanschluss und Zähler", "CAT IV"], ["Sicherungskasten, feste Leitungen", "CAT III"], ["Gerät mit Netzstecker", "CAT II"], ["Hinter Steckernetzteil, Batterie", "keine nötig"]];
+---
+<div class="kurz"><b>Bis 25 V Wechsel oder 60 V Gleich darfst du trocken anfassen. 230 V können sofort töten.</b> Vor dem Anfassen abschalten, spannungsfrei messen und große Kondensatoren <a href="#entladen">entladen</a>.</div>
 
-<h2>Kleinspannung (bis 50 V): Feinelektronik</h2>
-<div class="tbl-wrap"><table style="min-width:640px">
-<thead><tr><th>Spannung</th><th>Einstufung</th><th>Was bei Berührung passiert</th></tr></thead>
-<tbody>
-<tr><td>3,3 / 5 / 12 V</td><td><span class="lvl lvl-ok">harmlos</span></td><td>Spürst du normalerweise gar nicht. Kein Risiko für den Körper bei trockener Haut.</td></tr>
-<tr><td>24 / 48 V</td><td><span class="lvl lvl-ok">meist harmlos</span></td><td>Trocken kein Problem. Bei nasser Haut langsam spürbar.</td></tr>
-<tr><td>bis 50 V Wechsel / 120 V Gleich</td><td><span class="lvl lvl-warn">Schutzgrenze</span></td><td>Offizielle Grenze für „Schutzkleinspannung". Darunter gilt Berühren trockener Haut als sicher. Das ist die Linie, ab der man vorsichtig wird.</td></tr>
-<tr><td>ab ~50 V Wechsel</td><td><span class="lvl lvl-bad">gefährlich</span></td><td>Kann genug Strom durch den Körper treiben, um zu schaden. Ab hier nicht mehr sorglos anfassen.</td></tr>
-</tbody>
-</table></div>
-
-<h3>Die Regeln für Kleinspannung</h3>
-<div class="grid2">
-<div class="card"><h3>✓ Immer</h3>
+<h2>Ab wann Strom gefährlich ist</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 350" role="img" aria-label="Wirkung von Wechselstrom im Körper: ab 0,5 Milliampere spürbar, ab 10 verkrampft die Hand, ab 30 stockt die Atmung, ab 50 droht Herzkammerflimmern. Mit beiden Händen fest an 24 Volt fließen etwa 7, an 50 Volt etwa 19 und an 230 Volt etwa 170 Milliampere">
+{zonen.map(([a, b, k, t, t2]) => (<g>
+  <rect class={k} x="150" y={y(b)} width="12" height={y(a) - y(b) - 2} rx="2" />
+  <text x="204" y={(y(a) + y(b)) / 2 + (t2 ? -3 : 5)} style="font-size:14px">{t}</text>{t2 && <text x="204" y={(y(a) + y(b)) / 2 + 14} style="font-size:14px">{t2}</text>}
+</g>))}
+{[0.5, 10, 30, 50].map((v) => <text class="l" x="168" y={y(v) + 4} style="font-size:14px">{String(v).replace(".", ",")}</text>)}
+{faelle.map(([ma, t]) => (<g><path class="w" d={`M118 ${y(ma)}h28m-7-5l7 5l-7 5`} /><text class="en" x="112" y={y(ma) + 5} style="font-size:14px">{t}, {Math.round(ma) >= 100 ? 170 : Math.round(ma)} mA</text></g>))}
+<text class="l" x="168" y="16" style="font-size:14px">mA</text>
+</svg>
+<figcaption>Links: so viel fließt, wenn du mit trockenen Händen zwei Leiter fest umfasst. Eine Fingerspitze leitet weniger, nasse oder verletzte Haut mehr.</figcaption>
+</figure>
 <ul>
-<li><b>Strombegrenzung setzen,</b> bevor du eine neue Schaltung einschaltest (<a href="#netzteil">Labornetzteil</a>) — deckelt jeden Kurzschluss.</li>
-<li><b>Polarität prüfen,</b> bevor Strom fließt: Elko, LED, Diode, Akku, Modul.</li>
-<li><b>Große Elkos entladen,</b> bevor du sie anfasst oder auslötest (Anleitung unten).</li>
-<li><b>Ringe, Armband, Kette ablegen</b> — Metall an einer starken Quelle verschweißt und verbrennt.</li>
-<li><b>Schutzbrille</b> bei Akkus, Elkos und allem, was platzen kann.</li>
-<li><b>Lüften und absaugen</b> beim Löten — Flussmitteldampf gehört nicht in die Lunge.</li>
-</ul></div>
-<div class="card"><h3>✗ Niemals</h3>
-<ul>
-<li><b>Kondensator mit dem Schraubendreher kurzschließen</b> — Funkenschlag, spritzendes Metall. Immer über eine Last (Anleitung unten).</li>
-<li><b>LiPo/Li-Ion kurzschließen, quetschen oder anstechen</b> — setzt schlagartig sehr viel Strom frei: Hitze, Brand, im schlimmsten Fall Explosion.</li>
-<li><b>Akkus unbeaufsichtigt laden,</b> schon gar nicht über Nacht oder auf Brennbarem.</li>
-<li><b>Heiße Bauteile anfassen,</b> um „zu fühlen, ob sie warm sind" — erst abschalten, dann kurz antippen.</li>
-<li><b>Lötkolben ablegen</b> außerhalb des Halters — ~350 °C, Heißluft noch heißer: sofortige Verbrennung. Kabel nie über die Spitze führen.</li>
-<li><b>Weiterarbeiten, wenn etwas heiß wird oder riecht</b> — sofort abschalten, Ursache suchen.</li>
-</ul></div>
-</div>
-
-<h3>Versteckte Gefahren trotz niedriger Spannung</h3>
-<div class="card">
-<div class="rule"><span class="ico">⚡</span><div><b>Geladene Kondensatoren beißen auch nach dem Ausschalten</b> — große Elkos teils stundenlang. Elkos in Netzteilen, Foto-Blitze und vor allem der Kondensator einer <b>Mikrowelle</b> speichern gefährliche Energie, teils tödlich. Vor dem Anfassen, Messen (Kapazität) oder Auslöten kontrolliert entladen — Anleitung direkt darunter.</div></div>
-<div class="rule"><span class="ico">🪙</span><div><b>Kurzschluss an einer starken Quelle</b> (Akku, Labornetzteil ohne Limit): dünnes Metall kann glühen oder verschweißen. Verbrennungsgefahr, schmelzende Werkzeuge.</div></div>
-</div>
-
-<h3>Kondensator sicher entladen: Schritt für Schritt</h3>
-<div class="card">
-<div class="rule"><span class="ico">1️⃣</span><div><b>Einschätzen.</b> Kleine Kondensatoren in 3,3/5-V-Schaltungen (nF bis wenige µF) sind harmlos. Vorsicht ab großen Elkos (ab ~100 µF) oder höheren Spannungen (ab ~25–50 V). Netzteil-Primärseite, Foto-Blitze und Mikrowellen-Kondensatoren sind kein Anfänger-Terrain.</div></div>
-<div class="rule"><span class="ico">2️⃣</span><div><b>Spannung messen.</b> Multimeter auf V⎓ (Bedienung: Tab <a href="#messen">Messen</a>), Spitzen an beide Anschlüsse — so siehst du, ob überhaupt noch Ladung drin ist und wie viel.</div></div>
-<div class="rule"><span class="ico">3️⃣</span><div><b>Über eine Last entladen.</b> Standard ist ein Widerstand von 1–10 kΩ (bei großen Elkos ein leistungsfähiger Typ, z. B. 5–10 W), einige Sekunden an beide Pole gehalten — mit isolierten Krokodilklemmen oder Prüfspitzen, nie mit den Fingern an blankem Metall. Alle Methoden machen dasselbe — Energie langsam in Wärme umwandeln — und unterscheiden sich nur im Komfort; die Alternativen stehen in der Tabelle darunter.</div></div>
-<div class="rule"><span class="ico">4️⃣</span><div><b>Zeit abschätzen.</b> Die Entladung folgt der RC-Zeitkonstante <span class="formula">τ = R × C</span> (Tab <a href="elektronik-grundlagen.html#grundlagen">Basics</a>): Nach 5·τ ist der Kondensator praktisch leer. Beispiel: 4700 µF über 1 kΩ → τ ≈ 4,7 s → nach ~25 s entladen.</div></div>
-<div class="rule"><span class="ico">5️⃣</span><div><b>Nachmessen.</b> Erst weiterarbeiten, wenn das Multimeter unter ~1 V zeigt. Große Kondensatoren laden sich nach dem Entladen von selbst wieder etwas auf („dielektrische Erholung") — direkt vor dem Anfassen noch einmal prüfen.</div></div>
-</div>
-
-<h3>Womit entladen? Die Möglichkeiten im Vergleich</h3>
-<div class="tbl-wrap"><table style="min-width:760px">
-<thead><tr><th>Methode</th><th>Wie</th><th>Wann sinnvoll</th><th>Achtung</th></tr></thead>
-<tbody>
-<tr><td><b>Widerstand</b> (Standard)</td><td>Wie in Schritt 3️⃣ beschrieben</td><td>Immer richtig, von 5 V bis Netzteil-Elko</td><td>Kein Feedback — Ende nur per Messgerät erkennbar</td></tr>
-<tr><td><b>Glühlampe</b></td><td>Kleine 230-V-Glühlampe (z. B. 25–60 W) als Last anklemmen</td><td>Netzteil-Elkos, Röhrentechnik: leuchtet und wird dunkler → sichtbarer Fortschritt</td><td>Nur echte <b>Glühlampe</b>. LED- und Energiesparlampen enthalten Elektronik und funktionieren nicht.</td></tr>
-<tr><td><b>Entladewerkzeug / Entladestift</b></td><td>Fertiger Stift mit eingebautem Widerstand, teils mit Spannungsanzeige</td><td>Wer regelmäßig an Netzteilen, Blitzgeräten oder Mikrowellen arbeitet</td><td>Auf Spannungsfestigkeit achten (mind. so hoch wie die Schaltung)</td></tr>
-<tr><td><b>LED + Vorwiderstand</b></td><td>LED in Reihe mit z. B. 1 kΩ, richtig gepolt</td><td>Kleinspannung bis ~30 V: die LED erlischt, wenn der Kondensator leer ist</td><td>LED zeigt nur bis zu ihrer Flussspannung (~2 V) an — Restladung bleibt</td></tr>
-<tr><td><b>Eingebauter Bleeder-Widerstand</b></td><td>Fest parallel zum Kondensator verbaut, entlädt von selbst</td><td>Zuerst prüfen: viele Netzteile und Geräte haben ihn bereits</td><td>Kann defekt oder abgelötet sein — trotzdem immer nachmessen</td></tr>
-<tr><td><b>Elektronische Last</b></td><td>Labor-Last auf konstanten Strom oder Widerstand stellen</td><td>Wer sie hat: definierte, protokollierbare Entladung</td><td>Spannungsgrenze des Geräts beachten</td></tr>
-</tbody>
-</table></div>
-<div class="danger-box"><p style="margin:0"><b>Nicht kurzschließen.</b> Direkt überbrückt entlädt sich ein Kondensator in Millisekunden: Funken, Brandspuren an der Klinge, verschweißte Kontakte, im schlimmsten Fall platzt er — auch das Bauteil selbst nimmt Schaden. Immer über eine Last, nie direkt.</p></div>
-<p class="note">Das Multimeter allein entlädt praktisch nicht: sein Innenwiderstand liegt bei ~10 MΩ, ein 4700-µF-Elko hätte damit τ ≈ 13 Stunden. Es ist Anzeige, keine Last.</p>
-
-<h3>Wärme, Leistung und Brandgefahr</h3>
-<p>Jedes Bauteil setzt überschüssige Energie als <b>Wärme</b> um. Zu viel davon ist die häufigste Brandursache im Hobby:</p>
-<div class="tbl-wrap"><table style="min-width:640px">
-<thead><tr><th>Situation</th><th>Folge</th></tr></thead>
-<tbody>
-<tr><td>1/4-W-Widerstand mit 1 W belastet</td><td>Wird sehr heiß, verfärbt sich, raucht, brennt durch.</td></tr>
-<tr><td>Linearregler (z. B. 7805) mit großer Spannungsdifferenz</td><td>Verheizt die Differenz, ohne Kühlkörper Überhitzung und Abschaltung oder Defekt.</td></tr>
-<tr><td>Zu dünner Draht / Leiterbahn für den Strom</td><td>Erhitzt sich, schmilzt die Isolierung, kann einen Kabelbrand auslösen.</td></tr>
-<tr><td>Bauteil verpolt oder überspannt</td><td>Kann sofort durchbrennen, Elkos können aufplatzen.</td></tr>
-</tbody>
-</table></div>
-<p class="note">Merksatz: Wird etwas heiß, das nicht heiß werden soll, sofort abschalten und die Ursache suchen. Heiß ist immer eine Warnung.</p>
-
-<h2>Netzspannung (230 V): eine eigene Liga</h2>
-<div class="danger-box">
-<p style="margin:0"><b>230 V aus der Steckdose ist kein Einsteiger-Spielfeld.</b> Hier reicht ein Fehler für einen tödlichen Unfall oder Wohnungsbrand. Wenn du nicht sicher weißt, was du tust, lass es oder hol jemanden mit Erfahrung dazu. Das gilt auch für <b>eingebaute</b> Netzteile in Geräten — dort liegt innen Netzspannung an, und die Elkos bleiben nach dem Ausstecken geladen.</p>
-</div>
-
-<h3>Die Regeln für Netzspannung</h3>
-<div class="grid2">
-<div class="card"><h3>✓ Immer</h3>
-<ul>
-<li><b>FI-Schutzschalter (RCD)</b> in der Zuleitung — schaltet bei ~30 mA Fehlerstrom ab, bevor es kritisch wird.</li>
-<li><b>Eine-Hand-Regel:</b> die zweite Hand in die Hosentasche, damit kein Strom von Hand zu Hand über die Brust fließt.</li>
-<li><b>Spannungsfrei machen und nachmessen</b> — ausgesteckt heißt nicht entladen.</li>
-<li><b>Messgerät mit passender Kategorie</b> (CAT II für Geräte, CAT III für Installation) und unbeschädigte Leitungen.</li>
-<li><b>Trenntrafo,</b> wenn du mit dem <a href="#oszilloskop">Oszilloskop</a> an netzbetriebener Elektronik messen willst.</li>
-</ul></div>
-<div class="card"><h3>✗ Niemals</h3>
-<ul>
-<li><b>Allein arbeiten,</b> wenn du unerfahren bist — im Notfall kann dich niemand vom Stromkreis trennen.</li>
-<li><b>Bei Nässe, Schwitzen oder auf leitendem Boden</b> arbeiten (siehe Hautwiderstand unten).</li>
-<li><b>Oszi-Masseklemme an einen netzbetriebenen Punkt</b> — erzeugt einen Kurzschluss über den Schutzleiter.</li>
-<li><b>Schutzleiter abklemmen</b> oder eine Sicherung überbrücken, „damit es läuft".</li>
-<li><b>Improvisierte Isolierung</b> (Klebeband, Lüsterklemme offen liegend) irgendwo in Netznähe.</li>
-</ul></div>
-</div>
-
-<h3>Strom durch den Körper: was passiert ab wie viel?</h3>
-<p class="note">Faustwerte für Wechselstrom auf dem Weg Hand zu Hand. Individuell verschieden, also als Größenordnung verstehen.</p>
-<div class="tbl-wrap"><table style="min-width:640px">
-<thead><tr><th>Strom</th><th>Stufe</th><th>Wirkung auf den Körper</th></tr></thead>
-<tbody>
-<tr><td>ab ~0,5 mA</td><td><span class="lvl lvl-ok">Wahrnehmung</span></td><td>Gerade als Kribbeln spürbar (Normwert nach IEC 0,5 mA).</td></tr>
-<tr><td>5 bis 10 mA</td><td><span class="lvl lvl-warn">schmerzhaft</span></td><td>Deutlich unangenehm, Muskeln zucken.</td></tr>
-<tr><td>ca. 6 bis 16 mA</td><td><span class="lvl lvl-bad">Loslass-Grenze</span></td><td>Die Muskeln verkrampfen so, dass man den Leiter <b>nicht mehr loslassen kann</b> — bei empfindlicheren Personen (Frauen, Kinder) schon am unteren Ende. Besonders tückisch.</td></tr>
-<tr><td>ab ~30 mA</td><td><span class="lvl lvl-bad">Atemnot</span></td><td>Atemmuskeln verkrampfen. Genau hier schaltet ein FI-Schutzschalter ab.</td></tr>
-<tr><td>ab ~50 mA</td><td><span class="lvl lvl-crit">Herzgefahr</span></td><td>Herzkammerflimmern wird wahrscheinlich, das ist lebensbedrohlich.</td></tr>
-<tr><td>über ~100 mA</td><td><span class="lvl lvl-crit">tödlich</span></td><td>Durchs Herz fast sicher tödlich. Dazu schwere Verbrennungen.</td></tr>
-</tbody>
-</table></div>
-<p class="note">Wechselspannung (50 Hz) ist bei gleichem Wert gefährlicher als Gleichspannung, weil sie das Herz leichter aus dem Takt bringt.</p>
-
-<h3>Warum nasse Haut alles verändert</h3>
-<div class="card">
-<p>Dein Körper bremst den Strom über seinen <b>Widerstand</b>. Der hängt fast nur von der Haut ab:</p>
-<ul>
-<li><b>Trockene Haut:</b> sehr hoher Widerstand (grob 50 bis 100 kΩ). Bei 50 V fließt daher nur etwa 0,5 bis 1 mA, kaum spürbar.</li>
-<li><b>Nasse oder schwitzige Haut:</b> der Widerstand bricht auf wenige tausend Ω ein. Dieselben 50 V treiben dann plötzlich ein Vielfaches an Strom durch dich, bis in den gefährlichen Bereich.</li>
+<li><b>Entscheidend ist der Strom</b>, der Weg und die Dauer. Von Hand zu Hand fließt er über das Herz.</li>
+<li><b>Wechselstrom</b> mit 50 Hz ist gefährlicher als gleich viel Gleichstrom.</li>
+<li><b>50 V Wechsel und 120 V Gleich</b> sind keine Erlaubnis zum Anfassen. Es ist die Grenze, ab der eine Anlage im Fehlerfall abschalten muss. Nass gelten 12 V Wechsel und 30 V Gleich.</li>
 </ul>
-<p style="margin-bottom:0">Darum: <b>nie mit feuchten Händen, nie im Nassen, nie schwitzend an höhere Spannungen.</b> Dieselbe Spannung, die trocken harmlos ist, kann nass gefährlich werden.</p>
+
+<h2>Welches Messgerät wohin darf</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 236" role="img" aria-label="Messkategorien vom Hausanschluss CAT 4 über Sicherungskasten CAT 3 und Geräte mit Netzstecker CAT 2 bis zur Kleinspannung ohne Kategorie">
+<path class="w" d="M20 22v190" />
+{cat.map(([ort, k], i) => (<g><circle class="f" cx="20" cy={28 + i * 60} r="5" /><path class="w" d={`M20 ${28 + i * 60}h16`} /><rect class="accs" x="36" y={6 + i * 60} width="326" height="44" rx="6" /><text x="48" y={33 + i * 60} style="font-size:14px">{ort}</text><text class="en" x="352" y={33 + i * 60} style="font-size:14px;font-weight:700">{k}</text></g>))}
+</svg>
+<figcaption>Je näher am Hausanschluss, desto stärker die Spannungsspitzen. Mindestens diese Kategorie muss auf Gerät und Messleitungen stehen.</figcaption>
+</figure>
+<ul>
+<li><b>Für zuhause:</b> CAT III 600 V auf Gerät <b>und</b> Leitungen. Das schwächste Teil zählt.</li>
+<li><b>Ein Gerät mit „CAT I 1000 V, CAT II 600 V“</b> gehört nicht in den Sicherungskasten, auch wenn dort nur 230 V anliegen. CAT I gibt es in der Norm nicht mehr.</li>
+<li><b>Steckdose:</b> hineinstecken und messen ist CAT II, die Leitung dahinter ist CAT III.</li>
+<li>Risse, blankes Kupfer oder wackelige Stecker: Leitung wegwerfen.</li>
+</ul>
+
+<h2>Wenn 230 V im Spiel sind</h2>
+<div class="stop"><b>Ohne Fachwissen nichts öffnen, was ein Netzkabel hat.</b> Auch ein eingebautes Netzteil führt innen Netzspannung. Seine Kondensatoren halten nach dem Ausstecken noch etwa 325 V.</div>
+<div class="steps">
+<div class="step"><h4>Stecker ziehen oder Sicherung aus</h4>Gegen Wiedereinschalten sichern. An festen Leitungen gelten die <a href="elektrotechnik.html#sicherheit">fünf Sicherheitsregeln</a>.</div>
+<div class="step"><h4>Spannungsfreiheit messen</h4>Erst an einer bekannten Spannung testen, dann hier messen, dann noch einmal an der bekannten. Ein berührungsloser Prüfer reicht nicht.</div>
+<div class="step"><h4>Kondensatoren entladen</h4><a href="#entladen">So geht es</a>. Danach nachmessen.</div>
+<div class="step"><h4>Unter Spannung nur, wenn es nicht anders geht</h4>Trocken stehen, isolierte Spitzen, schwarze Leitung festklemmen, eine Hand weg vom Gerät. Nie allein.</div>
 </div>
+<ul>
+<li><b>Der FI rettet nicht immer.</b> Mit 30 mA schaltet er ab, wenn Strom zur Erde fließt. Zwischen Phase und Neutralleiter merkt er nichts, ebenso hinter einem Trenntrafo.</li>
+<li><b>Die Masseklemme am <a href="#oszilloskop">Oszilloskop</a></b> liegt auf Schutzerde. An Netzspannung gibt sie einen Kurzschluss.</li>
+<li><b>Nie</b> Schutzleiter abklemmen, Sicherungen überbrücken oder mit Klebeband isolieren.</li>
+</ul>
+
+<h2>Was bei Kleinspannung passiert</h2>
+<p>Hier droht kein Schlag, sondern Hitze und Feuer. Ein Akku liefert im Kurzschluss leicht 50 A und mehr, Draht und Ringe glühen.</p>
+<Wahl zeilen={[
+  { wenn: "Neue Schaltung einschalten", dann: "Polung prüfen, Strom begrenzen", warum: 'Am <a href="#netzteil">Labornetzteil</a> mit 50 bis 100 mA anfangen' },
+  { wenn: "Etwas riecht oder wird heiß", dann: "Sofort abschalten", warum: "Überlastet sind oft kleine Widerstände, Linearregler ohne Kühlung oder zu dünne Drähte" },
+  { wenn: "Li-Ion oder LiPo", dann: "Nie kurzschließen, quetschen, anstechen", warum: "Nur unter Aufsicht und auf feuerfestem Grund laden. Aufgeblähte Zellen nicht mehr benutzen" },
+  { wenn: "Starke Quelle auf dem Tisch", dann: "Ringe, Uhr und Kette ablegen, Schutzbrille auf", warum: "Falsch gepolte Elkos können platzen" },
+]} />
 
 <h2>Im Notfall</h2>
-<div class="card">
-<div class="rule"><span class="ico">🚫</span><div><b>Stromschlag:</b> die Person <b>nicht</b> berühren, solange sie noch unter Strom steht. Zuerst Strom abschalten (Stecker, Sicherung), dann Notruf, dann helfen.</div></div>
-<div class="rule"><span class="ico">💧</span><div><b>Elektrischer Brand:</b> kein Wasser auf Geräte unter Spannung. Erst Strom trennen. Geeignet sind CO2- oder Pulverlöscher.</div></div>
-<div class="rule"><span class="ico">🔋</span><div><b>Brennender Lithium-Akku:</b> lässt sich kaum löschen und kann wieder aufflammen. Wenn gefahrlos möglich, das Gerät nach draußen bringen, viel Wasser oder Sand, Abstand halten, Feuerwehr rufen.</div></div>
-<div class="rule"><span class="ico">📞</span><div><b>Im Zweifel Notruf 112.</b> Bei Stromschlag mit Bewusstlosigkeit, Herzproblemen oder Verbrennungen immer.</div></div>
-</div>
+<Wahl zeilen={[
+  { wenn: "Jemand hängt am Strom", dann: "Erst abschalten, nicht anfassen", warum: "Stecker oder Sicherung. Geht das bei 230 V nicht: auf trockenem Boden stehen und mit trockenem Holz oder Kunststoff wegdrücken. Dann 112. Atmet die Person nicht normal: sofort Herzdruckmassage, 100 bis 120 Mal pro Minute, und Defibrillator holen" },
+  { wenn: "Schlag an 230 V bekommen, alles scheint gut", dann: "Trotzdem gleich zum Arzt", warum: "Herzrhythmusstörungen sind möglich. Bei Ohnmacht, Brustschmerz, Atemnot oder Verbrennung 112" },
+  { wenn: "Gerät brennt", dann: "Strom weg, dann löschen", warum: "Unter Spannung kein Wasser aus dem Eimer. CO₂-Löscher mit mindestens 1 m Abstand" },
+  { wenn: "Lithium-Akku brennt", dann: "Abstand, 112, viel Wasser zum Kühlen", warum: "Rauch ist giftig. Nur wenn es gefahrlos geht, nach draußen. Er kann später wieder aufflammen" },
+]} />
+
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>IEC 60479-1: Wirkung von Strom auf Menschen, Körperwiderstand Hand zu Hand, trocken, große Fläche (Mittelwerte)</li>
+<li>DIN VDE 0100-410: Schutzkleinspannung und Berührungsspannung</li>
+<li>IEC 61010-2-030: Messkategorien, <a href="https://www.hioki.com/en/support/quality/Safely/">erklärt bei Hioki</a></li>
+<li><a href="https://presse.dguv.de/medien/fb-erstehilfe/de/pdf/stromunfall-2016.pdf">DGUV: Zum Arzt nach einem Stromunfall</a></li>
+</ul></div>

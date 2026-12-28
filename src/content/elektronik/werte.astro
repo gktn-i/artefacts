@@ -1,0 +1,75 @@
+---
+import "./_style.css";
+import Werte from "../../components/Werte.astro";
+const vorsatz = [["p", "Piko"], ["n", "Nano"], ["µ", "Mikro"], ["m", "Milli"], ["1", ""], ["k", "Kilo"], ["M", "Mega"]];
+---
+<div class="kurz"><b>Die letzte Ziffer zählt die Nullen:</b> 472 auf einem Widerstand sind 4700 Ω, 104 auf einem Kondensator sind 100 000 pF, also 100 nF. Ein Buchstabe mitten in der Zahl ersetzt das Komma: 4k7 sind 4,7 kΩ.</div>
+
+<h2>Aufdruck auf dem Bauteil</h2>
+<div class="bilder">
+<figure>
+<svg class="dg k" viewBox="0 0 280 120" role="img" aria-label="SMD-Widerstand mit Aufdruck 472: 47 und zwei Nullen ergeben 4700 Ohm">
+<rect class="erf" x="60" y="14" width="160" height="58" rx="4" /><rect class="fl0" x="60" y="14" width="24" height="58" /><rect class="fl0" x="196" y="14" width="24" height="58" />
+<rect class="box" x="60" y="14" width="160" height="58" rx="4" style="fill:none" />
+<text class="mi" x="125" y="55" style="font-size:34px;fill:var(--surface)">47</text><text class="mi" x="162" y="55" style="font-size:34px;fill:var(--surface)">2</text>
+<path class="acc" d="M108 80h34M154 80h18" /><text class="en" x="142" y="102" style="font-size:14px">Wert 47</text><text x="154" y="102" style="font-size:14px">2 Nullen</text>
+</svg>
+<figcaption><b>Widerstand: 4700 Ω = 4,7 kΩ</b>Bei vier Ziffern sind die ersten drei der Wert: 4702 sind 47 kΩ.</figcaption>
+</figure>
+<figure>
+<svg class="dg k" viewBox="0 0 280 120" role="img" aria-label="Keramikkondensator mit Aufdruck 104: 10 und vier Nullen in Pikofarad ergeben 100 Nanofarad">
+<path class="w" d="M122 66v48M158 66v48" /><ellipse class="so" cx="140" cy="42" rx="46" ry="34" />
+<text class="mi" x="140" y="53" style="font-size:30px">104</text>
+<text class="en" x="86" y="38" style="font-size:14px">10 und</text><text class="en" x="86" y="56" style="font-size:14px">4 Nullen</text><text x="196" y="47" style="font-size:14px">in pF</text>
+</svg>
+<figcaption><b>Kondensator: 100 000 pF = 100 nF</b>Der Zahlencode gilt immer in Pikofarad.</figcaption>
+</figure>
+</div>
+<Werte werte={[
+  { n: "103", v: "10 kΩ", h: "Widerstand" },
+  { n: "4R7", v: "4,7 Ω", h: "R ist das Komma" },
+  { n: "0 oder 000", v: "0 Ω", h: "Drahtbrücke" },
+  { n: "223", v: "22 nF", h: "Kondensator" },
+  { n: "4n7 oder n47", v: "4,7 oder 0,47 nF", h: "n ist das Komma" },
+  { n: "101", v: "100 µH", h: "Spule, Code in µH" },
+]} />
+<ul>
+<li><b>Zwei Ziffern und ein Buchstabe, etwa 01C:</b> genauer Widerstand mit 1 %. Der Code heißt EIA-96, die Ziffern sind eine Nummer aus einer Liste. 01C sind 10 kΩ. Mehr dazu: <a href="loeten-referenz.html#kennzeichen">Bauteile beim Löten</a>.</li>
+<li><b>100 µF 25 V auf einem Elko:</b> 25 V ist das Maximum, nicht die Betriebsspannung. Für 12 V passt das.</li>
+</ul>
+<p>Farbringe übersetzt der <a href="#rechner">Farbcode-Rechner</a>. Anfangen an der Seite, wo die Ringe näher am Rand sitzen. Gold oder Silber ist fast immer der letzte Ring.</p>
+
+<h2>Schreibweise im Schaltplan</h2>
+<Werte werte={[
+  { n: "4k7", v: "4,7 kΩ" },
+  { n: "4R7, R47", v: "4,7 Ω, 0,47 Ω" },
+  { n: "100n", v: "100 nF", h: "dasselbe wie 0,1 µF" },
+  { n: "10u, 10µ", v: "10 µF" },
+  { n: "22p", v: "22 pF", h: "oft neben einem Quarz" },
+  { n: "3V3, 5V0", v: "3,3 V, 5,0 V" },
+]} />
+
+<h2>Vorsätze umrechnen</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 364 92" role="img" aria-label="Vorsätze von Piko bis Mega, jeder Schritt nach rechts ist das Tausendfache">
+{vorsatz.map(([z, n], i) => (
+  <g><rect class="accs" x={i * 52 + 4} y="4" width="44" height="36" rx="6" /><text class="mi" x={i * 52 + 26} y="28" style="font-size:18px;font-weight:650">{z}</text><text class="l mi" x={i * 52 + 26} y="58" style="font-size:14px">{n}</text></g>
+))}
+<path class="acc" d="M8 76h210M212 70l8 6-8 6" /><text x="230" y="81" style="font-size:14px">jeweils × 1000</text>
+</svg>
+</figure>
+<ul>
+<li><b>1000 pF = 1 nF, 1000 nF = 1 µF.</b> „100n“ und „0,1 µF“ sind derselbe Kondensator.</li>
+<li><b>1000 mA = 1 A.</b> 470 mA sind 0,47 A.</li>
+<li><b>Großes M, kleines m:</b> 1 MΩ ist eine Million Ohm, 1 mΩ ein Tausendstel.</li>
+</ul>
+
+<h2>Welche Werte es zu kaufen gibt</h2>
+<p>Widerstände gibt es nur in Normreihen. Die Zahlen wiederholen sich mit jedem Faktor 10: aus 47 werden 4,7 Ω, 470 Ω, 4,7 kΩ.</p>
+<ul>
+<li><b>E6, ±20 %:</b> 10, 15, 22, 33, 47, 68</li>
+<li><b>E12, ±10 %:</b> 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82</li>
+<li><b>E24, ±5 %:</b> wie E12, dazu 11, 13, 16, 20, 24, 30, 36, 43, 51, 62, 75, 91</li>
+<li><b>E96, ±1 %:</b> 96 Werte, üblich bei genauen SMD-Widerständen</li>
+</ul>
+<p>Begrenzt der Widerstand einen Strom, etwa bei einer LED, nimm den nächsthöheren Wert. Liegt der Wert nicht in der Schublade, hilft das <a href="#rechner">Kombinieren aus zwei Widerständen</a>.</p>

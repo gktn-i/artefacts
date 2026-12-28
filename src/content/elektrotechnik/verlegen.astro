@@ -1,137 +1,58 @@
 ---
 import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, punkt } from "../../lib/schaltzeichen.mjs";
+/* Wand 4,00 × 2,50 m im Maßstab 80 px je m, links oben bei (14, 14) */
+const X = (m) => 14 + m * 80, Y = (m) => 214 - m * 80;
+const quer = (v, b) => flaeche("zn", X(0), Y(b), 320, (b - v) * 80);
+const hoch = (v, b) => flaeche("zn", X(v), Y(2.5), (b - v) * 80, 200);
+const dose = (x, y, t) => flaeche("roh", X(x) - 7, Y(y) - 7, 14, 14, 2) + t;
 ---
+<div class="kurz"><b>Leitungen in der Wand liegen nur senkrecht und waagerecht in festen Streifen:</b> 15 bis 45 cm unter der Decke und über dem Boden, 10 bis 30 cm neben Türen, Fenstern und Ecken. Bohre dort nicht. Direkt über und unter Steckdosen und Schaltern läuft fast immer eine Leitung.</div>
 
-<div class="kurz"><b>In der Wand laufen Leitungen nur senkrecht und waagerecht, in festen Streifen.</b> Dann weiß jeder, wo er nicht bohren darf. Jede Verbindung sitzt in einer Dose, die zugänglich bleibt. Vor dem Verputzen fotografieren.</div>
-
-<h2>Installationszonen</h2>
-<svg class="dg l" viewBox="0 0 680 282" role="img" aria-label="Wandansicht mit Tür und Fenster. Waagerechte Installationszonen 15 bis 45 Zentimeter unter der Decke und über dem Boden, mittlere Zone 100 bis 130 Zentimeter über Arbeitsflächen, senkrechte Zonen 10 bis 30 Zentimeter neben Türen, Fenstern und Ecken.">
-  <rect class="box" x="60" y="40" width="560" height="200" />
-  <rect class="zn" x="60" y="52" width="560" height="24" />
-  <rect class="zn" x="60" y="204" width="560" height="24" />
-  <rect class="zn" x="60" y="136" width="560" height="24" style="fill-opacity:.45;stroke-dasharray:4 3" />
-  <rect class="zn" x="70" y="40" width="20" height="200" />
-  <rect class="zn" x="590" y="40" width="20" height="200" />
-  <rect class="zn" x="120" y="40" width="20" height="200" />
-  <rect class="zn" x="260" y="40" width="20" height="200" />
-  <rect class="zn" x="370" y="40" width="20" height="200" />
-  <rect class="zn" x="530" y="40" width="20" height="200" />
-  <path class="acc" d="M60,64 H620 M60,216 H620 M75,40 V240 M605,40 V240 M135,40 V240 M265,40 V240 M385,40 V240 M535,40 V240" style="stroke-width:1.4;stroke-dasharray:6 4" />
-  <path class="acc" d="M60,148 H620" style="stroke-width:1.2;stroke-dasharray:2 4" />
-  <rect class="sf" x="150" y="80" width="100" height="160" />
-  <path class="wt" d="M150,80 V240 M236,160 h6" />
-  <rect class="sf" x="400" y="80" width="120" height="88" />
-  <path class="wt" d="M460,80 V168 M400,124 H520" />
-  <rect class="box" x="258" y="149" width="14" height="14" rx="2" style="stroke:var(--text)" />
-  <rect class="box" x="302" y="209" width="14" height="14" rx="2" style="stroke:var(--text)" /><circle class="wt" cx="309" cy="216" r="4" />
-  <rect class="box" x="68" y="209" width="14" height="14" rx="2" style="stroke:var(--text)" /><circle class="wt" cx="75" cy="216" r="4" />
-  <text class="lblb" x="200" y="165" text-anchor="middle">Tür</text>
-  <text class="lblb" x="460" y="116" text-anchor="middle">Fenster</text>
-  <text class="lbl" x="56" y="44" text-anchor="end">Decke</text>
-  <text class="lbl" x="56" y="244" text-anchor="end">Boden</text>
-  <text class="lbla" x="626" y="68">ZW-o</text>
-  <text class="lbla" x="626" y="152">ZW-m</text>
-  <text class="lbla" x="626" y="220">ZW-u</text>
-  <text class="lbla" x="80" y="256" text-anchor="middle">ZS-e</text>
-  <text class="lbla" x="130" y="256" text-anchor="middle">ZS-t</text>
-  <text class="lbla" x="270" y="256" text-anchor="middle">ZS-t</text>
-  <text class="lbla" x="380" y="256" text-anchor="middle">ZS-f</text>
-  <text class="lbla" x="540" y="256" text-anchor="middle">ZS-f</text>
-  <text class="lbla" x="600" y="256" text-anchor="middle">ZS-e</text>
-  <text class="lbl" x="280" y="146">Schalter 105 cm</text>
-  <text class="lbl" x="322" y="200">Steckdose 30 cm</text>
-  <text class="lsm" x="60" y="276">Fläche = Zone, gestrichelt = Vorzugsmaß. ZW-m nur in Räumen mit Arbeitsflächen, etwa in der Küche.</text>
-</svg>
-<div class="tbl-wrap"><table style="min-width:560px">
-<thead><tr><th>Wo</th><th>Streifen</th><th>Meist hier</th></tr></thead>
-<tbody>
-<tr><td><b>Oben an der Wand</b></td><td>15 bis 45 cm unter der Decke</td><td>30 cm</td></tr>
-<tr><td><b>Unten an der Wand</b></td><td>15 bis 45 cm über dem Boden</td><td>30 cm, Steckdosen</td></tr>
-<tr><td><b>Über Arbeitsflächen</b></td><td>100 bis 130 cm</td><td>115 cm</td></tr>
-<tr><td><b>Neben Türen, Fenstern, Ecken</b></td><td>10 bis 30 cm daneben</td><td>15 cm, Schalter auf 105 cm</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Nie schräg, und nie blind bohren.</b> Direkt über und unter Schaltern und Steckdosen läuft fast immer eine Leitung. Im Altbau hat sich oft niemand an die Zonen gehalten: vorher Leitungssucher, im Zweifel Stromkreis aus.</div>
-
-<h2>Dosen</h2>
-<div class="steps">
-  <div class="step"><h4>Richtige Dose</h4>Gerätedose 60 mm für Schalter und Steckdosen, tief, wenn Klemmen mit hinein sollen. In Gipskarton eine Hohlwanddose.</div>
-  <div class="step"><h4>Mantel bis in die Dose</h4>Der Mantel ragt etwa 1 cm hinein. Adern nie ungeschützt im Putz.</div>
-  <div class="step"><h4>Genug Länge lassen</h4>Adern etwa 10 bis 15 cm ab Dosenrand, damit man vor der Dose anklemmen kann.</div>
-  <div class="step"><h4>Bündig setzen, zugänglich lassen</h4>Vorderkante bündig mit dem Putz. Abzweigdosen nie überputzen oder übertapezieren.</div>
-</div>
+<h2>Wo Leitungen liegen</h2>
+<Schaltung breite={370} hoehe={240} titel="Wand mit Tür und Fenster. Farbige Streifen zeigen die Installationszonen: A unter der Decke, B über Arbeitsflächen, C über dem Boden, D senkrecht neben Tür, Fenster und Ecken" teile={[
+  flaeche("box", X(0), Y(2.5), 320, 200), quer(2.05, 2.35), quer(0.15, 0.45), quer(1.0, 1.3),
+  hoch(0.1, 0.3), hoch(0.5, 0.7), hoch(1.7, 1.9), hoch(2.2, 2.4), hoch(3.4, 3.6), hoch(3.7, 3.9),
+  flaeche("sf", X(0.8), Y(2.0), 64, 160), flaeche("sf", X(2.5), Y(2.0), 64, 88), linie("wt", `M${X(2.9)} ${Y(2)}v88`), wort(X(1.2), Y(1.1), "Tür", "m"), wort(X(2.9), Y(1.5), "Fenster", "m"),
+  dose(1.75, 1.05, ""), dose(2.05, 0.3, punkt("f", X(2.05), Y(0.3), 3)), dose(0.2, 0.3, punkt("f", X(0.2), Y(0.3), 3)),
+  wort(342, Y(2.2) + 5, "A"), wort(342, Y(1.15) + 5, "B"), wort(342, Y(0.3) + 5, "C"), wort(X(1.8), 232, "D", "m"), wort(X(0.6), 232, "D", "m"), wort(X(2.3), 232, "D", "m"), wort(X(3.65), 232, "D", "m"),
+]}>Schalter und Steckdosen sitzen in den Streifen. B gibt es nur in Räumen mit Arbeitsfläche, etwa in der Küche.</Schaltung>
+<Tab min={420} kopf={["Streifen", "Bereich", "Meist genau hier"]} zeilen={[
+  ["A, unter der Decke", "15 bis 45 cm darunter", "30 cm"],
+  ["B, über der Arbeitsfläche", "100 bis 130 cm über dem Boden", "115 cm"],
+  ["C, über dem Boden", "15 bis 45 cm", "30 cm, Steckdosen"],
+  ["D, neben Tür, Fenster, Ecke", "10 bis 30 cm daneben", "15 cm, Schalter auf 105 cm"],
+]} />
+<div class="warn"><b>Verlass dich nicht blind darauf.</b> Im Altbau hat sich oft niemand an die Streifen gehalten. Vor dem Bohren Leitungssucher benutzen, im Zweifel den Stromkreis abschalten. Neue Leitungen legt der <a href="#start">Fachbetrieb</a>.</div>
 
 <h2>So wird verlegt</h2>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Art</th><th>Worauf achten</th></tr></thead>
-<tbody>
-<tr><td><b>Unter Putz</b></td><td>NYM in den Schlitz, mit Gips fixieren. Nebeneinander, nicht übereinander</td></tr>
-<tr><td><b>Im Leerrohr</b></td><td>Später tauschbar. Lieber eine Größe größer, Bögen weit</td></tr>
-<tr><td><b>Auf Putz</b></td><td>Schellen etwa alle 25 bis 30 cm oder Kabelkanal. In Keller und Werkstatt üblich</td></tr>
-<tr><td><b>In der Ständerwand</b></td><td>Durch Blechständer nur mit Tülle, nicht mitten in die Dämmung</td></tr>
-</tbody>
-</table></div>
+<Tab min={420} kopf={["Art", "Worauf achten"]} zeilen={[
+  ["Unter Putz", "NYM in den Schlitz, mit Gips festlegen. Leitungen nebeneinander, nicht übereinander"],
+  ["Im Leerrohr", "Später tauschbar. Eine Größe größer nehmen, weite Bögen"],
+  ["Auf Putz", "Schellen alle 25 bis 30 cm oder Kabelkanal. Üblich in Keller und Werkstatt"],
+  ["In der Ständerwand", "Durch Blechständer nur mit Schutztülle, nicht mitten in die Dämmung"],
+]} />
 <ul>
-  <li><b>Tragende Wand:</b> Schlitze sind begrenzt, in dünnen Wänden auf etwa 1 cm Tiefe, waagerecht oft gar nicht. Beton und Stürze nie schlitzen. Vorher klären.</li>
-  <li><b>Staub:</b> Schlitzfräse nur mit Absaugung und FFP2- oder FFP3-Maske.</li>
-  <li><b>Wasser und Daten:</b> Strom oberhalb von Wasserleitungen führen. Netzwerkkabel nicht ungetrennt in dieselbe Dose wie 230 V.</li>
-  <li><b>Biegen:</b> NYM mindestens mit dem Vierfachen des Durchmessers, also gut 3 cm Radius.</li>
+<li><b>Nie schräg.</b> Vor dem Verputzen mit Zollstock im Bild fotografieren.</li>
+<li><b>Schlitze schwächen die Wand.</b> In dünnen tragenden Wänden sind es etwa 1 cm Tiefe, waagerecht oft gar nichts. Beton und Stürze nie schlitzen, vorher klären.</li>
+<li><b>Staub:</b> Schlitzfräse nur mit Absaugung und Maske FFP2 oder FFP3.</li>
+<li><b>Biegen:</b> Radius mindestens das Vierfache der Dicke, bei NYM 3×1,5 gut 3 cm.</li>
+<li><b>Wasser und Daten:</b> Strom oberhalb von Wasserleitungen. Netzwerkkabel nicht ohne Trennwand in dieselbe Dose.</li>
 </ul>
 
-<h2>Bad und Dusche</h2>
-<svg class="dg l" viewBox="0 0 600 250" role="img" aria-label="Seitenansicht einer Badewanne an der Wand. Bereich 0 ist das Innere der Wanne, Bereich 1 darüber bis 2,25 Meter, Bereich 2 reicht 60 Zentimeter seitlich weiter. Außerhalb sind Steckdosen erlaubt.">
-  <rect class="okz" x="150" y="40" width="440" height="180" style="fill-opacity:.55" />
-  <rect class="midz" x="150" y="40" width="184" height="180" />
-  <rect class="badz" x="150" y="40" width="136" height="132" />
-  <rect class="badz" x="150" y="172" width="136" height="48" style="fill:color-mix(in srgb,var(--bad) 32%,var(--surface))" />
-  <path class="w" d="M150,172 H286 V220" />
-  <path class="w" d="M150,20 V220 M150,220 H590" />
-  <path class="wt" d="M140,40 H150 M140,220 H150" />
-  <path class="wt" d="M145,40 V220" style="stroke-dasharray:3 3" />
-  <text class="lbl" x="140" y="134" text-anchor="end">2,25 m</text>
-  <text class="lblb" x="160" y="16">Wand</text>
-  <text class="lbad" x="218" y="200" text-anchor="middle">Bereich 0</text>
-  <text class="lbad" x="218" y="110" text-anchor="middle">Bereich 1</text>
-  <text class="lmid" x="310" y="100" text-anchor="middle">B. 2</text>
-  <path class="wt" d="M286,232 V226 M334,232 V226 M286,229 H334" />
-  <text class="lbl" x="310" y="245" text-anchor="middle">60 cm</text>
-  <text class="lok" x="462" y="100" text-anchor="middle">außerhalb:</text>
-  <text class="lok" x="462" y="114" text-anchor="middle">Steckdosen und</text>
-  <text class="lok" x="462" y="128" text-anchor="middle">Schalter erlaubt</text>
-  <rect class="box" x="455" y="150" width="14" height="14" rx="2" style="stroke:var(--text)" /><circle class="wt" cx="462" cy="157" r="4" />
-  <text class="lblb" x="218" y="236" text-anchor="middle">Wanne</text>
-</svg>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Bereich</th><th>Was hinein darf</th></tr></thead>
-<tbody>
-<tr><td><b>0: in der Wanne</b></td><td>Nur Geräte dafür, höchstens 12 V AC oder 30 V DC, auch dann mit Berührungsschutz</td></tr>
-<tr><td><b>1: über der Wanne bis 2,25 m</b></td><td>Fest angeschlossene, dafür zugelassene Geräte wie Leuchte oder Lüfter, mindestens IPX4. Keine Steckdosen, keine Schalter</td></tr>
-<tr><td><b>2: weitere 60 cm daneben</b></td><td>Leuchten mit IPX4. Keine Steckdosen, nur spezielle Rasiersteckdosen</td></tr>
-<tr><td><b>Außerhalb</b></td><td>Steckdosen und Schalter normal. Alles im Bad hinter FI 30 mA</td></tr>
-</tbody>
-</table></div>
-<p class="note">Bodengleiche Dusche ohne Wanne: Bereich 1 reicht 1,20 m rund um den Brauseanschluss.</p>
-
-<h2>Draußen und im Garten</h2>
-<svg class="dg m" viewBox="0 0 460 236" role="img" aria-label="Schnitt durch einen Kabelgraben: Erdkabel in 60 Zentimeter Tiefe im Sandbett, darüber ein Trassenwarnband. Unter befahrbaren Flächen 80 Zentimeter.">
-  <path class="w" d="M20,30 H440" />
-  <rect class="sf" x="120" y="30" width="120" height="186" />
-  <rect class="midz" x="120" y="140" width="120" height="44" />
-  <circle cx="180" cy="162" r="8" style="fill:var(--ad-s)" />
-  <path class="badl" d="M128,96 H232" style="stroke-dasharray:8 5;stroke-width:3" />
-  <path class="wt" d="M260,30 V162 M254,30 H266 M254,162 H266" />
-  <text class="lbl" x="270" y="100">60 cm</text>
-  <path class="wt" d="M350,30 V206 M344,206 H356" style="stroke-dasharray:3 3" />
-  <text class="lbl" x="358" y="190">80 cm unter</text>
-  <text class="lbl" x="358" y="202">Einfahrt, Weg</text>
-  <text class="lbl" x="114" y="100" text-anchor="end">Warnband</text>
-  <text class="lbl" x="114" y="160" text-anchor="end">Sandbett</text>
-  <text class="lbl" x="114" y="172" text-anchor="end">10 cm rundum</text>
-  <text class="lbl" x="192" y="166">NYY-J</text>
-  <text class="lblb" x="20" y="22">Oberfläche</text>
-</svg>
+<h2>Dosen</h2>
+<Schaltung breite={360} hoehe={190} titel="Schnitt durch eine Dose in der Wand: Der Mantel ragt 1 Zentimeter in die Dose, die Adern stehen 10 bis 15 Zentimeter heraus, die Vorderkante ist bündig mit dem Putz" teile={[
+  flaeche("er", 20, 10, 130, 170), flaeche("fl0", 150, 10, 16, 170), flaeche("roh", 76, 50, 90, 90, 4), flaeche("sf", 92, 10, 18, 56), 
+  linie("aL", "M96 66C100 90 190 60 258 76"), linie("aN", "M101 66C104 105 190 88 258 92"), linie("aG", "M106 66C108 120 190 112 258 108"), linie("aY", "M106 66C108 120 190 112 258 108"),
+  wort(118, 32, "Mantel", "l"), wort(28, 172, "Wand"), linie("wt", "M158 150l34 14"), wort(196, 172, "bündig mit dem Putz"), linie("wt", "M166 124v12M258 124v12M166 130h92"), wort(268, 135, "10 bis 15 cm"), linie("wt", "M112 58l80 -20"), wort(196, 40, "1 cm in der Dose"),
+]} />
 <ul>
-  <li><b>Erdkabel:</b> NYY-J, 60 cm tief, unter Einfahrten 80 cm, im Sandbett mit Warnband darüber. Im Schutzrohr später tauschbar.</li>
-  <li><b>Außensteckdose:</b> mindestens IP44 mit Deckel, hinter FI 30 mA, von innen abschaltbar.</li>
-  <li><b>Hauseinführung</b> wasser- und gasdicht verschließen.</li>
+<li><b>Gerätedose 60 mm,</b> die tiefe Ausführung, wenn Klemmen mit hineinsollen. In Gipskarton eine Hohlwanddose.</li>
+<li><b>Adern nie ohne Mantel</b> im Putz.</li>
+<li><b>Jede Dose bleibt zugänglich.</b> Nie überputzen oder übertapezieren.</li>
 </ul>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>DIN 18015-3:2016-09, Maße nach <a href="https://www.baunetzwissen.de/elektro/fachwissen/leitungen-verteiler/leitungsverlegung-und-installationszonen-153012">Baunetz Wissen</a>. DIN EN 1996 (Schlitze im Mauerwerk)</li>
+</ul></div>

@@ -1,0 +1,74 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Regler from "../../components/Regler.astro";
+import Werte from "../../components/Werte.astro";
+const de = (x, n) => x.toLocaleString("de-DE", { maximumFractionDigits: n });
+const zoll = [["1/16", 1 / 16, ""], ["1/8", 1 / 8, "Dremel-Schaft"], ["3/16", 3 / 16, ""], ["1/4", 1 / 4, "Bits, Fotostativ"], ["5/16", 5 / 16, ""], ["3/8", 3 / 8, "Steckschlüssel"], ["1/2", 1 / 2, "Steckschlüssel"], ["5/8", 5 / 8, "Mikrofonstativ"], ["3/4", 3 / 4, ""], ["1", 1, "Bilddiagonale"]];
+const marken = [[-40, "−40", "−40 °F"], [37, "37", "99"], [100, "100", "212"], [180, "180", "356"], [250, "250 °C", "482"]].map(([w, c, f]) => {
+  const x = 20 + (Number(w) + 40) * (300 / 290);
+  return { x, c, f, a: w === -40 ? "" : "mi", tx: w === -40 ? 6 : x };
+});
+---
+<div class="kurz"><b>Die vier häufigsten: 1 Zoll = 25,4 mm, 1 bar = 14,5 psi, 1 PS = 0,735 kW, 1 kWh = 3,6 MJ.</b> Der Rest steht hier zum Schieben oder Ablesen.</div>
+
+<h2>Länge und Draht</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 128" role="img" aria-label="Lineal: 1 Zoll sind 25,4 Millimeter, mit den Teilen ein Viertel, ein Halb und drei Viertel Zoll">
+  <rect class="so" x="14" y="38" width="342" height="54" rx="4" />
+  {Array.from({ length: 27 }, (_, i) => <path class="w" style="stroke-width:1.3" d={`M${20 + i * 12.6} 92v-${i % 10 === 0 ? 20 : i % 5 === 0 ? 14 : 8}`} />)}
+  {[0, 10, 20].map((n) => <text class="mi" x={20 + n * 12.6} y="112" style="font-size:14px">{n}</text>)}
+  <text class="en" x="362" y="112" style="font-size:14px">mm</text>
+  {[0, 0.25, 0.5, 0.75, 1].map((z) => <path class="hel" d={`M${20 + z * 320} 38v18`} />)}
+  {[["0", 0], ["1/4", 0.25], ["1/2", 0.5], ["3/4", 0.75], ["1 Zoll", 1]].map(([t, z]) => <text class={z === 1 ? "en" : "mi"} x={z === 1 ? 356 : 20 + Number(z) * 320} y="28" style="font-size:14px">{t}</text>)}
+</svg>
+</figure>
+<Werte werte={zoll.map(([t, v, h]) => ({ n: `${t} Zoll`, v: `${de(Number(v) * 25.4 + 1e-9, 2)} mm`, h: String(h) }))} />
+<p>1 Fuß (ft) = 30,48 cm, 1 Yard = 91,44 cm, 1 Meile = 1,609 km. <b>Rohrgewinde</b> heißen nach dem alten Innenmaß: Ein halbzölliges ist außen 21 mm dick.</p>
+<Regler rechner="emAwg" titel="AWG in mm²" felder={[{ k: "awg", label: "AWG-Nummer", min: 2, max: 30, step: 2, wert: 14 }]}>
+  <svg class="dg k" viewBox="0 0 360 130" role="img" aria-label="Querschnitt des Drahts, stark vergrößert"><circle class="so" data-r="draht" cx="180" cy="65" r="14.7" /></svg>
+</Regler>
+
+<h2>Druck, Kraft, Drehmoment</h2>
+<Regler rechner="emDruck" titel="bar in psi" felder={[{ k: "bar", label: "Druck", min: 0.1, max: 10, step: 0.1, wert: 2.5, einheit: "bar" }]} />
+<Wahl zeilen={[
+  ["Nm in kg·cm (Servos)", "mal 10,2"],
+  ["Nm in lbf·ft", "mal 0,738", "1 lbf·ft = 1,356 Nm"],
+  ["Nm in lbf·in", "mal 8,85", "1 lbf·in = 0,113 Nm"],
+  ["Kilo in Newton", "mal 9,81", "Früher hieß 1 kg Kraft 1 kp"],
+  ["Pfund (lb) in Kilo", "mal 0,454"],
+  ["Unze (oz) in Gramm", "mal 28,35"],
+  ["N/mm² in MPa", "gleich viel", "1 MPa = 10 bar"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+
+<h2>Energie und Leistung</h2>
+<Werte werte={[
+  { n: "1 kWh", v: "3,6 MJ", h: "3 600 000 J" },
+  { n: "1 kcal", v: "4,19 kJ", h: "1,16 Wh" },
+  { n: "1 Ah", v: "3600 C", h: "mal Volt ergibt Wh" },
+]} />
+<Regler rechner="emPs" titel="PS in kW" felder={[{ k: "ps", label: "Leistung", min: 1, max: 300, wert: 100, einheit: "PS" }]} />
+
+<h2>Temperatur</h2>
+<Regler rechner="emTemp" titel="°C in °F" felder={[{ k: "c", label: "Temperatur", min: -40, max: 250, wert: 20, einheit: "°C" }]}>
+  <svg class="dg k" viewBox="0 0 360 84" role="img" aria-label="Thermometer von minus 40 bis 250 Grad Celsius">
+    <rect class="fl0" x="20" y="28" width="300" height="16" rx="8" /><rect class="hef" data-r="saeule" x="20" y="28" width="62" height="16" rx="8" />
+    {marken.map((m) => (
+      <g><path class="w" d={`M${m.x} 24v24`} /><text class={m.a} x={m.tx} y="17" style="font-size:14px">{m.c}</text><text class={`l ${m.a}`} x={m.tx} y="66" style="font-size:14px">{m.f}</text></g>
+    ))}
+  </svg>
+</Regler>
+<p>Zurück: <b>°C = (°F − 32) / 1,8</b>. Unterschiede sind in °C und Kelvin gleich groß.</p>
+
+<h2>Elektronik und Funk</h2>
+<Wahl zeilen={[
+  ["Mil in mm", "mal 0,0254", "10 mil = 0,254 mm"],
+  ["Raster 0,1 Zoll", "2,54 mm", "Abstand der Pins am Steckbrett"],
+  ["Kupfer 1 oz", "35 µm dick"],
+  ["dBm in Milliwatt", "10 hoch (dBm / 10)", "0 dBm = 1 mW, 14 dBm = 25 mW, 20 dBm = 100 mW"],
+  ["Frequenz in Wellenlänge", "300 / MHz = Meter", "Viertelwelle bei 868 MHz 8,6 cm, bei 2,45 GHz 3,1 cm"],
+  ["U/min in rad/s", "geteilt durch 9,55"],
+  ["Grad in Bogenmaß", "mal π / 180", "1 rad = 57,3°"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+<p>Dual und Hex: <a href="elektronik-theorie.html#zahlen">Zahlensysteme</a>.</p>

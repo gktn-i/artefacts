@@ -1,81 +1,86 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Balken from "../../components/Balken.astro";
+const f = "font-size:14px";
+const adern = [["VTref", "3,3 V"], ["SWDIO", "SWDIO"], ["SWCLK", "SWCLK"], ["GND", "GND"], ["nRESET", "Reset"]];
 ---
+<div class="kurz"><b>Lies zuerst die Ursache des letzten Neustarts aus.</b> Fast jeder Chip speichert sie: Watchdog, Unterspannung, Absturz oder Taste. Danach entscheidet sich, ob du im Code oder an der Versorgung suchst.</div>
 
-<div class="kurz"><b>Vier Werkzeuge decken praktisch alles ab:</b> Debug-Adapter für Breakpoints und Speicheransicht, serielle Diagnoseausgabe, Logikanalysator für Busse, GPIO-Pin am Oszilloskop für Zeitmessungen. Das allgemeine Vorgehen — halbieren, messen, eine Sache auf einmal — steht unter <a href="messen-fehlersuche.html#fehlersuche">Fehlersuche</a>.</div>
+<h2>Debugger anschließen</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 206" role="img" aria-label="Debug-Adapter und Chip sind mit fünf Leitungen verbunden: VTref an 3,3 Volt, SWDIO, SWCLK, GND und Reset">
+<rect class="accs" x="4" y="24" width="104" height="176" rx="6" /><rect class="accs" x="262" y="24" width="104" height="176" rx="6" />
+<text class="mi" x="56" y="15" style={f + ";font-weight:650"}>Adapter</text><text class="mi" x="314" y="15" style={f + ";font-weight:650"}>Dein Board</text>
+{adern.map(([a, b], i) => <g><path class={i === 4 ? "w" : "acc"} d={`M108 ${46 + i * 33}h154`} style={i === 4 ? "stroke-dasharray:5 5" : ""} /><text class="en" x="98" y={51 + i * 33} style={f}>{a}</text><text x="272" y={51 + i * 33} style={f}>{b}</text></g>)}
+<text class="mi" x="185" y="72" style={f}>Daten</text><text class="mi" x="185" y="105" style={f}>Takt</text><text class="mi" x="185" y="171" style={f}>hilft oft</text>
+</svg>
+<figcaption>SWD, der Standard beim Cortex-M. VTref versorgt das Board nicht, der Adapter misst daran nur die Spannung. Kleine Adapter wie die Pi Debug Probe kommen ohne aus.</figcaption>
+</figure>
+<ul>
+<li><b>SWD:</b> anhalten, Schritt für Schritt laufen lassen, Speicher ansehen, laden.</li>
+<li><b>JTAG:</b> dasselbe mit vier Leitungen (TCK, TMS, TDI, TDO). Testet auch Lötstellen (Boundary Scan) und mehrere Chips in Reihe.</li>
+<li><b>RTT (SEGGER):</b> sehr schnelle Textausgabe über SWD, ohne weitere Leitung. Stört kaum.</li>
+<li><b>SWO:</b> eine Leitung zusätzlich, für Text und Messwerte. Fehlt beim Cortex-M0 und M0+.</li>
+<li><b>Trace (ETM):</b> lückenloser Ablauf über Takt und bis zu vier Datenleitungen. Nur große Chips, teurer Adapter.</li>
+<li><b>USB beim ESP32-S3, C3, C5, C6:</b> JTAG ist eingebaut. Das USB-Kabel reicht.</li>
+</ul>
+<div class="tip"><b>Auf jeder eigenen Platine herausführen:</b> 3,3 V, SWDIO, SWCLK, GND und Reset, als Stiftleiste oder Pads (Tag-Connect). Nachrüsten geht kaum. Kommst du nicht mehr auf den Chip, hilft Verbinden bei gedrücktem Reset.</div>
 
-<h2>Debug-Schnittstellen</h2>
-<div class="tbl-wrap"><table style="min-width:900px">
-<thead><tr><th data-s="text">Schnittstelle</th><th data-s="num">Pins</th><th>Leitungen</th><th>Kann</th></tr></thead>
-<tbody>
-<tr><td><b>SWD</b></td><td>2</td><td>SWDIO, SWCLK (+ GND, möglichst nRESET)</td><td>Anhalten, Einzelschritt, Speicher lesen und schreiben, Breakpoints, Flashen — der Standard bei Cortex-M</td></tr>
-<tr><td><b>JTAG</b></td><td>4</td><td>TCK, TMS, TDI, TDO (+ GND, optional nTRST)</td><td>Wie SWD, zusätzlich Boundary Scan und Verkettung mehrerer Bausteine</td></tr>
-<tr><td><b>SWO / ITM</b></td><td>1</td><td>SWO, zusätzlich zu SWD</td><td>Diagnoseausgabe mit sehr geringer Rückwirkung, deutlich schneller als UART</td></tr>
-<tr><td><b>ETM / Trace</b></td><td>5</td><td>TRACECLK + bis zu 4 Datenleitungen</td><td>Lückenloser Befehlsverlauf. Nur bei größeren Kernen und mit teurerem Adapter</td></tr>
-<tr><td><b>RTT (SEGGER)</b></td><td>0</td><td>keine zusätzliche — läuft über SWD/JTAG</td><td>Zwei Ringpuffer im RAM, im laufenden Betrieb vom Debugger gelesen. Schnell, kaum Rückwirkung</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Vier Pins reservieren, immer:</b> SWDIO, SWCLK, GND und Reset auf einer Stiftleiste oder als Tag-Connect-Pads. Der Platz ist minimal, der Nutzen enorm — am fertigen Gerät lassen sie sich nicht nachrüsten. Wer die Pins anderweitig belegt, sollte wissen, dass viele Controller SWD nach dem Umkonfigurieren erst nach einem Reset wieder freigeben.</div>
-
-<h2>Hard Fault analysieren</h2>
-<p>Ein Hard Fault ist kein Zufall, sondern eine präzise Fehlermeldung — man muss sie nur lesen.</p>
+<h2>Absturz lesen (Hard Fault)</h2>
 <div class="steps">
-  <div class="step"><h4>1 · Fault-Register auswerten</h4>Bei Cortex-M sagt das CFSR, welche Art von Fehler vorlag; MMFAR und BFAR enthalten die betroffene Adresse.</div>
-  <div class="step"><h4>2 · Gesicherten Kontext finden</h4>Der Prozessor legt beim Fault acht Register auf den Stack (R0–R3, R12, LR, PC, xPSR). Der <b>PC</b> zeigt auf den auslösenden Befehl.</div>
-  <div class="step"><h4>3 · Adresse in Code übersetzen</h4><code>arm-none-eabi-addr2line -e firmware.elf 0x0800xxxx</code> liefert Datei und Zeile.</div>
-  <div class="step"><h4>4 · Handler nachrüsten</h4>Ein Hard-Fault-Handler, der die Register über die serielle Schnittstelle ausgibt oder in einen reset-festen Bereich schreibt, macht auch Fehler im Feld auswertbar → <a href="#speicherbild">Speicherbild</a>.</div>
+<div class="step"><h4>Art des Fehlers nachsehen</h4>Beim Cortex-M3 und größer im Register CFSR. BFAR und MMFAR nennen die Adresse, auf die zugegriffen wurde.</div>
+<div class="step"><h4>Stelle finden</h4>Der Prozessor legt acht Register auf den Stack: R0 bis R3, R12, LR, PC, xPSR. Der <b>PC</b> zeigt auf den Befehl.</div>
+<div class="step"><h4>Adresse in eine Zeile übersetzen</h4><code>arm-none-eabi-addr2line -e firmware.elf 0x0800…</code></div>
+<div class="step"><h4>Fürs nächste Mal merken</h4>Im Fault-Handler PC, LR und CFSR in einen Speicher schreiben, der <a href="#speicherbild">den Neustart überlebt</a>, und beim Start ausgeben.</div>
 </div>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th data-s="text">Fault-Typ</th><th>Häufige Ursache</th></tr></thead>
-<tbody>
-<tr><td><b>Bus Fault (PRECISERR)</b></td><td>Zugriff auf eine ungültige Adresse — Nullzeiger oder Peripherie ohne aktivierten Takt</td></tr>
-<tr><td><b>Usage Fault (UNALIGNED)</b></td><td>32-Bit-Zugriff auf eine ungerade Adresse, oft durch Zeiger-Umdeutung auf einen Bytepuffer</td></tr>
-<tr><td><b>Usage Fault (INVSTATE)</b></td><td>Sprung an eine Adresse ohne gesetztes Thumb-Bit — typischerweise ein kaputter Funktionszeiger</td></tr>
-<tr><td><b>Memory Manage Fault</b></td><td>MPU-Verletzung, häufig Stacküberlauf bei geschütztem Stack</td></tr>
-<tr><td><b>Escalated Hard Fault</b></td><td>Ein Fault innerhalb eines Fault-Handlers oder ein abgeschalteter Handler</td></tr>
-</tbody>
-</table></div>
+<ul>
+<li><b>Bus Fault, PRECISERR:</b> Ungültige Adresse, oder der Takt des Anschlusses ist nicht eingeschaltet.</li>
+<li><b>Bus Fault, IMPRECISERR:</b> Wie oben, aber der PC zeigt einige Befehle zu spät.</li>
+<li><b>Usage Fault, UNALIGNED:</b> Bytepuffer als größere Zahl gelesen.</li>
+<li><b>Usage Fault, INVSTATE:</b> Kaputter Funktionszeiger.</li>
+<li><b>Memory Management Fault:</b> Geschützter Bereich, oft Stack übergelaufen.</li>
+<li><b>Hard Fault, FORCED:</b> Der eigentliche Fehler steht im CFSR. Sein eigener Handler war nicht eingeschaltet.</li>
+</ul>
 
-<h2>Logging, das im Betrieb funktioniert</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th data-s="text">Regel</th><th>Begründung</th></tr></thead>
-<tbody>
-<tr><td><b>Log-Stufen ERROR/WARN/INFO/DEBUG</b></td><td>Zur Übersetzungszeit abschaltbar, damit der Auslieferungsstand weder Flash noch Rechenzeit verbraucht</td></tr>
-<tr><td><b>Zeitstempel in jeder Zeile</b></td><td>Millisekunden seit dem Start. Ohne Zeitbezug lassen sich Abläufe nicht rekonstruieren</td></tr>
-<tr><td><b>Nicht blockierend ausgeben</b></td><td>Blockierendes <code>printf</code> über UART mit 115 200 Bd braucht für 80 Zeichen rund 7 ms — genug, um einen Regelkreis zu ruinieren. Ringpuffer plus DMA oder RTT verwenden</td></tr>
-<tr><td><b>Nichts aus der ISR ausgeben</b></td><td>Formatieren und Warten gehören nicht in einen Interrupt: Ereignis in den Puffer legen, im Hauptprogramm ausgeben → <a href="#interrupts">Interrupts</a></td></tr>
-<tr><td><b>Absturzberichte speichern</b></td><td>Fault-Register und die letzten Zeilen in einen reset-festen Bereich schreiben und beim nächsten Start ausgeben. Bei Fehlern alle drei Tage die einzige Chance</td></tr>
-</tbody>
-</table></div>
+<h2>Log, das nicht stört</h2>
+<Balken titel="Eine Zeile mit 80 Zeichen über UART, wenn das Programm darauf wartet" werte={[
+  { n: "9600 Baud", v: 83.3, t: "83 ms", f: "rot" },
+  { n: "115 200 Baud", v: 6.94, t: "7 ms", f: "warm" },
+  { n: "921 600 Baud", v: 0.87, t: "0,9 ms", f: "gruen" },
+]} hinweis="Bei 1 ms Regeltakt ist schon das mittlere viel zu lang." />
+<ul>
+<li><b>Nicht warten:</b> in einen Ringpuffer schreiben, DMA oder RTT schickt ihn weg.</li>
+<li><b>Nicht aus dem Interrupt ausgeben.</b> Dort nur das Ereignis merken.</li>
+<li><b>Millisekunden seit dem Start</b> in jede Zeile.</li>
+<li><b>Stufen</b> ERROR, WARN, INFO, DEBUG, die sich beim Bauen abschalten lassen.</li>
+<li><b>Letzte Zeilen über den Absturz retten.</b> Bei Fehlern alle drei Tage oft die einzige Spur.</li>
+</ul>
 
-<h2>Messen statt vermuten</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th data-s="text">Frage</th><th>Werkzeug</th><th>Vorgehen</th></tr></thead>
-<tbody>
-<tr><td><b>Wie lange läuft diese Funktion?</b></td><td>GPIO-Pin plus Oszilloskop</td><td>Pin am Anfang setzen, am Ende löschen. Zeigt auch Jitter und Verschachtelung</td></tr>
-<tr><td><b>Wie oft löst der Interrupt aus?</b></td><td>Zähler plus Ausgabe</td><td>Häufiger als erwartet ist der typische Befund</td></tr>
-<tr><td><b>Was liegt wirklich auf dem Bus?</b></td><td>Logikanalysator mit <a href="https://sigrok.org/wiki/PulseView">PulseView</a></td><td>Dekodiert I²C, SPI, UART, CAN direkt → <a href="elektronik-grundlagen.html#protokolle">Bussysteme</a></td></tr>
-<tr><td><b>Warum bricht die Spannung ein?</b></td><td>Oszilloskop, AC-gekoppelt</td><td>Am Versorgungspin des Controllers messen, nicht am Netzteil</td></tr>
-<tr><td><b>Wo bleibt der Speicher?</b></td><td><code>arm-none-eabi-size</code>, <code>nm --size-sort</code>, Map-Datei</td><td>Zeigt die größten Symbole und Objekte → <a href="#toolchain">Toolchain</a></td></tr>
-<tr><td><b>Wie viel Stack ist übrig?</b></td><td>Füllmuster prüfen</td><td>Beim Start Muster schreiben, im Betrieb zählen, wie viel davon überschrieben wurde</td></tr>
-<tr><td><b>Was macht der Compiler daraus?</b></td><td><code>objdump -d</code> oder <a href="https://godbolt.org/">Compiler Explorer</a></td><td>Zeigt sofort, ob eine Optimierung greift oder eine Variable wegoptimiert wurde</td></tr>
-</tbody>
-</table></div>
+<h2>Welche Messung beantwortet was</h2>
+<ul>
+<li><b>Wie lange dauert das?</b> Pin und Oszilloskop. Pin am Anfang an, am Ende aus. Zeigt auch Schwankungen.</li>
+<li><b>Wie oft kommt der Interrupt?</b> Zähler. Jede Sekunde ausgeben. Oft viel häufiger als gedacht.</li>
+<li><b>Was läuft auf dem Bus?</b> Logikanalysator mit <a href="https://sigrok.org/wiki/PulseView">PulseView</a>. Übersetzt I²C, SPI, UART und CAN. <a href="elektronik-grundlagen.html#protokolle">Bus erklärt</a></li>
+<li><b>Bricht die Spannung ein?</b> Oszilloskop, AC-Kopplung. Direkt am VCC-Pin des Chips messen.</li>
+<li><b>Wo ist der Speicher hin?</b> <code>size</code>, <code>nm</code>, Map-Datei. <a href="#toolchain">Befehle dazu</a></li>
+<li><b>Was macht der Compiler daraus?</b> <code>objdump -d</code>, <a href="https://godbolt.org/">Compiler Explorer</a>. Zeigt, ob eine Variable wegoptimiert wurde.</li>
+</ul>
 
-<h2>Sporadische Fehler in Firmware</h2>
+<h2>Fehler, der nur manchmal kommt</h2>
 <div class="steps">
-  <div class="step"><h4>Reset-Ursache auslesen</h4>Fast jeder Controller speichert sie in einem Register: Watchdog, Brownout, Software-Reset, Pin. Diese Information beim Start ausgeben — sie beantwortet die halbe Frage.</div>
-  <div class="step"><h4>Bedingung erzwingen</h4>Ein Fehler, der einmal pro Woche auftritt, ist nicht zu debuggen: Last erhöhen, Temperatur ändern, Kommunikation fluten, Takt verstellen.</div>
-  <div class="step"><h4>Nebenläufigkeit verdächtigen</h4>Sporadisch heißt in Firmware meist: gemeinsame Variable ohne Schutz, fehlendes <code>volatile</code>, zu kleiner ISR-Stack, Prioritätsumkehr → <a href="#interrupts">Interrupts &amp; Nebenläufigkeit</a>.</div>
-  <div class="step"><h4>Hardware ausschließen</h4>Versorgung am Oszilloskop ansehen, Verbindungen nachmessen, zweites Exemplar probieren. Erstaunlich viele „Softwarefehler“ sind kalte Lötstellen oder Spannungseinbrüche.</div>
+<div class="step"><h4>Öfter auslösen</h4>Mehr Last, Föhn oder Kältespray, Daten fluten, Takt ändern.</div>
+<div class="step"><h4>Hardware ausschließen</h4>Versorgung am Oszilloskop, Lötstellen, zweites Board.</div>
+<div class="step"><h4>Geteilte Daten prüfen</h4>Variable ohne Schutz, fehlendes <code>volatile</code>, zu kleiner Stack: <a href="#interrupts">Interrupts</a>.</div>
+<div class="step"><h4>Alten Stand testen</h4>Lief es früher? <a href="#software">Mit git bisect</a> den Auslöser finden.</div>
 </div>
+<p>Allgemein vorgehen, auch ohne Mikrocontroller: <a href="messen-fehlersuche.html#fehlersuche">Fehler suchen</a>.</p>
 
 <div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li><a href="https://interrupt.memfault.com/blog/cortex-m-fault-debug">Interrupt: How to debug a HardFault on an ARM Cortex-M MCU</a> — mit vollständigem Beispiel-Handler.</li>
-    <li>Joseph Yiu, <i>The Definitive Guide to Arm Cortex-M</i> — Fault-Register und Debug-Architektur.</li>
-    <li><a href="https://sigrok.org/">sigrok / PulseView</a> und <a href="https://probe.rs/">probe-rs</a> — quelloffene Werkzeuge; SEGGER, <i>RTT — Real Time Transfer</i>.</li>
-    <li>David Agans, <i>Debugging: The 9 Indispensable Rules</i> — kein Embedded-Buch, aber das beste zum Vorgehen.</li>
-  </ul>
+<div class="sh">Quellen</div>
+<ul>
+<li><a href="https://interrupt.memfault.com/blog/cortex-m-fault-debug">Interrupt: HardFault auf dem Cortex-M</a>, mit fertigem Handler</li>
+<li><a href="https://probe.rs/">probe-rs</a>, <a href="https://sigrok.org/">sigrok</a>, SEGGER RTT</li>
+<li>David Agans, <i>Debugging: The 9 Indispensable Rules</i></li>
+</ul>
 </div>

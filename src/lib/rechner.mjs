@@ -330,4 +330,396 @@ export const RECHNER = {
       set: [["boden", "d", `M30,60 Q180,${(60 + Math.min(60, f * 6)).toFixed(0)} 330,60`]],
     };
   },
+
+  /* ---- Elektronik ---- */
+  teiler({ u, r1, r2 }) {
+    const ab = (u * r2) / (r1 + r2);
+    const ma = u / (r1 + r2);
+    const pin = ab > 5.5 ? "Zu viel für jeden üblichen Pin. R1 größer wählen."
+      : ab > 3.6 ? "Zu viel für 3,3-V-Pins, passend für 5-V-Eingänge."
+      : ab >= 2.8 && ab <= 3.4 ? "Passt für einen 3,3-V-Eingang."
+      : "Ungefährlich für 3,3-V-Eingänge.";
+    const strom = ma > 10 ? " Durch den Teiler fließt viel Strom, nimm zehnmal größere Widerstände." : "";
+    return { out: `${de(ab, 2)} V am Abgriff, ${de(ma, 2)} mA fließen dauernd`, hint: pin + strom };
+  },
+
+  ohm({ u, r }) {
+    const i = u / r, p = u * i;
+    const strom = i >= 1 ? `${de(i, 2)} A` : `${de(i * 1000, 1)} mA`;
+    const watt = p >= 1 ? `${de(p, 1)} W` : `${de(p * 1000)} mW`;
+    return {
+      out: `${strom} fließen, ${watt} werden Wärme`,
+      hint: p <= 0.125 ? "Ein normaler Widerstand mit 1/4 Watt bleibt kühl."
+        : p <= 0.25 ? "1/4 Watt reicht gerade so. Für Dauerbetrieb 1/2 Watt nehmen."
+        : p <= 1 ? `Ein normaler 1/4-Watt-Widerstand verbrennt hier. Nimm einen mit mindestens ${de(Math.ceil(p * 4) / 2, 1)} Watt.`
+        : "Das wird sehr heiß. Hier gehört ein Leistungswiderstand mit Kühlung hin oder ein größerer Wert.",
+    };
+  },
+
+  pwm({ u, d }) {
+    /* fünf Perioden zu je 60, oben y=20 (an), unten y=100 (aus) */
+    const an = (60 * d) / 100;
+    let w = "M40 100";
+    for (let i = 0; i < 5; i++) w += d === 0 ? "h60" : d === 100 ? (i ? "h60" : "V20h60") : `V20h${an.toFixed(1)}V100h${(60 - an).toFixed(1)}`;
+    const y = (100 - 0.8 * d).toFixed(1);
+    return {
+      out: `Im Mittel ${de((u * d) / 100, 1)} V`,
+      hint: `Die Last bekommt trotzdem volle ${de(u)} V, nur kürzer. Ein Heizwiderstand macht ${de(d)} % seiner vollen Leistung.`,
+      set: [["welle", "d", w], ["mittel", "d", `M40 ${y}h300`]],
+    };
+  },
+
+  regler({ ein, aus, ma }) {
+    if (ein <= aus) return { out: "Dafür brauchst du einen Aufwärtswandler", hint: "Ein Linearregler und ein Abwärtswandler können die Spannung nur senken." };
+    const raus = (aus * ma) / 1000, lin = ((ein - aus) * ma) / 1000, buck = raus * (1 / 0.9 - 1);
+    const w = (x) => (x >= 1 ? `${de(x, 1)} W` : `${de(x * 1000)} mW`);
+    return {
+      out: `Linearregler ${w(lin)} Wärme, Schaltregler etwa ${w(buck)}`,
+      hint: (lin <= 0.25 ? "Der Linearregler bleibt kühl. Er ist hier die einfachere Wahl."
+        : lin <= 1 ? "Der Linearregler wird deutlich warm und braucht Kupferfläche."
+        : lin <= 3 ? "Der Linearregler braucht einen Kühlkörper. Besser ist ein Schaltregler."
+        : "Zu viel für einen Linearregler. Nimm einen Schaltregler.")
+        + (ein - aus < 1.3 ? " Achtung, wenig Luft: Nur ein LDO mit kleinem Spannungsabfall schafft das." : "")
+        + " Der Schaltregler ist mit 90 % Wirkungsgrad gerechnet.",
+    };
+  },
+
+  /* ---- Messen ---- */
+  entladen({ u, c, r }) {
+    const ohm = { 1: 100, 2: 1000, 3: 4700, 4: 10000 }[r];
+    const sek = ohm * c * 1e-6 * Math.log(u);
+    const watt = (u * u) / ohm;
+    const joule = 0.5 * c * 1e-6 * u * u;
+    const zeit = sek < 1 ? "unter 1 Sekunde" : sek < 90 ? `etwa ${de(Math.ceil(sek))} Sekunden` : `etwa ${de(sek / 60, 1)} Minuten`;
+    const rat = watt > 20 ? " Viel zu viel für normale Widerstände: größeren Wert nehmen."
+      : watt > 1 ? " Dafür einen Leistungswiderstand mit 5 bis 10 W nehmen." : " Ein kleiner Widerstand reicht.";
+    return {
+      out: `${zeit[0].toUpperCase()}${zeit.slice(1)} bis unter 1 V`,
+      hint: `Im ersten Moment ${de(watt, watt < 10 ? 1 : 0)} W am Widerstand, gespeichert sind ${de(joule, joule < 10 ? 2 : 0)} Joule.${rat}`,
+    };
+  },
+
+  messfehler({ wert, prozent, digits, schritt }) {
+    const s = { 1: 0.0001, 2: 0.001, 3: 0.01 }[schritt];
+    const f = (wert * prozent) / 100 + digits * s;
+    const n = { 1: 4, 2: 3, 3: 2 }[schritt];
+    return {
+      out: `Der echte Wert liegt zwischen ${de(wert - f, n)} und ${de(wert + f, n)} V`,
+      hint: `Abweichung höchstens ±${de(f * 1000, 1)} mV: ${de(wert * prozent * 10, 1)} mV durch die Prozent, ${de(digits * s * 1000, 1)} mV durch die Digits.`,
+    };
+  },
+
+  /* ---- Mikrocontroller ---- */
+  timerpwm({ takt, f, duty }) {
+    const stufen = Math.floor((takt * 1e6) / (f * 1e3));
+    const bit = Math.min(16, Math.log2(stufen));
+    /* Schaubild: drei Perioden zu je 100 px ab x = 60. Zähler läuft von y = 100 auf 30, Ausgang High = 130, Low = 165 */
+    const an = duty, y = 100 - duty * 0.7;
+    let d = "M60 130";
+    for (let i = 0; i < 3; i++) d += `${i ? "V130" : ""}H${60 + i * 100 + an}V165H${160 + i * 100}`;
+    return {
+      out: `${de(Math.min(stufen, 65536))} Stufen, das sind ${de(bit, 1)} Bit`,
+      hint: stufen > 65536 ? "Ein 16-Bit-Zähler läuft vorher über. Vorteiler einschalten, dann bleiben höchstens 16 Bit."
+        : bit < 8 ? "Zu grob zum Dimmen: Bei kleinen Werten siehst du die Stufen. Frequenz senken oder schneller takten."
+        : bit < 10 ? "Reicht für Motoren und einfache LED. Zum weichen Dimmen lieber 12 Bit."
+        : "Fein genug für fast alles, auch für Servos und weiches Dimmen.",
+      set: [["schwelle", "d", `M60 ${y.toFixed(1)}H360`], ["ausgang", "d", d]],
+    };
+  },
+
+  laufzeit({ cap, ia, ms, pause, is }) {
+    const t = pause * 60, wach = Math.min(ms / 1000, t);
+    const qa = (ia * 1000 * wach) / t, qs = (is * (t - wach)) / t;
+    const mittel = qa + qs;
+    const tage = (cap * 1000 * 0.8) / mittel / 24;
+    const jahre = tage / 365;
+    const zeit = tage < 60 ? `${de(tage, tage < 10 ? 1 : 0)} Tage` : jahre < 2 ? `${de(tage / 30.4)} Monate` : jahre > 10 ? "über 10 Jahre" : `${de(jahre, 1)} Jahre`;
+    const anteil = qa / mittel;
+    return {
+      out: `Hält ${jahre > 10 ? "" : "etwa "}${zeit}, im Mittel ${de(mittel, mittel < 100 ? 1 : 0)} µA`,
+      hint: (jahre > 10 ? "Ab hier begrenzt das Alter der Zelle, nicht mehr deine Schaltung. "
+        : anteil > 0.6 ? "Das Wachsein kostet am meisten: seltener oder kürzer aufwachen. "
+        : anteil < 0.4 ? "Der Schlafstrom kostet am meisten: Regler, LED und Sensoren prüfen. "
+        : "Wachsein und Schlafen kosten etwa gleich viel. ") + "Gerechnet mit 80 % der Kapazität.",
+      set: [["wach", "width", (anteil * 340).toFixed(0)], ["schlaf", "x", (10 + anteil * 340).toFixed(0)], ["schlaf", "width", ((1 - anteil) * 340).toFixed(0)]],
+    };
+  },
+
+  /* ---- Bauteile ---- */
+  /* Ringe als Farbnummer 0 bis 9, Faktor von 0 (Silber, 0,01) bis 8 (Blau, 1 Mio) */
+  farbcode({ a, b, f }) {
+    const farbe = ["#1d1d1b", "#7b4a26", "#c8322b", "#e57a1f", "#ecc92f", "#3e8e41", "#2f6db5", "#7d4fa0", "#8b8d90", "#f4f3ef"];
+    const faktor = ["#b9bcc0", "#c9a14a", ...farbe];
+    const r = (a * 10 + b) * Math.pow(10, f - 2);
+    const wert = r >= 1e6 ? `${de(r / 1e6, r % 1e6 ? 1 : 0)} MΩ` : r >= 1000 ? `${de(r / 1000, r % 1000 ? 1 : 0)} kΩ` : `${de(r, r < 10 ? (r < 1 ? 2 : 1) : 0)} Ω`;
+    const e12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82], e24 = [11, 13, 16, 20, 24, 30, 36, 43, 51, 62, 75, 91];
+    const z = a * 10 + b;
+    return {
+      out: `${wert}`,
+      hint: e12.includes(z) ? "Üblicher Wert (Reihe E12), überall zu bekommen."
+        : e24.includes(z) ? "Wert aus der Reihe E24, etwas seltener."
+        : "Diesen Wert gibt es nicht zu kaufen. Vielleicht liest du von der falschen Seite.",
+      set: [["ring1", "style", `fill:${farbe[a]}`], ["ring2", "style", `fill:${farbe[b]}`], ["ring3", "style", `fill:${faktor[f]}`]],
+    };
+  },
+
+  ledwiderstand({ u, uf, ma }) {
+    const rest = u - uf;
+    if (rest < 0.3) return { out: "Die Spannung reicht nicht", hint: "Die LED braucht mehr, als die Quelle liefert. Weniger LEDs in Reihe oder höhere Spannung nehmen." };
+    const r = (rest / ma) * 1000;
+    const reihe = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82, 100];
+    const d = Math.pow(10, Math.floor(Math.log10(r)) - 1);
+    const wahl = reihe.find((x) => x * d >= r - 1e-9) * d;
+    const p = (rest * rest) / wahl;
+    const text = wahl >= 1000 ? `${de(wahl / 1000, wahl % 1000 ? 1 : 0)} kΩ` : `${de(wahl, wahl < 10 ? 1 : 0)} Ω`;
+    return {
+      out: `${text} nehmen, es fließen ${de((rest / wahl) * 1000, 1)} mA`,
+      hint: `Gerechnet ${de(r)} Ω, aufgerundet auf den nächsten Wert der Reihe E12. Der Widerstand wird mit ${de(p * 1000)} mW warm, ${p < 0.125 ? "0,25 W reichen." : p < 0.5 ? "nimm 1 W." : "besser einen Konstantstromtreiber nehmen."}`,
+    };
+  },
+
+  reglerwaerme({ ein, aus, ma }) {
+    const p = Math.max(0, ein - aus) * ma / 1000;
+    const t = 25 + p * 65;
+    const eta = Math.min(100, (aus / ein) * 100);
+    const urteil = ein < aus + 1 ? "Der Eingang liegt zu nah am Ausgang. Ein 7805 oder LM317 braucht 2 bis 3 V mehr, ein LDO weniger."
+      : t < 85 ? "Geht ohne Kühlkörper."
+      : t < 125 ? "Grenzwertig. Kühlkörper nehmen oder Schaltregler."
+      : "Zu heiß. Der Regler schaltet ab. Schaltregler nehmen.";
+    return {
+      out: `${de(p, 1)} W Wärme, etwa ${de(t)} °C im Chip`,
+      hint: `${urteil} Vom Strom kommen ${de(eta)} % der Energie am Ausgang an.`,
+      set: [["waerme", "width", Math.min(300, (Math.min(t, 175) - 25) * 2).toFixed(0)]],
+    };
+  },
+
+  /* ---- Leiterplatte ---- */
+  /* IPC-2221: I = k · ΔT^0,44 · A^0,725 mit A in Quadrat-Mil, k = 0,048 außen, 0,024 innen */
+  leiterbahn({ i, dt, cu, lage }) {
+    const um = 35 * cu, k = lage === 2 ? 0.024 : 0.048;
+    const mil2 = Math.pow(i / (k * Math.pow(dt, 0.44)), 1 / 0.725);
+    const b = (mil2 * 0.00064516) / (um / 1000);
+    const mv = ((i * 0.0175 * 0.1) / (b * (um / 1000))) * 1000;
+    const rat = b < 0.15 ? "Dünner als 0,15 mm lohnt nicht. Nimm 0,2 bis 0,25 mm, das kann jeder Fertiger."
+      : b > 5 ? "Zu breit für eine Bahn. Nimm eine Kupferfläche, dickeres Kupfer oder mehrere Lagen."
+      : "Hast du Platz, nimm das Doppelte.";
+    return {
+      out: `Mindestens ${de(b, 2)} mm breit`,
+      hint: `${rat} Auf 100 mm Länge gehen in dieser Breite ${de(mv)} mV verloren.`,
+      set: [["bahn", "width", Math.max(2, Math.min(340, b * 20)).toFixed(0)], ["bahn", "height", (6 * cu).toFixed(0)], ["bahn", "y", (60 - 6 * cu).toFixed(0)]],
+    };
+  },
+
+  /* Microstrip nach Hammerstad, Kupferdicke vernachlässigt, εr = 4,4 */
+  impedanz({ w, h }) {
+    const er = 4.4, u = w / h;
+    const e = (er + 1) / 2 + ((er - 1) / 2) / Math.sqrt(1 + 12 / u);
+    const z = u <= 1 ? (60 / Math.sqrt(e)) * Math.log(8 / u + u / 4)
+      : (120 * Math.PI) / (Math.sqrt(e) * (u + 1.393 + 0.667 * Math.log(u + 1.444)));
+    const lage = z >= 45 && z <= 55 ? "Passt für 50 Ω." : z < 45 ? "Zu niedrig für 50 Ω: Bahn schmaler oder Masse weiter weg." : "Zu hoch für 50 Ω: Bahn breiter oder Masse näher.";
+    return {
+      out: `Etwa ${de(z)} Ω`,
+      hint: `${lage} Überschlag für FR4 mit εr 4,4, auf etwa 5 % genau.`,
+      set: [
+        ["w", "width", (w * 40).toFixed(0)], ["w", "x", (180 - w * 20).toFixed(0)],
+        ["h", "height", (h * 40).toFixed(0)], ["masse", "transform", `translate(0 ${(h * 40).toFixed(0)})`],
+      ],
+    };
+  },
+
+  /* ---- Strom im Haus: was ein Stromkreis mit B16 trägt ---- */
+  steckdosen({ a, b, c }) {
+    const w = a + b + c, i = w / 230;
+    const hint = i <= 13 ? "Passt, auch auf Dauer."
+      : i <= 16 ? "Geht, aber nicht stundenlang. Stecker und Steckdose werden warm."
+      : i <= 18.1 ? "Zu viel. Die Sicherung hält das trotzdem lange aus, Kabel und Klemmen werden warm. Ein Gerät ausschalten."
+      : i <= 23.2 ? "Zu viel. Die Sicherung kann erst nach einer Stunde auslösen. Ein Gerät ausschalten."
+      : "Viel zu viel. Die Sicherung löst aus, je nach Strom nach Sekunden bis zu einer Stunde.";
+    const x = (v) => (v * 340) / 7000;
+    return {
+      out: `${de(w)} W sind ${de(i, 1)} A von 16 A`,
+      hint,
+      set: [
+        ["a", "width", x(a).toFixed(0)], ["b", "x", (10 + x(a)).toFixed(0)], ["b", "width", x(b).toFixed(0)],
+        ["c", "x", (10 + x(a + b)).toFixed(0)], ["c", "width", x(c).toFixed(0)],
+      ],
+    };
+  },
+
+  /* ---- Elektronik-Theorie: Schaubilder 300 × 120 ab (44, 30), siehe Seiten ---- */
+  thLaden({ r, c, t }) {
+    const tau = r * c, x = Math.min(5, t / tau), p = 1 - Math.exp(-t / tau);
+    return {
+      out: `Nach ${de(t)} ms zu ${de(p * 100, 1)} % geladen`,
+      hint: `τ = R × C = ${de(tau, tau < 10 ? 2 : 0)} ms, praktisch voll nach 5 τ = ${de(5 * tau, tau < 10 ? 1 : 0)} ms. Als Tiefpass liegt die Grenzfrequenz bei ${de(1000 / (2 * Math.PI * tau), tau > 10 ? 1 : 0)} Hz.`,
+      set: [["punkt", "transform", `translate(${(44 + x * 60).toFixed(1)} ${(150 - (x >= 5 ? 1 : p) * 120).toFixed(1)})`]],
+    };
+  },
+
+  thPhase({ phi }) {
+    const w = (phi * Math.PI) / 180, S = 1150, P = S * Math.cos(w), Q = S * Math.sin(w);
+    const pfad = (f) => Array.from({ length: 121 }, (_, i) => `${i ? "L" : "M"}${(20 + i * 2.8).toFixed(1)} ${(100 - f((i / 120) * 4 * Math.PI)).toFixed(1)}`).join("");
+    const strom = (a) => 45 * Math.sin(a - w), leistung = (a) => 70 * Math.sin(a) * Math.sin(a - w);
+    return {
+      out: `P = ${de(P)} W, Q = ${de(Q)} var, S = ${de(S)} VA`,
+      hint: `cos φ = ${de(Math.cos(w), 2)}. Bei 230 V fließen immer 5 A durch die Leitung, aber nur ${de(Math.cos(w) * 100)} % davon arbeiten.${phi === 90 ? " Bei 90° pendelt die Energie nur noch hin und her." : ""}`,
+      set: [["strom", "d", pfad(strom)], ["leistung", "d", pfad(leistung) + "V100H20Z"]],
+    };
+  },
+
+  thSchwing({ r, l, c }) {
+    const L = l / 1000, C = c / 1e6, w0 = 1 / Math.sqrt(L * C), D = (r / 2) * Math.sqrt(C / L);
+    const y = (x) => {
+      if (Math.abs(D - 1) < 0.005) return 1 - Math.exp(-x) * (1 + x);
+      if (D < 1) { const wd = Math.sqrt(1 - D * D); return 1 - Math.exp(-D * x) * (Math.cos(wd * x) + (D / wd) * Math.sin(wd * x)); }
+      const q = Math.sqrt(D * D - 1), a = -D + q, b = -D - q;
+      return 1 + (b * Math.exp(a * x) - a * Math.exp(b * x)) / (a - b);
+    };
+    const d = Array.from({ length: 201 }, (_, i) => `${i ? "L" : "M"}${(44 + i * 1.5).toFixed(1)} ${(170 - y((i / 200) * 25) * 70).toFixed(1)}`).join("");
+    const mehr = D < 1 ? Math.exp((-Math.PI * D) / Math.sqrt(1 - D * D)) * 100 : 0;
+    return {
+      out: `D = ${de(D, 2)}: ${D < 0.98 ? `schwingt, ${de(mehr)} % über das Ziel` : D <= 1.02 ? "gerade kein Überschwingen" : "kriecht ohne Überschwingen"}`,
+      hint: `Eigenfrequenz f₀ = ${de(w0 / (2 * Math.PI))} Hz, Güte Q = ${de(1 / (2 * D), 2)}. Für D = 1 bräuchte es R = ${de(2 * Math.sqrt(L / C))} Ω, für D = 0,7 etwa ${de(1.4 * Math.sqrt(L / C))} Ω.`,
+      set: [["antwort", "d", d]],
+    };
+  },
+
+  thOpv({ u, r1, r2 }) {
+    const v = 1 + r2 / r1, soll = u * v, kappt = soll > 5;
+    const pfad = (f) => Array.from({ length: 151 }, (_, i) => `${i ? "L" : "M"}${(44 + i * 2).toFixed(1)} ${(90 - 12 * f((i / 150) * 4 * Math.PI)).toFixed(1)}`).join("");
+    return {
+      out: `Verstärkung ${de(v, 1)}, Ausgang ${kappt ? "gekappt bei 5" : de(soll, 2)} V Spitze`,
+      hint: kappt ? `Nötig wären ${de(soll, 1)} V, die Versorgung gibt nur 5 V her. Das Signal wird oben und unten abgeschnitten. Kleineres R2 oder größeres R1 nehmen.`
+        : `Ein OPV mit 1 MHz GBW schafft diese Verstärkung bis etwa ${de(1000 / v)} kHz. 1 mV Offset am Eingang werden zu ${de(v, 1)} mV am Ausgang.`,
+      set: [["ein", "d", pfad((a) => u * Math.sin(a))], ["aus", "d", pfad((a) => Math.max(-5, Math.min(5, soll * Math.sin(a))))]],
+    };
+  },
+
+  thSchaltverlust({ i, rds, f, t }) {
+    const leit = i * i * (rds / 1000) * 1.5, schalt = 0.5 * 24 * i * t * 1e-9 * f * 1000, sum = leit + schalt;
+    const b = (p) => Math.max(1, Math.min(240, p * 80)).toFixed(0);
+    return {
+      out: `${de(leit, 2)} W Leiten + ${de(schalt, 2)} W Schalten = ${de(sum, 2)} W`,
+      hint: `Bei 50 K/W im kleinen SMD-Gehäuse wird der MOSFET ${de(sum * 50)} K wärmer als die Luft. ${sum * 50 > 80 ? "Zu heiß: Kühlfläche oder besserer Typ nötig. " : ""}Beide Verluste sind gleich groß bei ${de((f * leit) / schalt)} kHz.`,
+      set: [["leit", "width", b(leit)], ["schalt", "width", b(schalt)]],
+    };
+  },
+
+  thStufen({ bit }) {
+    const n = 2 ** bit, N = 480;
+    const d = Array.from({ length: N + 1 }, (_, i) => {
+      const s = 0.5 + 0.49 * Math.sin((i / N) * 2 * Math.PI);
+      return `${i ? "L" : "M"}${(44 + (i * 300) / N).toFixed(1)} ${(150 - ((Math.floor(s * n) + 0.5) / n) * 120).toFixed(1)}`;
+    }).join("");
+    const lsb = 3300 / n;
+    return {
+      out: `${de(n)} Stufen, bei 3,3 V je ${de(lsb, lsb < 1 ? 3 : lsb < 100 ? 1 : 0)} mV`,
+      hint: `Bestmöglicher Störabstand: 6,02 × ${bit} + 1,76 = ${de(6.02 * bit + 1.76)} dB.${bit > 7 ? " Im Bild ist die Treppe kaum noch zu sehen, rechnen musst du trotzdem mit ihr." : ""}`,
+      set: [["treppe", "d", d]],
+    };
+  },
+
+  thBuck({ ue, ua, i, f }) {
+    if (ua >= ue) return { out: "Geht nicht: Der Eingang muss höher sein als der Ausgang", hint: "Für aufwärts nimmt man einen Boost-Wandler, für beides einen Buck-Boost.", set: [["knoten", "d", "M44 100H344"], ["spule", "d", "M44 175H344"]] };
+    const D = ua / ue, di = 0.3 * i, L = (ua * (1 - D)) / (di * f * 1000);
+    let k = "M44 100", s = "M44 185";
+    for (let n = 0; n < 3; n++) {
+      const x = 44 + n * 100;
+      k += `V40H${(x + D * 100).toFixed(1)}V100H${x + 100}`;
+      s += `L${(x + D * 100).toFixed(1)} 155L${x + 100} 185`;
+    }
+    return {
+      out: `Tastgrad ${de(D * 100)} %, Spule ${de(L * 1e6, L < 1e-5 ? 1 : 0)} µH, Sättigungsstrom über ${de(i + di / 2, 2)} A`,
+      hint: `Gerechnet mit 30 % Stromwelligkeit (${de(di, 2)} A). Ein Linearregler würde hier ${de((ue - ua) * i, 1)} W verheizen, der Buck bei 90 % Wirkungsgrad ${de(ua * i * (1 / 0.9 - 1), 1)} W.${D < 0.1 ? " Unter 10 % Tastgrad schaffen viele Regler die kurze Einschaltzeit nicht." : ""}`,
+      set: [["knoten", "d", k], ["spule", "d", s]],
+    };
+  },
+
+  thAbtasten({ f, fs }) {
+    const pfad = (g) => Array.from({ length: 401 }, (_, i) => `${i ? "L" : "M"}${(20 + i * 0.85).toFixed(1)} ${(80 - 50 * Math.sin(2 * Math.PI * g * (i / 400))).toFixed(1)}`).join("");
+    const g = f - fs * Math.round(f / fs);
+    let p = "";
+    for (let n = 0; n <= fs; n++) p += `M${(16.5 + (n / fs) * 340).toFixed(1)} ${(80 - 50 * Math.sin((2 * Math.PI * f * n) / fs)).toFixed(1)}a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0`;
+    const grenz = 2 * f === fs, ok = 2 * f < fs;
+    return {
+      out: ok ? `${f} Hz werden richtig erkannt` : grenz ? "Genau an der Grenze: Das Ergebnis ist Zufall" : `Der Rechner sieht ${de(Math.abs(g))} Hz statt ${f} Hz`,
+      hint: ok ? `Erlaubt ist alles unter ${de(fs / 2, 1)} Hz, der halben Abtastrate.${fs < 5 * f ? " Mit weniger als fünf Punkten je Schwingung sieht die Form trotzdem schlecht aus." : ""}` : `Mit ${fs} Messungen je Sekunde geht es nur bis ${de(fs / 2, 1)} Hz. Das falsche Signal lässt sich danach nicht mehr vom echten unterscheiden.`,
+      set: [["signal", "d", pfad(f)], ["alias", "d", ok || grenz ? "M0 0" : pfad(g)], ["proben", "d", p]],
+    };
+  },
+
+  thEma({ a }) {
+    const al = a / 100, N = 150;
+    let y = 0.2, d = "", z = 7;
+    for (let i = 0; i <= N; i++) {
+      z = (z * 1103515245 + 12345) % 2147483648;
+      const x = (i < 50 ? 0.2 : 0.8) + (z / 2147483648 - 0.5) * 0.3;
+      y = i ? y + al * (x - y) : x;
+      d += `${i ? "L" : "M"}${44 + i * 2} ${(150 - y * 120).toFixed(1)}`;
+    }
+    const tau = -1 / Math.log(1 - al);
+    return {
+      out: `α = ${de(al, 2)}: Rauschen auf ${de(Math.sqrt(al / (2 - al)) * 100)} %, Reaktion nach ${de(tau, 1)} Werten`,
+      hint: `So ruhig wie der Mittelwert aus ${de(2 / al - 1)} Messungen. Nach ${de(tau, 1)} Werten sind 63 % eines Sprungs angekommen, nach ${de(5 * tau)} fast alles.`,
+      set: [["glatt", "d", d]],
+    };
+  },
+
+  /* ---- Formeln und Umrechnen */
+  fmWasser({ liter, von, bis, watt }) {
+    if (bis <= von) return { out: "Es ist schon warm genug", hint: "Die Zieltemperatur muss über der Starttemperatur liegen." };
+    const kwh = (liter * 4.19 * (bis - von)) / 3600, min = (kwh / (watt / 1000)) * 60;
+    return {
+      out: `${de(kwh, 2)} kWh, dauert mindestens ${min < 2 ? `${de(min * 60)} Sekunden` : `${de(min)} Minuten`}`,
+      hint: `Bei 35 Cent je kWh kostet das ${de(kwh * 35, 1)} Cent. In echt braucht es etwas mehr, weil auch Topf und Luft warm werden.`,
+    };
+  },
+
+  fmGefaelle({ hoehe, laenge }) {
+    const p = (hoehe / laenge) * 100, w = (Math.atan(hoehe / laenge) * 180) / Math.PI;
+    return {
+      out: `${de(p, 1)} % oder ${de(w, 1)}°`,
+      hint: `Die schräge Strecke ist ${de(Math.hypot(hoehe, laenge), 1)} cm lang. Auf jeden Meter geht es ${de(p, 1)} cm hoch.`,
+      set: [["keil", "d", `M40 130H340V${(130 - Math.min(110, (hoehe / laenge) * 300)).toFixed(1)}Z`]],
+    };
+  },
+
+  fmWelle({ nm, n }) {
+    const w = (2 * Math.PI * n * nm) / 60;
+    return {
+      out: `${w < 1000 ? `${de(w)} W` : `${de(w / 1000, 1)} kW`} oder ${de(w / 735.49875, 1)} PS`,
+      hint: `Gleiche Leistung mit halber Drehzahl braucht doppeltes Drehmoment, hier ${de(nm * 2)} Nm bei ${de(n / 2)} U/min.`,
+    };
+  },
+
+  emTemp({ c }) {
+    const f = c * 1.8 + 32;
+    return {
+      out: `${de(c)} °C sind ${de(f)} °F`,
+      hint: `Im Kopf: mal 2, plus 30, hier ${de(c * 2 + 30)}. In Kelvin sind es ${de(c + 273.15, 2)} K.`,
+      set: [["saeule", "width", ((c + 40) * (300 / 290)).toFixed(1)]],
+    };
+  },
+
+  emDruck({ bar }) {
+    return {
+      out: `${de(bar, 1)} bar sind ${de(bar * 14.5038, 1)} psi`,
+      hint: `Das sind auch ${de(bar * 100)} kPa oder ${de(bar / 10, 2)} N/mm². Auf jeden Quadratzentimeter drücken rund ${de(bar * 1.01972, 1)} kg.`,
+    };
+  },
+
+  emPs({ ps }) {
+    const kw = ps * 0.73549875;
+    return { out: `${de(ps)} PS sind ${de(kw, kw < 10 ? 1 : 0)} kW`, hint: `Im Kopf: drei Viertel nehmen. Das englische hp ist etwas größer: ${de((kw * 1000) / 745.7, 1)} hp.` };
+  },
+
+  emAwg({ awg }) {
+    const d = 0.127 * Math.pow(92, (36 - awg) / 39), a = (Math.PI * d * d) / 4;
+    const norm = [0.05, 0.08, 0.14, 0.25, 0.34, 0.5, 0.75, 1, 1.5, 2.5, 4, 6, 10, 16, 25, 35].find((x) => x >= a * 0.98);
+    return {
+      out: `AWG ${awg} hat ${de(a, a < 1 ? 3 : 1)} mm² und ${de(d, 2)} mm Durchmesser`,
+      hint: `Der nächste gängige Querschnitt, der reicht, ist ${de(norm, norm < 1 ? 2 : norm % 1 ? 1 : 0)} mm². Drei Nummern kleiner heißt doppelter Querschnitt.`,
+      set: [["draht", "r", (d * 9).toFixed(1)]],
+    };
+  },
 };

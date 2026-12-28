@@ -1,0 +1,73 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
+import Regler from "../../components/Regler.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, widerstand, zdiode, led, masse, plus, kasten } from "../../lib/schaltzeichen.mjs";
+---
+<div class="kurz"><b>Der Ring auf der Diode ist Minus. Das lange Bein der LED ist Plus.</b> Strom fließt nur von Plus zum Ring. Eine LED braucht immer einen Vorwiderstand.</div>
+
+<h2>Polung erkennen</h2>
+<div class="bilder">
+<figure>
+<svg class="dg k" viewBox="0 0 240 170" role="img" aria-label="Diode mit Ring rechts, darunter das Schaltzeichen in gleicher Richtung: Strom fließt von links nach rechts zum Ring">
+  <path class="w" d="M14 40h46M180 40h46" /><rect class="f" x="60" y="20" width="120" height="40" rx="4" /><rect class="roh" x="154" y="20" width="12" height="40" />
+  <text class="mi" x="26" y="26" style="font-size:18px;font-weight:650">+</text><text class="mi" x="212" y="26" style="font-size:18px;font-weight:650">−</text>
+  <path class="w" d="M14 100h86M140 100h86M100 82v36l40-18zM140 82v36" />
+  <path class="acc" d="M60 142h112M164 136l9 6-9 6" /><text class="mi" x="116" y="164" style="font-size:14px">Strom fließt so</text>
+</svg>
+<figcaption><b>Diode</b>Ring und Querstrich im Schaltzeichen sind dieselbe Seite: Kathode.</figcaption>
+</figure>
+<figure>
+<svg class="dg k" viewBox="0 0 240 170" role="img" aria-label="LED: langes Bein ist Plus, kurzes Bein und abgeflachte Seite sind Minus">
+  <path class="so" d="M82 74V48a30 30 0 0 1 60 0v26z" /><path class="so" d="M74 74h68v12H74z" />
+  <path class="wt" d="M98 86V62h9M126 86V52l-14 4v12" />
+  <path class="w" d="M98 86v72M126 86v48" />
+  <text class="en" x="88" y="152" style="font-size:15px;font-weight:650">+ lang</text><text x="136" y="130" style="font-size:15px;font-weight:650">− kurz</text>
+  <text x="152" y="64" style="font-size:14px">flache Seite</text><text x="152" y="82" style="font-size:14px">= Minus</text>
+</svg>
+<figcaption><b>LED</b>Beine gekürzt? Auf die flache Seite am Rand schauen.</figcaption>
+</figure>
+</div>
+<ul>
+<li><b>SMD-Diode:</b> Strich auf dem Gehäuse ist Minus.</li>
+<li><b>SMD-LED:</b> grüner Punkt oder Ecke ist meist Minus, aber nicht immer.</li>
+<li><b>Unsicher?</b> Multimeter auf Diodentest, rote Spitze an eine Seite. Leuchtet die LED oder kommt ein Wert von 0,2 bis 0,8 V, ist dort Plus.</li>
+</ul>
+
+<h2>Vorwiderstand für eine LED</h2>
+<Regler rechner="ledwiderstand" titel="Welcher Widerstand passt?" felder={[
+  { k: "u", label: "Versorgung", min: 2, max: 24, step: 0.1, wert: 5, einheit: "V" },
+  { k: "uf", label: "LED-Spannung (Summe bei Reihe)", min: 1.2, max: 20, step: 0.1, wert: 2, einheit: "V" },
+  { k: "ma", label: "Strom", min: 1, max: 30, step: 1, wert: 10, einheit: "mA" },
+]}>
+<Schaltung breite={300} hoehe={120} titel="Vorwiderstand und LED in Reihe von Plus nach Masse" teile={[
+  plus(30, 50, "Plus"), leitung("M30 50h40"), widerstand(70, 50, "r"), leitung("M120 50h30"), led(150, 50, "r"), leitung("M200 50h50v15"), masse(250, 65), text(95, 80, "R", "m"), text(175, 80, "LED", "m"),
+]} />
+</Regler>
+<Balken titel="Spannung je LED-Farbe" werte={[
+  { n: "Infrarot", v: 1.3, t: "1,2 bis 1,5 V" },
+  { n: "Rot", v: 2, t: "1,8 bis 2,2 V", f: "rot" },
+  { n: "Gelb, Orange", v: 2.1, t: "2,0 bis 2,2 V", f: "sonne" },
+  { n: "Grün", v: 3, t: "2,1 bis 3,4 V", f: "gruen" },
+  { n: "Blau, Weiß", v: 3.2, t: "3,0 bis 3,4 V", f: "wasser" },
+]} hinweis="Altes, gelbliches Grün liegt bei 2,1 V, kräftiges modernes Grün über 3 V." />
+<p>Anzeige-LEDs sind mit 2 bis 5 mA hell genug. Mehrere LEDs <b>in Reihe</b> an einen Widerstand oder jede mit eigenem. Nie parallel an einen gemeinsamen. Blaue und weiße LEDs an 3,3 V leuchten schwach, weil kaum Spannung für den Widerstand bleibt.</p>
+
+<h2>Welche Diode wofür</h2>
+<Tab min={540} kopf={["Aufgabe", "Typ", "Grenze", "Verlust"]} zeilen={[
+  ["Netzgleichrichter, Relaisspule, Verpolung", "1N4007 (SMD: M7)", "1000 V / 1 A, langsam", "0,7 bis 1,1 V"],
+  ["Signale, kleine Relais", "1N4148", "100 V / 200 mA", "0,7 bis 1 V"],
+  ["Motor, Schaltregler, Verpolung mit wenig Verlust", "Schottky 1N5819 oder SS34", "40 V / 1 A oder 3 A", "0,2 bis 0,5 V"],
+  ["Feste Spannung, Eingang schützen", "Zener, zum Beispiel 5V1", "0,5 W", "arbeitet rückwärts"],
+  ["Stecker vor Funken und Spitzen schützen", "TVS, zum Beispiel SMAJ5.0A", "400 W, sehr kurz", "arbeitet rückwärts"],
+]} />
+<div class="warn"><b>Schottky-Dioden lecken.</b> In Sperrrichtung fließt etwas Strom, bei Hitze viel mehr. Am Akku kann das die Zelle über Wochen leeren.</div>
+
+<h2>Eingang mit Zenerdiode schützen</h2>
+<Schaltung breite={340} hoehe={150} titel="Vorwiderstand in Reihe, Zenerdiode vom Eingang nach Masse, Kathode am Eingang" teile={[
+  text(6, 55, "Signal"), leitung("M52 50h28"), widerstand(80, 50, "r"), leitung("M130 50h100M170 50v5"), knoten(170, 50), zdiode(170, 105, "o"), leitung("M170 105v5"), masse(170, 110), kasten(230, 28, 90, 44, "Eingang"), text(105, 34, "1 kΩ", "m"), text(192, 86, "5V1"),
+]}>Der Ring zeigt zum Signal. Steigt es über 5,1 V, leitet die Diode den Rest nach Masse. Der Widerstand begrenzt den Strom.</Schaltung>
+<p>Freilaufdiode an Motor und Relais: <a href="elektronik-grundlagen.html#lasten">Lasten schalten</a>.</p>

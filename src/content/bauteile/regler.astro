@@ -1,0 +1,85 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Regler from "../../components/Regler.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, kondensator, masse, kasten } from "../../lib/schaltzeichen.mjs";
+---
+<div class="kurz"><b>Wärme = (Eingang − Ausgang) × Strom. Über 1 W nimmst du einen Schaltregler.</b> Vor dem Einbau die Pinbelegung prüfen: 7805, LM317 und AMS1117 sind alle verschieden.</div>
+
+<h2>Linearregler oder Schaltregler</h2>
+<Wahl zeilen={[
+  { wenn: "5 V auf 3,3 V, bis etwa 500 mA", dann: "Linearregler AMS1117-3.3 oder AP2112K" },
+  { wenn: "12 V oder 24 V auf 5 V", dann: "Schaltregler (Buck), zum Beispiel MP1584-Modul", warum: "85 bis 95 % Wirkungsgrad, bleibt kühl" },
+  { wenn: "Akkuzelle auf 5 V", dann: "Aufwärtswandler (Boost), zum Beispiel MT3608" },
+  { wenn: "Akku auf 3,3 V, monatelang", dann: "Sparsamer LDO: MCP1700 oder HT7333", warum: "Verbraucht selbst nur wenige µA" },
+  { wenn: "Empfindliche Messung, Audio", dann: "Linearregler hinter dem Schaltregler", warum: "Rauscht viel weniger" },
+]} />
+
+<h2>Pinbelegung von vorn</h2>
+<div class="bilder">
+<figure>
+<svg class="dg k" viewBox="0 0 240 210" role="img" aria-label="7805 im TO-220 von vorn: links Eingang, Mitte Masse, rechts Ausgang 5 Volt">
+  <path class="roh" d="M72 8h96v38H72z" /><circle class="roh" cx="120" cy="26" r="8" /><path class="fl0" d="M72 46h96v64H72z" /><path class="roh" style="fill:none" d="M72 46h96v64H72z" />
+  <text class="mi" x="120" y="84" style="font-size:16px">7805</text><path class="w" d="M88 110v50M120 110v50M152 110v50" />
+  <text class="mi" x="78" y="180" style="font-size:14px">Eingang</text><text class="mi" x="126" y="200" style="font-size:14px">Masse</text><text class="mi" x="172" y="180" style="font-size:14px">Ausgang</text>
+</svg>
+<figcaption><b>7805</b>Metallfahne = Masse. Der negative 7905 ist anders belegt.</figcaption>
+</figure>
+<figure>
+<svg class="dg k" viewBox="0 0 240 210" role="img" aria-label="LM317 im TO-220 von vorn: links Einstellpin, Mitte Ausgang, rechts Eingang">
+  <path class="roh" d="M72 8h96v38H72z" /><circle class="roh" cx="120" cy="26" r="8" /><path class="fl0" d="M72 46h96v64H72z" /><path class="roh" style="fill:none" d="M72 46h96v64H72z" />
+  <text class="mi" x="120" y="84" style="font-size:16px">LM317</text><path class="w" d="M88 110v50M120 110v50M152 110v50" />
+  <text class="mi" x="76" y="180" style="font-size:14px">Einstellen</text><text class="mi" x="120" y="200" style="font-size:14px">Ausgang</text><text class="mi" x="172" y="180" style="font-size:14px">Eingang</text>
+</svg>
+<figcaption><b>LM317</b>Metallfahne = Ausgang, also isoliert auf den Kühlkörper schrauben.</figcaption>
+</figure>
+<figure>
+<svg class="dg k" viewBox="0 0 240 190" role="img" aria-label="AMS1117 im SOT-223 von oben: links Masse, Mitte Ausgang, rechts Eingang, große Fahne oben ist Ausgang">
+  <path class="roh" d="M82 10h76v28H82z" /><rect class="fl0" x="60" y="38" width="120" height="66" rx="4" /><rect class="roh" style="fill:none" x="60" y="38" width="120" height="66" rx="4" />
+  <text class="mi" x="120" y="66" style="font-size:15px">AMS1117</text><text class="mi" x="120" y="88" style="font-size:15px">3.3</text>
+  <path class="roh" d="M70 104h20v26H70zM110 104h20v26h-20zM150 104h20v26h-20z" />
+  <text class="mi" x="76" y="150" style="font-size:14px">Masse</text><text class="mi" x="120" y="172" style="font-size:14px">Ausgang</text><text class="mi" x="170" y="150" style="font-size:14px">Eingang</text>
+</svg>
+<figcaption><b>AMS1117</b>Große Fahne = Ausgang. Beim einstellbaren Typ ist links der Einstellpin.</figcaption>
+</figure>
+<figure>
+<svg class="dg k" viewBox="0 0 240 190" role="img" aria-label="78L05 im TO-92, flache Seite vorn: links Ausgang, Mitte Masse, rechts Eingang">
+  <path class="fl0" d="M70 14h100v70H70z" /><path class="roh" style="fill:none" d="M70 14h100v70H70z" /><text class="mi" x="120" y="54" style="font-size:16px">78L05</text>
+  <path class="w" d="M88 84v44M120 84v44M152 84v44" />
+  <text class="mi" x="76" y="148" style="font-size:14px">Ausgang</text><text class="mi" x="120" y="170" style="font-size:14px">Masse</text><text class="mi" x="170" y="148" style="font-size:14px">Eingang</text>
+</svg>
+<figcaption><b>78L05</b>Genau andersherum als der große 7805. MCP1700 und HT7333 im TO-92: Masse, Eingang, Ausgang.</figcaption>
+</figure>
+</div>
+
+<h2>Wie heiß wird er</h2>
+<Regler rechner="reglerwaerme" titel="TO-220 ohne Kühlkörper bei 25 °C Raumluft" felder={[
+  { k: "ein", label: "Eingang", min: 4, max: 24, step: 0.5, wert: 12, einheit: "V" },
+  { k: "aus", label: "Ausgang", min: 1.8, max: 12, step: 0.1, wert: 5, einheit: "V" },
+  { k: "ma", label: "Strom", min: 10, max: 1000, step: 10, wert: 200, einheit: "mA" },
+]}>
+<svg class="dg k" viewBox="0 0 340 74" role="img" aria-label="Balken für die Chiptemperatur von 25 bis 175 Grad, Grenze bei 125 Grad">
+  <rect class="fl0" x="20" y="16" width="300" height="20" rx="4" /><rect class="hef" data-r="waerme" x="20" y="16" width="182" height="20" rx="4" />
+  <path class="w" d="M220 8v36" /><text class="mi" x="220" y="62" style="font-size:14px">Grenze 125 °C</text><text x="20" y="62" style="font-size:14px">25 °C</text>
+</svg>
+</Regler>
+<p>Kleine Gehäuse werden schneller heiß. Ein SOT-223 schafft auf wenig Kupfer etwa 1 W, ein TO-92 rund 0,5 W.</p>
+
+<h2>Richtig anschließen</h2>
+<Schaltung breite={360} hoehe={180} titel="Regler mit Kondensator am Eingang und am Ausgang, jeweils nach Masse" teile={[
+  text(4, 55, "Eingang"), leitung("M60 50h75M90 50v30"), knoten(90, 50), kondensator(90, 80, "u"), masse(90, 130),
+  kasten(135, 28, 80, 44, "Regler"), leitung("M175 72v58"), masse(175, 130), leitung("M215 50h75M255 50v30"), knoten(255, 50), kondensator(255, 80, "u"), masse(255, 130), text(296, 55, "Ausgang"), text(74, 110, "C1", "e"), text(274, 110, "C2"),
+]}>Beide Kondensatoren sitzen direkt am Regler.</Schaltung>
+<ul>
+<li><b>7805:</b> 7 bis 35 V, 1 A, mit Kühlung 1,5 A. C1 und C2: 0,33 µF und 0,1 µF.</li>
+<li><b>78L05:</b> 7 bis 30 V, 100 mA. C1 und C2: 0,33 µF und 0,1 µF.</li>
+<li><b>LM317:</b> Ausgang + 3 V, Unterschied höchstens 40 V, 1,5 A. C1 und C2: 0,1 µF und 1 µF.</li>
+<li><b>AMS1117-3.3:</b> 4,6 bis 12 V, bis 1 A. C1 und C2: 10 µF und 22 µF.</li>
+<li><b>MCP1700-3302:</b> 3,6 bis 6 V, 250 mA, selbst 1,6 µA. C1 und C2: 1 µF und 1 µF.</li>
+<li><b>HT7333:</b> 3,5 bis 12 V, bis 250 mA, selbst unter 10 µA. C1 und C2: 10 µF und 10 µF.</li>
+</ul>
+<p><b>LM317 einstellen:</b> 240 Ω von Ausgang zum Einstellpin (R1), R2 von dort nach Masse. <span class="formula">Ausgang = 1,25 V × (1 + R2 / R1)</span>. Mit 720 Ω kommen 5 V heraus.</p>
+<div class="warn"><b>Einstellbare Module erst messen, dann anschließen.</b> Sie kommen oft mit 12 V oder mehr am Ausgang an. Wie Schaltregler arbeiten: <a href="elektronik-theorie.html#versorgung">Linear- und Schaltregler</a>.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li>Datenblätter: ST L78, TI LM317, AMS1117, Microchip MCP1700, Holtek HT73xx</li></ul></div>

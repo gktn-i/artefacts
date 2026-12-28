@@ -1,0 +1,27 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Formeln from "../../components/Formeln.astro";
+import Regler from "../../components/Regler.astro";
+import { ANTRIEB } from "./_formeln.mjs";
+---
+<div class="kurz"><b>Ein Getriebe tauscht Drehzahl gegen Drehmoment.</b> Mehr Leistung macht es nie. Rechne mit den Nm, die am Rad ankommen, und schlag für Reibung etwas drauf.</div>
+
+<h2>Leistung an der Welle</h2>
+<Regler rechner="fmWelle" titel="Leistung aus Drehmoment und Drehzahl" felder={[
+  { k: "nm", label: "Drehmoment", min: 1, max: 400, wert: 60, einheit: "Nm" },
+  { k: "n", label: "Drehzahl", min: 100, max: 8000, step: 100, wert: 1500, einheit: "U/min" },
+]} />
+
+<h2>Getriebe, Spindel, Motor</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 170" role="img" aria-label="Kleines Zahnrad mit 20 Zähnen treibt großes mit 40 Zähnen: Übersetzung 2, halbe Drehzahl, doppeltes Drehmoment">
+  <circle class="so" cx="95" cy="75" r="35" /><circle class="wa" cx="200" cy="75" r="70" /><circle class="w" cx="200" cy="75" r="70" fill="none" />
+  <circle class="f" cx="95" cy="75" r="4" /><circle class="f" cx="200" cy="75" r="4" />
+  <text class="mi" x="95" y="62" style="font-size:14px">20 Zähne</text><text class="mi" x="200" y="58" style="font-size:14px">40 Zähne</text>
+  <text class="mi" x="70" y="135" style="font-size:14px">1000 U/min</text><text class="mi" x="70" y="153" style="font-size:14px">1 Nm</text>
+  <text x="280" y="70" style="font-size:14px">500 U/min</text><text x="280" y="90" style="font-size:14px">2 Nm</text>
+</svg>
+<figcaption>Übersetzung i = 40 / 20 = 2: halb so schnell, doppelt so stark, ohne Reibung gerechnet.</figcaption>
+</figure>
+<Formeln liste={ANTRIEB} />

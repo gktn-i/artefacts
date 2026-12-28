@@ -1,0 +1,106 @@
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+import Werte from "../../components/Werte.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, akzent, knoten, text, widerstand, plus, kasten } from "../../lib/schaltzeichen.mjs";
+/* Bitfolge als Linie: jedes Bit b breit, oben = 1 */
+const linie = (bits, x, b, oben, unten) => "M" + bits.map((v, i) => `${x + i * b} ${v ? oben : unten}H${x + (i + 1) * b}`).join("V").replace(/V[\d.]+ /g, "V");
+/* I²C: Adresse 0x76, Schreiben, ACK. SDA wechselt nur, wenn SCL unten ist */
+const i2c = [1, 1, 1, 0, 1, 1, 0, 0, 0];
+const scl = "M44 20H60V50" + i2c.map((_, i) => `H${74 + i * 29}V20h14V50`).join("") + "H335V20H356";
+const sda = "M44 76H54V106H64" + i2c.map((v, i) => `V${v ? 76 : 106}H${64 + (i + 1) * 29}`).join("") + "V106H346V76H356";
+/* SPI Modus 0: Übernahme bei steigender Flanke */
+const mosi = [1, 0, 0, 1, 1, 1, 1, 1], miso = [0, 0, 1, 0, 1, 1, 0, 1];
+const sck = "M50 82H74" + mosi.map((_, i) => `H${74 + i * 32 + 16}V56h16V82`).join("") + "H350";
+/* UART 8N1: Buchstabe A = 0x41, kleinstes Bit zuerst */
+const uart = [1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1];
+---
+<div class="kurz"><b>Immer die Masse mitverbinden.</b> I²C braucht zwei Pull-ups (4,7 kΩ), SPI eine eigene CS-Leitung je Gerät, UART gekreuzte Leitungen.</div>
+
+<h2>I²C: zwei Leitungen, viele Sensoren</h2>
+<Schaltung breite={360} hoehe={190} titel="I²C-Bus: SDA und SCL verbinden den Chip mit zwei Sensoren, je ein Pull-up mit 4,7 Kiloohm nach 3,3 Volt" teile={[
+  plus(130, 30, "3,3 V"), leitung("M130 30h40M130 30v4M170 30v4"), widerstand(130, 34, "u"), widerstand(170, 34, "u"), leitung("M130 84v16M170 84v36M76 100h219M76 120h244M225 100v36M250 120v16M295 100v36M320 120v16"),
+  kasten(6, 86, 70, 48, "Chip"), kasten(206, 136, 62, 40, "0x76"), kasten(280, 136, 62, 40, "0x3C"), knoten(130, 100), knoten(170, 120), knoten(225, 100), knoten(250, 120), text(84, 94, "SDA"), text(84, 138, "SCL"), text(186, 64, "2 × 4,7 kΩ"),
+]}>Jedes Gerät hat eine Adresse. Alle hängen an denselben zwei Leitungen, dazu Plus und Masse.</Schaltung>
+<figure>
+<svg class="dg k" viewBox="0 0 360 160" role="img" aria-label="I²C-Signal: Start, sieben Adressbits, ein Bit für Schreiben, dann zieht das Gerät die Datenleitung als Bestätigung nach unten">
+<rect class="so" style="stroke:none" x="296" y="12" width="29" height="112" /><rect class="fl0" x="44" y="12" width="20" height="112" />
+<path class="w" d={scl} /><path class="acc" d={sda} />
+<text x="0" y="40" style="font-size:14px">SCL</text><text x="0" y="96" style="font-size:14px">SDA</text>
+{i2c.slice(0, 8).map((v, i) => <text class="l mi" x={81 + i * 29} y="121" style="font-size:14px">{v}</text>)}
+<path class="wt" d="M66 128h199M66 124v8M265 124v8" /><text class="mi" x="165" y="146" style="font-size:14px">Adresse 0x76</text><text class="mi" x="281" y="146" style="font-size:14px">W</text><text class="mi" x="316" y="146" style="font-size:14px">ACK</text><text class="mi" x="46" y="146" style="font-size:14px">Start</text>
+</svg>
+<figcaption>Der Chip ruft eine Adresse. Zieht ein Gerät SDA im neunten Takt nach unten (ACK), ist es da. W heißt schreiben.</figcaption>
+</figure>
+<Werte werte={[
+  { n: "Pull-up", v: "4,7 kΩ", h: "2,2 kΩ bei 400 kHz oder viel Leitung" },
+  { n: "Takt", v: "100 kHz", h: "später 400 kHz, mit Fast+ 1 MHz" },
+  { n: "Adressen", v: "0x08 bis 0x77", h: "7 Bit" },
+]} />
+<p>Fertige Module haben oft eigene Pull-ups. Bei vielen Modulen wird der Wert zusammen zu klein, dann einige ablöten. <b>Erster Test immer: ein I²C-Scanner.</b> Findet er die Adresse, stimmt die Verdrahtung.</p>
+<Wahl zeilen={[
+  { wenn: "Scanner findet nichts", dann: "Ruhepegel messen, beide Leitungen müssen auf Plus liegen", warum: "Pull-up, Masse oder Spannung fehlt, SDA und SCL vertauscht" },
+  { wenn: "SDA bleibt auf 0 V", dann: "Gerät neu starten oder 9 Takte auf SCL und ein Stopp senden, am besten bei jedem Programmstart", warum: "Ein Gerät hängt mitten in der Übertragung" },
+  { wenn: "Eins von zwei Geräten fehlt", dann: "Adress-Pin (A0, A1) umlöten oder Umschalter TCA9548A", warum: "Gleiche Adresse" },
+  { wenn: "Geht nur mit kurzem Kabel", dann: "Kürzer, Pull-up kleiner, Takt senken oder Puffer P82B715", warum: "Zu viel Kapazität, Grenze 400 pF" },
+  { wenn: "Ab und zu Fehler", dann: 'Pegelwandler mit BSS138, siehe <a href="#signale">Signale und Pegel</a>', warum: "3,3 V und 5 V gemischt. Normale Puffer können kein I²C" },
+]} />
+
+<h2>SPI: schnell, eine Leitung mehr je Gerät</h2>
+<Schaltung breite={360} hoehe={176} titel="SPI: SCK, MOSI und MISO gehen an beide Geräte, CS1 und CS2 jeweils nur an eines" teile={[
+  kasten(6, 10, 90, 156, ""), text(51, 30, "Chip", "m"), kasten(230, 10, 120, 62, "Display"), kasten(230, 98, 120, 62, "SD-Karte"),
+  leitung("M96 50h134M96 78h84M180 78V34h50M180 78v66h50M96 50h40v72h94"), akzent("M96 106h60v-84h74M96 150h134"),
+  knoten(136, 50), knoten(180, 78), text(90, 55, "SCK", "e"), text(90, 83, "Daten", "e"), text(90, 111, "CS1", "e"), text(90, 155, "CS2", "e"),
+]}>Takt und Daten (MOSI und MISO, hier eine Linie) teilen sich alle. Die CS-Leitung wählt aus, wer gemeint ist.</Schaltung>
+<figure>
+<svg class="dg k" viewBox="0 0 360 180" role="img" aria-label="SPI-Signal im Modus 0: CS geht nach unten, bei jeder steigenden Taktflanke wird ein Bit übernommen">
+{mosi.map((_, i) => <path class="gd" d={`M${90 + i * 32} 50V166`} />)}
+<path class="acc" d="M50 14H62V38H340V14H352" /><path class="w" d={sck} /><path class="w" d={linie(mosi, 74, 32, 98, 122)} /><path class="w" d={linie(miso, 74, 32, 140, 164)} />
+<text x="0" y="31" style="font-size:14px">CS</text><text x="0" y="74" style="font-size:14px">SCK</text><text x="0" y="115" style="font-size:14px">MOSI</text><text x="0" y="157" style="font-size:14px">MISO</text>
+</svg>
+<figcaption>Modus 0, der häufigste: Beide Seiten lesen bei jeder steigenden Taktflanke (gestrichelt) ein Bit. Es wird gleichzeitig gesendet und empfangen.</figcaption>
+</figure>
+<ul>
+<li><b>MOSI:</b> vom Chip zum Gerät, am Modul oft SDI oder DIN. <b>MISO:</b> zurück zum Chip, am Modul SDO oder DOUT.</li>
+<li><b>Vier Modi:</b> CPOL ist der Ruhepegel des Takts, CPHA die erste oder zweite Flanke. Falscher Modus heißt Datenmüll ohne Fehlermeldung.</li>
+<li><b>Keine Pull-ups, keine Adressen, keine Bestätigung.</b> Taktrate und Modus stehen im Datenblatt, das höchste Bit kommt meist zuerst.</li>
+</ul>
+<Wahl zeilen={[
+  { wenn: "Nur 0x00 oder 0xFF", dann: "CS muss während der Übertragung unten sein. Manche Chips brauchen dazwischen eine steigende Flanke", warum: "CS nicht aktiv, MISO nicht verbunden" },
+  { wenn: "Werte verschoben", dann: "Alle vier Modi probieren", warum: "Falscher Modus" },
+  { wenn: "Geht nur langsam", dann: "Kürzen, Masse daneben führen, 22 bis 47 Ω in die Taktleitung", warum: "Leitung zu lang" },
+  { wenn: "Zwei Geräte stören sich", dann: "Alle CS beim Start auf Plus setzen", warum: "Beide CS gleichzeitig unten" },
+]} />
+
+<h2>UART: zwei Geräte, gekreuzt</h2>
+<Schaltung breite={340} hoehe={126} titel="UART: TX des einen Geräts geht auf RX des anderen und umgekehrt, Masse wird direkt verbunden" teile={[
+  kasten(6, 10, 100, 106, ""), kasten(234, 10, 100, 106, ""), text(98, 38, "TX", "e"), text(98, 72, "RX", "e"), text(98, 104, "GND", "e"), text(242, 38, "TX"), text(242, 72, "RX"), text(242, 104, "GND"),
+  akzent("M106 33h30l68 34h30"), leitung("M106 67h30l68-34h30M106 99h128"),
+]} />
+<figure>
+<svg class="dg k" viewBox="0 0 360 104" role="img" aria-label="UART-Signal des Buchstabens A: Ruhepegel oben, Startbit, acht Datenbits mit dem kleinsten zuerst, Stoppbit">
+<rect class="so" style="stroke:none" x="38" y="10" width="28" height="60" /><rect class="so" style="stroke:none" x="290" y="10" width="28" height="60" />
+<path class="acc" d={linie(uart, 10, 28, 18, 54)} />
+{uart.slice(2, 10).map((v, i) => <text class="l mi" x={80 + i * 28} y="72" style="font-size:14px">{v}</text>)}
+<text class="mi" x="52" y="92" style="font-size:14px">Start</text><text class="mi" x="178" y="92" style="font-size:14px">8 Datenbits</text><text class="mi" x="304" y="92" style="font-size:14px">Stopp</text>
+</svg>
+<figcaption>Der Buchstabe A (0x41). Das kleinste Bit kommt zuerst, in Ruhe liegt die Leitung oben.</figcaption>
+</figure>
+<p><b>115200 8N1</b> ist der Normalfall: 115200 Baud, 8 Datenbits, keine Parität (N), 1 Stoppbit, keine Flusskontrolle. Ältere Module nutzen 9600. Dazwischen gibt es 19200, 38400 und 57600.</p>
+<ul>
+<li><b>Zeichensalat:</b> Baudrate stimmt nicht, durchprobieren.</li>
+<li><b>Gar nichts:</b> TX und RX nicht gekreuzt, oder Masse fehlt.</li>
+<li><b>Erste Zeichen fehlen:</b> Der Empfänger war noch nicht bereit.</li>
+<li><b>Einzelne falsche Zeichen:</b> falscher Pegel, lange oder gestörte Leitung.</li>
+</ul>
+<div class="stop"><b>Ein alter RS-232-Stecker führt bis zu ±15 V.</b> Direkt an einem Mikrocontroller zerstört er den Pin. Dazwischen gehört ein Wandler wie der MAX3232.</div>
+
+<p>Längere Leitungen oder Motoren daneben? <a href="#can">CAN und RS-485</a>. Anderer Bus gesucht: <a href="#protokolle">Welcher Bus passt</a>.</p>
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul>
+    <li>NXP, <a href="https://www.nxp.com/docs/en/user-guide/UM10204.pdf">UM10204, I²C-bus specification and user manual</a>.</li>
+    <li>Texas Instruments, <i>SPI Interface Design Considerations</i>.</li>
+  </ul>
+</div>

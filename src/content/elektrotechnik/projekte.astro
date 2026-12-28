@@ -1,85 +1,55 @@
 ---
 import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort } from "../../lib/schaltzeichen.mjs";
+const kaesten = (y) => flaeche("roh", 10, y, 56, 60, 4) + flaeche("roh", 294, y, 56, 60, 4) + wort(38, y + 34, "Quelle", "m") + wort(322, y + 34, "Last", "m");
+/* Zwei verdrillte Adern: Sinus mit entgegengesetzter Phase */
+const dreh = (s) => "M66 180" + Array.from({ length: 58 }, (_, n) => `L${66 + n * 4} ${(190 + s * 7 * Math.sin(n * 0.44)).toFixed(1)}`).join("") + "H294";
 ---
-
-<div class="kurz"><b>Erst der Plan, dann das Kabel.</b> Fertig ist ein Projekt, wenn du es in einem Jahr noch verstehst: jede Ader beschriftet, jede Leitung abgesichert und zugentlastet, der Plan liegt im Gehäuse.</div>
+<div class="kurz"><b>Erst Strombilanz, dann Kabel:</b> Liste alle Verbraucher mit Spannung und Strom auf. Daraus folgen Netzteil, Sicherungen und Querschnitt. Fertig ist es, wenn beide Kabelenden beschriftet sind, jede Leitung abgesichert ist und der Plan im Gehäuse liegt.</div>
 
 <h2>In vier Schritten</h2>
 <div class="steps">
-  <div class="step"><h4>Skizze</h4>Kästen und Pfeile: Wo kommt der Strom her, wo geht er hin. Von Hand reicht.</div>
-  <div class="step"><h4>Strombilanz</h4>Jeder Verbraucher mit Spannung und Strom in eine Liste. Daraus folgen Netzteil, Sicherungen und Kabel.</div>
-  <div class="step"><h4>Schaltplan und Kabelliste</h4>Jede Leitung mit Nummer, von, nach, Querschnitt. Mit der Liste schneidest du Kabel zu, ohne nachzudenken.</div>
-  <div class="step"><h4>Bauen, beschriften, prüfen</h4>Beide Enden gleich beschriften, Zugprobe, dann die <a href="#pruefen">Prüfliste</a> vor dem ersten Einschalten.</div>
+<div class="step"><h4>Skizze</h4>Kästen und Pfeile: Woher kommt der Strom, wohin geht er?</div>
+<div class="step"><h4>Strombilanz</h4>Alle Ströme zusammenzählen, 20 bis 30 % Reserve. <a href="#kleinspannung">Netzteil und Sicherungen</a></div>
+<div class="step"><h4>Kabelliste</h4>Jede Leitung mit Nummer, von, nach, Querschnitt, Farbe.</div>
+<div class="step"><h4>Bauen, beschriften, prüfen</h4>Beide Enden gleich beschriften, an jeder Ader ziehen, dann die <a href="#pruefen">Prüfliste</a>.</div>
 </div>
 
-<h2>Farben</h2>
-<div class="grid2">
-  <div class="card"><div class="ct">Gleichstrom, Hobby, Auto</div><div class="cd">
-    <div><span class="adn"><span class="ad r"></span>rot</span>: Plus</div>
-    <div><span class="adn"><span class="ad s"></span>schwarz</span>: Minus</div>
-    <div>Signale in anderen Farben, im Plan notiert.</div>
-  </div></div>
-  <div class="card"><div class="ct">Schaltschrank (EN 60204-1)</div><div class="cd">
-    <div><span class="adn"><span class="ad s"></span>schwarz</span>: Hauptstrom</div>
-    <div><span class="adn"><span class="ad r"></span>rot</span>: Steuerung mit Wechselstrom</div>
-    <div><span class="adn"><span class="ad" style="--t:#1f3f99"></span>dunkelblau</span>: Steuerung mit Gleichstrom</div>
-  </div></div>
-</div>
-<div class="warn"><b>Grün-gelb bleibt Schutzleiter,</b> auch im 5-V-Projekt. Nie als Minus oder Signal.</div>
-
-<h2>Leitungen führen</h2>
-<svg class="dg l" viewBox="0 0 660 176" role="img" aria-label="Links liegen Plus und Minus weit auseinander und schließen eine große Fläche ein, die Störungen einfängt und abstrahlt. Rechts liegen sie dicht beieinander und verdrillt, die Fläche ist fast null.">
-  <rect class="box" x="20" y="60" width="44" height="50" rx="4" style="stroke:var(--text)" />
-  <rect class="box" x="256" y="60" width="44" height="50" rx="4" style="stroke:var(--text)" />
-  <rect class="badz" x="64" y="30" width="192" height="110" style="fill-opacity:.6" />
-  <path class="aR" d="M64,70 H80 V30 H240 V70 H256" />
-  <path class="aS" d="M64,100 H80 V140 H240 V100 H256" />
-  <text class="lbad" x="160" y="90" text-anchor="middle">große Schleife</text>
-  <text class="lbl" x="160" y="162" text-anchor="middle">fängt Störungen ein, strahlt ab</text>
-  <rect class="box" x="360" y="60" width="44" height="50" rx="4" style="stroke:var(--text)" />
-  <rect class="box" x="596" y="60" width="44" height="50" rx="4" style="stroke:var(--text)" />
-  <path class="aR" d="M404,80 C420,80 424,90 440,90 C456,90 460,80 476,80 C492,80 496,90 512,90 C528,90 532,80 548,80 C564,80 568,90 584,90 H596" />
-  <path class="aS" d="M404,90 C420,90 424,80 440,80 C456,80 460,90 476,90 C492,90 496,80 512,80 C528,80 532,90 548,90 C564,90 568,80 584,80 H596" />
-  <text class="lok" x="500" y="62" text-anchor="middle">dicht und verdrillt</text>
-  <text class="lbl" x="500" y="162" text-anchor="middle">Fläche fast null</text>
-  <text class="lsm" x="42" y="124" text-anchor="middle">Quelle</text><text class="lsm" x="278" y="124" text-anchor="middle">Last</text>
-  <text class="lsm" x="382" y="124" text-anchor="middle">Quelle</text><text class="lsm" x="618" y="124" text-anchor="middle">Last</text>
-</svg>
+<h2>Kabel führen</h2>
+<Schaltung breite={360} hoehe={250} titel="Oben liegen Plus und Minus weit auseinander und bilden eine große Schleife. Unten sind sie verdrillt, die Fläche ist fast null" teile={[
+  flaeche("badz", 66, 22, 228, 96), kaesten(40), linie("aR", "M66 56H80V22H280V56H294"), linie("aS", "M66 84H80V118H280V84H294"), wort(180, 74, "große Schleife,", "m", "lbad"), wort(180, 92, "fängt Störungen", "m", "lbad"),
+  kaesten(160), linie("aR", dreh(1)), linie("aS", dreh(-1).replace("M66 180", "M66 200")), wort(180, 238, "verdrillt: fast nichts stört", "m", "lok"),
+]} />
 <ul>
-  <li><b>Plus und Minus zusammen,</b> am besten verdrillt. Weniger Störungen rein und raus.</li>
-  <li><b>Strom und Signal getrennt.</b> Motor- und Netzleitungen mit Abstand zu Sensorkabeln.</li>
-  <li><b>Zugentlastung</b> am Gehäuse, Tülle durch jedes Blech, Klemmen tragen nie Gewicht.</li>
-  <li><b>Etwas Reserve</b> an jedem Anschluss, damit man einmal neu abisolieren kann.</li>
+<li><b>Plus und Minus zusammen,</b> am besten verdrillt.</li>
+<li><b>Motor- und Netzkabel mit Abstand</b> zu Sensorkabeln.</li>
+<li><b>Zugentlastung am Gehäuse,</b> Gummitülle in jedem Blechloch. Klemmen tragen nie Gewicht.</li>
+<li><b>Etwas Kabel übrig lassen,</b> damit du einmal neu abisolieren kannst.</li>
+<li><b>Farben:</b> <span class="adn"><span class="ad r"></span>Rot</span> Plus, <span class="adn"><span class="ad s"></span>Schwarz</span> Minus, Signale andere Farben. Grün-Gelb nur für den Schutzleiter, auch im 5-V-Projekt.</li>
+<li><b>Im Schaltschrank</b> (EN 60204-1): Schwarz Hauptstrom, Rot Steuerung mit Wechselstrom, Blau Steuerung mit Gleichstrom, meist als Dunkelblau.</li>
 </ul>
 
 <h2>Stecker</h2>
-<div class="tbl-wrap"><table style="min-width:560px">
-<thead><tr><th>Stecker</th><th>Wofür</th></tr></thead>
-<tbody>
-<tr><td><b>Dupont-Steckbrücken</b></td><td>Nur Prototyp, lockern sich</td></tr>
-<tr><td><b>JST</b></td><td>Signale und kleine Ströme, mit passender Crimpzange</td></tr>
-<tr><td><b>XT60, XT90, Anderson</b></td><td>Akkus und hohe Ströme, verpolsicher</td></tr>
-<tr><td><b>M12</b></td><td>Draußen, dicht und verriegelt</td></tr>
-<tr><td><b>GX16 „Aviation“</b></td><td>Nur Kleinspannung, nie Netzspannung</td></tr>
-</tbody>
-</table></div>
-<p><b>Die Quelle hat die Buchse,</b> damit ein herumliegender Stecker nichts kurzschließt. <b>Verschiedene Spannungen, verschiedene Stecker,</b> damit nichts vertauscht werden kann.</p>
+<Tab min={400} kopf={["Stecker", "Wofür"]} zeilen={[
+  ["Dupont-Steckbrücken", "Nur Prototyp, lockern sich"],
+  ["JST", "Signale und kleine Ströme, mit passender Crimpzange"],
+  ["XT60, XT90, Anderson", "Akkus und hohe Ströme, verpolsicher"],
+  ["M12", "Draußen, dicht und verriegelt"],
+  ["GX16 („Aviation“)", "Nur Kleinspannung, nie Netzspannung"],
+]} />
+<p><b>Die Quelle bekommt die Buchse,</b> damit offene Stifte nichts kurzschließen. Verschiedene Spannungen bekommen verschiedene Stecker.</p>
 
-<h2>Gehäuse und Schutzart</h2>
-<div class="tbl-wrap"><table style="min-width:560px">
-<thead><tr><th>Schutzart</th><th>Heißt</th><th>Für</th></tr></thead>
-<tbody>
-<tr><td><b>IP20</b></td><td>fingersicher</td><td>trocken innen</td></tr>
-<tr><td><b>IP44</b></td><td>Spritzwasser</td><td>Bad, überdacht außen</td></tr>
-<tr><td><b>IP65</b></td><td>staubdicht, Strahlwasser</td><td>draußen</td></tr>
-<tr><td><b>IP67</b></td><td>kurz untertauchen</td><td>Bodennähe, Pfützen</td></tr>
-</tbody>
-</table></div>
-<p class="note">Erste Ziffer: Staub und Berührung, zweite: Wasser. Dicht ist das Gehäuse nur mit Kabelverschraubung in passender Größe.</p>
+<h2>Gehäuse: welche Schutzart</h2>
+<Tab min={400} kopf={["Schutzart", "Hält ab", "Für"]} zeilen={[
+  ["IP20", "Finger, kein Wasser", "Trocken innen"],
+  ["IP44", "Spritzwasser, Drähte ab 1 mm", "Bad, überdacht draußen"],
+  ["IP65", "Staub, Strahlwasser", "Draußen im Regen"],
+  ["IP67", "Staub, kurz untertauchen", "Am Boden, Pfützen"],
+]} />
+<p>Erste Ziffer: Berührung und Staub, zweite: Wasser. Dicht ist es nur mit passender Kabelverschraubung. IP67 schließt Strahlwasser nicht automatisch ein.</p>
 
 <h2>230 V im eigenen Projekt</h2>
-<div class="kurz q"><b>Brauchst du die 230 V wirklich im Gehäuse?</b> Meist nicht. Ein geprüftes Steckernetzteil hält die Netzspannung draußen. Um 230-V-Geräte zu schalten, sind fertige Schaltsteckdosen sicherer als eine selbst verdrahtete Relaisplatine.</div>
-<ul>
-  <li><b>Wenn doch:</b> Kaltgerätebuchse mit Sicherung und Schalter, Metallgehäuse mit eigener Schraube an PE, 230-V-Teil räumlich getrennt vom Rest.</li>
-  <li><b>Prüfen lassen:</b> Ein selbst gebautes 230-V-Gerät misst ein Elektrobetrieb mit dem Gerätetester nach DIN VDE 0701-0702.</li>
-</ul>
+<div class="stop"><b>Halte die 230 V draußen.</b> Ein geprüftes Steckernetzteil reicht fast immer. Zum Schalten von 230-V-Geräten ist eine fertige Schaltsteckdose sicherer als eine selbst verdrahtete Relaisplatine.</div>
+<p><b>Geht es nicht anders:</b> Kaltgerätebuchse mit Sicherung und Schalter, Metallgehäuse mit eigener Schraube an PE, 230-V-Teil abgetrennt vom Rest. Danach von einer Elektrofachkraft messen lassen, bevor es ans Netz geht. Grundlage sind DIN EN 50678 (VDE 0701) und für spätere Wiederholungen DIN EN 50699 (VDE 0702).</p>

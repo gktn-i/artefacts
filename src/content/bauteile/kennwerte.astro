@@ -1,0 +1,104 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Balken from "../../components/Balken.astro";
+/* Derating Metallschichtwiderstand: 100 % bis 70 °C, linear auf 0 bei 155 °C */
+const dx = (t) => 46 + t * 1.8, dy = (p) => 160 - p * 1.3;
+/* Vereinfachtes Modell R = R0 + 1 / (k × (U − Uth)), Uth = 1,1 V, auf 48 mΩ bei 2,5 V und 26,5 mΩ bei 10 V angepasst */
+const uth = 1.1, a = (48 - 26.5) / (1 / (2.5 - uth) - 1 / (10 - uth)), r0 = 48 - a / (2.5 - uth);
+const rds = (u) => r0 + a / (u - uth);
+const rx = (u) => 46 + u * 30, ry = (r) => 160 - r * 1.3;
+const kurve = Array.from({ length: 171 }, (_, i) => 1.5 + i * 0.05).filter((u) => rds(u) <= 108).map((u, i) => `${i ? "L" : "M"}${rx(u).toFixed(1)} ${ry(rds(u)).toFixed(1)}`).join("");
+---
+<div class="kurz"><b>Belaste ein Bauteil höchstens mit der Hälfte der angegebenen Leistung.</b> Watt-Angaben gelten für 25 oder 70 °C und gute Kühlung, nicht für ein warmes, enges Gehäuse.</div>
+
+<h2>Je wärmer, desto weniger Leistung</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 205" role="img" aria-label="Erlaubte Leistung eines Widerstands: 100 Prozent bis 70 Grad, dann gerade abfallend auf null bei 155 Grad">
+  <path class="gr" style="stroke:none" d={`M${dx(0)} ${dy(50)}H${dx(112.5)}L${dx(155)} ${dy(0)}H${dx(0)}z`} />
+  <path class="w" d="M46 20v140h304" /><path class="gd" d={`M46 ${dy(100)}H${dx(70)}V160M46 ${dy(50)}H${dx(112.5)}`} />
+  <path class="acc" d={`M${dx(0)} ${dy(100)}H${dx(70)}L${dx(155)} ${dy(0)}`} />
+  <text class="en" x="40" y={dy(100) + 5} style="font-size:14px">100</text><text class="en" x="40" y={dy(50) + 5} style="font-size:14px">50</text><text x="4" y="14" style="font-size:14px">% der Watt</text>
+  <text class="mi" x={dx(0)} y="180" style="font-size:14px">0</text><text class="mi" x={dx(70)} y="180" style="font-size:14px">70</text><text class="mi" x={dx(155)} y="180" style="font-size:14px">155 °C</text>
+  <text x="70" y={dy(20)} style="font-size:14px">hier bleibst du sicher</text>
+  <text class="mi" x="190" y="200" style="font-size:14px">Temperatur der Umgebung</text>
+</svg>
+<figcaption>Metallschicht-Widerstand. Die Kurve heißt im Datenblatt „Derating“. Bei 112 °C ist nur noch die Hälfte erlaubt.</figcaption>
+</figure>
+<ul>
+<li><b>Widerstand 0,25 W:</b> gilt für 70 °C Umgebung. Rechne mit 0,12 W dauerhaft.</li>
+<li><b>MOSFET 100 W:</b> gilt für 25 °C am Gehäuse, ideal gekühlt. Rechne mit 1 bis 2 W ohne Kühlkörper.</li>
+<li><b>Regler 1,5 A:</b> gilt mit gutem Kühlkörper. 12 auf 5 V bei 0,5 A sind 3,5 W Wärme.</li>
+<li><b>Elko 105 °C, 2000 h:</b> gilt bei voller Hitze. Je 10 °C kühler doppelt so lange.</li>
+<li><b>Kabel 10 A:</b> gilt frei verlegt. Im Bündel oder Gehäuse deutlich weniger.</li>
+</ul>
+<p>Chiptemperatur = Umgebung + Wärme × R<sub>thJA</sub>. Beispiel: 1 W in einem TO-220 mit 65 K/W bei 25 °C ergibt 90 °C. Was du nicht mehr anfassen kannst, hat über 60 °C.</p>
+<Balken titel="Wärmewiderstand ohne Kühlkörper, kleiner ist besser" werte={[
+  { n: "TO-220", v: 65, t: "etwa 65 K/W" },
+  { n: "SOT-223, wenig Kupfer", v: 110, t: "etwa 110 K/W" },
+  { n: "SOIC-8", v: 120, t: "etwa 120 K/W" },
+  { n: "TO-92", v: 200, t: "etwa 200 K/W" },
+  { n: "SOT-23", v: 250, t: "etwa 250 K/W" },
+]} hinweis="Grobe Werte. Mehr Kupfer auf der Platine senkt sie stark." />
+
+<h2>Kurven lesen am Beispiel MOSFET</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 205" role="img" aria-label="Einschaltwiderstand über Gate-Spannung: unter 2 Volt sehr hoch, bei 2,5 Volt 48 Milliohm, ab 4,5 Volt fast gleich">
+  <path class="he" d={`M46 20H${rx(2.5)}V160H46z`} /><path class="gr" style="stroke:none" d={`M${rx(2.5)} 20H346V160H${rx(2.5)}z`} />
+  <path class="w" d="M46 20v140h304" /><path class="gd" d={`M46 ${ry(48)}H${rx(2.5)}V160`} />
+  <path class="acc" d={kurve} /><circle class="accf" cx={rx(2.5)} cy={ry(48)} r="5" />
+  <text class="en" x="40" y={ry(48) + 5} style="font-size:14px">48</text><text class="en" x="40" y={ry(0) + 1} style="font-size:14px">0</text><text x="4" y="14" style="font-size:14px">Widerstand in mΩ</text>
+  <text class="mi" x="76" y="128" style="font-size:14px">nur</text><text class="mi" x="76" y="146" style="font-size:14px">halb</text><text x="170" y="62" style="font-size:14px">voll offen, bleibt kühl</text>
+  {[0, 2.5, 5, 10].map((v) => <text class="mi" x={v === 10 ? 338 : rx(v)} y="180" style="font-size:14px">{String(v).replace(".", ",")}</text>)}
+  <text class="mi" x="200" y="200" style="font-size:14px">Spannung am Gate in Volt</text>
+</svg>
+<figcaption>Vereinfachte Kurve mit den Eckwerten des AO3400A (48 mΩ bei 2,5 V, 26,5 mΩ bei 10 V). Suche deine Spannung unten, gehe hoch bis zur Linie, lies links ab.</figcaption>
+</figure>
+<ul>
+<li><b>Spannung über Strom (LED, Diode):</b> Mehr Strom, mehr Spannung. Welcher Vorwiderstand passt?</li>
+<li><b>R<sub>DS(on)</sub> über Gate-Spannung:</b> Ab wann er voll schaltet. Reicht mein 3,3-V-Pin?</li>
+<li><b>Kapazität über Spannung (Keramik):</b> Verlust unter Spannung. Wie viel µF wirklich bleiben?</li>
+<li><b>Ausgang über Laststrom (Regler):</b> Einbruch bei Last. Reicht mein Eingang noch?</li>
+<li><b>Verstärkung über Frequenz (OPV):</b> Ab wann er schwächer wird. Ist er schnell genug?</li>
+</ul>
+
+<h2>Kürzel je Bauteil</h2>
+<h3>Diode und LED</h3>
+<ul>
+<li><b>V<sub>F</sub>, I<sub>F</sub></b> Spannung und Strom in Durchlassrichtung.</li>
+<li><b>V<sub>R</sub></b> Höchste Spannung in Sperrrichtung.</li>
+<li><b>t<sub>rr</sub></b> Zeit bis zum Sperren. Wichtig im Schaltregler.</li>
+</ul>
+<h3>MOSFET</h3>
+<ul>
+<li><b>V<sub>GS(th)</sub></b> Ab hier beginnt er zu leiten, noch nicht voll.</li>
+<li><b>R<sub>DS(on)</sub></b> Widerstand im eingeschalteten Zustand.</li>
+<li><b>Q<sub>g</sub>, C<sub>iss</sub></b> Ladung am Gate. Groß heißt langsam oder starker Treiber.</li>
+<li><b>V<sub>DS</sub>, I<sub>D</sub></b> Höchste Spannung und Strom.</li>
+</ul>
+<h3>Transistor</h3>
+<ul>
+<li><b>h<sub>FE</sub>, β</b> Stromverstärkung, schwankt stark.</li>
+<li><b>V<sub>CE(sat)</sub></b> Restspannung im eingeschalteten Zustand, etwa 0,2 V.</li>
+<li><b>V<sub>CEO</sub>, I<sub>C</sub></b> Höchste Spannung und Strom.</li>
+</ul>
+<h3>Kondensator</h3>
+<ul>
+<li><b>ESR, ESL</b> Innenwiderstand und innere Induktivität.</li>
+<li><b>Ripple Current</b> Wechselstrom, den er dauerhaft verträgt.</li>
+</ul>
+<h3>Spule</h3>
+<ul>
+<li><b>I<sub>sat</sub>, I<sub>rms</sub></b> Strom bis zur Sättigung, Strom auf Dauer.</li>
+<li><b>DCR, SRF</b> Drahtwiderstand, höchste sinnvolle Frequenz.</li>
+</ul>
+<h3>Regler</h3>
+<ul>
+<li><b>Dropout</b> So viel mehr muss am Eingang anliegen.</li>
+<li><b>I<sub>q</sub></b> Eigenverbrauch ohne Last.</li>
+</ul>
+<h3>Alle Halbleiter</h3>
+<ul>
+<li><b>T<sub>J</sub>, R<sub>thJA</sub> (θ<sub>JA</sub>)</b> Temperatur im Chip, Wärmewiderstand zur Luft.</li>
+<li><b>MSL</b> Wie lange er nach dem Öffnen der Tüte trocken bleibt. Zu feucht platzt er beim Löten im Ofen.</li>
+</ul>

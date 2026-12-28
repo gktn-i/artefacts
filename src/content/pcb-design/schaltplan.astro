@@ -1,100 +1,70 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, wort, widerstand, kondensator, led, masse, plus, kasten, sicherung, pmos, linie, taster } from "../../lib/schaltzeichen.mjs";
 ---
+<div class="kurz"><b>Zeichne so, dass du den Plan in fünf Jahren noch verstehst:</b> Eingänge links, Ausgänge rechts, Plus oben, Masse unten. Was nicht im Plan steht, wird auch nicht bestückt.</div>
 
-<div class="kurz"><b>Der Schaltplan ist die eigentliche Dokumentation einer Baugruppe.</b> Ein Layout kann man neu machen, eine Firmware neu schreiben — aber wenn niemand mehr versteht, warum dieser Widerstand dort sitzt, ist die Schaltung verloren. Lesbarkeit ist deshalb keine Kosmetik.</div>
+<Schaltung breite={380} hoehe={330} titel="Beispielplan: links Sicherung und Regler, in der Mitte der Mikrocontroller mit Abblockkondensator, Reset-Pull-up und Programmieranschluss, rechts eine Status-LED" teile={[
+  text(8, 26, "5 V"), leitung("M8 40h12"), sicherung(20, 40), leitung("M70 40h20"), kasten(90, 20, 80, 40, "Regler"), leitung("M170 40h200M130 60v8"), masse(130, 68), text(45, 66, "F1", "m", true),
+  text(368, 26, "3,3 V", "e"),
+  knoten(50 + 150, 40), leitung("M200 40v60"), kasten(150, 100, 100, 150, "MCU", "U1"), leitung("M200 250v20"), masse(200, 270),
+  knoten(290, 40), leitung("M290 40v10"), kondensator(290, 50, "u"), masse(290, 100), text(306, 70, "C1"), text(306, 88, "100 nF", "l", true),
+  knoten(80, 40), leitung("M80 40v60"), widerstand(80, 100, "u"), leitung("M80 150v10M80 160h70M80 160v10"), knoten(80, 160), taster(80, 170, "u"), masse(80, 220), text(66, 122, "R1", "e"), text(66, 140, "10 kΩ", "e", true), text(108, 153, "Reset", "l", true), text(52, 200, "SW1", "e"),
+  leitung("M250 135h20"), widerstand(270, 135, "r"), leitung("M320 135h20v10"), led(340, 145, "u"), masse(340, 195), text(295, 160, "R2", "m"), text(352, 141, "D1", "l"),
+  leitung("M150 230h-20"), linie("acc", "M250 230h30"), wort(286, 235, "SPI_SCK", "l", ""),
+]}>Der Strom kommt links herein und wird nach rechts verbraucht. SPI_SCK ist ein Netzlabel: Gleicher Name heißt verbunden, auch ohne Linie.</Schaltung>
+<ul>
+<li><b>Mehr als etwa 30 Bauteile:</b> auf Blätter aufteilen, etwa Versorgung, Mikrocontroller, Analog, Leistung. Vorn ein Übersichtsblatt.</li>
+<li><b>Werte ganz angeben:</b> nicht „100n“, sondern „100 nF, 50 V, X7R, 0603“.</li>
+<li><b>Warum dazuschreiben:</b> Warum 4,7 kΩ und nicht 10 kΩ? Ein Satz daneben reicht.</li>
+</ul>
 
-<h2>Gliederung</h2>
-<div class="steps">
-  <div class="step"><h4>Signalfluss von links nach rechts</h4>Eingänge links, Verarbeitung in der Mitte, Ausgänge rechts. Versorgung oben, Masse unten. Diese Konvention macht jeden Plan sofort lesbar.</div>
-  <div class="step"><h4>Nach Funktionsgruppen aufteilen</h4>Bei mehr als etwa dreißig Bauteilen auf mehrere Blätter: Versorgung, Mikrocontroller, Analogteil, Schnittstellen, Leistungsteil. Ein Übersichtsblatt mit Hierarchie oben.</div>
-  <div class="step"><h4>Netzlabels statt langer Leitungen</h4>Ein Label <code>VBUS</code> oder <code>SPI_SCK</code> ist lesbarer als eine Leitung quer über das Blatt. Aber: Labels sparsam und eindeutig benennen, sonst entstehen unbeabsichtigte Verbindungen.</div>
-  <div class="step"><h4>Werte, Toleranzen und Bauformen eintragen</h4>Nicht nur „100n“, sondern „100 nF / 50 V / X7R / 0603“. Diese Angaben landen in der Stückliste und sparen später Rückfragen.</div>
-  <div class="step"><h4>Kommentare in den Plan</h4>Warum 4,7 kΩ und nicht 10 kΩ? Warum diese Diode? Ein Textfeld daneben ist die billigste Dokumentation, die es gibt.</div>
-</div>
+<h2>Das gehört in fast jeden Plan</h2>
+<Tab min={460} kopf={["Was", "Wie", "Sonst"]} zeilen={[
+  ["Abblockkondensatoren", "100 nF an jedem Versorgungspin, dazu 1 bis 10 µF je Versorgung", "Abstürze ohne erkennbaren Grund"],
+  ["Sicherung und Verpolschutz", "Am Eingang jeder Versorgung", "Ein verpoltes Netzteil zerstört alles"],
+  ["Pull-Widerstände", "Reset, Boot-Pins, Enable, I²C", "Startet mal, mal nicht"],
+  ["Programmieranschluss", "SWD oder JTAG, mit Masse und Reset", "Kein Weg hinein, wenn der Bootloader hängt"],
+  ["Prüfpunkte", "1-mm-Fläche an jeder Versorgung und an wichtigen Signalen", "Messen mit zitternder Prüfspitze"],
+  ["Reserveplätze", "Unbestückt (DNP) für Widerstand, Brücke, Kondensator", "Neue Platine für eine Kleinigkeit"],
+  ["Status-LEDs", "Eine an der Versorgung, eine am Mikrocontroller", "Du rätst, ob er lebt"],
+  ["Name, Version, Datum", "Im Schriftfeld und auf der Platine", "Zwei Stände werden verwechselt"],
+]} />
 
-<h2>Bezeichner nach Norm</h2>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th>Kürzel</th><th>Bauteil</th><th>Kürzel</th><th>Bauteil</th></tr></thead>
-<tbody>
-<tr><td><b>R</b></td><td>Widerstand</td><td><b>U</b></td><td>Integrierte Schaltung</td></tr>
-<tr><td><b>C</b></td><td>Kondensator</td><td><b>Q</b></td><td>Transistor</td></tr>
-<tr><td><b>L</b></td><td>Spule, Drossel</td><td><b>D</b></td><td>Diode, LED</td></tr>
-<tr><td><b>J</b></td><td>Steckverbinder</td><td><b>Y</b></td><td>Quarz, Oszillator</td></tr>
-<tr><td><b>SW</b></td><td>Schalter, Taster</td><td><b>F</b></td><td>Sicherung</td></tr>
-<tr><td><b>TP</b></td><td>Prüfpunkt</td><td><b>K</b></td><td>Relais</td></tr>
-<tr><td><b>FB</b></td><td>Ferritperle</td><td><b>MH</b></td><td>Bohrung, Befestigung</td></tr>
-</tbody>
-</table></div>
-<p class="note">Nummerierung blattweise: R101–R199 auf Blatt 1, R201–R299 auf Blatt 2 — in KiCad per blattweiser Annotation. Die Kürzel folgen der in EDA-Werkzeugen üblichen Konvention (IEEE 315 / ASME Y14.44).</p>
+<h2>Prüfung (ERC) bis auf null Meldungen</h2>
+<Tab min={460} kopf={["Meldung", "Meist", "Das hilft"]} zeilen={[
+  ["Pin nicht verbunden", "Leitung vergessen", "Verbinden oder mit dem X als „bewusst offen“ markieren"],
+  ["Zwei Ausgänge verbunden", "Echter Fehler", "Trennen. Bei Open-Drain den Pin-Typ im Symbol ändern"],
+  ["Netz ohne Treiber", "Netz hat nur Eingänge", "Anschluss oder Versorgung ergänzen"],
+  ["Versorgung nicht getrieben", "Strom kommt über einen Stecker", "PWR_FLAG an das Netz setzen"],
+  ["Bezeichner doppelt", "Kopierte Bauteile", "Neu nummerieren lassen"],
+]} />
+<div class="warn"><b>Auch harmlose Meldungen klären.</b> Wer zwanzig bekannte Warnungen stehen lässt, übersieht die einundzwanzigste. Bewusste Ausnahmen im Programm als Ausnahme markieren.</div>
 
-<h2>Was in jeden Schaltplan gehört</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Abblockkondensatoren</div><div class="cd">100 nF an jedem Versorgungspin jedes ICs. Zusätzlich 1–10 µF je Versorgungszweig. Sie gehören in den Plan, auch wenn sie „selbstverständlich“ sind — was nicht gezeichnet ist, wird nicht bestückt.</div></div>
-  <div class="card"><div class="ct">Prüfpunkte</div><div class="cd">Jede Versorgung, Reset, wichtige Signale. Ein Pad mit 1 mm Durchmesser kostet nichts und spart bei der Fehlersuche viel.</div></div>
-  <div class="card"><div class="ct">Programmier- und Debug-Anschluss</div><div class="cd">SWD oder JTAG, mit Masse und Reset. Auch wenn ein Bootloader vorgesehen ist — wenn der nicht startet, ist SWD der einzige Weg hinein.</div></div>
-  <div class="card"><div class="ct">Reservebauteile</div><div class="cd">Nicht bestückte Plätze (DNP) für einen zusätzlichen Widerstand, eine Brücke, einen Kondensator. Damit lässt sich eine Fehlentscheidung ohne neue Platine korrigieren.</div></div>
-  <div class="card"><div class="ct">Verpolschutz und Sicherung</div><div class="cd">Am Eingang jeder Versorgung. Ein verpoltes Netzteil ist der häufigste Weg, eine fertige Baugruppe zu zerstören.</div></div>
-  <div class="card"><div class="ct">Status-LED</div><div class="cd">Eine LED an der Versorgung und eine am Controller. Beim ersten Einschalten die schnellste Rückmeldung überhaupt.</div></div>
-  <div class="card"><div class="ct">Pull-Widerstände</div><div class="cd">An Reset, an Boot-Pins, an I²C-Leitungen, an Enable-Eingängen. Ein offener Enable-Pin führt zu Verhalten, das nicht reproduzierbar ist.</div></div>
-  <div class="card"><div class="ct">Kennzeichnung</div><div class="cd">Projektname, Version, Datum im Schriftfeld — und als Kupfer- oder Bestückungsdrucktext auf der Platine selbst.</div></div>
-</div>
+<h2>Vor dem Layout noch einmal prüfen</h2>
+<ul>
+<li>Pin-Nummern jedes Chips gegen das Datenblatt, auch Massepin und Kühlfläche</li>
+<li>Beispielschaltung im Datenblatt eingehalten, vor allem Kondensatoren am Regler</li>
+<li>Netzlabel richtig geschrieben. Ein Tippfehler trennt zwei Netze</li>
+<li>Enable und Reset nicht offen</li>
+<li>Spannungsfestigkeit der Kondensatoren mit Reserve</li>
+<li>LED mit Vorwiderstand, Quarz mit passenden Lastkondensatoren</li>
+<li>Plan ausdrucken und mit dem Stift durchgehen oder jemanden fragen lassen</li>
+</ul>
 
-<h2>Elektrische Regelprüfung sinnvoll nutzen</h2>
-<div class="tbl-wrap"><table style="min-width:860px">
-<thead><tr><th>Meldung</th><th>Bedeutung</th><th>Vorgehen</th></tr></thead>
-<tbody>
-<tr><td><b>Pin nicht verbunden</b></td><td>Ein Anschluss hängt in der Luft</td><td>Verbinden oder ausdrücklich als „nicht angeschlossen“ markieren — nie einfach ignorieren</td></tr>
-<tr><td><b>Zwei Ausgänge verbunden</b></td><td>Zwei Treiber am selben Netz</td><td>Ist meist ein echter Fehler. Bei Open-Drain den Pin-Typ im Symbol korrigieren</td></tr>
-<tr><td><b>Netz ohne treibenden Anschluss</b></td><td>Ein Netz hat nur Eingänge</td><td>Fehlende Versorgung oder vergessener Anschluss</td></tr>
-<tr><td><b>Versorgungsnetz nicht getrieben</b></td><td>Kein Stromversorgungssymbol am Netz</td><td>PWR_FLAG setzen, wo die Versorgung von außen kommt</td></tr>
-<tr><td><b>Doppelte Bezeichner</b></td><td>Zwei Bauteile heißen gleich</td><td>Neu annotieren</td></tr>
-</tbody>
-</table></div>
-<div class="tip"><b>Die ERC auf null Meldungen bringen — auch die harmlosen.</b> Wer sich an eine Liste mit zwanzig „bekannten“ Warnungen gewöhnt, übersieht die einundzwanzigste, die ein echter Fehler ist. Bewusste Ausnahmen im Werkzeug als solche markieren, statt sie zu ignorieren.</div>
+<h2>Kürzel der Bauteile</h2>
+<Tab min={360} kopf={["Kürzel", "Bauteil"]} zeilen={[
+  ["R, C, L", "Widerstand, Kondensator, Spule"], ["D, Q, U", "Diode oder LED, Transistor, Chip"], ["J, SW, K", "Stecker, Schalter oder Taster, Relais"],
+  ["Y, F, FB", "Quarz, Sicherung, Ferritperle"], ["TP, H oder MH", "Prüfpunkt, Befestigungsloch"],
+]} />
+<p>Nummern je Blatt vergeben: R101 bis R199 auf Blatt 1, R201 bis R299 auf Blatt 2.</p>
+<p>Was in die Stückliste gehört: <a href="#bestellen">Bestellen</a>.</p>
 
-<h2>Stückliste (BOM)</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th>Spalte</th><th>Inhalt</th><th>Warum</th></tr></thead>
-<tbody>
-<tr><td><b>Bezeichner</b></td><td>R101, C205, …</td><td>Zuordnung zur Platine</td></tr>
-<tr><td><b>Wert</b></td><td>10k, 100n, STM32G431CBT6</td><td>—</td></tr>
-<tr><td><b>Bauform</b></td><td>0603, SOT-23, LQFP-48</td><td>Muss zum Footprint passen</td></tr>
-<tr><td><b>Spezifikation</b></td><td>50 V, X7R, 1 %</td><td>Ohne diese Angabe wird das falsche Bauteil bestellt</td></tr>
-<tr><td><b>Hersteller und Teilenummer</b></td><td>MPN</td><td>Der einzige eindeutige Bezug. Wer nur „100n 0603“ schreibt, bekommt irgendetwas</td></tr>
-<tr><td><b>Bezugsquelle und Bestellnummer</b></td><td>Mouser, Digi-Key, LCSC</td><td>Für die Nachbestellung in zwei Jahren</td></tr>
-<tr><td><b>Nicht bestücken (DNP)</b></td><td>Kennzeichnung</td><td>Reserveplätze müssen als solche erkennbar sein</td></tr>
-</tbody>
-</table></div>
-<p class="note">Für Bestückungsdienstleister zusätzlich nötig: die <b>Positionsdatei</b> (Centroid/Pick-and-Place, KiCad: Datei → Fertigungsdaten). Zu Drehwinkeln und Polarität: <a href="#fertigung">Fertigung → Bestückung durch den Fertiger</a>.</p>
-
-<h2>Typische Schaltplanfehler</h2>
-<div class="gb">
-  <div class="gb-col bad"><h4>Was regelmäßig passiert</h4><ul>
-    <li>Pin 1 im Footprint anders als im Datenblatt</li>
-    <li>Netzlabel verschrieben — zwei Netze, die verbunden sein sollten, sind es nicht</li>
-    <li>Kondensator mit zu geringer Spannungsfestigkeit</li>
-    <li>Enable- oder Reset-Pin offen gelassen</li>
-    <li>Massepin des ICs vergessen (bei Bausteinen mit Kühlpad unter dem Gehäuse üblich)</li>
-    <li>Spannungsregler ohne die im Datenblatt geforderten Kondensatoren</li>
-    <li>LED ohne Vorwiderstand</li>
-    <li>Kristall ohne Lastkondensatoren oder mit falschen Werten</li>
-  </ul></div>
-  <div class="gb-col good"><h4>Was zuverlässig hilft</h4><ul>
-    <li>Vor dem Layout jeden Baustein noch einmal gegen sein Datenblatt durchgehen</li>
-    <li>Die Referenzschaltung aus dem Datenblatt als Ausgangspunkt nehmen</li>
-    <li>Den Plan ausdrucken und mit dem Stift durchgehen — Fehler fallen auf Papier anders auf</li>
-    <li>Jemanden drübersehen lassen, auch fachfremd: „Warum steht das hier?“ deckt viel auf</li>
-    <li>Prüfliste anlegen und nach jedem Projekt ergänzen</li>
-  </ul></div>
-</div>
-
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li>IEC 60617 — Grafische Symbole für Schaltpläne; IEEE 315 / ASME Y14.44 — Referenzbezeichner (R, C, U, …); DIN EN IEC 81346 für Anlagen-Betriebsmittelkennzeichnung.</li>
-    <li><a href="https://docs.kicad.org/">KiCad Schematic Editor Manual</a> — ERC, Hierarchien, Stücklistenerzeugung.</li>
-    <li>Datenblätter mit Referenzschaltungen — bei Spannungsreglern und Funkmodulen sind sie verbindlich, nicht optional.</li>
-    <li>Ergänzend zum Lesen von Schaltplänen: <a href="elektronik-grundlagen.html#schaltplan">Schaltplan lesen</a>.</li>
-  </ul>
-</div>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>IEC 60617 (Schaltzeichen), IEEE 315 und ASME Y14.44 (Kürzel), DIN EN IEC 81346 (Kennzeichnung in Anlagen)</li>
+<li><a href="https://docs.kicad.org/">KiCad-Handbuch zum Schaltplaneditor</a></li>
+<li>Schaltpläne verstehen: <a href="elektronik-grundlagen.html#schaltplan">Schaltplan lesen</a></li>
+</ul></div>

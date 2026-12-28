@@ -1,122 +1,56 @@
 ---
 import "../_mecha.css";
-import Profiles from "../../components/Profiles.astro";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+const f = "font-size:14px";
+const ziel = [[2, "nRF54L15", "sparsam"], [100, "ESP32", "WLAN"], [198, "STM32G4", "Timer, ADC"], [296, "RP2350", "Pico 2"]];
 ---
+<div class="kurz"><b>Mit WLAN ein ESP32-C6 oder ESP32-S3, ohne Funk ein Raspberry Pi Pico 2.</b> Für Motoren ein STM32G4, für Monate an der Batterie ein nRF54L15. Zuerst zählen Anschlüsse und Werkzeuge, erst danach die Rechenleistung.</div>
 
-<div class="kurz"><b>Die Wahl des Controllers entscheidet über Monate Arbeit.</b> Nicht die Rechenleistung ist der übliche Engpass, sondern Peripherie, Werkzeuge, Verfügbarkeit und Dokumentation. Ein Controller mit doppelter Taktfrequenz und schlechtem SDK ist die schlechtere Wahl.</div>
+<figure>
+<svg class="dg k" viewBox="0 0 390 226" role="img" aria-label="Entscheidungsbaum: Mit Funk und Batterie für Monate nRF54L15, mit Funk ohne lange Batterie ESP32, ohne Funk mit Motor oder genauer Messung STM32G4, sonst RP2350 auf dem Pico 2">
+<path class="w" d="M195 40v14M96 78V54h198v24M46 162v-20h98v20M96 116v26M242 162v-20h98v20M294 116v26" />
+<rect class="roh" x="130" y="4" width="130" height="36" rx="6" /><text class="mi" x="195" y="27" style={f}>Braucht es Funk?</text>
+<rect class="roh" x="22" y="78" width="148" height="38" rx="6" /><text class="mi" x="96" y="102" style={f}>Monate an Batterie?</text>
+<rect class="roh" x="214" y="78" width="160" height="38" rx="6" /><text class="mi" x="294" y="102" style={f}>Motor, genau messen?</text>
+<text x="102" y="70" style={f}>ja</text><text class="en" x="288" y="70" style={f}>nein</text>
+<text x="52" y="157" style={f}>ja</text><text class="en" x="138" y="157" style={f}>nein</text><text x="248" y="157" style={f}>ja</text><text class="en" x="334" y="157" style={f}>nein</text>
+{ziel.map(([x, n, z]) => (<g><rect class="accs" x={x} y="162" width="92" height="56" rx="6" /><text class="mi" x={x + 46} y="186" style={f + ";font-weight:650"}>{n}</text><text class="l mi" x={x + 46} y="206" style={f}>{z}</text></g>))}
+</svg>
+</figure>
+<Wahl zeilen={[
+  { wenn: "Viele oder ungewöhnliche Schnittstellen", dann: "RP2350", warum: "12 kleine Zustandsautomaten (PIO) takten WS2812, DVI, Encoder oder zusätzliche UARTs ohne die CPU" },
+  { wenn: "Batterie für Jahre, ohne Funk", dann: "STM32U5 oder MSP430", warum: "Es zählt der Ruhestrom und wie schnell er wieder schläft" },
+  { wenn: "Kamera, Display, KI auf dem Gerät", dann: "ESP32-P4 oder STM32N6", warum: "Oder gleich ein kleiner Linux-Rechner. Vorher den Speicher für Bild und Modell ausrechnen" },
+  { wenn: "Kleinserie, jeder Cent zählt", dann: "CH32V", warum: "Unter 20 Cent, dafür dünne Dokumentation" },
+]} />
 
-<h2>Die Familien im Überblick</h2>
-<div class="tbl-wrap"><table style="min-width:940px">
-<thead><tr><th data-s="text">Familie</th><th>Kern</th><th>Takt</th><th>Speicher</th><th>Funk</th><th>Stärke</th></tr></thead>
-<tbody>
-<tr><td><b>AVR (ATmega, ATtiny)</b></td><td>8 Bit, eigener Kern</td><td>bis 20 MHz</td><td>2–256 kB Flash</td><td>—</td><td>Sehr einfach zu verstehen, tolerant, Arduino-Ursprung. Für Neuentwürfe meist zu schwach</td></tr>
-<tr><td><b>RP2040 / RP2350</b></td><td>2× Cortex-M0+ bzw. 2× M33 <b>oder</b> 2× RISC-V (Hazard3)</td><td>133 / 150 MHz</td><td>264 / 520 kB SRAM, externer QSPI-Flash</td><td>W-Varianten mit WLAN/BLE</td><td>PIO-Blöcke für frei programmierbare Schnittstellen, exzellente Dokumentation, sehr günstig</td></tr>
-<tr><td><b>STM32</b></td><td>Cortex-M0+ bis M7, M33, M55</td><td>32–800 MHz</td><td>16 kB – 4 MB</td><td>bei WB/WBA-Serie</td><td>Riesige Auswahl, sehr viel Peripherie, industrielle Verfügbarkeit. STM32N6 mit 800 MHz Cortex-M55 und NPU als Spitze</td></tr>
-<tr><td><b>ESP32-Familie</b></td><td>Xtensa oder RISC-V</td><td>80–400 MHz</td><td>bis 768 kB SRAM, PSRAM möglich</td><td><b>immer</b></td><td>Funk eingebaut, sehr preiswert, riesige Community. ESP32-P4 (400 MHz RISC-V) für Multimedia, C5 mit 5-GHz-WLAN, C6 mit Wi-Fi 6 und Thread</td></tr>
-<tr><td><b>nRF52 / nRF54</b></td><td>Cortex-M4F / M33 (nRF54H20 zusätzlich mit RISC-V-Koprozessoren)</td><td>64–320 MHz</td><td>bis 2 MB Flash, 1 MB RAM</td><td>BLE, Thread, Matter, Zigbee</td><td>Der Maßstab bei Funk mit sehr geringem Stromverbrauch; nRF54L15 mit 128 MHz M33, 1,5 MB NVM</td></tr>
-<tr><td><b>SAM / PIC / AVR-DA (Microchip)</b></td><td>Cortex-M0+ bis M7, PIC-Kerne</td><td>32–300 MHz</td><td>breit gefächert</td><td>teils</td><td>Sehr lange Verfügbarkeit, gute Analogperipherie</td></tr>
-<tr><td><b>CH32V / GD32V</b></td><td>RISC-V</td><td>48–144 MHz</td><td>16–256 kB</td><td>teils</td><td>Extrem günstig (unter 20 Cent), wachsende Werkzeugunterstützung</td></tr>
-<tr><td><b>i.MX RT (NXP)</b></td><td>Cortex-M7 / M33</td><td>bis 1 GHz</td><td>externer Speicher</td><td>—</td><td>„Crossover“ — Rechenleistung wie ein Anwendungsprozessor bei Mikrocontroller-Determinismus</td></tr>
-</tbody>
-</table></div>
+<p>Alle Familien und ESP32-Typen mit Zahlen: <a href="#chips">Chips im Vergleich</a>.</p>
 
-<h3>Welche Familie wofür</h3>
-<Profiles
-  label="Familie"
-  criteria={["Leistung", "Peripherie", "Funk", "Sparsam", "Einstieg & Doku", "Günstig"]}
-  items={[
-    {
-      name: "AVR",
-      tag: "ATmega, ATtiny",
-      scores: [1, 2, 1, 3, 5, 3],
-      pro: "Einfach zu durchschauen, 5-V-tolerant, Arduino-Ursprung: jede Frage ist schon beantwortet.",
-      con: "8 Bit, wenig Speicher, kein Funk; für Neuentwürfe meist zu schwach.",
-      use: "Kleinstaufgaben, Lernen am Register, 5-V-Umfeld.",
-    },
-    {
-      name: "RP2350",
-      tag: "Raspberry Pi Pico 2",
-      scores: [3, 4, 2, 3, 5, 5],
-      pro: "PIO für beliebige Schnittstellen, das beste Einsteigerhandbuch, sehr günstig, ARM oder RISC-V.",
-      con: "Kein Flash im Chip, Funk nur in der W-Variante, ADC mittelmäßig.",
-      use: "Erstes Projekt, viele parallele Schnittstellen, LED- und Encoder-Aufgaben.",
-    },
-    {
-      name: "STM32",
-      tag: "Cortex-M0+ bis M55",
-      scores: [5, 5, 2, 4, 3, 3],
-      pro: "Riesige Auswahl, hochauflösende Timer, schnelle ADCs, industrielle Verfügbarkeit.",
-      con: "Großes, uneinheitliches Ökosystem; CubeMX und HAL wollen eingearbeitet werden.",
-      use: "Motorsteuerung, Regelung, Messtechnik, Produkte mit langer Laufzeit.",
-    },
-    {
-      name: "ESP32-Familie",
-      tag: "S3, C3, C6, P4",
-      scores: [4, 3, 5, 2, 4, 5],
-      pro: "WLAN und Bluetooth eingebaut, viel RAM, riesige Community, sehr billig.",
-      con: "Aktiv stromhungrig, Deep Sleep braucht Sorgfalt, Analogteil schwach.",
-      use: "Alles mit Netz: Sensoren im WLAN, MQTT, Displays, Home Assistant.",
-    },
-    {
-      name: "nRF52 / nRF54",
-      tag: "Nordic",
-      scores: [3, 3, 5, 5, 3, 2],
-      pro: "Der Maßstab bei BLE, Thread und Matter mit sehr geringem Stromverbrauch.",
-      con: "Zephyr-basiertes SDK mit steiler Lernkurve; teurere Boards.",
-      use: "Batteriegeräte über Monate, Wearables, Funksensoren.",
-    },
-    {
-      name: "CH32V / GD32V",
-      tag: "RISC-V, Cent-Klasse",
-      scores: [2, 2, 1, 3, 2, 5],
-      pro: "Unter 20 Cent, brauchbare Peripherie, wachsende Werkzeugunterstützung.",
-      con: "Dokumentation dünn, Werkzeuge noch im Aufbau, kleine Community.",
-      use: "Kostengetriebene Kleinserie, wenn Zeit für Einarbeitung da ist.",
-    },
-  ]}
-  note="Punkte sind Einordnungen typischer Vertreter (5 = sehr gut), keine Messwerte. Sie helfen bei der Vorauswahl — entschieden wird am Datenblatt."
-/>
-
-<h2>Auswahl nach Anwendungsfall</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Erstes Projekt, Lernen</div><div class="cd"><b>Raspberry Pi Pico 2</b> oder ein ESP32-Board. Beide billig, gut dokumentiert, mit MicroPython und C nutzbar. Der Pico hat das mit Abstand beste Handbuch für Einsteiger.</div></div>
-  <div class="card"><div class="ct">Etwas mit WLAN oder Bluetooth</div><div class="cd"><b>ESP32-C6</b> oder <b>ESP32-S3</b>. Funk, Speicher und Werkzeuge in einem, sehr viele fertige Bibliotheken. Für Batteriebetrieb über Monate lieber <b>nRF52840</b> oder <b>nRF54L15</b>.</div></div>
-  <div class="card"><div class="ct">Motorsteuerung, Regelung</div><div class="cd"><b>STM32G4</b> oder <b>STM32F4</b> — hochauflösende Timer, mehrere schnelle ADCs, Komparatoren, teils mit Hardware-Beschleuniger für Regelalgorithmen.</div></div>
-  <div class="card"><div class="ct">Viele parallele Schnittstellen</div><div class="cd"><b>RP2350</b> mit seinen PIO-Blöcken: acht kleine Zustandsautomaten, die beliebige Protokolle takten — WS2812, DVI, mehrere UARTs, Encoder, alles ohne CPU-Last.</div></div>
-  <div class="card"><div class="ct">Batterie, Jahre Laufzeit</div><div class="cd"><b>nRF54L</b>, <b>STM32U5</b> oder <b>MSP430</b>. Entscheidend ist nicht der aktive Strom, sondern der Ruhestrom und wie schnell der Controller wieder einschläft.</div></div>
-  <div class="card"><div class="ct">Bildverarbeitung, KI am Gerät</div><div class="cd"><b>ESP32-P4</b>, <b>STM32N6</b> (Cortex-M55 mit NPU) oder gleich ein Linux-System. Vorher genau rechnen: Kamera und Modell bestimmen den Speicherbedarf, nicht die Taktfrequenz.</div></div>
-</div>
-
-<h2>Die Kriterien in der richtigen Reihenfolge</h2>
+<h2>Vor dem Bestellen prüfen</h2>
 <div class="steps">
-  <div class="step"><h4>Peripherie zählen</h4>Wie viele PWM-Kanäle, ADC-Kanäle, UARTs, SPI, CAN? Und: Lassen sich diese Funktionen <b>gleichzeitig</b> auf die vorhandenen Pins legen? Die Alternate-Function-Tabelle im Datenblatt entscheidet häufiger über die Wahl als die Rechenleistung.</div>
-  <div class="step"><h4>Speicher großzügig ansetzen</h4>Ein Netzwerkstack, TLS und ein Dateisystem brauchen schnell 100 kB RAM. Wer knapp wählt, zahlt später mit einem Neuentwurf. Eine Nummer größer kostet meist wenige Cent.</div>
-  <div class="step"><h4>Werkzeuge und Dokumentation prüfen</h4>Gibt es ein vollständiges Referenzhandbuch? Läuft das SDK auf dem eigenen Betriebssystem? Gibt es Beispiele für die benötigte Peripherie? Ein Forum mit aktiven Antworten?</div>
-  <div class="step"><h4>Verfügbarkeit prüfen</h4>Lieferzeit und Lebenszyklus bei Mouser, Digi-Key oder LCSC ansehen. Hersteller geben oft Longevity-Zusagen — für alles, was länger als ein Jahr leben soll, ist das relevant.</div>
-  <div class="step"><h4>Erst dann Rechenleistung</h4>Für Regelung, Kommunikation und Bedienung reichen 48–160 MHz fast immer. Fließkomma-Einheit lohnt sich, sobald Regelalgorithmen oder Signalverarbeitung ins Spiel kommen.</div>
+<div class="step"><h4>Anschlüsse zählen</h4>PWM, ADC, UART, SPI, CAN. Und ob alles <b>gleichzeitig</b> auf die Pins passt. Das steht im Datenblatt unter „Alternate Functions“.</div>
+<div class="step"><h4>Speicher großzügig nehmen</h4>WLAN, Verschlüsselung (TLS) und Dateisystem brauchen schnell 100 kB RAM. Eine Nummer größer kostet wenige Cent.</div>
+<div class="step"><h4>Werkzeuge ansehen</h4>Vollständiges Handbuch, Beispiele für deine Anschlüsse, ein Forum mit Antworten.</div>
+<div class="step"><h4>Lieferbarkeit prüfen</h4>Bei Mouser, Digi-Key oder LCSC. Viele Hersteller sagen zu, wie lange sie einen Typ bauen.</div>
+<div class="step"><h4>Zuletzt die Leistung</h4>48 bis 160 MHz reichen fast immer. Eine Recheneinheit für Kommazahlen (FPU) lohnt sich bei Regelung und Signalverarbeitung.</div>
 </div>
 
-<h2>Entwicklungsboards, die sich bewährt haben</h2>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th>Board</th><th>Preis</th><th>Besonderheit</th></tr></thead>
-<tbody>
-<tr><td><b>Raspberry Pi Pico 2 / 2 W</b></td><td>≈ 5–8 €</td><td>RP2350, wahlweise ARM- oder RISC-V-Kerne, PIO, sehr gutes Handbuch</td></tr>
-<tr><td><b>ESP32-S3-DevKitC / C6-DevKitC</b></td><td>≈ 10–15 €</td><td>Funk komplett, USB direkt am Chip, viel RAM</td></tr>
-<tr><td><b>STM32 Nucleo-64 / Discovery</b></td><td>≈ 15–25 €</td><td>ST-Link-Debugger eingebaut, Arduino-kompatible Steckleiste</td></tr>
-<tr><td><b>nRF52840-DK / nRF54L15-DK</b></td><td>≈ 45–60 €</td><td>Strommessung eingebaut, hervorragend für Batterieoptimierung</td></tr>
-<tr><td><b>Teensy 4.1</b></td><td>≈ 30 €</td><td>i.MX RT1062 mit 600 MHz, Arduino-kompatibel, sehr schnell</td></tr>
-<tr><td><b>Arduino Uno R4 / Nano ESP32</b></td><td>≈ 20–25 €</td><td>Für den Einstieg mit vertrauter Umgebung, aber moderner Hardware</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Ein Board mit eingebautem Debugger ist die beste Investition am Anfang.</b> Ein Nucleo-Board oder ein Debug-Adapter (ST-Link, J-Link EDU, CMSIS-DAP) kostet wenig und macht Breakpoints, Speicheransicht und Fault-Analyse möglich — siehe <a href="#debug">Debuggen &amp; Messen</a>.</div>
+<h2>Bewährte Boards</h2>
+<ul>
+<li><b>Raspberry Pi Pico 2, 2 W</b>, etwa 5 bis 8 €. RP2350, bestes Handbuch für den Einstieg.</li>
+<li><b>ESP32-S3-DevKitC, C6-DevKitC</b>, etwa 10 bis 15 €. Funk und USB direkt am Chip, Debugger über USB eingebaut.</li>
+<li><b>STM32 Nucleo-64</b>, etwa 15 bis 25 €. Debugger ST-Link eingebaut.</li>
+<li><b>Arduino Uno R4, Nano ESP32</b>, etwa 20 bis 25 €. Gewohnte Umgebung, neue Chips.</li>
+<li><b>Teensy 4.1</b>, etwa 30 €. 600 MHz, mit Arduino programmierbar.</li>
+<li><b>nRF52840-DK, nRF54L15-DK</b>, etwa 45 bis 60 €. Debugger eingebaut, Messpunkte für den Strom.</li>
+</ul>
+<div class="tip"><b>Mit Debugger anfangen.</b> Er zeigt, wo das Programm steht und was im Speicher ist. Fehlt er auf dem Board, hilft ein Adapter: <a href="#debug">Firmware debuggen</a>.</div>
 
 <div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li><a href="https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf">RP2350 Datasheet</a> und das <i>Raspberry Pi Pico C/C++ SDK</i>-Handbuch.</li>
-    <li><a href="https://www.espressif.com/en/products/socs">Espressif SoC-Übersicht</a> und die jeweiligen Technical Reference Manuals.</li>
-    <li><a href="https://www.st.com/en/microcontrollers-microprocessors.html">STMicroelectronics STM32-Auswahlhilfe</a>; STM32N6 mit Cortex-M55 und Neural-ART-NPU.</li>
-    <li><a href="https://www.nordicsemi.com/Products">Nordic Semiconductor Produktübersicht</a> — nRF54L15 und nRF54H20.</li>
-    <li>Verfügbarkeit und Lebenszyklus: Produktseiten bei Mouser, Digi-Key und LCSC.</li>
-  </ul>
+<div class="sh">Quellen, Stand Dezember 2026</div>
+<ul>
+<li>Produktseiten von Raspberry Pi, <a href="https://www.espressif.com/en/products/socs">Espressif</a>, <a href="https://www.st.com/en/microcontrollers-microprocessors.html">STMicroelectronics</a> und <a href="https://www.nordicsemi.com/Products/nRF54L">Nordic</a></li>
+<li>Preise grob, bitte beim Händler prüfen</li>
+</ul>
 </div>

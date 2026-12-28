@@ -1,126 +1,58 @@
 ---
 import "./_style.css";
-import Profiles from "../../components/Profiles.astro";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, punkt } from "../../lib/schaltzeichen.mjs";
+/* Ader von links in eine Klemme: bis = Ende der Isolierung, cu = Ende des Kupfers */
+const klemme = (x, y, bis, cu, t1, t2, k, extra = "") => flaeche("box", x + 80, y, 70, 44, 4) + `<rect x="${x}" y="${y + 15}" width="${bis}" height="14" rx="3" style="fill:var(--ad-l)"/>` + flaeche("sof", x + bis, y + 18, cu - bis, 8) + extra + wort(x + 75, y + 64, t1, "m", k) + wort(x + 75, y + 82, t2, "m", "l");
 ---
-
-<div class="kurz"><b>Eine Verbindung muss jahrelang halten.</b> Wird eine Klemme locker, wird sie heiß, oxidiert und wird noch heißer. So fangen Schmorschäden an: an der Klemme, nicht im Kabel.</div>
+<div class="kurz"><b>Für Lampen und Dosen: Hebelklemme (WAGO 221), 11 mm abisolieren, an jeder Ader ziehen.</b> Für alles, was rüttelt, wird gecrimpt. Eine lockere Klemme wird heiß, oxidiert und wird noch heißer. So entstehen Brände.</div>
 
 <h2>Welche Verbindung wofür</h2>
-<Profiles
-  label="Verbindung"
-  criteria={["Hält dauerhaft", "Verträgt Rütteln", "Wieder lösbar", "Ohne Spezialwerkzeug"]}
-  items={[
-    { name: "Hebelklemme", tag: "z. B. WAGO 221", scores: [5, 4, 5, 5],
-      pro: "Starr und Litze, ohne Aderendhülse, bis 4 mm².", con: "Etwas groß.", use: "Lampen, Abzweigdosen." },
-    { name: "Steckklemme", tag: "z. B. WAGO 2273", scores: [4, 3, 2, 5],
-      pro: "Klein und schnell.", con: "Nur starre Adern.", use: "Dosen mit NYM." },
-    { name: "Schraubklemme", tag: "Lüsterklemme, Geräteklemme", scores: [3, 2, 4, 4],
-      pro: "Überall vorhanden.", con: "Kann sich lockern. Litze nur mit Aderendhülse.", use: "Anschlüsse an Schaltern, Steckdosen, Geräten." },
-    { name: "Crimpen", tag: "Kabelschuh, Stoßverbinder", scores: [5, 5, 2, 2],
-      pro: "Rüttelfest, Standard im Auto.", con: "Braucht die passende Zange.", use: "12 V, Akkus, alles was sich bewegt." },
-    { name: "Löten", tag: "mit Schrumpfschlauch", scores: [4, 2, 1, 2],
-      pro: "Klein, guter Kontakt.", con: "Bricht bei Bewegung hinter der Lötstelle.", use: "Platinen, Signale, ohne Bewegung." },
-  ]}
-  note="Punkte 1 bis 5, höher ist besser. Verdrillen und Isolierband ist keine Verbindung, auch nicht provisorisch."
-/>
+<Wahl zeilen={[
+  { wenn: "Lampe, Abzweigdose, Litze und starr gemischt", dann: "Hebelklemme, etwa WAGO 221", warum: "Bis 4 mm², ohne Aderendhülse, wieder lösbar. Etwas größer" },
+  { wenn: "Dose mit starren Adern (NYM)", dann: "Steckklemme, etwa WAGO 2273", warum: "Klein und schnell. Nur für starre Adern" },
+  { wenn: "Anschluss an Schalter, Steckdose, Gerät", dann: "Die vorhandene Schraub- oder Steckklemme", warum: "Schrauben können sich lockern. Litze nur mit Aderendhülse" },
+  { wenn: "12 V, Akku, Auto, alles was sich bewegt", dann: "Crimpen: Kabelschuh oder Stoßverbinder", warum: "Rüttelfest. Braucht die passende Zange" },
+  { wenn: "Platine, Signal, nichts bewegt sich", dann: "Löten und Schrumpfschlauch", warum: "Bricht bei Bewegung direkt hinter der Lötstelle" },
+]} />
+<div class="stop"><b>Verdrillen und Isolierband ist keine Verbindung,</b> auch nicht für kurz. Und nie eine Klemme lose in Wand oder Decke: Sie gehört in eine Dose, an die man herankommt.</div>
 
 <h2>Abisolieren</h2>
-<p>Die Länge steht auf der Klemme oder als Lehre auf der Rückseite des Geräts. Bei Hebelklemmen sind es 11 mm.</p>
-<svg class="dg l" viewBox="0 0 680 150" role="img" aria-label="Vier Fälle beim Abisolieren: richtig bis an die Klemme, zu lang mit blankem Kupfer außen, zu kurz mit Isolierung in der Klemme, eingekerbter Draht">
-  <rect class="box" x="90" y="40" width="70" height="50" rx="4" />
-  <rect class="box" x="260" y="40" width="70" height="50" rx="4" />
-  <rect class="box" x="430" y="40" width="70" height="50" rx="4" />
-  <rect class="box" x="600" y="40" width="70" height="50" rx="4" />
-  <rect x="14" y="58" width="76" height="14" rx="3" style="fill:var(--ad-l)" />
-  <rect x="90" y="61" width="36" height="8" style="fill:#c8793c" />
-  <rect x="184" y="58" width="50" height="14" rx="3" style="fill:var(--ad-l)" />
-  <rect x="234" y="61" width="62" height="8" style="fill:#c8793c" />
-  <rect x="354" y="58" width="100" height="14" rx="3" style="fill:var(--ad-l)" />
-  <rect x="454" y="61" width="12" height="8" style="fill:#c8793c" />
-  <rect x="524" y="58" width="76" height="14" rx="3" style="fill:var(--ad-l)" />
-  <path d="M600,61 H612 L616,65 L620,61 H636 V69 H600 Z" style="fill:#c8793c" />
-  <path class="wt" d="M126,52 V78 M296,52 V78 M466,52 V78 M636,52 V78" style="stroke-dasharray:2 2" />
-  <text class="lok" x="90" y="118" text-anchor="middle">✓ richtig</text>
-  <text class="lbl" x="90" y="134" text-anchor="middle">Isolierung bis an die Klemme</text>
-  <text class="lbad" x="260" y="118" text-anchor="middle">✗ zu lang</text>
-  <text class="lbl" x="260" y="134" text-anchor="middle">blankes Kupfer außen</text>
-  <text class="lbad" x="430" y="118" text-anchor="middle">✗ zu kurz</text>
-  <text class="lbl" x="430" y="134" text-anchor="middle">Klemme greift auf Isolierung</text>
-  <text class="lbad" x="600" y="118" text-anchor="middle">✗ eingekerbt</text>
-  <text class="lbl" x="600" y="134" text-anchor="middle">bricht an der Kerbe</text>
-  <text class="lsm" x="125" y="34" text-anchor="middle">Klemme</text>
-</svg>
+<Schaltung breite={370} hoehe={220} titel="Vier Fälle: richtig, Isolierung bis an die Klemme. Zu lang, blankes Kupfer schaut heraus. Zu kurz, Klemme greift auf die Isolierung. Eingekerbt, der Draht bricht dort" teile={[
+  klemme(10, 10, 80, 122, "richtig", "Isolierung bis zur Klemme", "lok"), klemme(200, 10, 48, 122, "zu lang", "blankes Kupfer außen", "lbad"),
+  klemme(10, 122, 104, 118, "zu kurz", "klemmt auf Isolierung", "lbad"), klemme(200, 122, 72, 122, "eingekerbt", "bricht an der Kerbe", "lbad", linie("badl", "M284 134l5 8 5-8M284 154l5-8 5 8")),
+]} />
 <ul>
-  <li><b>Mantel</b> mit dem Mantelabisolierer rundum anritzen. Nie mit dem Cutter längs hineinschneiden.</li>
-  <li><b>Ader</b> mit der Abisolierzange. Messer und Seitenschneider kerben den Draht, dort bricht er später.</li>
+<li><b>Länge:</b> steht auf der Klemme oder als Lehre auf der Rückseite des Schalters.</li>
+<li><b>Mantel</b> mit dem Mantelabisolierer rundum anritzen, nie mit dem Messer längs schneiden.</li>
+<li><b>Ader</b> mit der Abisolierzange. Messer und Seitenschneider kerben den Draht.</li>
 </ul>
 
-<h2>Aderendhülsen</h2>
+<h2>Aderendhülse und Kabelschuh</h2>
+<Schaltung breite={370} hoehe={190} titel="Ringkabelschuh: Isolierung geht bis an die Hülse, der hintere Crimp hält die Isolierung, der vordere presst die Litze, vorn schaut 0,5 bis 1 Millimeter Litze heraus" teile={[
+  `<rect x="5" y="74" width="125" height="24" rx="5" style="fill:var(--ad-r)"/>`, flaeche("accs", 112, 66, 58, 40, 6), flaeche("roh", 170, 74, 84, 24, 2), flaeche("sof", 170, 80, 92, 12), linie("w", "M254 68h48a18 18 0 0 1 0 36h-48"), punkt("roh", 302, 86, 8),
+  linie("acc", "M130 62v48M150 62v48M200 68v36M220 68v36"), linie("wt", "M140 60V44M210 66V24M260 78l18-34"), wort(8, 40, "hält Isolierung"), wort(210, 18, "presst Litze", "m"), wort(270, 40, "Litze sichtbar"), linie("wt", "M112 108v22"), wort(112, 146, "Isolierung bis an die Hülse", "m"), wort(302, 128, "Ring für M5", "m"),
+  wort(185, 178, "Rot 0,5 bis 1,5, blau 1,5 bis 2,5, gelb 4 bis 6 mm²", "m", "l"),
+]} />
 <ul>
-  <li><b>Wann:</b> Litze in jeder Schraubklemme. Starre Adern bekommen nie eine.</li>
-  <li><b>Welche:</b> nach der Zahl für den Querschnitt, nicht nach der Farbe. Es gibt zwei Farbcodes.</li>
-  <li><b>Wie:</b> so lang abisolieren wie das Metallrohr, mit der Aderendhülsenzange pressen, nicht mit der Flachzange.</li>
+<li><b>Aderendhülse</b> auf jede Litze, die in eine Schraubklemme kommt. Starre Adern bekommen keine. Nach dem Querschnitt kaufen, nicht nach Farbe: Es gibt verschiedene Farbcodes.</li>
+<li><b>Abisolieren</b> so lang wie das Metallrohr.</li>
+<li><b>Richtige Zange:</b> Aderendhülsenzange oder Crimpzange mit Ratsche. Sie gibt erst frei, wenn der Druck stimmt. Nie die Flachzange, nie zweimal crimpen.</li>
+<li><b>Zugprobe:</b> kräftig ziehen. Rutscht es, abschneiden und neu.</li>
+<li><b>Verzinnte Litze</b> nie unter eine Schraube. Das Zinn gibt nach, die Klemme wird locker.</li>
 </ul>
 
-<h2>Crimpen</h2>
-<svg class="dg l" viewBox="0 0 660 170" role="img" aria-label="Seitenansicht eines Ringkabelschuhs mit Isolierung bis an die Hülse, Litze im Sichtfenster, Crimp in der Mitte der Hülse und Isolationscrimp auf dem Mantel">
-  <rect x="20" y="70" width="170" height="22" rx="5" style="fill:var(--ad-r)" />
-  <rect class="accs" x="170" y="62" width="70" height="38" rx="6" />
-  <rect class="box" x="240" y="70" width="110" height="22" rx="2" style="stroke:var(--text)" />
-  <path class="w" d="M350,64 H420 A17,17 0 0 1 420,98 H350" />
-  <circle class="box" cx="421" cy="81" r="17" style="stroke:var(--text)" />
-  <circle class="sf" cx="421" cy="81" r="7" />
-  <rect x="240" y="75" width="118" height="12" style="fill:#c8793c;opacity:.85" />
-  <path class="acc" d="M275,62 V100 M300,62 V100" style="stroke-width:3" />
-  <path class="acc" d="M188,58 V104 M214,58 V104" style="stroke-width:2;stroke-dasharray:3 2" />
-  <path class="wt" d="M201,56 V28 H198 M288,56 V20 M354,72 V46 H400 M172,96 V130" />
-  <text class="lbl" x="20" y="32">Isolationscrimp hält die Ader</text>
-  <text class="lbl" x="288" y="14" text-anchor="middle">Leitercrimp in der Mitte</text>
-  <text class="lbl" x="404" y="50">Litze 0,5 bis 1 mm sichtbar</text>
-  <text class="lbl" x="172" y="144" text-anchor="middle">Isolierung bis an die Hülse</text>
-  <text class="lsm" x="421" y="126" text-anchor="middle">Ring für M5</text>
-</svg>
+<h2>Schutzkontaktstecker montieren</h2>
+<Schaltung breite={370} hoehe={270} titel="Stecker offen von innen: Die Zugentlastung klemmt den Mantel, braune und blaue Ader gehen kurz zu den Stiften, die grün-gelbe hat eine Schlaufe und geht zum Schutzkontakt" teile={[
+  linie("box", "M100 16H260Q280 16 280 36V170Q280 192 252 198L222 206V240H138V206L108 198Q80 192 80 170V36Q80 16 100 16Z"), flaeche("sf", 118, 36, 26, 32, 4), flaeche("sf", 216, 36, 26, 32, 4), flaeche("sf", 160, 22, 40, 16, 4),
+  flaeche("fl0", 150, 184, 60, 80), linie("aL", "M166 188C166 140 131 120 131 68"), linie("aN", "M194 188C194 140 229 120 229 68"), linie("aG", "M180 188C180 160 152 150 156 122S180 100 180 40"), linie("aY", "M180 188C180 160 152 150 156 122S180 100 180 40"),
+  flaeche("roh", 130, 192, 100, 16, 3), linie("wt", "M230 200h52M154 128H70M226 100h58"), wort(286, 198, "Zug-"), wort(286, 215, "entlastung"), wort(66, 116, "PE mit", "e"), wort(66, 133, "Schlaufe", "e"), wort(286, 98, "L und N"), wort(286, 115, "kürzer"),
+]}>Reißt das Kabel aus, reißt der Schutzleiter so zuletzt. Wo L und N sitzen, ist beim Schuko-Stecker egal.</Schaltung>
 <div class="steps">
-  <div class="step"><h4>Kabelschuh nach Farbe und Querschnitt</h4>Rot etwa 0,5 bis 1,5 mm², blau 1,5 bis 2,5 mm², gelb 4 bis 6 mm². Aufdruck prüfen.</div>
-  <div class="step"><h4>Mit der Ratschenzange crimpen</h4>Die Ratsche gibt erst frei, wenn der Druck stimmt. Nicht zweimal crimpen.</div>
-  <div class="step"><h4>Zugprobe</h4>Kräftig ziehen. Rutscht etwas: abschneiden, neu machen.</div>
+<div class="step"><h4>Zugentlastung auf den Mantel</h4>Nie auf die Adern.</div>
+<div class="step"><h4>L und N kurz, Grün-Gelb länger</h4>Litze mit Aderendhülsen. Grün-Gelb an den Schutzkontakt in der Mitte.</div>
+<div class="step"><h4>Prüfen, ohne Strom</h4>Multimeter auf Durchgang: Schutzkontakt zum Metallgehäuse des Geräts ja, von den Stiften zum Schutzkontakt nein. Den Schalter am Gerät dabei einschalten.</div>
 </div>
-
-<h2>Stecker montieren</h2>
-<svg class="dg" viewBox="-60 0 600 250" style="max-width:560px" role="img" aria-label="Innenansicht eines Schutzkontaktsteckers: Zugentlastung klemmt den Mantel, braune und blaue Ader zu den Steckerstiften, grün-gelbe Ader mit Schlaufe länger zum Schutzkontakt">
-  <path class="box" d="M110,20 H310 Q330,20 330,40 V170 Q330,190 300,196 L250,206 V236 H170 V206 L120,196 Q90,190 90,170 V40 Q90,20 110,20 Z" />
-  <rect class="sf" x="160" y="36" width="24" height="30" rx="4" /><rect class="sf" x="236" y="36" width="24" height="30" rx="4" />
-  <rect class="sf" x="190" y="26" width="40" height="14" rx="4" />
-  <rect x="178" y="178" width="64" height="72" style="fill:var(--surface-2);stroke:var(--border-strong)" />
-  <rect class="box" x="160" y="186" width="100" height="14" rx="3" style="stroke:var(--text)" />
-  <path class="aL" d="M196,178 C196,140 172,110 172,66" />
-  <path class="aN" d="M224,178 C224,140 248,110 248,66" />
-  <path class="aG" d="M210,178 C210,150 150,150 150,120 C150,90 210,100 210,40" /><path class="aY" d="M210,178 C210,150 150,150 150,120 C150,90 210,100 210,40" />
-  <path class="wt" d="M262,193 H300 M150,120 H110 M248,90 H300" />
-  <text class="lbl" x="304" y="197">Zugentlastung auf dem Mantel</text>
-  <text class="lbl" x="106" y="116" text-anchor="end">PE mit Schlaufe,</text>
-  <text class="lbl" x="106" y="128" text-anchor="end">reißt als letzter</text>
-  <text class="lbl" x="304" y="94">L und N kürzer</text>
-</svg>
-<div class="steps">
-  <div class="step"><h4>Zugentlastung auf den Mantel</h4>Sie klemmt immer den Mantel, nie die Adern.</div>
-  <div class="step"><h4>Schutzleiter länger lassen</h4>L und N kürzer, grün-gelb mit Schlaufe. Reißt das Kabel aus, reißt der Schutzleiter zuletzt.</div>
-  <div class="step"><h4>Anschließen und prüfen</h4>Aderendhülsen, grün-gelb an den Schutzkontakt. Mit dem Multimeter bei eingeschaltetem Gerät: Schutzkontakt zum Metallgehäuse Durchgang, von keinem Stift zum Schutzkontakt Durchgang.</div>
-</div>
-<div class="stop"><b>Nie ein Kabel mit Steckern an beiden Enden.</b> Spannung kommt immer aus der Buchse. Ein Kabel mit zwei Steckern hat am anderen Ende blanke Stifte unter Spannung.</div>
-
-<h2>Nie und immer</h2>
-<div class="gb">
-  <div class="gb-col bad"><h4>Nie</h4><ul>
-    <li>Verdrillen und Isolierband</li>
-    <li>Klemmen lose in Wand oder Decke</li>
-    <li>Verzinnte Litze unter eine Schraube</li>
-    <li>Blankes Kupfer außerhalb der Klemme</li>
-  </ul></div>
-  <div class="gb-col good"><h4>Immer</h4><ul>
-    <li>Zupftest an jeder Ader</li>
-    <li>Klemme passend zu Querschnitt und Leiterart</li>
-    <li>Schutzleiter mit eigener Schraube auf blankes Metall</li>
-    <li>Nachsehen, ob alle Einzeldrähte drin sind</li>
-  </ul></div>
-</div>
+<div class="stop"><b>Nie ein Kabel mit Steckern an beiden Enden.</b> Die Stifte am freien Ende stehen offen unter Spannung. Strom kommt immer aus der Buchse.</div>

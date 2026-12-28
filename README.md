@@ -123,9 +123,9 @@ ist aufgelöst).
 - **Modul-Design:** `_style.css` im Content-Ordner, alles unter `.mx-<id>` gescoped —
   kollidiert mit nichts. Kleine Module kommen ganz ohne aus (`src/styles/kueche.css`).
 - **Gemeinsame Stylesheets über Modulgrenzen hinweg:** `style` in der Registry
-  setzt die Klassen des Containers (`mx-mecha` für Technik, `mx-elektronik`,
+  setzt die Klassen des Containers (`mx-mecha` für Technik,
   `mx-holz`, `mx-messer`, `mx-sys`). Die Stylesheets liegen einmal in
-  `src/content/_mecha.css`, `_elektronik.css`, `_holz.css` und
+  `src/content/_mecha.css`, `_wissen.css`, `_holz.css` und
   `_schaubild.css` (Küche, Messer, Foto), jeder Abschnitt importiert, was er braucht.
   Mischt ein Modul Abschnitte mit verschiedenem Design, steht `style` am Abschnitt
   statt am Modul. Innerhalb eines Abschnitts trennt `<div class="part mx-…">`.
@@ -156,6 +156,12 @@ ist aufgelöst).
 - **Inhalte gehören ins HTML, nicht ins JavaScript.** Tabellen und Kataloge werden
   server-gerendert und im JS nur gefiltert und sortiert. Nur so landen sie im
   Pagefind-Index und funktionieren ohne JavaScript.
+
+- **Schaltbilder und Kurven:** `Schaltung.astro` mit den Zeichen aus
+  `src/lib/schaltzeichen.mjs`, Kurven rechnet `src/lib/kurve.mjs`. Regler mit
+  Schaubild: `Regler.astro`, die Formeln stehen in `src/lib/rechner.mjs`.
+- **Lange Listen als Daten:** Bauteil-Katalog, Glossar, Abkürzungen und Quellen
+  liegen in `_*.mjs` neben der Seite, das HTML entsteht beim Build.
 
 Neues Modul: Registry-Eintrag (mit `style` und `scripts`) + Content-Ordner. Bereich,
 Suche und Rechnerliste ziehen automatisch nach.

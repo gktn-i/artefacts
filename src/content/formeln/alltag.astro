@@ -1,0 +1,46 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Formeln from "../../components/Formeln.astro";
+import Regler from "../../components/Regler.astro";
+import { FLAECHE, WINKEL, ALLTAG } from "./_formeln.mjs";
+---
+<div class="kurz"><b>Alle Längen zuerst in dieselbe Einheit bringen.</b> In Zentimetern gerechnet gilt: 1000 cm³ sind 1 Liter, 10 000 cm² sind 1 m².</div>
+
+<h2>Fläche, Volumen, Gewicht</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 226" role="img" aria-label="Rechteck mit Seiten a und b, Dreieck mit Grundseite g und Höhe h, Kreis mit Durchmesser d, Zylinder mit Durchmesser d und Höhe h">
+  <rect class="wa" x="20" y="20" width="110" height="60" rx="2" /><path class="w" d="M20 20h110v60h-110z" /><text class="mi" x="75" y="98" style="font-size:15px">a</text><text x="136" y="55" style="font-size:15px">b</text>
+  <path class="wa" d="M200 80h130l-50-62z" /><path class="w" d="M200 80h130l-50-62z" /><path class="hel" stroke-dasharray="4 4" d="M280 78V20" /><text x="286" y="62" style="font-size:15px">h</text><text class="mi" x="265" y="98" style="font-size:15px">g</text>
+  <circle class="wa" cx="75" cy="170" r="38" /><circle class="w" cx="75" cy="170" r="38" fill="none" /><path class="hel" d="M38 170h74" /><text class="mi" x="75" y="164" style="font-size:15px">d</text>
+  <path class="wa" d="M225 146v56a40 11 0 0 0 80 0v-56z" /><ellipse class="roh" cx="265" cy="146" rx="40" ry="11" /><path class="w" d="M225 146v56a40 11 0 0 0 80 0v-56" /><path class="hel" d="M226 146h78" /><text class="mi" x="265" y="132" style="font-size:15px">d</text><text x="312" y="180" style="font-size:15px">h</text>
+</svg>
+<figcaption>Die Buchstaben aus den Formeln. d geht immer durch die Mitte.</figcaption>
+</figure>
+<Formeln liste={FLAECHE} />
+
+<h2>Winkel und Neigung</h2>
+<Regler rechner="fmGefaelle" titel="Neigung berechnen" felder={[
+  { k: "hoehe", label: "Höhe", min: 1, max: 150, wert: 30, einheit: "cm" },
+  { k: "laenge", label: "Länge waagrecht", min: 50, max: 500, step: 10, wert: 200, einheit: "cm" },
+]}>
+  <svg class="dg k" viewBox="0 0 360 150" role="img" aria-label="Keil mit der eingestellten Neigung"><path class="so" data-r="keil" d="M40 130H340V85Z" /><text class="mi" x="190" y="147" style="font-size:14px">Länge</text></svg>
+</Regler>
+<Formeln liste={WINKEL} />
+
+<h2>Wasser erhitzen</h2>
+<Regler rechner="fmWasser" titel="Strom und Zeit" felder={[
+  { k: "liter", label: "Wasser", min: 0.5, max: 150, step: 0.5, wert: 1, einheit: "l" },
+  { k: "von", label: "Von", min: 5, max: 60, wert: 15, einheit: "°C" },
+  { k: "bis", label: "Auf", min: 20, max: 100, wert: 100, einheit: "°C" },
+  { k: "watt", label: "Leistung", min: 300, max: 3500, step: 100, wert: 2000, einheit: "W" },
+]} />
+<p><b>Dahinter steckt:</b> Q = m · c · ΔT. Wasser braucht c = 4,19 kJ je Kilo und Grad, Alu 0,90, Stahl etwa 0,48.</p>
+
+<h2>Geld, Strom, Tempo</h2>
+<Regler rechner="strom" titel="Stromkosten im Jahr" felder={[
+  { k: "watt", label: "Leistung", min: 1, max: 2000, wert: 60, einheit: "W" },
+  { k: "stunden", label: "Stunden am Tag", min: 0.5, max: 24, step: 0.5, wert: 4, einheit: "h" },
+  { k: "cent", label: "Preis je kWh", min: 15, max: 60, wert: 35, einheit: "ct" },
+]} />
+<Formeln liste={ALLTAG} />

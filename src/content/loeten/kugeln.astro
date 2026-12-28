@@ -1,0 +1,70 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { rect, kreis, pfeil, text, haken, kreuz } from "../../lib/loetbild.mjs";
+const schablone = (x, voll) => [rect("roh", x, 100, 160, 22, 2), ...[0, 1, 2, 3, 4].map((i) => rect("fl0", x + 8 + i * 32, 88, 16, 12)), ...[0, 1, 2, 3, 4, 5].map((i) => rect("erf", x + (i ? i * 32 - 8 : 0), 90, i ? (i === 5 ? 8 : 16) : 8, 8)), ...voll.map((i) => kreis("accs", x + 16 + i * 32, 92, 7))];
+---
+<div class="kurz"><b>Kugel = etwa 0,6 × Pitch</b> (Abstand von Kugelmitte zu Kugelmitte). Bei 0,5 mm Pitch also 0,3 mm. Für Reparaturen Sn63Pb37 nehmen. Flussmittel nur hauchdünn, sonst laufen Kugeln zusammen.</div>
+
+<h2>Welche Kugelgröße</h2>
+<Tab min={420} kopf={["Pitch", "Kugel", "Typisch für"]} zeilen={[
+  ["0,30 mm", "0,15 bis 0,18 mm", "WLCSP, feinste Handychips"],
+  ["0,35 mm", "0,20 mm", "Handy-SoC, Oberseite bei PoP"],
+  ["0,40 mm", "0,25 mm", "Handy-SoC, Apple T2, viele NAND"],
+  ["0,50 mm", "0,30 mm, manchmal 0,25", "eMMC BGA153 und BGA169, am häufigsten"],
+  ["0,65 mm", "0,35 bis 0,40 mm", "RAM, mittlere Chips"],
+  ["0,80 mm", "0,45 bis 0,50 mm", "Laptop-GPU, Konsole"],
+  ["1,00 mm", "0,60 mm", "Alte große Chips, Xbox 360, PS3"],
+  ["1,27 mm", "0,75 bis 0,76 mm", "Alte Industriechips"],
+]} />
+<p><b>Pitch messen:</b> Strecke über 11 Kugelmitten messen und durch 10 teilen. Sicherer als die Regel ist eine heile Originalkugel oder die Angabe auf der Schablone.</p>
+
+<h2>Kugeln oder Paste, welches Lot</h2>
+<Wahl zeilen={[
+  { wenn: "Normalfall, vor allem große Chips", dann: "Fertige Lotkugeln", warum: "Alle gleich hoch, kaum Hohlräume" },
+  { wenn: "Kleine eMMC oder CSP, keine passende Kugel da", dann: "Lötpaste durch die Schablone", warum: "Schnell, aber mit Hohlräumen und schwankender Höhe" },
+  { wenn: "Immer derselbe Chip", dann: "Folie mit fertig verteilten Kugeln", warum: "Sehr schnell, teurer, nur für gängige Chips" },
+  { wenn: "Reparatur", dann: "Sn63Pb37, 183 °C", warum: "Kühler zu löten, verträgt Wärmewechsel gut" },
+  { wenn: "Verkauf oder Gewährleistung", dann: "SAC305, 217 bis 220 °C" },
+  { wenn: "Low-Temp mit Bismut", dann: "Nicht für Kugeln", warum: "Zu spröde für die Last unter dem Chip" },
+]} />
+
+<h2>Welche Schablone (Stencil)</h2>
+<Tab min={480} kopf={["Art", "Dicke", "Gut", "Schlecht"]} zeilen={[
+  ["Für genau einen Chip", "0,08 bis 0,15 mm", "Jede Kugel sitzt. Bei Handy und Konsole nötig", "Je Chip eine kaufen"],
+  ["Universal-Set, 0,2 bis 0,6 mm", "0,10 bis 0,30 mm", "Notlösung für fast jeden Chip", "Raster passt selten genau"],
+  ["Kunststofffolie", "etwa 0,1 mm", "Billig, passt sich an", "Verzieht sich bei Hitze"],
+]} />
+<ul>
+<li><b>Zuerst kaufen:</b> Schablone BGA153/169, Halterung aus demselben System (Amaoe, WL, YCS, Qianli, Mechanic), Universal-Set mit 90-mm-Halterung. Kugeln 0,25 bis 0,6 mm, 0,3 mm ist zuerst leer.</li>
+<li><b>„Direct Heat“</b> aus Stahl darf beim Schmelzen aufliegen. Alles andere vorher abnehmen.</li>
+<li><b>Für Paste:</b> 0,08 bis 0,10 mm Dicke bei 0,3 bis 0,4 mm Pitch, 0,10 bis 0,12 mm bei 0,5 bis 0,65 mm, 0,15 bis 0,20 mm bei 0,8 bis 1,0 mm.</li>
+<li><b>Prüfen und pflegen:</b> Blech gegen das Licht halten, Wellen sind Ausschuss. Nach der Arbeit mit IPA reinigen, flach lagern.</li>
+</ul>
+
+<h2>Kugeln setzen</h2>
+<Schaltung breite={370} hoehe={175} titel="Links flach gehaltener Spachtel: Kugeln rollen in die Löcher. Rechts steiler Spachtel: Kugeln werden über Löcher geschoben, es bleiben Lücken" teile={[
+  ...schablone(10, [0, 1, 2, 3]), kreis("accs", 142, 80, 7), `<rect class="roh" x="0" y="0" width="96" height="7" rx="2" transform="translate(66 72) rotate(-18)"/>`, haken(12, 24), text(36, 29, "flach, 10 bis 30°"), pfeil(60, 144, 120, 144), text(90, 166, "Kugeln rollen hinein", "m"),
+  ...schablone(200, [0, 3]), kreis("accs", 306, 80, 7), kreis("accs", 318, 72, 7), `<rect class="roh" x="0" y="0" width="70" height="7" rx="2" transform="translate(284 84) rotate(-70)"/>`, kreuz(202, 24), text(224, 29, "steil"), text(280, 166, "Löcher bleiben leer", "m"),
+]}>Nur das Gewicht der Klinge, in eine Richtung. Bei Paste ist es anders: 45 bis 60° und ein gleichmäßiger Zug.</Schaltung>
+<div class="steps">
+<div class="step"><h4>Chip einlegen</h4>Sauber und flach. Jedes Pad sitzt mittig unter seinem Loch.</div>
+<div class="step"><h4>Klebriges Flussmittel hauchdünn</h4>Zu viel kocht und wirft Kugeln heraus.</div>
+<div class="step"><h4>Kugeln verteilen</h4>Mit flachem Spachtel. Reste zurück in die Dose.</div>
+<div class="step"><h4>Jedes Loch prüfen</h4>Genau eine Kugel je Loch. Fehlende mit feuchter Nadel setzen.</div>
+<div class="step"><h4>Schmelzen</h4>320 °C bleihaltig, 350 °C bleifrei, 20 bis 30 % Luft, große oder keine Düse, 2 bis 3 cm. Die Kugeln sacken zusammen und glänzen.</div>
+<div class="step"><h4>Ganz abkühlen lassen</h4>Erst dann Schablone abnehmen. Klemmt sie, leicht anwärmen.</div>
+<div class="step"><h4>Reinigen und von der Seite prüfen</h4>Alle Kuppen gleich hoch, keine berührt die andere.</div>
+</div>
+<p><b>Schablone nicht hitzefest?</b> Vor dem Schmelzen senkrecht abheben. Dann nur 15 bis 20 % Luft ohne Düse, aus 4 bis 5 cm anfangen, erst bei glänzendem Flussmittel auf 2 bis 3 cm.</p>
+
+<h2>Nacharbeiten</h2>
+<Tab min={440} kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
+  ["Kugel schief oder matt", "Nicht ganz geschmolzen", "Dünn Flussmittel, noch einmal mit 310 oder 340 °C, 25 bis 30 % Luft"],
+  ["Zwei Kugeln verbunden", "Zu viel Flussmittel oder Kugel zu groß", "Mit feiner Spitze und Litze trennen"],
+  ["Kugel fehlt", "Spachtel zu steil", "Einzeln mit Nadel setzen und schmelzen"],
+  ["Ungleich hoch", "Reste auf den Pads", "Alles abziehen und neu anfangen"],
+]} />
+<div class="warn"><b>Erst wenn alle Kugeln gleich sind, einlöten.</b> Nacharbeiten ist viel weniger Arbeit als ein zweiter Ausbau. Weiter: <a href="#reballing">Chip einlöten</a>.</div>

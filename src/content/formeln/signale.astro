@@ -1,0 +1,21 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Formeln from "../../components/Formeln.astro";
+import { DIGITAL } from "./_formeln.mjs";
+/* 3 Bit: acht Stufen, 36 Bildpunkte breit und 16 hoch */
+const treppe = "M50 150" + Array.from({ length: 8 }, (_, i) => `V${150 - i * 16}H${50 + (i + 1) * 36}`).join("");
+---
+<div class="kurz"><b>Bits sagen, wie fein der Wandler teilt, nicht wie genau er misst.</b> 3,3 V mit 12 Bit sind Schritte von 0,8 mV. Rauschen und Referenz machen meist mehr aus.</div>
+
+<h2>Messen, Daten, Takt</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 360 185" role="img" aria-label="Ein Wandler mit 3 Bit macht aus der schrägen Linie eine Treppe mit acht Stufen">
+  <path class="w" d="M50 20V150H346" /><path class="hel" d="M50 150L338 22" /><path class="acc" d={treppe} />
+  <text class="l en" x="44" y="42" style="font-size:14px">111</text><text class="l en" x="44" y="154" style="font-size:14px">000</text>
+  <text class="mi" x="198" y="174" style="font-size:14px">Spannung am Eingang</text>
+  <path class="w" d="M266 86v-16M260 86h12M260 70h12" style="stroke-width:1.4" /><text x="276" y="84" style="font-size:14px">1 LSB</text>
+</svg>
+<figcaption>Wandler mit 3 Bit: Aus der glatten Spannung werden 2³ = 8 Stufen. Eine Stufe heißt LSB.</figcaption>
+</figure>
+<Formeln liste={DIGITAL} />

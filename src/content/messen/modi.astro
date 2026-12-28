@@ -1,0 +1,66 @@
+---
+import "../_mecha.css"; import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>V, A, Hz und °C messen, was da ist: Schaltung an. Ω, Durchgang, Diode und Kapazität schicken selbst Strom: Schaltung aus.</b> Es gilt immer das Symbol im Display, nicht die Schrift am Rad.</div>
+
+<h2>Messart am Drehrad</h2>
+<figure>
+<svg class="dg k" viewBox="0 0 370 270" role="img" aria-label="Drehrad eines Multimeters: links die Messarten bei eingeschalteter Schaltung, rechts die Messarten bei ausgeschalteter Schaltung">
+<path class="wa" d="M180 38A97 97 0 0 0 180 232z" /><path class="he" d="M190 38A97 97 0 0 1 190 232z" />
+<circle class="roh" cx="185" cy="135" r="46" /><path class="w" style="stroke-width:4" d="M185 135L156 106" />
+<text class="mi" x="185" y="20" style="font-size:14px">OFF</text>
+{[["V⎓", 150, 72], ["V~", 118, 110], ["mV", 110, 142], ["A⎓", 120, 176], ["Hz %", 154, 212], ["Ω", 222, 72], [")))", 254, 108], ["Diode", 258, 142], ["⊣⊢", 248, 178], ["hFE", 216, 212]].map(([t, x, y]) => <text class="mi" x={x} y={y} style="font-size:14px">{t}</text>)}
+<text class="mi" x="42" y="130" style="font-size:14px">Schaltung</text><text class="mi" x="42" y="148" style="font-size:14px;font-weight:700">an</text>
+<text class="mi" x="328" y="130" style="font-size:14px">Schaltung</text><text class="mi" x="328" y="148" style="font-size:14px;font-weight:700">aus</text>
+<text class="mi" x="185" y="262" style="font-size:14px">⎓ ist Gleich, ~ ist Wechsel</text>
+</svg>
+</figure>
+<p>Fett steht, was gemessen wird, darunter, worauf du achtest.</p>
+<Wahl zeilen={[
+  ["V⎓, DCV", "Gleichspannung zwischen den Spitzen", "Der meistgebrauchte Bereich. Schwarz an die passende Masse"],
+  ["V~, ACV", "Wechselspannung: Steckdose, Trafo, Brummen auf 12 V", "Der Gleichanteil fehlt. Verzerrte Signale stimmen nur mit True RMS"],
+  ["mV⎓", "Sehr kleine Spannungen, etwa an einem Messwiderstand", "Leitungen kurz halten, fängt leicht Störungen ein"],
+  ["A, mA, µA", 'Strom durch das Messgerät', 'Kreis trennen, Rot umstecken. <a href="#messen">So geht es</a>'],
+  ["Ω, RES", "Widerstand, mit meist unter 1 V Prüfspannung", "Halbleiter bleiben dabei zu. Gut für Kupfer, Sicherung, Kurzschluss"],
+  ["))), CONT", "Wie Ω, piept unter etwa 30 bis 50 Ω", "Piepen heißt verbunden, nicht unbedingt gut"],
+  ["Diode ▷⊢", "Durchlassspannung, mit 2 bis 3 V und 0,5 bis 1 mA", "OL bei blauen und weißen LEDs ist oft normal"],
+  ["⊣⊢, CAP", "Kapazität durch Laden und Entladen", "Vorher entladen. ESR sieht er nicht"],
+  ["Hz, %, DUTY", "Takt pro Sekunde, Anteil der Einschaltzeit", 'Verrauschte Signale ergeben Unsinn, dann <a href="#oszilloskop">Oszilloskop</a>'],
+  ["°C, TEMP", "Temperatur mit Fühler Typ K", "10 bis 20 s warten, Fühler fest andrücken. Ohne Fühler zeigt er Raumtemperatur oder Unsinn"],
+  ["hFE", "Verstärkung kleiner Transistoren im Sockel", 'Der <a href="#lcrp1">Komponententester</a> kann das besser'],
+  ["NCV", "Elektrisches Wechselfeld ohne Kontakt", "Nur eine Warnung. Stille beweist nicht, dass keine Spannung da ist"],
+  ["LoZ, LowZ", "Spannung mit absichtlich niedrigem Eingangswiderstand", "Macht Geisterspannung auf Netzleitungen weg. Nie an Elektronik"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+
+<h2>Was die Anzeige bedeutet</h2>
+<Wahl zeilen={[
+  ["OL oder 1 ganz links", "Wert über dem Bereich. Bei Ω und ))) keine Verbindung", "Bereich höher. Bei Ω ist OL oft die richtige Antwort"],
+  ["Minus", "Spitzen vertauscht", "Der Wert stimmt trotzdem"],
+  ["Wert steigt langsam", "Bei Ω oder Diode laden sich Kondensatoren", "Warten, der Endwert zählt"],
+  ["Letzte Stelle zappelt um 2 bis 3", "Normales Rauschen", "Ignorieren"],
+  ["0,05 bis 1 V auf V~, Spitzen in der Luft", "Geisterspannung: eingefangenes 50-Hz-Brummen. Auf Netzleitungen können es auch viele Volt sein", "Mit freien Spitzen kein Defekt. An Netzleitungen nie als harmlos abtun, sondern mit LoZ oder zweipoligem Spannungsprüfer nachmessen"],
+  ["Δ oder REL", "Du siehst nur den Unterschied zu einem alten Wert", "REL ausschalten"],
+  ["H oder HOLD", "Die Anzeige ist eingefroren", "HOLD ausschalten. Gefährlich beim Prüfen auf Spannungsfreiheit"],
+  ["MAX, MIN", "Nur der Höchst- oder Tiefstwert steht da", "Taste lange drücken"],
+  ["Batteriesymbol", "Batterie schwach, Werte falsch", "Sofort tauschen"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+<div class="warn"><b>Einheit immer mitlesen.</b> µ ist ein Millionstel, m ein Tausendstel, k das Tausendfache, M das Millionenfache. 300 mV sind 0,3 V.</div>
+
+<h2>Welche Taste wofür</h2>
+<Wahl zeilen={[
+  ["SELECT, MODE, FUNC", "Zur nächsten Messart auf derselben Radstellung", "Von Ω zu ))) zu Diode, von V⎓ zu V~"],
+  ["RANGE", "Hält den Bereich fest. Lang drücken: wieder automatisch", "Anzeige springt zwischen zwei Bereichen"],
+  ["REL, ZERO, Δ", "Nimmt den jetzigen Wert als null", "Widerstand der Messleitungen abziehen"],
+  ["HOLD", "Friert die Anzeige ein", "Stellen, an denen du das Display nicht siehst"],
+  ["MIN/MAX, PEAK", "Merkt sich den kleinsten und größten Wert", "Kurze Einbrüche, Einschaltstrom, Wackelkontakt"],
+  ["Hz %", "Zeigt Frequenz statt Spannung", "PWM ohne Drehen am Rad"],
+  ["Taste beim Einschalten halten", "Schaltet bei vielen Geräten das automatische Ausschalten ab", "Lange Messungen. Welche Taste, steht in der Anleitung"],
+].map(([wenn, dann, warum]) => ({ wenn, dann, warum }))} />
+
+<h2>Warum Ω und Diode Verschiedenes zeigen</h2>
+<p>Halbleiter öffnen erst ab etwa 0,6 V. Ω bleibt meist darunter und zeigt an einem Chip-Pin oft OL. Der Diodentest liefert 2 bis 3 V, öffnet die Schutzdiode im Chip und zeigt etwa 0,5 V. Deshalb:</p>
+<ul>
+<li><b>Ω:</b> Ist hier eine Verbindung, wo keine sein darf?</li>
+<li><b>Diode:</b> Ist dieses Bauteil oder dieser <a href="#richtwerte">Pin noch heil</a>?</li>
+</ul>

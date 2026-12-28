@@ -1,0 +1,49 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { leitung, knoten, text, widerstand, kasten } from "../../lib/schaltzeichen.mjs";
+/* Bitfolge als Linie: jedes Bit b breit, 1 liegt auf Höhe eins */
+const linie = (bits, x, b, eins, null_) => "M" + bits.map((v, i) => `${x + i * b} ${v ? eins : null_}H${x + (i + 1) * b}`).join("V").replace(/V[\d.]+ /g, "V");
+const can = [1, 0, 0, 1, 0, 1, 1, 0, 1];
+---
+<div class="kurz"><b>An beide Enden der Leitung gehören 120 Ω, sonst nirgends.</b> Zwischen den Adern misst du dann stromlos 60 Ω. CAN nimmst du für Fahrzeug und Maschine, RS-485 für sehr lange Leitungen und Modbus.</div>
+
+<h2>So wird verbunden</h2>
+<Schaltung breite={360} hoehe={150} titel="CAN-Bus: drei Geräte an zwei Leitungen, an beiden Enden ein Widerstand mit 120 Ohm" teile={[
+  leitung("M50 80h260M50 130h260M95 58v22M115 58v72M170 58v22M190 58v72M245 58v22M265 58v72"), widerstand(50, 80, "u"), widerstand(310, 80, "u"),
+  kasten(74, 18, 62, 40, "Gerät"), kasten(149, 18, 62, 40, "Gerät"), kasten(224, 18, 62, 40, "Gerät"), ...[95, 170, 245].flatMap((x) => [knoten(x, 80), knoten(x + 20, 130)]), text(36, 110, "120", "e"), text(324, 110, "120"), text(152, 74, "H", "e"), text(152, 124, "L", "e"),
+]}>120 Ω nur an den beiden Enden. Die Abzweige zu den Geräten kurz halten.</Schaltung>
+<figure>
+<svg class="dg k" viewBox="0 0 360 130" role="img" aria-label="CAN-Signal: In Ruhe liegen beide Leitungen bei 2,5 Volt, für eine Null geht CAN-H auf 3,5 und CAN-L auf 1,5 Volt">
+<path class="gd" d="M56 60H350" />
+<path class="acc" d={linie(can, 56, 32, 60, 24)} /><path class="hel" d={linie(can, 56, 32, 60, 96)} />
+<text class="en" x="48" y="29" style="font-size:14px">3,5 V</text><text class="en" x="48" y="65" style="font-size:14px">2,5 V</text><text class="en" x="48" y="101" style="font-size:14px">1,5 V</text>
+{can.map((v, i) => <text class="l mi" x={72 + i * 32} y="122" style="font-size:14px">{v}</text>)}
+<text x="96" y="16" style="font-size:14px">CAN-H</text><text x="96" y="86" style="font-size:14px">CAN-L</text>
+</svg>
+<figcaption>Es zählt nur der Unterschied. Eine Störung trifft beide Leitungen gleich und hebt sich auf.</figcaption>
+</figure>
+<div class="tip"><b>Schnelltest ohne Oszilloskop:</b> Strom aus, Widerstand zwischen beiden Adern messen. <b>60 Ω</b> passt. <b>120 Ω</b>: ein Abschluss fehlt. <b>Viel mehr</b>: beide fehlen.</div>
+<ul>
+<li><b>Verdrilltes Adernpaar</b> nehmen, Masse als dritte Ader mitführen.</li>
+<li><b>Jedes Gerät braucht einen Transceiver.</b> Er macht aus dem Signal des Mikrocontrollers die zwei Busleitungen. Den CAN-Controller haben viele Chips eingebaut.</li>
+<li><b>Je länger, desto langsamer:</b> CAN schafft 1 Mbit/s bis etwa 40 m und 50 kbit/s bis etwa 1000 m. RS-485 kommt langsam bis 1200 m.</li>
+</ul>
+
+<h2>CAN oder RS-485</h2>
+<Tab min={480} kopf={["", "CAN", "RS-485"]} zeilen={[
+  ["Wer sendet", "Jeder. Bei Gleichzeitigkeit gewinnt die niedrigere Nummer, nichts geht verloren", "Einer fragt, die anderen antworten"],
+  ["In Ruhe messen", "Beide etwa 2,5 V", "Unterschied nahe 0 V"],
+  ["Beim Senden", "H 3,5 V, L 1,5 V", "1,5 bis 5 V Unterschied zwischen A und B"],
+  ["Fehlerprüfung", "In der Hardware, defekte Geräte schalten sich ab", "Selbst programmieren, meist Modbus RTU"],
+  ["Chip je Gerät", "SN65HVD230 (3,3 V), TJA1051 oder MCP2551 (5 V)", "Transceiver wie MAX485 (5 V) oder MAX3485 (3,3 V)"],
+]} />
+<p>CAN steckt in OBD-II, Motorsteuerung und Industrie, RS-485 in Modbus und DMX. CAN FD überträgt 64 statt 8 Byte je Nachricht mit bis zu 8 Mbit/s, CAN XL bis 2048 Byte mit bis zu 20 Mbit/s.</p>
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul>
+    <li>Bosch, <i>CAN Specification 2.0</i> und ISO 11898. <a href="https://www.can-cia.org/">CiA</a> für CAN FD und CAN XL.</li>
+    <li>Texas Instruments, <i>RS-485 Design Guide</i> (SLLA272).</li>
+  </ul>
+</div>

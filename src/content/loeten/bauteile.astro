@@ -1,166 +1,73 @@
-<div class="kurz"><b>Schwierigkeit:</b> THT, Chips bis 0402 und alles mit sichtbaren Pins sind Kolben-Material · QFN, LGA und Buchsen brauchen Heißluft oder Reflow · BGA nur mit Vorwärmung. Einstufung je Bauform in der Tabelle.</div>
-<h2>Bauteile und Bauformen</h2>
-<p class="note">Diese Tabelle sortiert nach <b>Lötbarkeit</b>. Was ein Bauteil <b>tut</b> (Funktion, Kennwerte, Anwendungsbeispiele): <a href="bauteile-module.html#komponenten">Bauteil-Katalog</a>.</p>
-<p>Wie schwer ein Teil von Hand zu löten ist und womit. Spalten lassen sich sortieren.</p>
-<div class="cfbar" hidden>
-<input class="search" id="cq" type="search" placeholder="Bauteil suchen (Name, Typ, Pitch, Werkzeug) …" aria-label="Bauteile durchsuchen">
-<div class="filt" id="cfilt" role="group" aria-label="Nach Typ filtern"><button type="button" class="active" data-f="all" aria-pressed="true">Alle</button><button type="button" data-f="THT" aria-pressed="false">THT</button><button type="button" data-f="SMD" aria-pressed="false">SMD</button></div>
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { rect, mass, text } from "../../lib/loetbild.mjs";
+/* Chipgrößen im gleichen Maßstab: 1 mm = 24 Einheiten */
+const M = 24;
+const groessen = [["2512", 6.3, 3.2], ["1210", 3.2, 2.5], ["1206", 3.2, 1.6], ["0805", 2.0, 1.25], ["0603", 1.6, 0.8], ["0402", 1.0, 0.5], ["0201", 0.6, 0.3], ["01005", 0.4, 0.2]];
+let y = 8;
+const chips = groessen.map(([n, l, b]) => {
+  const h = Math.max(b * M, 20), o = y; y += h + 10;
+  const cy = o + h / 2, bh = b * M, k = l * M * 0.2;
+  return rect("roh", 10, cy - bh / 2, l * M, bh, 1) + rect("erf", 10, cy - bh / 2, k, bh) + rect("erf", 10 + l * M - k, cy - bh / 2, k, bh)
+    + text(180, cy + 5, n) + text(236, cy + 5, `${String(l).replace(".", ",")} × ${String(b).replace(".", ",")} mm`);
+});
+const ende = y;
+/* Name, Gruppe, Pinabstand, Womit, Hinweis, schwer 1 bis 3, Suchwörter */
+const teile = [
+  ["Widerstand, Folienkondensator, LED, Diode", "tht", "ab 2,54 mm", "Kolben", "Guter Einstieg. LED und Diode sind gepolt", 1, "bedrahtet"],
+  ["Elko", "tht", "2 bis 5 mm", "Kolben, zügig", "Streifen und kurzes Bein sind Minus", 1, "elektrolytkondensator"],
+  ["TO-92, TO-220", "tht", "1,27 bis 2,54 mm", "Kolben, bei TO-220 breite Spitze", "Transistor, MOSFET, Regler wie 7805. Belegung im Datenblatt", 1, "transistor spannungsregler"],
+  ["DIP", "tht", "2,54 mm, 8 bis 40 Pins", "Kolben", "ICs fürs Steckbrett. Besser Sockel einlöten", 1, "ic sockel"],
+  ["Stift- und Buchsenleiste", "tht", "2,54 mm", "Kolben", "Erst einen Eckpin, dann ausrichten", 1, "header"],
+  ["Klemme, Buchse, Relais", "tht", "3,5 bis 5,08 mm", "Kolben, Meißel 3 mm", "Dicke Pins ziehen Wärme", 2, ""],
+  ["Chip 0805 bis 2512", "smd", "2 Pads", "Kolben", "Widerstand, Kondensator, Spule, LED", 1, "1206 1210"],
+  ["Chip 0603, 0402", "smd", "2 Pads", "Kolben mit feiner Spitze, Heißluft", "0402 mit Lupe oder Mikroskop", 2, ""],
+  ["Chip 0201, 01005", "smd", "2 Pads", "Heißluft, Reflow", "Unterm Mikroskop. Handyplatinen", 3, ""],
+  ["MELF, MiniMELF", "smd", "2 Pads", "Kolben", "Rund, rollt weg. Pad vorher verzinnen. Bei Dioden Ring = Kathode", 2, ""],
+  ["SOD-123, SOD-323", "smd", "2 Pads", "Kolben", "Diode, Strich = Kathode", 1, ""],
+  ["Tantal, SMD-Elko", "smd", "2 Pads", "Kolben", "Gepolt. Tantal: Strich ist Plus", 1, ""],
+  ["SOT-23", "smd", "0,95 mm, 3 bis 6 Pins", "Kolben", "Transistor, MOSFET, kleiner Regler", 1, ""],
+  ["SOT-223, DPAK", "smd", "2,3 mm und Kühlfahne", "Breite Spitze oder Heißluft", "Leistungstransistor, Regler. Fahne zieht Wärme", 2, ""],
+  ["SOIC, SOP", "smd", "1,27 mm, 8 bis 16 Pins", "Kolben", "OPV, Logik, EEPROM", 1, ""],
+  ["TSSOP, MSOP", "smd", "0,5 bis 0,65 mm, 8 bis 28 Pins", "Kolben, Lot ziehen", "Treiber, Logik", 2, ""],
+  ["QFP, TQFP", "smd", "0,4 bis 0,8 mm, 32 bis 100 Pins", "Kolben, Lot ziehen, oder Heißluft", "Mikrocontroller. Pins ringsum", 2, ""],
+  ["QFN, DFN", "smd", "0,4 bis 0,65 mm, 6 bis 64 Pads", "Heißluft, Reflow", "Pads und Kühlfläche unter dem Gehäuse. Mikrocontroller, Regler, Funk", 3, ""],
+  ["LGA", "smd", "0,5 bis 1,0 mm", "Heißluft, Reflow", "Sensoren, Funkmodule. Mit Paste oder verzinnten Pads", 3, ""],
+  ["USB-C-Buchse", "smd", "0,5 mm und dicke Laschen", "Heißluft und Kolben", "Kunststoff abdecken", 3, "stecker"],
+  ["BGA", "smd", "0,3 bis 1,27 mm", "Heißluft und Vorwärmung", "Speicher, SoC. Kugeln unter dem Chip", 3, "reballing"],
+  ["WLCSP", "smd", "0,3 bis 0,4 mm", "Heißluft und Vorwärmung", "Nackter Chip, fliegt leicht weg. Meist ersetzen", 3, ""],
+];
+const grad = ["", "einfach", "mittel", "schwer"], farbe = ["", "ok", "mid", "bad"];
+---
+<div class="kurz"><b>Siehst du die Pins, reicht der Lötkolben. Liegen sie unter dem Gehäuse, brauchst du Heißluft.</b> Bei BGA kommt Vorwärmung von unten dazu. Von Hand gut lötbar sind Chips ab 0805, mit Übung bis 0402.</div>
+
+<h2>Chipgrößen im Vergleich</h2>
+<Schaltung breite={370} hoehe={ende + 34} titel="Acht SMD-Chipgrößen im gleichen Maßstab, von 2512 mit 6,3 mal 3,2 Millimeter bis 01005 mit 0,4 mal 0,2 Millimeter" teile={[...chips, mass(10, ende + 10, 10 + 5 * M, ende + 10), text(10 + 2.5 * M, ende + 30, "5 mm", "m")]}>Alle im gleichen Maßstab, stark vergrößert. Der Name ist das Zoll-Maß: 1206 heißt 0,12 × 0,06 Zoll.</Schaltung>
+<div class="warn"><b>Zoll oder Millimeter?</b> 0603 in Zoll heißt metrisch 1608. Ein metrischer 0603 ist aber ein winziger 0201. Beim Bestellen die Maße in mm vergleichen.</div>
+<p>Metrische Namen: 2512 = 6332, 1210 = 3225, 1206 = 3216, 0805 = 2012, 0603 = 1608, 0402 = 1005, 0201 = 0603, 01005 = 0402.</p>
+
+<h2>Welche Bauform wie schwer ist</h2>
+<div data-scope>
+  <input class="search" type="search" data-search placeholder="SOT-23, QFN, USB …" aria-label="Bauformen durchsuchen" />
+  <div class="controls">
+    <button type="button" data-filter="all" class="active">Alle</button>
+    <button type="button" data-filter="tht">Bedrahtet (THT)</button>
+    <button type="button" data-filter="smd">SMD</button>
+    <button type="button" data-filter="g1">einfach</button>
+    <button type="button" data-filter="g2">mittel</button>
+    <button type="button" data-filter="g3">schwer</button>
+  </div>
+  <div class="tbl-wrap"><table style="min-width:640px">
+    <thead><tr><th scope="col">Bauform</th><th scope="col">Pinabstand</th><th scope="col">Womit</th><th scope="col">Gut zu wissen</th></tr></thead>
+    <tbody data-list="Bauformen">
+      {teile.map(([n, g, p, w, h, s, k]) => (
+        <tr data-item data-cat={`${g} g${s}`} data-k={k}><td data-l="Bauform">{n} <span class={`b ${farbe[s as number]}`}>{grad[s as number]}</span></td><td class="txt" data-l="Pinabstand">{p}</td><td class="txt" data-l="Womit">{w}</td><td class="txt" data-l="Gut zu wissen">{h}</td></tr>
+      ))}
+    </tbody>
+  </table></div>
+  <p class="none" data-none hidden>Keine Bauform gefunden.</p>
 </div>
-<div class="tbl-wrap"><table id="compTbl" data-sort style="min-width:880px">
-<thead><tr><th>Bauteil</th><th>Typ</th><th>Gepolt</th><th>Pitch / Raster</th><th>Schwierigkeit</th><th>Empfohlen</th><th>Notiz</th></tr></thead>
-<tbody>
-<tr data-typ="THT"><td>Widerstand / Folien-C (THT)</td><td><span class="b b-kolben">THT</span></td><td>nein</td><td>2,54 mm und größer</td><td data-v="1"><span class="diff d1">einfach</span></td><td>Lötkolben</td><td>Idealer Einstieg, ungepolt</td></tr>
-<tr data-typ="THT"><td>Elko (THT)</td><td><span class="b b-kolben">THT</span></td><td>ja</td><td>2,0–5,0 mm</td><td data-v="1"><span class="diff d1">einfach</span></td><td>Lötkolben</td><td>Minusstreifen markiert, kürzeres Bein = Minus, zügig löten</td></tr>
-<tr data-typ="THT"><td>LED / Diode (THT)</td><td><span class="b b-kolben">THT</span></td><td>ja</td><td>2,54 mm</td><td data-v="1"><span class="diff d1">einfach</span></td><td>Lötkolben</td><td>Kathode markiert (Ring bzw. abgeflachte Seite), bei der LED ist das längere Bein die Anode</td></tr>
-<tr data-typ="THT"><td>Transistor TO-92 / TO-220</td><td><span class="b b-kolben">THT</span></td><td>ja</td><td>1,27–2,54 mm</td><td data-v="1"><span class="diff d1">einfach</span></td><td>Lötkolben</td><td>Pinbelegung aus dem Datenblatt. TO-220-Fahne zieht Wärme, größere Spitze</td></tr>
-<tr data-typ="THT"><td>DIP-IC (THT)</td><td><span class="b b-kolben">THT</span></td><td>ja</td><td>2,54 mm</td><td data-v="1"><span class="diff d1">einfach</span></td><td>Lötkolben</td><td>Kerbe oder Punkt = Pin 1, besser einen Sockel einlöten</td></tr>
-<tr data-typ="THT"><td>Stift- / Buchsenleiste</td><td><span class="b b-kolben">THT</span></td><td>nein</td><td>2,54 mm</td><td data-v="1"><span class="diff d1">einfach</span></td><td>Lötkolben</td><td>Erst Eckpin tacken, dann ausrichten</td></tr>
-<tr data-typ="THT"><td>Schraubklemme, Buchse, Relais</td><td><span class="b b-kolben">THT</span></td><td>teils</td><td>3,5–5,08 mm</td><td data-v="2"><span class="diff d2">mittel</span></td><td>Lötkolben, breite Spitze</td><td>Viel Metall, dicke Pins: Meißel 3 mm, kurz und kräftig</td></tr>
-<tr data-typ="SMD"><td>Chip 1206</td><td><span class="b b-all">SMD</span></td><td>teils</td><td>2 Pads</td><td data-v="1"><span class="diff d1">einfach</span></td><td>Lötkolben</td><td>Größtes gängiges Chip-Format, sehr gut von Hand</td></tr>
-<tr data-typ="SMD"><td>Chip 0805</td><td><span class="b b-all">SMD</span></td><td>teils</td><td>2 Pads</td><td data-v="1"><span class="diff d1">einfach</span></td><td>Lötkolben</td><td>Einsteigerfreundlich für SMD</td></tr>
-<tr data-typ="SMD"><td>Chip 0603</td><td><span class="b b-all">SMD</span></td><td>teils</td><td>2 Pads</td><td data-v="2"><span class="diff d2">mittel</span></td><td>Lötkolben, kleine Spitze</td><td>Mit etwas Übung gut machbar</td></tr>
-<tr data-typ="SMD"><td>Chip 0402</td><td><span class="b b-all">SMD</span></td><td>teils</td><td>2 Pads</td><td data-v="2"><span class="diff d2">mittel</span></td><td>Lötkolben (C210) / Heißluft</td><td>Pinzette und Lupe oder Mikroskop nötig</td></tr>
-<tr data-typ="SMD"><td>Chip 0201</td><td><span class="b b-all">SMD</span></td><td>teils</td><td>2 Pads</td><td data-v="3"><span class="diff d3">schwer</span></td><td>Heißluft / Reflow</td><td>Mit dem Kolben nur C210 unterm Mikroskop</td></tr>
-<tr data-typ="SMD"><td>MELF / MiniMELF</td><td><span class="b b-all">SMD</span></td><td>ja</td><td>2 Pads</td><td data-v="2"><span class="diff d2">mittel</span></td><td>Lötkolben</td><td>Rund, rollt weg: Pad vorverzinnen, mit Pinzette halten. Ring = Kathode</td></tr>
-<tr data-typ="SMD"><td>SOD-123 / SOD-323</td><td><span class="b b-all">SMD</span></td><td>ja</td><td>2 Pads</td><td data-v="1"><span class="diff d1">einfach</span></td><td>Lötkolben</td><td>Diode, Strich = Kathode</td></tr>
-<tr data-typ="SMD"><td>SOT-23</td><td><span class="b b-all">SMD</span></td><td>ja</td><td>0,95 mm</td><td data-v="1"><span class="diff d1">einfach</span></td><td>Lötkolben</td><td>Kleiner Transistor, einfach</td></tr>
-<tr data-typ="SMD"><td>SOT-223 / DPAK</td><td><span class="b b-all">SMD</span></td><td>ja</td><td>2,3 mm + Kühlfahne</td><td data-v="2"><span class="diff d2">mittel</span></td><td>Lötkolben, breite Spitze / Heißluft</td><td>Fahne hängt an der Massefläche: breite Spitze oder vorwärmen</td></tr>
-<tr data-typ="SMD"><td>Tantal / SMD-Elko</td><td><span class="b b-all">SMD</span></td><td>ja</td><td>2 Pads</td><td data-v="1"><span class="diff d1">einfach</span></td><td>Lötkolben</td><td>Achtung: Beim Tantal markiert der Strich Plus</td></tr>
-<tr data-typ="SMD"><td>SOIC / SOP</td><td><span class="b b-all">SMD</span></td><td>ja</td><td>1,27 mm</td><td data-v="1"><span class="diff d1">einfach</span></td><td>Lötkolben</td><td>Breite Pins, gut lötbar</td></tr>
-<tr data-typ="SMD"><td>TSSOP / MSOP</td><td><span class="b b-all">SMD</span></td><td>ja</td><td>0,5–0,65 mm</td><td data-v="2"><span class="diff d2">mittel</span></td><td>Lötkolben (Drag)</td><td>Flussmittel und Litze helfen</td></tr>
-<tr data-typ="SMD"><td>QFP / TQFP</td><td><span class="b b-all">SMD</span></td><td>ja</td><td>0,4–0,8 mm</td><td data-v="2"><span class="diff d2">mittel</span></td><td>Lötkolben (Drag) / Heißluft</td><td>Drag-Soldering ideal</td></tr>
-<tr data-typ="SMD"><td>QFN / DFN</td><td><span class="b b-all">SMD</span></td><td>ja</td><td>0,4–0,65 mm</td><td data-v="3"><span class="diff d3">schwer</span></td><td>Heißluft / Reflow</td><td>Pads unter dem Gehäuse, Thermal-Pad in der Mitte. Mit dem Kolben kaum erreichbar</td></tr>
-<tr data-typ="SMD"><td>USB-C-Buchse</td><td><span class="b b-all">SMD</span></td><td>Lage</td><td>0,5 mm + THT-Laschen</td><td data-v="3"><span class="diff d3">schwer</span></td><td>Heißluft + Kolben</td><td>Feine Pins per Heißluft, Schirmlaschen mit breiter Spitze, Kunststoff schützen</td></tr>
-<tr data-typ="SMD"><td>LGA (Sensoren, Funkmodule)</td><td><span class="b b-all">SMD</span></td><td>ja</td><td>0,5–1,0 mm</td><td data-v="3"><span class="diff d3">schwer</span></td><td>Heißluft / Reflow</td><td>Nur flache Pads unten. Mit Paste oder vorverzinnten Pads setzen</td></tr>
-<tr data-typ="SMD"><td>BGA</td><td><span class="b b-all">SMD</span></td><td>ja</td><td>0,3–1,27 mm</td><td data-v="3"><span class="diff d3">schwer</span></td><td>Heißluft + Vorwärmung</td><td>Lötkugeln unter dem Chip. Ausbau und neue Kugeln: Tab Reballing</td></tr>
-<tr data-typ="SMD"><td>WLCSP</td><td><span class="b b-all">SMD</span></td><td>ja</td><td>0,3–0,4 mm</td><td data-v="3"><span class="diff d3">schwer</span></td><td>Heißluft + Vorwärmung</td><td>Nackter Die mit Kugeln, fliegt bei jedem Lufthauch weg. Meist günstiger zu tauschen</td></tr>
-</tbody>
-</table></div>
-<p class="cq-empty" id="cqEmpty" hidden>Kein Bauteil passt zur Suche.</p>
-<div class="note"><b>Pitch</b> ist der Abstand von Pinmitte zu Pinmitte. Je kleiner der Pitch, desto eher brauchst du Flussmittel, Entlötlitze und ein Mikroskop.</div>
-
-<h2>Bauteil-Kürzel lesen (Schaltplan &amp; Platine)</h2>
-<p>Auf der Platine und im Schaltplan hat jedes Bauteil ein <b>Kürzel + eine Nummer</b> (z. B. <b>R1, C13, D2, Q1, U1</b>). Der Buchstabe sagt, <b>was</b> es ist: die Zahl ist nur die laufende Nummer (Position), <b>kein Wert</b>.</p>
-<div class="tbl-wrap"><table style="min-width:560px">
-<thead><tr><th>Kürzel</th><th>Bauteil</th></tr></thead>
-<tbody>
-<tr><td><b>R</b></td><td>Widerstand (Resistor)</td></tr>
-<tr><td><b>C</b></td><td>Kondensator (Capacitor)</td></tr>
-<tr><td><b>L</b></td><td>Spule / Induktivität</td></tr>
-<tr><td><b>D</b> (oft „LED")</td><td>Diode oder LED</td></tr>
-<tr><td><b>Q</b></td><td>Transistor oder MOSFET</td></tr>
-<tr><td><b>U</b> / IC</td><td>integrierter Schaltkreis (IC): z. B. NE555, CD4017</td></tr>
-<tr><td><b>Y</b> / X / XTAL</td><td>Quarz / Oszillator</td></tr>
-<tr><td><b>SW</b> / S</td><td>Schalter / Taster</td></tr>
-<tr><td><b>J</b> / P / CN</td><td>Steckverbinder / Stiftleiste</td></tr>
-<tr><td><b>JP</b></td><td>Jumper / Lötbrücke</td></tr>
-<tr><td><b>RV</b> / VR / POT</td><td>Potentiometer</td></tr>
-<tr><td><b>F</b></td><td>Sicherung (Fuse)</td></tr>
-<tr><td><b>TP</b></td><td>Testpunkt (zum Messen)</td></tr>
-<tr><td><b>BT</b> / BAT</td><td>Batterie / Akku</td></tr>
-<tr><td><b>K</b> / RY</td><td>Relais</td></tr>
-<tr><td><b>T</b> / TR</td><td>Transformator</td></tr>
-<tr><td><b>TH</b> / RT</td><td>Thermistor (NTC/PTC)</td></tr>
-<tr><td><b>M</b></td><td>Motor</td></tr>
-<tr><td><b>LS</b> / SP</td><td>Lautsprecher / Buzzer</td></tr>
-<tr><td><b>ANT</b> / E</td><td>Antenne</td></tr>
-</tbody>
-</table></div>
-<div class="note"><b>Wo steht der Wert?</b> Nicht im Kürzel, sondern (a) im <b>Schaltplan</b> neben dem Symbol, (b) in der <b>Stückliste (BOM)</b> oder (c) als <b>Aufdruck</b> auf dem Bauteil. Beispiel aus einer Stückliste: „<b>0805 331</b>" = 330-Ω-Widerstand im 0805-Gehäuse · „<b>SOT-23 J3Y</b>" = NPN-Transistor 8050 (Marking J3Y) · „<b>1206 4148</b>" = Diode 1N4148 im 1206-Gehäuse.</div>
-<div class="tip"><b>So liest du eine Platine:</b> Kürzel + Nummer auf der Platine suchen → in der Stückliste dieselbe Nummer nachschlagen → dort stehen Gehäuse und Wert. Umgekehrt beim Bestücken: Stückliste sagt „R50–R60 = 330 Ω" → alle diese Positionen mit 330-Ω-Widerständen bestücken.</div>
-
-<h2>Welches Gehäuse enthält was?</h2>
-<p>Das Gehäuse (die Bauform) verrät dir oft schon, um welche Art Bauteil es sich handelt. Grobe Zuordnung:</p>
-<div class="tbl-wrap"><table style="min-width:660px">
-<thead><tr><th>Gehäuse</th><th>Typ</th><th>Pins</th><th>Was typischerweise drinsteckt</th></tr></thead>
-<tbody>
-<tr><td><b>Chip</b> (0402–1206)</td><td><span class="b b-all">SMD</span></td><td>2</td><td>Widerstand, Kondensator, Spule oder LED</td></tr>
-<tr><td><b>SOT-23</b></td><td><span class="b b-all">SMD</span></td><td>3–6</td><td>Transistor, <b>MOSFET</b>, kleiner Spannungsregler, Referenz</td></tr>
-<tr><td><b>SOT-223 / DPAK</b></td><td><span class="b b-all">SMD</span></td><td>3–4</td><td>Leistungs-MOSFET/-Transistor, Spannungsregler</td></tr>
-<tr><td><b>SOIC / SOP</b></td><td><span class="b b-all">SMD</span></td><td>8–16</td><td>ICs: Operationsverstärker, Logik, EEPROM, kleine Controller</td></tr>
-<tr><td><b>TSSOP</b></td><td><span class="b b-all">SMD</span></td><td>8–28</td><td>schmalere ICs, Treiber, Logik</td></tr>
-<tr><td><b>QFP / TQFP</b></td><td><span class="b b-all">SMD</span></td><td>32–100+</td><td><b>Mikrocontroller</b> und größere ICs (Pins ringsum)</td></tr>
-<tr><td><b>QFN / DFN</b></td><td><span class="b b-all">SMD</span></td><td>6–64</td><td>moderne ICs, Mikrocontroller, Regler, Funk-Chips (Pads unter dem Gehäuse)</td></tr>
-<tr><td><b>BGA</b></td><td><span class="b b-all">SMD</span></td><td>viele</td><td>komplexe Chips: große Mikrocontroller, Speicher, ganze Systeme</td></tr>
-<tr><td><b>DIP</b></td><td><span class="b b-kolben">THT</span></td><td>8–40</td><td>bedrahtete ICs (fürs Steckbrett)</td></tr>
-<tr><td><b>TO-92</b></td><td><span class="b b-kolben">THT</span></td><td>3</td><td>kleine Transistoren</td></tr>
-<tr><td><b>TO-220</b></td><td><span class="b b-kolben">THT</span></td><td>3</td><td>Leistungstransistoren/-MOSFETs, Spannungsregler (z. B. 7805)</td></tr>
-</tbody>
-</table></div>
-<div class="note">Die genaue Funktion und Pinbelegung steht immer im <b>Datenblatt</b>: die Aufschrift auf dem Chip (z. B. „1N4148", „AMS1117") eintippen und danach suchen.</div>
-
-<h2>SMD-Chips: Größen erkennen &amp; Werte ablesen</h2>
-<p>Die <b>zweipoligen</b> Chip-Bauteile im gleichen Gehäuse können ein <b>Widerstand (R), Kondensator (C), eine Spule (L) oder LED</b> sein, von außen oft nur schwer zu unterscheiden (siehe unten). Der Name ist das <b>Zoll-Maß</b>: „1206" = 0,12″ × 0,06″ lang × breit. Gleiche Größe gilt für R und C.</p>
-<div class="tbl-wrap"><table style="min-width:700px">
-<thead><tr><th>Bauform (Zoll)</th><th>Metrisch</th><th>Maße (L × B)</th><th>Von Hand löten</th></tr></thead>
-<tbody>
-<tr><td><b>2512</b></td><td>6332</td><td>6,3 × 3,2 mm</td><td>sehr gut, typisch für Shunts und Leistungswiderstände (1 W)</td></tr>
-<tr><td><b>1210</b></td><td>3225</td><td>3,2 × 2,5 mm</td><td>sehr gut, große MLCC und Polyfuses</td></tr>
-<tr><td><b>1206</b></td><td>3216</td><td>3,2 × 1,6 mm</td><td>sehr gut, guter Einstieg</td></tr>
-<tr><td><b>0805</b></td><td>2012</td><td>2,0 × 1,25 mm</td><td>einsteigerfreundlich</td></tr>
-<tr><td><b>0603</b></td><td>1608</td><td>1,6 × 0,8 mm</td><td>mit etwas Übung gut</td></tr>
-<tr><td><b>0402</b></td><td>1005</td><td>1,0 × 0,5 mm</td><td>fummelig, Pinzette und Lupe oder Mikroskop nötig</td></tr>
-<tr><td><b>0201</b></td><td>0603</td><td>0,6 × 0,3 mm</td><td>nur unterm Mikroskop, besser Heißluft oder Reflow</td></tr>
-<tr><td><b>01005</b></td><td>0402</td><td>0,4 × 0,2 mm</td><td>Handy-Boards. Von Hand praktisch nur Rework mit Heißluft</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Achtung Zoll vs. Millimeter:</b> Es gibt auch eine <b>metrische</b> Benennung (0603 imperial = „1608" metrisch). Verwirrend: „0603 metrisch" wäre in Zoll ein 0201! Im Hobby und in westlichen Shops ist fast immer die <b>Zoll-Angabe</b> gemeint: im Zweifel die Maße in mm vergleichen.</div>
-
-<h3>Widerstand oder Kondensator? So unterscheidest du sie</h3>
-<div class="gb">
-<div class="gb-col good"><h4>Widerstand (R)</h4><ul>
-<li><b>Beschriftet</b>: trägt fast immer einen Zahlencode</li>
-<li>Körper meist <b>schwarz</b> mit heller Schrift, Enden silbrig</li>
-<li>Ungepolt: Richtung egal</li>
-</ul></div>
-<div class="gb-col bad"><h4>Keramik-Kondensator (MLCC)</h4><ul>
-<li><b>Unbeschriftet</b>: praktisch nie ein Aufdruck</li>
-<li>Körperfarbe <b>beige / hellbraun / grau</b></li>
-<li>Ungepolt; Wert nur aus Rolle/Doku oder per Messung (LCR-P1)</li>
-</ul></div>
-</div>
-<div class="note"><b>Faustregel:</b> <b>Beschriftet = Widerstand</b>, <b>unbeschriftet und beige = Keramik-Kondensator.</b> Das ist die schnellste Unterscheidung, wenn beide lose vor dir liegen.</div>
-
-<h3>SMD-Widerstand ablesen (Code)</h3>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Aufdruck</th><th>Bedeutung</th><th>Wert</th></tr></thead>
-<tbody>
-<tr><td><b>103</b></td><td>10 + 3 Nullen (3-stellig, E24)</td><td>10 000 Ω = 10 kΩ</td></tr>
-<tr><td><b>472</b></td><td>47 + 2 Nullen</td><td>4 700 Ω = 4,7 kΩ</td></tr>
-<tr><td><b>220</b></td><td>22 + 0 Nullen</td><td>22 Ω (nicht 220 Ω!)</td></tr>
-<tr><td><b>4R7</b></td><td>R = Komma</td><td>4,7 Ω</td></tr>
-<tr><td><b>R100</b></td><td>R = Komma vorne</td><td>0,1 Ω</td></tr>
-<tr><td><b>1002</b></td><td>100 + 2 Nullen (4-stellig, Präzision 1 %)</td><td>10 000 Ω = 10 kΩ</td></tr>
-<tr><td><b>000 / 0</b></td><td>Null-Ohm-Brücke</td><td>0 Ω (nur eine Drahtbrücke)</td></tr>
-</tbody>
-</table></div>
-<div class="note">Selten: der <b>EIA-96-Code</b> (zwei Ziffern + ein Buchstabe, z. B. „01C") auf sehr kleinen Präzisionswiderständen: dann brauchst du eine Umrechnungstabelle oder misst einfach nach.</div>
-
-<h3>Kondensator-Wert ermitteln</h3>
-<p>Kondensatoren sind kniffliger als Widerstände, weil viele keinen Wert aufgedruckt haben. So kommst du dran:</p>
-<div class="card"><ul>
-<li><b>SMD-Keramik (MLCC), unbeschriftet:</b> kein Aufdruck. Wert nur durch <b>Messen</b> (Bauteiltester/LCR-Meter wie der FNIRSI LCR-P1 oder Multimeter mit Kapazitäts-Bereich „Cx") oder aus <b>Schaltplan / Stückliste (BOM) / Rollenbeschriftung</b>.</li>
-<li><b>Bedrahteter Keramik-C, Code auf dem Körper</b> (in Pikofarad!): kleiner Wert direkt („18" = 18 pF), sonst 3-stellig wie beim Widerstand, aber das Ergebnis ist pF.</li>
-<li><b>Folien-C:</b> Wert meist im Klartext aufgedruckt (z. B. „100n", „0.1µF").</li>
-<li><b>Elko / Tantal:</b> Wert <b>und Spannung</b> stehen drauf, gepolt (z. B. „470µF 25V").</li>
-</ul></div>
-<div class="tbl-wrap"><table style="min-width:600px">
-<thead><tr><th>Aufdruck</th><th>Bedeutung</th><th>Wert</th></tr></thead>
-<tbody>
-<tr><td><b>18</b> (oder 180)</td><td>direkt in pF</td><td>18 pF (typische Quarz-Lastkapazität)</td></tr>
-<tr><td><b>47</b></td><td>direkt in pF</td><td>47 pF</td></tr>
-<tr><td><b>101</b></td><td>10 + 1 Null (pF)</td><td>100 pF</td></tr>
-<tr><td><b>102</b></td><td>10 + 2 Nullen (pF)</td><td>1 000 pF = 1 nF</td></tr>
-<tr><td><b>104</b></td><td>10 + 4 Nullen (pF)</td><td>100 000 pF = 100 nF (der Standard-Entkoppler)</td></tr>
-<tr><td><b>224</b></td><td>22 + 4 Nullen (pF)</td><td>220 000 pF = 220 nF</td></tr>
-</tbody>
-</table></div>
-<p style="font-size:12.5px;color:var(--muted)">Ein Buchstabe dahinter ist die Toleranz: J = ±5 %, K = ±10 %, M = ±20 %.</p>
-<div class="warn"><b>Verwechslungsgefahr:</b> Der gleiche 3-Ziffern-Code bedeutet beim <b>Widerstand Ohm</b>, beim <b>Kondensator Pikofarad</b>! „<b>220</b>" ist als Widerstand 22 Ω, als Kondensator 22 pF. Immer erst klären, welches Bauteil du vor dir hast.</div>
-
-<h3>Gepolte SMD-Bauteile erkennen</h3>
-<div class="card"><ul>
-<li><b>Tantal-Kondensator:</b> hat einen aufgedruckten <b>Balken = Pluspol (+)</b>. <span class="b b-warn">Achtung</span> Ausnahme! Bei fast allem anderen markiert ein Strich den Minus/die Kathode, beim Tantal ist es Plus.</li>
-<li><b>SMD-Alu-Elko (rund, Metalltopf):</b> die abgeschrägte/dunkle Seite = <b>Minus</b>.</li>
-<li><b>Diode / LED:</b> Strich oder farbige Markierung = <b>Kathode (Minus)</b>.</li>
-</ul></div>
+<p>Pinabstand (Pitch) geht von Pinmitte zu Pinmitte. Je kleiner, desto wichtiger sind Flussmittel, Litze und Mikroskop.</p>
+<p><b>Aufdruck, Polung und Kürzel wie R1 oder U3:</b> <a href="#kennzeichen">Bauteile auf der Platine lesen</a>. <b>Was ein Bauteil tut:</b> <a href="bauteile-module.html#komponenten">Bauteil-Katalog</a>.</p>

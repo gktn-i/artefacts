@@ -1,88 +1,67 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+import Regler from "../../components/Regler.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { linie, flaeche, wort, spitze, leitung } from "../../lib/schaltzeichen.mjs";
+/* IPC-2221 außen, 35 µm: Breite in mm für Strom und Erwärmung */
+const breite = (i, dt) => (Math.pow(i / (0.048 * Math.pow(dt, 0.44)), 1 / 0.725) * 0.00064516) / 0.035;
+const de = (v) => v.toFixed(2).replace(".", ",") + " mm";
+/* Kurve: 0 bis 10 A auf 40 bis 340, 0 bis 8 mm auf 190 bis 20 */
+const X = (i) => 40 + i * 30, Y = (b) => 190 - b * 21;
+const kurve = (dt) => "M" + Array.from({ length: 41 }, (_, n) => n / 4).map((i) => `${X(i).toFixed(1)} ${Y(i ? breite(i, dt) : 0).toFixed(1)}`).join("L");
+const bahn = '<rect class="erf" data-r="bahn" x="10" y="54" width="16" height="6"/>';
 ---
+<div class="kurz"><b>Für 1 A reichen außen 0,3 mm, für 3 A nimm 1,5 mm, für 5 A etwa 3 mm.</b> Das gilt für 35 µm Kupfer und 10 °C Erwärmung. Innenlagen brauchen nach IPC-2221 gut das Zweieinhalbfache.</div>
 
-<div class="kurz"><b>Die Leiterbahnbreite folgt aus dem Strom und der zulässigen Erwärmung — nicht aus dem Gefühl.</b> IPC-2221 ist die konservative klassische Rechnung, IPC-2152 die moderne, messdatenbasierte. Für den Hausgebrauch reicht IPC-2221; bei hohen Strömen sollte man beide vergleichen.</div>
+<Regler rechner="leiterbahn" titel="Bahnbreite nach IPC-2221" felder={[
+  { k: "i", label: "Strom", min: 0.5, max: 15, step: 0.5, wert: 2, einheit: "A" },
+  { k: "dt", label: "Erwärmung", min: 5, max: 40, step: 5, wert: 10, einheit: "K" },
+  { k: "cu", label: "Kupfer", min: 1, max: 3, wert: 1, namen: ["35 µm (1 oz)", "70 µm (2 oz)", "105 µm (3 oz)"] },
+  { k: "lage", label: "Lage", min: 1, max: 2, wert: 1, namen: ["außen", "innen"] },
+]}>
+<Schaltung breite={360} hoehe={110} titel="Schnitt durch die Platine mit der berechneten Bahn, 1 Millimeter ist 20 Bildpunkte breit" teile={[
+  flaeche("gr", 5, 60, 350, 28), bahn,
+  linie("wt", "M10 32v10M30 32v10M10 37h20"), wort(38, 42, "1 mm", "l", "l"), wort(180, 104, "Höhe der Bahn vergrößert", "m", "l"),
+]} />
+</Regler>
 
-<h2>Der Rechner</h2>
-<div class="calc" data-calc="trace">
-  <h4>Leiterbahnbreite nach IPC-2221</h4>
-  <div class="row">
-    <div><label>Strom in A</label><input data-k="i" type="number" step="any" value="2" /></div>
-    <div><label>Erwärmung in K</label><input data-k="dt" type="number" step="any" value="20" /></div>
-    <div><label>Kupfer in oz</label><select data-k="cu"><option value="0.5">0,5 oz (18 µm)</option><option value="1" selected>1 oz (35 µm)</option><option value="2">2 oz (70 µm)</option><option value="3">3 oz (105 µm)</option></select></div>
-    <div><label>Lage</label><select data-k="lay"><option value="1" selected>Außenlage</option><option value="0">Innenlage</option></select></div>
-  </div>
-  <div class="out" data-out></div>
-  <div class="hint" data-hint hidden></div>
-</div>
-<div class="fbox">
-  <span class="f">A = (I / (k · ΔT^0,44))^(1/0,725)&nbsp;&nbsp;·&nbsp;&nbsp;k = 0,048 außen, 0,024 innen</span>
-  <span class="l">A ergibt sich in Quadrat-Mil; geteilt durch die Kupferdicke ergibt sich die Breite. Innenlagen tragen bei gleicher Breite nur etwa die Hälfte, weil die Wärme schlechter abgeführt wird.</span>
-</div>
+<h2>Werte zum Ablesen</h2>
+<Schaltung breite={360} hoehe={230} titel="Nötige Bahnbreite über dem Strom für 35 Mikrometer Kupfer außen bei 10, 20 und 40 Kelvin Erwärmung" teile={[
+  ...[2, 4, 6, 8].map((b) => linie("gd", `M40 ${Y(b)}H340`) + wort(34, Y(b) + 5, String(b), "e", "l")),
+  linie("w", "M40 16V190H345"), linie("wal", kurve(40)), linie("sol", kurve(20)), linie("hel", kurve(10)),
+  ...[0, 2, 4, 6, 8, 10].map((i) => wort(X(i), 208, String(i), "m", "l")), wort(190, 226, "Strom in A", "m", "l"), wort(48, 18, "Breite in mm", "l", "l"),
+  wort(252, 66, "10 K", "e"), wort(338, 82, "20 K", "e"), wort(338, 162, "40 K", "e"),
+]}>35 µm Kupfer, Außenlage. Bei doppeltem Strom brauchst du etwa die 2,6-fache Breite.</Schaltung>
+<Tab min={420} kopf={["Strom", "10 K wärmer", "20 K wärmer", "40 K wärmer"]} zeilen={[0.5, 1, 2, 3, 5, 10].map((i) => [String(i).replace(".", ",") + " A", de(breite(i, 10)), de(breite(i, 20)), de(breite(i, 40))])} />
+<p>Formel: <span class="formula">A = (I / (k × ΔT^0,44))^(1/0,725)</span> mit k = 0,048 außen und 0,024 innen. A kommt in Quadrat-Mil heraus (1 mil = 0,0254 mm). Geteilt durch die Kupferdicke ergibt das die Breite.</p>
 
-<h2>Richtwerte für 35 µm Kupfer, Außenlage</h2>
-<p class="note">Alle Werte stammen aus derselben IPC-2221-Formel wie der Rechner oben — sie sind untereinander konsistent und lassen sich dort nachrechnen.</p>
-<div class="tbl-wrap"><table style="min-width:820px">
-<thead><tr><th data-s="num">Strom</th><th>Breite bei ΔT = 10 K</th><th>Breite bei ΔT = 20 K</th><th>Breite bei ΔT = 40 K</th></tr></thead>
-<tbody>
-<tr><td><b>0,5 A</b></td><td>0,12 mm</td><td>0,08 mm</td><td>0,05 mm</td></tr>
-<tr><td><b>1 A</b></td><td>0,30 mm</td><td>0,20 mm</td><td>0,13 mm</td></tr>
-<tr><td><b>2 A</b></td><td>0,78 mm</td><td>0,51 mm</td><td>0,34 mm</td></tr>
-<tr><td><b>3 A</b></td><td>1,37 mm</td><td>0,90 mm</td><td>0,59 mm</td></tr>
-<tr><td><b>5 A</b></td><td>2,77 mm</td><td>1,82 mm</td><td>1,19 mm</td></tr>
-<tr><td><b>10 A</b></td><td>7,19 mm</td><td>4,72 mm</td><td>3,10 mm</td></tr>
-</tbody>
-</table></div>
-<div class="warn"><b>Ab etwa 5 A wird eine Leiterbahn unpraktisch breit.</b> Die üblichen Auswege: dickeres Kupfer (2 oz halbiert die Breite), mehrere Lagen parallel mit vielen Vias, eine Kupferfläche statt einer Bahn, eine aufgelötete Kupferschiene, oder die Lötstoppmaske über der Bahn weglassen und sie dick verzinnen. Letzteres bringt real etwa 20–40 % — nicht mehr, weil Lot deutlich schlechter leitet als Kupfer.</div>
+<h2>Wenn die Bahn zu breit wird</h2>
+<Wahl zeilen={[
+  { wenn: "Platz ist da", dann: "Kupferfläche statt Bahn", warum: "Kostet nichts" },
+  { wenn: "Mehrere Lagen", dann: "Auf beiden Seiten führen, viele Vias dazwischen", warum: '<a href="#via">Vias und Strom</a>' },
+  { wenn: "Überall viel Strom", dann: "70 µm Kupfer", warum: "Halbiert die Breite" },
+  { wenn: "Eine einzelne starke Verbindung", dann: "Kupferschiene oder Draht auflöten" },
+  { wenn: "Prototyp retten", dann: "Lötstopp weglassen und dick verzinnen", warum: "Bringt nur etwa 20 bis 40 %, Lot leitet viel schlechter als Kupfer" },
+]} />
+<div class="warn"><b>Mehrere starke Bahnen dicht nebeneinander heizen sich gegenseitig auf.</b> Die Formel rechnet mit einer einzelnen Bahn. Halte Abstand oder miss die Temperatur.</div>
 
-<h2>IPC-2221 gegen IPC-2152</h2>
-<div class="gb">
-  <div class="gb-col"><h4>IPC-2221</h4>
-    <ul><li>Basiert auf konservativen Messungen aus den 1950er-Jahren (Ursprung MIL-STD-275)</li><li>Einfache Formel, überall implementiert — für den Hausgebrauch auf der sicheren Seite</li><li>Berücksichtigt weder Platinenmaterial noch benachbarte Kupferflächen</li></ul>
-  </div>
-  <div class="gb-col"><h4>IPC-2152</h4>
-    <ul><li>Von 2009, auf Basis systematischer moderner Messungen</li><li>Berücksichtigt Platinendicke, Material, Umgebung und benachbarte Kupferflächen als Kühlkörper</li><li>Genauer, oft weniger Breite nötig — arbeitet mit Diagrammen und Korrekturfaktoren statt einer Formel</li><li>Für Entwürfe mit hohen Strömen die richtige Grundlage</li></ul>
-  </div>
-</div>
-<p class="note">Ein Effekt, den erst IPC-2152 erfasst: Parallel geführte stromführende Bahnen heizen sich <b>gegenseitig</b> auf — im Bündel wird eine Bahn deutlich heißer als isoliert gerechnet. Leistungsbahnen deshalb mit Abstand führen oder die Erwärmung messen.</p>
+<h2>Spannung, die unterwegs verloren geht</h2>
+<p>Eine 1 mm breite Bahn aus 35 µm Kupfer hat <b>0,5 mΩ je mm</b> Länge. Bei 100 mm und 2 A gehen 100 mV verloren, das sind 3 % von 3,3 V. Ein Mikrocontroller verträgt das, eine Messschaltung oft nicht. Formel: <span class="formula">R = 0,0175 × Länge / (Breite × Dicke)</span> mit Länge in m, Rest in mm.</p>
+<Schaltung breite={340} hoehe={190} titel="Shunt richtig messen: breite Strombahnen links und rechts, zwei dünne Messleitungen gehen innen von den Lötflächen zum Verstärker" teile={[
+  flaeche("er", 5, 40, 115, 50), flaeche("er", 220, 40, 115, 50), flaeche("erf", 105, 40, 36, 50), flaeche("erf", 199, 40, 36, 50), flaeche("roh", 118, 46, 104, 38, 2), wort(170, 70, "Shunt", "m"),
+  linie("wal", "M141 88v14h14v40M199 88v14h-14v40"), wort(170, 162, "zum Messverstärker", "m"), linie("hel", "M20 65h55"), linie("hef", "M85 65l-10-6v12z"), wort(12, 30, "Strom"), wort(240, 130, "innen abgreifen"), linie("wt", "M236 124l-34-22"),
+]}>So misst du nur den Shunt. Greifst du weiter außen ab, misst du Kupfer und Lötstelle mit.</Schaltung>
 
-<h2>Der andere Grenzwert: Spannungsfall</h2>
-<div class="fbox">
-  <span class="f">R = ρ · l / (b · d)&nbsp;&nbsp;mit ρ_Cu = 0,0175 Ω·mm²/m</span>
-  <span class="l">Bei 35 µm Kupfer hat eine 1 mm breite Bahn etwa 0,5 mΩ je mm Länge.</span>
-</div>
-<p class="note">Beispiel: 100 mm Bahn, 1 mm breit, 35 µm, 2 A → R = 50 mΩ, Spannungsfall 100 mV = 3 % von 3,3 V. Für einen Mikrocontroller unkritisch, für eine Referenz zu viel. <b>Bei empfindlicher Analogtechnik begrenzt der Spannungsfall die Bahnbreite, nicht die Erwärmung.</b></p>
+<h2>IPC-2221 oder IPC-2152</h2>
+<ul>
+<li><b>IPC-2221:</b> einfache Formel, beruht auf Messungen aus den 1950er-Jahren. Für einzelne Bahnen meist auf der sicheren Seite. Damit rechnet auch der Regler oben.</li>
+<li><b>IPC-2152</b> von 2009: neue Messungen, berücksichtigt Dicke, Material und Kupferflächen in der Nähe. Arbeitet mit Diagrammen statt einer Formel. Nimm sie für hohe Ströme.</li>
+</ul>
 
-<h2>Abstände und Spannungsfestigkeit</h2>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th>Spannung zwischen Leitern</th><th>Außen, unbeschichtet (B2)</th><th>Außen, mit Schutzlack (B4)</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>bis 30 V</b></td><td>0,1 mm</td><td>0,05 mm</td><td>Hier begrenzt meist die Fertigung, nicht die Norm</td></tr>
-<tr><td><b>bis 100 V</b></td><td>0,6 mm</td><td>0,13 mm</td><td>—</td></tr>
-<tr><td><b>bis 150 V</b></td><td>0,6 mm</td><td>0,4 mm</td><td>—</td></tr>
-<tr><td><b>bis 300 V</b></td><td>1,25 mm</td><td>0,4 mm</td><td>Netzspannung nach Gleichrichtung</td></tr>
-<tr><td><b>bis 500 V</b></td><td>2,5 mm</td><td>0,8 mm</td><td>—</td></tr>
-</tbody>
-</table></div>
-<p class="note">Werte nach IPC-2221B, Tabelle 6-1. Innenlagen (B1) dürfen enger. Ob normaler Lötstopplack als „permanent coating“ im Sinn von B4 zählt, ist umstritten — im Zweifel mit B2 rechnen.</p>
-<div class="stop"><b>Für netzbetriebene Geräte gelten strengere Regeln.</b> Dort unterscheidet man <b>Luftstrecke</b> (kürzester Weg durch die Luft) und <b>Kriechstrecke</b> (entlang der Oberfläche), abhängig von Verschmutzungsgrad, Überspannungskategorie und Isolationsart (Basis-, Zusatz- oder verstärkte Isolierung). Maßgeblich ist EN IEC 62368-1 bzw. EN 61010-1. Für verstärkte Isolierung zwischen Netz und Sekundärseite sind typisch 6–8 mm nötig — deutlich mehr als die IPC-Tabelle oben nahelegt. Zusätzlich hilft ein <b>Isolationsschlitz</b> (durchgefräster Spalt) unter Optokopplern und Übertragern.</div>
-
-<h2>Praktische Layoutregeln für Leistungspfade</h2>
-<div class="steps">
-  <div class="step"><h4>Hin- und Rückleiter nebeneinander</h4>Möglichst übereinander auf benachbarten Lagen. Das minimiert die Schleifenfläche und damit die Induktivität und Abstrahlung.</div>
-  <div class="step"><h4>Keine scharfen Ecken bei hohen Strömen</h4>Nicht wegen Stromdichte — der Effekt ist gering —, sondern weil beim Ätzen an spitzen Ecken Säure stehen bleibt. 45°-Knicke sind der Standard.</div>
-  <div class="step"><h4>Vias großzügig setzen</h4>Jeder Lagenwechsel eines Leistungspfads braucht mehrere Vias. Ein einzelnes 0,3-mm-Via ist bei 3 A der Engpass.</div>
-  <div class="step"><h4>Shunts vierleitrig anschließen</h4>Die Messabgriffe direkt am Bauteilkörper, innerhalb der Stromanschlüsse. Sonst misst man den Widerstand der Zuleitung mit.</div>
-  <div class="step"><h4>Wärmequellen verteilen</h4>Nicht alle Leistungsbauteile nebeneinander. Kupferflächen als Kühlkörper vorsehen und thermisch anbinden — die Rechnung dazu steht im Datenblatt als „Recommended PCB Layout“.</div>
-</div>
-
-<div class="srcs">
-  <div class="sh">Quellen</div>
-  <ul>
-    <li>IPC-2221B — Abschnitt 6.2 (Leiterbahnbreite) und Tabelle 6-1 (Abstände).</li>
-    <li>IPC-2152 — Standard for Determining Current Carrying Capacity in Printed Board Design.</li>
-    <li>EN IEC 62368-1 und EN 61010-1 — Luft- und Kriechstrecken bei Netzspannung.</li>
-    <li>Rechner: das eingebaute Werkzeug in <a href="https://docs.kicad.org/">KiCad</a> (Werkzeuge → Rechner → Leiterbahnbreite) und <a href="https://www.leiton.de/leiton-tools-leiterbahnerwaermung.html">Leiton Leiterbahnerwärmung</a>.</li>
-  </ul>
-</div>
+<div class="srcs"><div class="sh">Quellen</div><ul>
+<li>IPC-2221B Abschnitt 6.2, IPC-2152</li>
+<li>Gegenrechnen: Rechner in <a href="https://docs.kicad.org/">KiCad</a> oder <a href="https://www.leiton.de/leiton-tools-leiterbahnerwaermung.html">Leiton Leiterbahnerwärmung</a></li>
+</ul></div>

@@ -1,0 +1,56 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { text, widerstand, knoten, leitung } from "../../lib/schaltzeichen.mjs";
+import { linie, strich, pfeil, wort, kurve, skala } from "../../lib/kurve.mjs";
+const X = skala(0, 1.5, 30, 350), Y = skala(-1.6, 1.6, 170, 14);
+const ph = (k) => (t) => Math.sin(2 * Math.PI * (t - k / 3));
+/* Zeiger: L1 oben, L2 und L3 je 120° weiter */
+const spitze = (g) => [150 + 85 * Math.sin((g * Math.PI) / 180), 100 - 85 * Math.cos((g * Math.PI) / 180)];
+const [L1, L2, L3] = [spitze(0), spitze(120), spitze(240)];
+---
+<div class="kurz"><b>Drehstrom sind drei Wechselspannungen, jeweils ein Drittel versetzt.</b> Zwischen Außenleiter und Neutralleiter liegen 230 V, zwischen zwei Außenleitern 400 V. Motoren laufen damit ruhig und von selbst an.</div>
+
+<h2>Warum drei Phasen</h2>
+<Schaltung breite={360} hoehe={195} titel="Drei Sinusspannungen um ein Drittel versetzt. Die Summe ihrer Leistungen ist eine gerade Linie" teile={[
+  linie(`M30 ${Y(0)}H350`, "wt"), kurve(ph(0), 0, 1.5, X, Y, "erl"), kurve(ph(1), 0, 1.5, X, Y, "w"), kurve(ph(2), 0, 1.5, X, Y, "wal"), strich(`M30 ${Y(1.5)}H350`, "grl"),
+  wort(350, 13, "Gesamtleistung bleibt gleich", "e", "grf"), wort(30, 188, "braun L1", "l", "erf"), wort(120, 188, "schwarz L2"), wort(225, 188, "blau L3 (Kabel: grau)", "l", "waf"),
+]}>In jedem Augenblick heben sich die drei Kurven zu null auf.</Schaltung>
+<ul>
+<li><b>Gleichmäßige Leistung:</b> Bei einer Phase setzt die Leistung 100-mal je Sekunde aus, bei dreien nie.</li>
+<li><b>Weniger Kupfer:</b> Bei gleicher Last auf allen drei Phasen fließt im Neutralleiter nichts.</li>
+<li><b>Drehfeld geschenkt:</b> Drei versetzte Wicklungen ergeben ein Magnetfeld, das sich dreht. Darauf beruht der Asynchronmotor.</li>
+</ul>
+
+<h2>Woher die 400 V kommen</h2>
+<Schaltung breite={300} hoehe={190} titel="Drei Zeiger mit je 230 Volt im Winkel von 120 Grad, der Abstand zwischen zwei Spitzen beträgt 400 Volt" teile={[
+  pfeil(150, 100, ...L1, "erl"), pfeil(150, 100, ...L2, "w"), pfeil(150, 100, ...L3, "wal"), linie(`M${L1}L${L2}`, "acc", 'stroke-dasharray="5 4"'), wort(150, 11, "L1", "m"), wort(L2[0] + 6, L2[1] + 14, "L2"), wort(L3[0] - 6, L3[1] + 14, "L3", "e"), wort(142, 62, "230 V", "e"), wort(204, 76, "400 V", "l", "accf"), wort(150, 128, "N", "m"), wort(150, 164, "je 120°", "m", "l"),
+]}>Der Abstand zweier Spitzen ist √3-mal so lang wie ein Zeiger: 230 V × 1,732 = 398 V, gerundet 400 V.</Schaltung>
+
+<h2>Stern oder Dreieck</h2>
+<div class="bilder">
+<Schaltung breite={250} hoehe={195} titel="Sternschaltung: drei Wicklungen treffen sich in der Mitte am Neutralleiter" teile={[
+  leitung("M125 22v8M125 80v25M125 105H75M25 105H20M125 105H175M225 105H230M125 105V150"), widerstand(125, 30, "u"), widerstand(75, 105, "l"), widerstand(175, 105, "r"), knoten(125, 105), text(125, 16, "L1", "m"), text(20, 92, "L2"), text(230, 92, "L3", "e"), wort(125, 168, "N", "m", "l"), wort(146, 60, "230 V", "l", "accf"),
+]}><b>Stern (Y)</b>Jede Wicklung bekommt 230 V. Strom in Wicklung und Leitung ist gleich.</Schaltung>
+<Schaltung breite={250} hoehe={195} titel="Dreieckschaltung: drei Wicklungen im Ring, jede zwischen zwei Außenleitern" teile={[
+  leitung("M20 40H60M60 40H100M150 40H230M60 40V60M60 110V150H125M60 40V60M190 40V60M190 110V150H125M125 150V172"), widerstand(100, 40, "r"), widerstand(60, 60, "u"), widerstand(190, 60, "u"), knoten(60, 40), knoten(190, 40), knoten(125, 150), text(20, 32, "L1"), text(230, 32, "L2", "e"), text(125, 188, "L3", "m"), wort(125, 66, "400 V", "m", "accf"),
+]}><b>Dreieck (Δ)</b>Jede Wicklung bekommt 400 V. Leitungsstrom = 1,732 × Wicklungsstrom. Kein N.</Schaltung>
+</div>
+<div class="fbox"><span class="f">P = √3 × 400 V × I × cos φ</span><span class="l">Gilt für beide Schaltungen, I ist der Strom im Außenleiter.</span></div>
+<p><b>Beispiel:</b> 11-kW-Wallbox mit cos φ = 1: I = 11 000 / (1,732 × 400) = 15,9 A je Leiter.</p>
+<div class="stop"><b>Fehlt der Neutralleiter, sterben Geräte.</b> Sind die Phasen ungleich belastet, verschiebt sich die Mitte. An schwach belasteten Steckdosen liegen dann bis zu 400 V. Der Neutralleiter darf deshalb nie allein geschaltet oder abgesichert werden (DIN VDE 0100). Arbeiten daran gehören in die Hand einer Elektrofachkraft.</div>
+
+<h2>Stern-Dreieck-Anlauf</h2>
+<p>Direkt eingeschaltet zieht ein Asynchronmotor das Fünf- bis Achtfache seines Nennstroms. Im Stern gestartet sind es nur ein Drittel davon, nach einigen Sekunden schaltet ein Schütz auf Dreieck.</p>
+<div class="gb">
+<div class="gb-col good"><h4>Gut</h4><ul><li>Anlaufstrom nur ein Drittel</li><li>Einfache, billige Schützschaltung</li></ul></div>
+<div class="gb-col bad"><h4>Schlecht</h4><ul><li>Auch die Anlaufkraft ist nur ein Drittel, schwere Lasten laufen nicht an</li><li>Stromspitze beim Umschalten</li><li>Heute eher Sanftanlauf oder Frequenzumrichter, der auch die Drehzahl regelt</li></ul></div>
+</div>
+<p>Das geht nur mit Motoren, deren Wicklung 400 V verträgt (Typenschild 400/690 V). Mehr: <a href="regelung-antriebe.html#motoren">Motoren</a>.</p>
+
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul><li>Albach, <i>Grundlagen der Elektrotechnik 2</i>, Drehstrom. DIN VDE 0100-460 und 0100-530 (Trennen, Schalten, Neutralleiter).</li></ul>
+</div>

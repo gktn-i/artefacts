@@ -1,0 +1,74 @@
+---
+import "../_mecha.css";
+import "../_wissen.css";
+import Balken from "../../components/Balken.astro";
+import Schaltung from "../../components/Schaltung.astro";
+import { wort, achsen, kurve, log, strich, linie, punkt } from "../../lib/kurve.mjs";
+/* Rauschdichte: weiß plus 1/f mit Eckfrequenz 100 Hz */
+const F = log(0.1, 1e5, 50, 340), N = log(1, 1000, 140, 20), dichte = (f) => 5 * Math.sqrt(1 + 100 / f);
+/* Spektrum: Grundrauschen mit Spitzen, feste Pseudozufallsfolge */
+let z = 11; const zufall = () => (z = (z * 137 + 31) % 1009) / 1009;
+const spitzen = { 40: 80, 80: 35, 210: 62 };
+const spektrum = "M20 130" + Array.from({ length: 151 }, (_, i) => `L${20 + i * 2} ${(118 - zufall() * 14 - (spitzen[i * 2] || 0)).toFixed(1)}`).join("");
+---
+<div class="kurz"><b>Erst schauen, ob es Rauschen oder eine Störung ist.</b> Eine Störung hat eine Quelle und verschwindet, wenn du sie findest. Echtes Rauschen ist Zufall: Du kannst es nur mitteln oder die Bandbreite verkleinern.</div>
+
+<h2>Wenn die Messung zappelt</h2>
+<Schaltung breite={360} hoehe={165} titel="Spektrum einer Messung: Spitzen bei 50 Hertz, 100 Hertz und der Schaltreglerfrequenz ragen aus dem flachen Rauschteppich" teile={[
+  achsen(20, 140, 350, 10), linie(spektrum, "acc"), wort(60, 18, "50 Hz", "m", "hef"), wort(106, 62, "100 Hz", "l", "hef"), wort(230, 34, "Schaltregler", "m", "hef"), wort(300, 90, "Rauschen", "m", "l"), wort(350, 158, "Frequenz", "e", "l"),
+]}>Oszilloskop auf FFT stellen. Spitzen sind Störungen, der flache Teppich ist Rauschen. Schematisch.</Schaltung>
+<div class="steps">
+<div class="step"><h4>Spektrum ansehen</h4>Spitzen bei 50 oder 100 Hz: Netz. Bei 100 kHz und mehr: Schaltregler oder Takt.</div>
+<div class="step"><h4>Eingang kurzschließen</h4>Zappelt es weiter, kommt es aus der Schaltung. Ist es weg, aus Kabel oder Sensor.</div>
+<div class="step"><h4>Versorgung messen</h4>Oszilloskop auf AC stellen. 50 mV Rippel und ein OPV mit 60 dB Unterdrückung ergeben 50 µV Fehler am Eingang.</div>
+<div class="step"><h4>RC-Glied einsetzen</h4>Hilft oft mehr als jeder teure Baustein, siehe <a href="#filter">Filter</a>.</div>
+<div class="step"><h4>Masse prüfen</h4>Fließt Laststrom über dieselbe Leitung wie der Bezug der Messung? Dann ist das die Ursache, siehe <a href="#emv">EMV</a>.</div>
+</div>
+
+<h2>Woher Rauschen kommt</h2>
+<Schaltung breite={360} hoehe={175} titel="Rauschdichte über Frequenz: unterhalb von etwa 100 Hertz steigt sie an, darüber bleibt sie gleich" teile={[
+  achsen(50, 140, 350, 8), strich(`M${F(100)} 140V${N(7.07).toFixed(0)}`), kurve(dichte, 0.1, 1e5, F, N, "acc", 100, true), punkt(F(100), N(7.07)), ...[1, 10, 100, 1000].map((v) => wort(46, N(v) + 5, v, "e", "l")), wort(58, 18, "nV/√Hz", "l", "l"), ...[[0.1, "0,1"], [10, "10"], [1000, "1 k"], [1e5, "100 kHz"]].map(([v, t]) => wort(F(v) - (v === 1e5 ? 14 : 0), 157, t, "m", "l")), wort(F(1), N(150), "1/f-Rauschen", "l", "accf"), wort(F(700), N(9), "weißes Rauschen", "l", "accf"),
+]}>Typischer Verlauf bei Verstärkern. Langsame genaue Messungen sind darum schwerer als schnelle.</Schaltung>
+<ul>
+<li><b>Thermisch:</b> Jeder Widerstand rauscht durch Wärme. <span class="formula">u = √(4 × k × T × R × B)</span>, B ist die Bandbreite. 1 kΩ bei 10 kHz: 0,4 µV.</li>
+<li><b>Schrotrauschen:</b> Strom besteht aus einzelnen Ladungen, die an einem pn-Übergang zufällig eintreffen. <span class="formula">i = √(2 × e × I × B)</span>. 1 mA bei 10 kHz: 1,8 nA.</li>
+<li><b>1/f:</b> steigt zu tiefen Frequenzen. Chopper- oder Auto-Zero-Verstärker umgehen es.</li>
+</ul>
+<Balken log titel="Kleine Spannungen im Vergleich" werte={[
+  { n: "24-Bit-ADC an 5 V, ein Schritt", v: 0.298, t: "0,3 µV" },
+  { n: "1 kΩ, 10 kHz Bandbreite", v: 0.407, t: "0,4 µV" },
+  { n: "Rauscharmer OPV (4 nV/√Hz), 10 kHz", v: 0.4, t: "0,4 µV", f: "gruen" },
+  { n: "Einfacher OPV (40 nV/√Hz), 10 kHz", v: 4, t: "4 µV", f: "sonne" },
+  { n: "Lötstelle mit 1 K Unterschied", v: 40, t: "bis 40 µV", f: "warm" },
+  { n: "12-Bit-ADC an 3,3 V, ein Schritt", v: 806, t: "806 µV" },
+]} hinweis="OPV-Werte: AD797 etwa 1, OPA1656 4,3 (bei 1 kHz), NE5532 5, LM358 und TL072 etwa 20 bis 40 nV/√Hz." />
+
+<h2>Rauschen verkleinern</h2>
+<div class="fbox"><span class="f">gesamt = √(u1² + u2² + …)</span><span class="l">Rauschen addiert sich im Quadrat. Eine dreimal kleinere Quelle macht nur 5 % aus. Es lohnt sich nur, an der größten zu arbeiten.</span></div>
+<ul>
+<li><b>Bandbreite begrenzen:</b> Rauschen wächst mit √B. Halbe Bandbreite heißt 29 % weniger, ein Hundertstel heißt ein Zehntel.</li>
+<li><b>Mitteln:</b> 100 Messungen machen es zehnmal kleiner. Gegen 1/f-Rauschen hilft das irgendwann nicht mehr.</li>
+<li><b>Quelle niederohmiger machen:</b> Ein Viertel des Widerstands halbiert das thermische Rauschen.</li>
+<li><b>Gleich vorne verstärken:</b> Die erste Stufe bestimmt fast alles, also dort das beste Bauteil.</li>
+<li><b>Kühlen:</b> Von 300 K auf 77 K nur Faktor 2. Lohnt in Labor und Astronomie.</li>
+<li><b>Zwei Leitungen differentiell führen:</b> hilft gegen Störungen von außen, nicht gegen Rauschen.</li>
+</ul>
+
+<h2>Wenn der Wert stabil, aber falsch ist</h2>
+<ul>
+<li><b>Immer gleich daneben, auch bei 0 V:</b> Offset der Eingangsstufe. Hilft: Nullpunkt abziehen, Auto-Zero-OPV.</li>
+<li><b>Wandert beim Warmwerden:</b> Temperaturdrift, Sensor heizt sich selbst. Hilft: Weniger Messstrom, nur kurz messen, Low-Drift-Teile.</li>
+<li><b>10 bis 50 µV Fehler bei Zugluft:</b> Thermospannung an Lötstellen. Hilft: Beide Leitungen gleich aufbauen, abdecken.</li>
+<li><b>Schlechter bei feuchter Luft:</b> Kriechstrom über Flussmittelreste. Hilft: Reinigen, Schutzlack, Guard-Ring um hochohmige Punkte.</li>
+<li><b>Nur am Rand des Bereichs falsch:</b> Krumme Kennlinie. Hilft: An mehreren Punkten kalibrieren.</li>
+<li><b>Nach Monaten verschoben:</b> Alterung von Referenz und Widerständen. Hilft: Nachkalibrieren.</li>
+</ul>
+<div class="warn"><b>Viele Bits heißen nicht genau.</b> Ein 24-Bit-Wandler zeigt Schritte von 0,3 µV, ist aber wegen Offset, Drift und Rauschen nie so genau. Im Datenblatt zählt „ENOB“ oder „noise-free resolution“, siehe <a href="#wandler">ADC</a>.</div>
+
+<div class="srcs">
+  <div class="sh">Quellen</div>
+  <ul>
+    <li>Analog Devices, MT-047 und MT-048 (Rauschen von OPVs). Horowitz, Hill, <i>The Art of Electronics</i>.</li>
+    <li>Texas Instruments, <a href="https://www.ti.com/lit/ds/symlink/opa1656.pdf">Datenblatt OPA1656</a>.</li>
+  </ul>
+</div>
