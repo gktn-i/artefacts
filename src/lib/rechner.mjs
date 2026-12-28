@@ -154,10 +154,10 @@ export const RECHNER = {
     const mittel = qa + qs;
     const tage = (cap * 1000 * 0.8) / mittel / 24;
     const jahre = tage / 365;
-    const zeit = tage < 60 ? `${de(tage, tage < 10 ? 1 : 0)} Tage` : jahre < 2 ? `${de(tage / 30.4)} Monate` : jahre > 10 ? "mehr als 10 Jahre" : `${de(jahre, 1)} Jahre`;
+    const zeit = tage < 60 ? `${de(tage, tage < 10 ? 1 : 0)} Tage` : jahre < 2 ? `${de(tage / 30.4)} Monate` : jahre > 10 ? "über 10 Jahre" : `${de(jahre, 1)} Jahre`;
     const anteil = qa / mittel;
     return {
-      out: `Hält etwa ${zeit}, im Mittel ${de(mittel, mittel < 100 ? 1 : 0)} µA`,
+      out: `Hält ${jahre > 10 ? "" : "etwa "}${zeit}, im Mittel ${de(mittel, mittel < 100 ? 1 : 0)} µA`,
       hint: (jahre > 10 ? "Ab hier begrenzt das Alter der Zelle, nicht mehr deine Schaltung. "
         : anteil > 0.6 ? "Das Wachsein kostet am meisten: seltener oder kürzer aufwachen. "
         : anteil < 0.4 ? "Der Schlafstrom kostet am meisten: Regler, LED und Sensoren prüfen. "
