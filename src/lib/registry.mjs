@@ -4,6 +4,7 @@
    ========================================================================== */
 import raw from "../data/registry.json";
 import kurz from "../data/kurz.json";
+import szenarien from "../data/faelle.json";
 
 /* Klonen, bevor Rückverweise (mod.hub, mod.area) entstehen — der Endpoint
    serialisiert dasselbe JSON-Modul und darf keine Zyklen sehen. */
@@ -64,4 +65,24 @@ for (const hub of hubs) {
       return { href: `${mod.file}#${sec.h}`, label: l.t || sec.t, mod, cross: mod.hub.id !== hub.id };
     }),
   }));
+}
+
+/* Szenarien je Hub: eine Lage aus dem Alltag und die Antwort in zwei bis vier
+   kurzen Sätzen, die für sich stehen. Neben jedem Satz steht die Seite, die ihn
+   belegt. Sie wird geprüft, aber nicht verlinkt. Zu sehen ist nur der eine Link `mehr`. */
+for (const id of Object.keys(szenarien)) if (!hubById(id)) throw new Error(`faelle.json: Bereich "${id}" existiert nicht`);
+for (const hub of hubs) {
+  const da = new Set();
+  hub.faelle = (szenarien[hub.id] || []).map((f) => {
+    if (da.has(f.id)) throw new Error(`faelle.json: ${hub.id}/${f.id} gibt es doppelt`);
+    da.add(f.id);
+    const seite = (ziel) => {
+      const [m, h] = (ziel || "").split("#");
+      const mod = byId.get(m), sec = mod?.sections.find((s) => s.h === h);
+      if (!sec) throw new Error(`faelle.json: ${hub.id}/${f.id} → "${ziel}" existiert nicht`);
+      return { href: `${mod.file}#${h}`, name: sec.t === "Überblick" ? mod.name : sec.t };
+    };
+    for (const [, beleg] of f.s) seite(beleg);
+    return { ...f, saetze: f.s.map(([text]) => text), mehr: seite(f.mehr) };
+  });
 }

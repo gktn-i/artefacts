@@ -13,5 +13,7 @@ export const GET: APIRoute = () =>
       id: m.id, b: h.id, bn: h.name, n: m.name, f: m.file, k: m.kurz, w: (m.tags || []).join(" "),
       s: m.sections.map((s) => [s.h, s.t, "", worte[`${m.file}#${s.h}`] || ""]),
     }))),
+    /* [Titel, Stichwörter, Sätze, Adresse, Bereich, Name] */
+    faelle: bereiche.flatMap((h) => h.faelle.map((f) => [f.t, f.k, f.saetze.join(" "), `${h.file}#fall-${f.id}`, h.id, h.name])),
     rechner: [],
   }), { headers: { "Content-Type": "application/json; charset=utf-8" } });

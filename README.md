@@ -26,6 +26,10 @@ Zuerst fürs Handy gebaut, auf dem Desktop dieselben Bausteine in anderer Anordn
   `favicon-48.png` und `icon-*.png` sind daraus gerendert.
 - **Bereich:** Themen klappen auf und zeigen ihre Seiten. `hub-x.html#<modul-id>` öffnet
   ein Thema direkt.
+- **Szenarien:** Lagen aus dem Alltag („Internet geht nicht“) neben den Themen, auf dem
+  Handy umschaltbar. Zwei bis vier kurze Sätze geben die Antwort gleich dort, ohne Wegklicken.
+  Am Ende steht höchstens ein Link. `hub-x.html#fall-<id>` öffnet eins direkt, die Suche findet sie über Titel und
+  Stichwörter. Kein Lernpfad: Jedes Szenario steht für sich.
 - **Thema:** Alle Abschnitte stehen im HTML, einer ist sichtbar. Abschnittsliste links
   (Desktop) oder als Blatt von unten (Handy). Jeder Wechsel ist ein eigener Eintrag im
   Verlauf, Zurück führt an die alte Leseposition.
@@ -57,6 +61,9 @@ src/data/redirects.json    Weiterleitungen aufgelöster Dateien: alte Adresse �
 src/content/<modul>/       Inhalte: eine .astro-Datei pro Abschnitt
                            + optional _style.css (modulspezifisches, gescopetes CSS)
 src/data/kurz.json         eine Zeile je Modul unter dem Namen (fehlt sie: Stichwörter)
+src/data/faelle.json       Szenarien je Bereich: Titel, Stichwörter (k), der eine Link
+                           (mehr) und Sätze mit Beleg (modul#abschnitt, wird nicht
+                           angezeigt). Werte im Satz müssen auf der Belegseite stehen
 src/data/rechner-namen.json  kurze Namen für die Rechnerliste
 src/pages/index.astro      Startseite
 src/pages/[slug].astro     Bereiche + Themen (URL bleibt <name>.html)
