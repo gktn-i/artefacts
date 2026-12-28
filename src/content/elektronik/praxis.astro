@@ -1,0 +1,83 @@
+<div class="kurz"><b>Aufbau-Regeln:</b> Erst Schaltplan, dann Steckbrett, dann Lochraster. Versorgung zuerst verdrahten und messen, Verbraucher zuletzt. Farben konsequent: rot = Plus, schwarz = Masse.</div>
+
+<h2>Merkliste: Regeln &amp; Praxiswissen</h2>
+<p>Die Kurzfassung von allem, was in den anderen Tabs ausführlich steht — je ein Satz, mit Verweis auf die volle Erklärung.</p>
+<div class="card">
+<div class="rule"><span class="ico">💡</span><div><b>LED nie ohne Vorwiderstand</b> — sie begrenzt ihren Strom nicht selbst (<a href="#rechner">Rechner</a>).</div></div>
+<div class="rule"><span class="ico">🔌</span><div><b>Polarität prüfen, bevor du Strom gibst</b> — Elko, LED, Diode, Akku, Modul falsch herum zerstört sofort.</div></div>
+<div class="rule"><span class="ico">⚡</span><div><b>3,3 V und 5 V nicht blind mischen</b> — 5 V an einem 3,3-V-Eingang (z. B. ESP32) kann den Pin zerstören: Pegelwandler oder Spannungsteiler.</div></div>
+<div class="rule"><span class="ico">🔥</span><div><b>Leistung im Blick</b> — jeder Widerstand, jede Leiterbahn, jeder Regler hat ein Limit; heiße Bauteile = zu viel Strom.</div></div>
+<div class="rule"><span class="ico">🚫</span><div><b>Nie Plus und Minus direkt verbinden</b> — vor dem Einschalten die Verdrahtung kontrollieren.</div></div>
+<div class="rule"><span class="ico">🔗</span><div><b>Gemeinsame Masse</b> — sobald mehrere Baugruppen zusammenarbeiten, alle GND/Minus verbinden, sonst funktionieren Signale nicht.</div></div>
+<div class="rule"><span class="ico">⚙️</span><div><b>Motor, Relais und Spule nur mit Freilaufdiode parallel</b> — die Abschalt-Spannungsspitze killt sonst den Transistor.</div></div>
+<div class="rule"><span class="ico">🧲</span><div><b>ESD beachten</b> — vor dem Anfassen empfindlicher Chips kurz geerdetes Metall berühren; Details im Abschnitt <b>ESD</b> unten.</div></div>
+<div class="rule"><span class="ico">📄</span><div><b>Im Zweifel ins <a href="bauteile-module.html#datenblatt">Datenblatt</a></b> — „Absolute Maximum Ratings" nie überschreiten.</div></div>
+<div class="rule"><span class="ico">🔋</span><div><b>Li-Ion / LiPo mit Respekt</b> — nie tiefentladen, nie über 4,2 V/Zelle laden, nie beschädigen, immer mit Schutzschaltung (BMS).</div></div>
+<div class="rule"><span class="ico">📏</span><div><b>Spannung misst man nebendran (parallel), Strom mittendrin (in Reihe)</b> — Ω und Durchgang stromlos; alle Rezepte im Abschnitt <a href="messen-fehlersuche.html#messen">Messen &amp; Werte</a>.</div></div>
+<div class="rule"><span class="ico">🔩</span><div><b>Lot fließt zur Wärme</b> — erst die Lötstelle erwärmen, dann den Draht zuführen; gut = konkave benetzte Kehle, kugelig = kalt (<a href="loeten-referenz.html">Löten</a>).</div></div>
+<div class="rule"><span class="ico">🎨</span><div><b>Widerstands-Farbcode</b> von der Seite lesen, wo die Ringe näher am Rand sitzen — Decoder im Abschnitt <a href="#rechner">Rechner</a>.</div></div>
+<div class="rule"><span class="ico">🔢</span><div><b>SMD-Code</b> „103" = 10 + 3 Nullen = 10 kΩ — alle Varianten im Abschnitt <a href="#rechner">Rechner</a>, EIA-96 und gepolte Bauformen: <a href="loeten-referenz.html#bauteile">Löten → Bauteile</a>.</div></div>
+<div class="rule"><span class="ico">📐</span><div><b>E-Reihen:</b> Widerstände gibt es nur in genormten Stufen (E12: 10, 12, 15, 18, 22 …) — den nächsten Normwert nehmen (<a href="#rechner">Rechner</a>).</div></div>
+<div class="rule"><span class="ico">🟦</span><div><b>Transistor als Schalter</b> — kleiner Strom (Basis/Gate) schaltet großen Strom; MOSFET für hohe Ströme, Bipolar für kleine Signale (<a href="#signale">Signale &amp; Schaltungstechnik</a>).</div></div>
+<div class="rule"><span class="ico">📉</span><div><b>Linearregler (7805) verheizen die Differenz</b> (12 V → 5 V bei 1 A = 7 W) — bei großem Abstand Schaltregler (Buck) nehmen.</div></div>
+<div class="rule"><span class="ico">🧮</span><div><b>Kondensator glättet, Spule filtert</b> — großer Elko am Regler, 100 nF Keramik neben jedes IC.</div></div>
+</div>
+
+<h2>ESD: die Gefahr, die man nicht bemerkt</h2>
+<p>Beim Laufen über Teppich lädst du dich auf mehrere <b>tausend Volt</b> auf. Spürbar ist ein Schlag erst ab etwa 3 000 V — Halbleiter nehmen aber schon ab wenigen hundert Volt Schaden. Deshalb ist der gefährlichste ESD-Schaden der, den du nicht bemerkst.</p>
+<div class="tbl-wrap"><table style="min-width:780px">
+<thead><tr><th>Was passiert</th><th>Folge</th><th>Woran du es merkst</th></tr></thead>
+<tbody>
+<tr><td><b>Harter Schaden</b></td><td>Bauteil sofort tot</td><td>Funktioniert nicht — ärgerlich, aber eindeutig</td></tr>
+<tr><td><b>Latenter Schaden</b></td><td>Die Isolierschicht im Chip ist vorgeschädigt</td><td><b>Läuft zunächst</b> und fällt Wochen später aus. Der teuerste Fall</td></tr>
+</tbody>
+</table></div>
+<div class="tbl-wrap"><table style="min-width:780px">
+<thead><tr><th>Maßnahme</th><th>Aufwand</th><th>Wann nötig</th></tr></thead>
+<tbody>
+<tr><td><b>Vor dem Anfassen geerdetes Metall berühren</b> (Heizung, Gehäuse eines geerdeten Geräts)</td><td>keiner</td><td><b>Immer</b> — das Minimum</td></tr>
+<tr><td><b>Bauteile in der antistatischen Tüte lassen</b>, bis sie verbaut werden</td><td>keiner</td><td>Immer. Schwarze und silbrige Tüten sind ESD-Verpackung, klare nicht</td></tr>
+<tr><td><b>ESD-Matte + Armband</b> (über 1 MΩ geerdet)</td><td>gering</td><td>Bei MOSFETs, ICs, Speichern, ausgebauten Boards</td></tr>
+<tr><td><b>Luftfeuchtigkeit</b> über 40 %</td><td>keiner</td><td>Im Winter mit trockener Heizungsluft ist das Risiko am größten</td></tr>
+<tr><td><b>Keine Kunststofftüten, kein Styropor</b> auf dem Arbeitsplatz</td><td>keiner</td><td>Immer — beide laden sich stark auf</td></tr>
+<tr><td><b>Chips an den Kanten anfassen</b>, nicht an den Pins</td><td>keiner</td><td>Immer</td></tr>
+</tbody>
+</table></div>
+<div class="warn"><b>Das Armband wird nie direkt geerdet.</b> Es enthält einen Widerstand von etwa 1 MΩ, damit im Fehlerfall kein gefährlicher Strom über dich fließt. Ein Armband ohne diesen Widerstand ist ein Sicherheitsrisiko — nie selbst überbrücken. Und: Ein ESD-Armband hilft <b>nicht</b> gegen Netzspannung, es ist ausschließlich ein Ableiter für statische Ladung.</div>
+
+<h2>Steckbrett (Breadboard)</h2>
+<p>Die schnellste Art, eine Schaltung aufzubauen, <b>ohne zu löten</b>. Du steckst Bauteile und Drähte einfach in die Löcher, kannst alles wieder umstecken und mehrfach verwenden. Perfekt zum Ausprobieren, bevor etwas fest verlötet wird.</p>
+
+<h3>Wie es innen verdrahtet ist</h3>
+<svg class="sy sy-mid" style="max-width:460px" viewBox="0 0 478 270" role="img" aria-label="Steckbrett von oben: waagerechte Versorgungsschienen, senkrechte 5er-Gruppen im Mittelfeld, Mittelrille mit IC darüber"><rect class="w" x="20" y="12" width="280" height="246" rx="8"/><path style="stroke:var(--rate-bad);stroke-width:1.6;fill:none" d="M40,34 H280"/><path style="stroke:#4d82c4;stroke-width:1.6;fill:none" d="M40,52 H280"/><path class="w" style="stroke-width:4.5;stroke-dasharray:0 16;stroke-linecap:round" d="M46,34 H278 M46,52 H278"/><text class="lbl" x="34" y="39" text-anchor="end" style="fill:var(--rate-bad)">+</text><text class="lbl" x="34" y="57" text-anchor="end" style="fill:#4d82c4">−</text><path class="acc" style="stroke-width:3" d="M110,84 V148"/><path class="w" style="stroke-width:4.5;stroke-dasharray:0 16;stroke-linecap:round" d="M46,84 H278 M46,100 H278 M46,116 H278 M46,132 H278 M46,148 H278"/><path class="w" style="stroke-width:1" d="M20,160 H300 M20,172 H300"/><path class="w" style="stroke-width:4.5;stroke-dasharray:0 16;stroke-linecap:round" d="M46,184 H278 M46,200 H278 M46,216 H278 M46,232 H278 M46,248 H278"/><rect class="w" x="196" y="146" width="72" height="40" rx="3" style="fill:var(--surface)"/><path class="w" d="M196,160 a8,8 0 0 1 0,12"/><text class="lbl" x="232" y="170" text-anchor="middle">IC</text><text class="lbl" x="310" y="38">Schienen: waagerecht</text><text class="lbl" x="310" y="51">durchgehend (+/−)</text><text class="lbl" x="310" y="112">5er-Gruppe: senkrecht</text><text class="lbl" x="310" y="125">verbunden, jede Spalte</text><text class="lbl" x="310" y="138">für sich</text><text class="lbl" x="310" y="170">Mittelrille trennt</text><text class="lbl" x="310" y="183">oben und unten</text><text class="lbl" x="310" y="210">IC sitzt über der Rille</text><path class="w" style="stroke-dasharray:4 4;stroke-width:1" d="M306,205 L272,182 M306,108 L116,112"/></svg>
+<div class="grid2">
+<div class="card"><h3>Versorgungsschienen (am Rand)</h3><p>Die langen Reihen außen, meist mit rotem (+) und blauem (−) Strich markiert. Sie sind <b>waagerecht durchgehend</b> verbunden. Hier legst du Plus und Masse an, sodass du sie überall abgreifen kannst.</p></div>
+<div class="card"><h3>Kontaktfeld (in der Mitte)</h3><p>Die kurzen Reihen im Inneren sind <b>senkrecht in 5er-Gruppen</b> verbunden. Alle fünf Löcher einer Spalte hängen zusammen, aber jede Spalte ist von der nächsten getrennt.</p></div>
+<div class="card"><h3>Die Mittelrille</h3><p>Die Kerbe in der Mitte trennt die obere von der unteren Hälfte. <b>ICs steckt man genau über die Rille</b>, damit die linke und rechte Beinchenreihe nicht kurzgeschlossen werden.</p></div>
+<div class="card"><h3>Jumper-Kabel</h3><p>Zum Verbinden der Punkte. Drei Sorten: Stecker-Stecker (Board zu Board), Stecker-Buchse (zu Modulen/Pins) und Buchse-Buchse. Alle drei lohnen sich im Vorrat.</p></div>
+</div>
+
+<h3>Aufbau in der Praxis</h3>
+<div class="card"><ul>
+<li>Zuerst Plus und Masse von der Quelle auf die beiden Versorgungsschienen legen.</li>
+<li>ICs mittig über die Rille setzen, Kerbe/Punkt am Chip zeigt Pin 1.</li>
+<li>Bauteile in getrennte Spalten stecken, Verbindungen mit Jumpern ziehen.</li>
+<li>Kurze, flach liegende Drähte halten den Aufbau übersichtlich und die Fehlersuche einfach.</li>
+</ul></div>
+
+<h3>Worauf achten</h3>
+<div class="card">
+<div class="rule"><span class="ico">➗</span><div><b>Versorgungsschienen sind bei langen Boards oft in der Mitte unterbrochen.</b> Dann mit einem kurzen Draht durchbrücken, sonst hat die zweite Hälfte keinen Strom.</div></div>
+<div class="rule"><span class="ico">🔌</span><div><b>Nur für kleine Ströme.</b> Die Kontakte vertragen keine hohen Leistungen. Für Motoren oder viel Strom ungeeignet.</div></div>
+<div class="rule"><span class="ico">📻</span><div><b>Nichts für hohe Frequenzen.</b> Die Steckkontakte stören schnelle/empfindliche Signale (z. B. Funk). Für Logik und einfache Schaltungen aber top.</div></div>
+<div class="rule"><span class="ico">🪡</span><div><b>Keine dicken Drähte reinzwängen.</b> Zu dicke Beinchen leiern die Kontakte aus, danach wackelt alles. Dünne Schaltlitze (ca. 22 AWG) oder Jumper nehmen.</div></div>
+<div class="rule"><span class="ico">🔍</span><div><b>Wackelkontakte sind die häufigste Fehlerquelle.</b> Wenn etwas sporadisch nicht geht, zuerst alle Steckverbindungen nachdrücken.</div></div>
+</div>
+
+<h2>Der nächste Schritt: Lochrasterplatine</h2>
+<p>Wenn die Schaltung auf dem Steckbrett zuverlässig läuft, lötest du sie auf einer <b>Lochrasterplatine</b> dauerhaft fest. Das Rastermaß ist überall <b>2,54 mm</b>, dadurch passen fast alle bedrahteten Bauteile und Stiftleisten direkt hinein.</p>
+<div class="grid2">
+<div class="card"><h3>Punktraster</h3><p>Jedes Loch hat ein eigenes, einzelnes Lötpad. Alle Verbindungen ziehst du selbst mit Draht oder Lötbrücken. Maximale Freiheit, etwas mehr Arbeit.</p></div>
+<div class="card"><h3>Streifenraster (Stripboard)</h3><p>Ganze Reihen sind als Kupferstreifen schon verbunden. Praktisch, aber du musst Streifen dort, wo keine Verbindung sein soll, gezielt <b>auftrennen</b> (z. B. mit einem Bohrer von Hand).</p></div>
+</div>
+<p class="note">Tipp: das Steckbrett-Layout möglichst 1:1 auf die Lochrasterplatine übertragen, dann übernimmst du die schon getestete Anordnung und machst weniger Fehler.</p>
