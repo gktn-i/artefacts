@@ -1,10 +1,11 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Tab from "../../components/Tab.astro";
 ---
+<div class="kurz"><b>Fünf Rechner: Schub, Flugzeit, Drehzahl, Akku und Reichweite.</b> Alles läuft in deinem Browser. Es sind Näherungen, am Ende zählt die Schubtabelle des Herstellers und die Waage.</div>
 
-<div class="kurz z"><b>Fünf Rechnungen decken fast alle Auslegungsfragen ab.</b> Sie laufen direkt im Browser, ohne dass Daten irgendwohin gehen. Alle Ergebnisse sind Näherungen für die Vorauswahl — die Entscheidung fällt an der Schubtabelle des Herstellers und am gewogenen Quad.</div>
-
-<h2>Schub-Gewicht-Verhältnis</h2>
+<h2>Reicht der Schub</h2>
 <div class="calc" data-calc="fpvschub">
   <h4>Wie viel Reserve hat das Quad?</h4>
   <div class="row">
@@ -15,9 +16,9 @@ import "../_mecha.css";
   <div class="out" data-out></div>
   <div class="hint" data-hint></div>
 </div>
-<p class="note">Den Standschub je Motor aus der Herstellertabelle nehmen — und zwar für die Zellenzahl und den Propeller, die tatsächlich geflogen werden. Der Wert bei Vollgas, nicht der bei 50 %.</p>
+<p>Nimm den Schub bei Vollgas aus der Herstellertabelle, mit deinem Propeller und deiner Zellenzahl.</p>
 
-<h2>Flugzeit und Effizienz</h2>
+<h2>Wie lange fliegt sie</h2>
 <div class="calc" data-calc="fpvflug">
   <h4>Wie lange bleibt es oben?</h4>
   <div class="row">
@@ -31,9 +32,9 @@ import "../_mecha.css";
   <div class="out" data-out></div>
   <div class="hint" data-hint></div>
 </div>
-<p class="note">Effizienz im Schwebeflug: 5″-Freestyle 4–6 g/W · Cinewhoop 3–4 g/W · effizienter 7-Zöller 8–10 g/W. Den mittleren Strom aus dem OSD direkt eintragen — genauer als jede Schätzung.</p>
+<p>Gramm pro Watt: Cinewhoop 3 bis 4, 5 Zoll 4 bis 6, sparsame 7 Zoll 8 bis 10. Genauer ist der mittlere Strom aus deiner Brille.</p>
 
-<h2>Drehzahl und Blattspitzengeschwindigkeit</h2>
+<h2>Passt kV zum Propeller</h2>
 <div class="calc" data-calc="fpvprop">
   <h4>Passt die kV zum Propeller?</h4>
   <div class="row">
@@ -46,7 +47,7 @@ import "../_mecha.css";
   <div class="hint" data-hint></div>
 </div>
 
-<h2>LiPo-Werte</h2>
+<h2>Akku in Zahlen</h2>
 <div class="calc" data-calc="fpvlipo">
   <h4>Spannungen, Energie, Ströme</h4>
   <div class="row">
@@ -58,9 +59,9 @@ import "../_mecha.css";
   <div class="out" data-out></div>
   <div class="hint" data-hint></div>
 </div>
-<p class="note">Kompletter Ladeablauf mit Ladegeräte-Einstellungen, Storage- und Landewerten je Pack: <a href="#akku--lade-assistent-werte-je-pack">Lade-Assistent</a> im Akku-Tab.</p>
+<p>Werte fürs Ladegerät: <a href="#akku">Akku laden</a>.</p>
 
-<h2>Link-Budget und Reichweite</h2>
+<h2>Wie weit reicht der Funk</h2>
 <div class="calc" data-calc="fpvfunk">
   <h4>Wie weit trägt die Funkstrecke?</h4>
   <div class="row">
@@ -74,29 +75,7 @@ import "../_mecha.css";
   <div class="out" data-out></div>
   <div class="hint" data-hint></div>
 </div>
-<div class="warn"><b>Obergrenze, kein Versprechen:</b> gilt für ideale Sichtverbindung mit optimal ausgerichteten Antennen. Körperabschattung, Vegetation und Mehrwege kosten leicht 10–20 dB — Faktor 3 bis 10 in der Reichweite. Mit reichlich Reserve planen.</div>
-
-<h2>Anhaltswerte zum Gegenrechnen</h2>
-<div class="tbl-wrap"><table style="min-width:840px">
-<thead><tr><th>Größe</th><th>Typischer Wert</th><th>Anmerkung</th></tr></thead>
-<tbody>
-<tr><td><b>Empfindlichkeit ELRS 2,4 GHz</b></td><td>−105 dBm (500 Hz) · −108 (250 Hz) · −112 (150 Hz) · −115 (50 Hz)</td><td>Je niedriger die Paketrate, desto empfindlicher; 868 MHz geht bis −123 dBm (25 Hz). Diagramm unter <a href="#funk">Funkstrecke</a></td></tr>
-<tr><td><b>Empfindlichkeit Analogvideo 5,8 GHz</b></td><td>ca. −90 dBm</td><td>Deutlich unempfindlicher als der RC-Link — deshalb geht das Bild immer zuerst</td></tr>
-<tr><td><b>Antennengewinn Rundstrahler</b></td><td>2–3 dBi</td><td>Dipol oder zirkulare Antenne am Quad</td></tr>
-<tr><td><b>Antennengewinn Patch</b></td><td>8–14 dBic</td><td>Nur in Blickrichtung; siehe <a href="#antennen">Antennen &amp; HF</a></td></tr>
-<tr><td><b>Sendeleistung ELRS</b></td><td>25–1000 mW</td><td>Rechtliche Grenzen beachten (2,4 GHz allgemein: 100 mW EIRP) — siehe <a href="#recht">Recht</a></td></tr>
-<tr><td><b>Innenwiderstand LiPo</b></td><td>3–6 mΩ je Zelle (neu)</td><td>Verdopplung heißt: Pack ist am Ende</td></tr>
-<tr><td><b>Schwebegas</b></td><td>20–30 %</td><td>Deutlich darüber heißt zu wenig Reserve, deutlich darunter grobe Gasauflösung</td></tr>
-<tr><td><b>Motortemperatur</b></td><td>handwarm bis ca. 60 °C</td><td>Über 80 °C nach einem Akku: Filter, D-Anteil und Propellerwahl prüfen</td></tr>
-</tbody>
-</table></div>
-
-<div class="srcs">
-  <div class="sh">Grundlagen der Rechnungen</div>
-  <ul>
-    <li>Schub-Gewicht und Schwebegas: Schub steigt näherungsweise mit dem Quadrat der Drehzahl — die angegebene Spanne für das Schwebegas ergibt sich aus dieser Nichtlinearität. Herleitung unter <a href="#physik">Flugphysik</a>.</li>
-    <li>Freiraumdämpfung nach der Friis-Gleichung: <span class="formula">FSPL[dB] = 20·log₁₀(d·f) + 32,45</span> mit d in km und f in MHz.</li>
-    <li>LiPo-Kennwerte nach den üblichen Zellspezifikationen; die Ladezustandsschätzung ist wegen der flachen Entladekurve bewusst grob gehalten.</li>
-    <li>Motorkonstante und Leerlaufdrehzahl: kV ist der Kehrwert der Spannungskonstante. Grundlagen im Modul <a href="regelung-antriebe.html">Regelung, Sensoren &amp; Motoren</a>.</li>
-  </ul>
-</div>
+<p>Das ist die Obergrenze bei freier Sicht. Körper und Bäume kosten 10 bis 20 dB, dann bleibt ein Drittel bis ein Zehntel.</p>
+<details class="deep"><summary>Übliche Werte zum Eintragen</summary>
+<Tab kopf={["Größe", "Wert"]} zeilen={[["Empfindlichkeit ELRS 2,4 GHz", "−105 dBm (500 Hz), −108 (250 Hz), −112 (150 Hz), −115 (50 Hz)"], ["Empfindlichkeit Analogvideo", "Etwa −90 dBm"], ["Rundstrahler", "2 bis 3 dBi"], ["Patch", "8 bis 14 dBi"], ["Erlaubt 5,8 GHz, 2,4 GHz", "25 mW, 100 mW (EIRP, also mit Antennengewinn)"], ["Innenwiderstand neu", "3 bis 6 mΩ je Zelle"], ["Schwebegas", "20 bis 30 %"]]} />
+</details>

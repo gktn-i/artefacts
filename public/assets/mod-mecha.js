@@ -468,7 +468,7 @@ var CALC = {
         + (t[2] ? "  ·  T_v = " + sig(t[2], 4) + " s" : "");
       hint = "Ziegler-Nichols, Schwingungsmethode (1942): I- und D-Anteil abschalten, K_p erhöhen, bis der Kreis "
         + "gerade dauerschwingt. Das Ergebnis ist absichtlich schnell und schwingt typisch mit rund 25 % Überschwingen "
-        + "nach — als Startwert gut, als Endwert selten. Vorsicht: der Versuch fährt die Anlage an die Stabilitätsgrenze.";
+        + "nach. Als Startwert gut, als Endwert selten. Vorsicht: der Versuch fährt die Anlage an die Stabilitätsgrenze.";
     } else {
       var tg = v.tg, tvz = v.tvz, ks = isFinite(v.ks) ? v.ks : 1;
       if (!isFinite(tg) || !isFinite(tvz)) return { out: "Verzugszeit T_u und Ausgleichszeit T_g aus der Sprungantwort eintragen." };
@@ -486,7 +486,7 @@ var CALC = {
         : "Chien/Hrones/Reswick (1952) trennt zwischen Führungs- und Störverhalten. "
           + (m === "chr-fuehrung" ? "Diese Zeile ist auf Sollwertsprünge ohne Überschwingen ausgelegt."
             : "Diese Zeile ist auf schnelles Ausregeln von Störungen ausgelegt."))
-        + " Faustregel für alle Verfahren: T_u/T_g über 0,3 heißt schwer regelbar — dann hilft nur ein besseres "
+        + " Faustregel für alle Verfahren: T_u/T_g über 0,3 heißt schwer regelbar. Dann hilft nur ein besseres "
         + "Streckenmodell, eine Vorsteuerung oder ein Smith-Prädiktor.";
     }
     return { out: out, hint: hint };
@@ -506,7 +506,7 @@ var CALC = {
       hint += "Bei " + n + " min⁻¹ am Abtrieb dreht der Motor mit " + sig(n * ig, 4) + " min⁻¹. "
         + "Mechanische Leistung P = M·ω, elektrisch braucht es entsprechend mehr. ";
     }
-    hint += "Für die Auslegung immer das Anlaufmoment und das Beschleunigungsmoment (J·α) addieren — "
+    hint += "Für die Auslegung immer das Anlaufmoment und das Beschleunigungsmoment (J·α) addieren: "
       + "das Haltemoment allein reicht nie.";
     return { out: s, hint: hint };
   },
@@ -534,16 +534,16 @@ var CALC = {
     /* Schub steigt naeherungsweise mit dem Quadrat der Drehzahl: der Knueppelweg
        liegt daher zwischen dem reinen Schubanteil und dessen Wurzel. */
     var lo = 100 / twr, hi = 100 * Math.sqrt(1 / twr);
-    var lvl = twr < 2 ? "zu wenig — das Quad hängt am Gas und lässt sich kaum kontrollieren"
+    var lvl = twr < 2 ? "zu wenig: Das Quad hängt am Gas und lässt sich kaum kontrollieren"
       : twr < 3 ? "reicht zum Schweben und für ruhige Kamerafahrten, nicht für Acro"
       : twr < 5 ? "solide für Cinematic und ruhiges Freestyle"
       : twr < 9 ? "klassischer 5-Zoll-Freestyle-Bereich"
-      : "Rennklasse — bei so wenig Schwebegas wird die Gasauflösung am Knüppel grob";
+      : "Rennklasse. Bei so wenig Schwebegas wird die Gasauflösung am Knüppel grob";
     return {
       out: "Gesamtschub = " + sig(total, 4) + " g  ·  T/W = " + sig(twr, 3) + " : 1  ·  Schwebeschub je Motor = "
-        + sig(hoverThrust, 3) + " g  ·  Schwebegas ≈ " + sig(lo, 2) + "–" + sig(hi, 2) + " %",
+        + sig(hoverThrust, 3) + " g  ·  Schwebegas ≈ " + sig(lo, 2) + " bis " + sig(hi, 2) + " %",
       hint: "Einordnung: " + lvl + ". Der Standschub aus der Herstellertabelle gilt am Boden mit frischem Akku und "
-        + "ohne Fahrtwind — im Flug bleiben davon erfahrungsgemäß 10–20 % weniger. Die Spanne beim Schwebegas kommt "
+        + "ohne Fahrtwind. Im Flug bleiben davon erfahrungsgemäß 10 bis 20 % weniger. Die Spanne beim Schwebegas kommt "
         + "daher, dass der Schub etwa mit dem Quadrat der Drehzahl steigt: der reine Schubanteil ist die Untergrenze, "
         + "die Knüppelstellung liegt in der Praxis darüber."
     };
@@ -555,7 +555,7 @@ var CALC = {
     if (!isFinite(cap) || !isFinite(s) || cap <= 0 || s <= 0) return { out: "Kapazität (mAh) und Zellenzahl eintragen." };
     var wh = cap / 1000 * 3.7 * s;
     var out = "Energie = " + sig(wh, 3) + " Wh";
-    var hint = "Gerechnet mit 3,7 V Nennspannung je Zelle. Nutzbar sind hier " + Math.round(use * 100) + " % — der Rest "
+    var hint = "Gerechnet mit 3,7 V Nennspannung je Zelle. Nutzbar sind hier " + Math.round(use * 100) + " %, der Rest "
       + "ist Reserve, damit die Zellen nicht unter etwa 3,5 V unter Last einbrechen. ";
     if (!isFinite(amp) && isFinite(m) && isFinite(eff) && eff > 0) {
       var p = m / eff;
@@ -584,18 +584,18 @@ var CALC = {
        der Leerlaufdrehzahl uebrig — deshalb hier bewusst eine Spanne. */
     var nLo = nIdle * 0.65, nHi = nIdle * 0.85;
     var vLo = Math.PI * (d * 0.0254) * nLo / 60, vHi = Math.PI * (d * 0.0254) * nHi / 60;
-    var out = "Leerlauf (voller Akku) ≈ " + sig(nIdle, 5) + " min⁻¹  ·  unter Last ≈ " + sig(nLo, 4) + "–" + sig(nHi, 4)
-      + " min⁻¹  ·  Blattspitze ≈ " + sig(vLo, 3) + "–" + sig(vHi, 3) + " m/s (bis Mach " + sig(vHi / 343, 2) + ")";
+    var out = "Leerlauf (voller Akku) ≈ " + sig(nIdle, 5) + " min⁻¹  ·  unter Last ≈ " + sig(nLo, 4) + " bis " + sig(nHi, 4)
+      + " min⁻¹  ·  Blattspitze ≈ " + sig(vLo, 3) + " bis " + sig(vHi, 3) + " m/s (bis Mach " + sig(vHi / 343, 2) + ")";
     var hint = "kV mal Akkuspannung ergibt die Leerlaufdrehzahl ohne Propeller. Unter Last bleiben davon je nach Blattzahl, "
-      + "Steigung und Zuladung rund 65–85 % übrig — ein schwer belasteter Dreiblatt-Propeller liegt am unteren Ende, ein "
+      + "Steigung und Zuladung rund 65 bis 85 % übrig. Ein schwer belasteter Dreiblatt-Propeller liegt am unteren Ende, ein "
       + "leichter Zweiblatt-Propeller am oberen. Bei " + sig(uNom, 3) + " V Nennspannung wären es " + sig(kv * uNom, 5)
       + " min⁻¹ Leerlauf. Ab etwa Mach 0,6 (rund 200 m/s) fällt der Wirkungsgrad an der Blattspitze merklich ab und der "
-      + "Propeller wird laut — das ist der Grund, warum große Propeller niedrige kV brauchen.";
+      + "Propeller wird laut. Das ist der Grund, warum große Propeller niedrige kV brauchen.";
     if (isFinite(p) && p > 0) {
       var vP = p * 0.0254 * nHi / 60;
       out += "  ·  Steigungsgeschwindigkeit ≈ bis " + sig(vP, 3) + " m/s (" + sig(vP * 3.6, 3) + " km/h)";
       hint += " Die Steigungsgeschwindigkeit ist eine theoretische Obergrenze ohne Schlupf; real erreicht ein Quad davon "
-        + "etwa 60–70 %.";
+        + "etwa 60 bis 70 %.";
     }
     return { out: out, hint: hint };
   },
@@ -605,7 +605,7 @@ var CALC = {
     if (!isFinite(c) || c <= 0 || !isFinite(m) || m <= 0) return { out: "Center Sensitivity und Max Rate eintragen." };
     if (!isFinite(e) || e < 0) e = 0;
     if (e > 1) e = 1;
-    if (m < c) return { out: "Max Rate muss mindestens so groß sein wie die Center Sensitivity.", hint: "Betaflight begrenzt die Kurve sonst — der Bereich über der Mitte fällt weg." };
+    if (m < c) return { out: "Max Rate muss mindestens so groß sein wie die Center Sensitivity.", hint: "Betaflight begrenzt die Kurve sonst, der Bereich über der Mitte fällt weg." };
     /* Betaflight applyActualRates: expof = |x|·(x⁵·e + x·(1−e)); rate = x·center + (max−center)·expof */
     var r = function (x) {
       var ex = Math.abs(x) * (Math.pow(x, 5) * e + x * (1 - e));
@@ -616,14 +616,14 @@ var CALC = {
       + " °/s  ·  Vollausschlag " + de(m) + " °/s";
     var halbe = r(0.5) / m;
     var hint = "Eine 360°-Rolle bei Vollausschlag dauert " + (360 / m).toFixed(2).replace(".", ",") + " s. ";
-    hint += "Bei halbem Knüppel liegen " + Math.round(halbe * 100) + " % der Maximalrate an — ";
+    hint += "Bei halbem Knüppel liegen " + Math.round(halbe * 100) + " % der Maximalrate an: ";
     hint += halbe > 0.42 ? "eine direkte Mitte, gut für Präzision und Race. "
          : halbe < 0.25 ? "eine sehr weiche Mitte; viel Expo macht kleine Korrekturen schwammig. "
          : "ein ausgewogenes Verhältnis. ";
     if (m < 500) hint += "Unter 500 °/s wirkt das Quad für Freestyle träge. ";
-    else if (m > 1000) hint += "Über 1000 °/s wird die Orientierung schwierig — erst im Simulator probieren. ";
-    else hint += "650–800 °/s ist der Freestyle-Standard. ";
-    hint += "Yaw fährt man meist 50–100 °/s niedriger, weil Gieren der schwächste Kanal ist.";
+    else if (m > 1000) hint += "Über 1000 °/s wird die Orientierung schwierig. Erst im Simulator probieren. ";
+    else hint += "650 bis 800 °/s ist der Freestyle-Standard. ";
+    hint += "Yaw fährt man meist 50 bis 100 °/s niedriger, weil Gieren der schwächste Kanal ist.";
     return { out: out, hint: hint };
   },
   fpvladen: function (v) {
@@ -632,20 +632,20 @@ var CALC = {
     var s = v.s, cap = v.cap;
     var n = isFinite(v.n) && v.n >= 1 ? Math.round(v.n) : 1;
     var rate = isFinite(v.rate) && v.rate > 0 ? v.rate : 1;
-    if (!isFinite(s) || s < 1 || s > 12) return { out: "Zellenzahl 1–12 eintragen." };
+    if (!isFinite(s) || s < 1 || s > 12) return { out: "Zellenzahl 1 bis 12 eintragen." };
     if (!isFinite(cap) || cap <= 0) return { out: "Kapazität in mAh eintragen." };
     var K = {
-      lipo:  { name: "LiPo",   mode: "LiPo",   full: 4.20, sto: [3.80, 3.85], nom: 3.70, land: 3.50, landN: "unter Last — der OSD-Alarm", low: 3.30, lowN: "in Ruhe; regelmäßig darunter kostet Zyklen", nc: 3.00, ncN: "darunter nur mit kleinem Strom und Aufsicht", disp: 2.50, ir: "3–6 mΩ je Zelle (neu)", rmax: 1 },
-      lihv:  { name: "LiHV",   mode: "LiHV",   full: 4.35, sto: [3.80, 3.85], nom: 3.80, land: 3.50, landN: "unter Last; 1S-Whoops sacken stärker: ~3,30 V", low: 3.30, lowN: "in Ruhe", nc: 3.00, ncN: "darunter nur mit kleinem Strom und Aufsicht", disp: 2.50, ir: "3–6 mΩ je Zelle (neu)", rmax: 1 },
-      liion: { name: "Li-Ion", mode: "Li-Ion", full: 4.20, sto: [3.60, 3.70], nom: 3.60, land: 3.00, landN: "in Ruhe (unter Last 2,8–3,0 V) — sanfter Gasverlauf", low: 2.80, lowN: "unter Last — nicht regelmäßig", nc: 2.50, ncN: "Datenblatt-Untergrenze: darunter nicht mehr laden, aussortieren", disp: null, ir: "laut Zellendatenblatt", rmax: 1 }
+      lipo:  { name: "LiPo",   mode: "LiPo",   full: 4.20, sto: [3.80, 3.85], nom: 3.70, land: 3.50, landN: "unter Last, so den OSD-Alarm stellen", low: 3.30, lowN: "in Ruhe; regelmäßig darunter kostet Zyklen", nc: 3.00, ncN: "darunter nur mit kleinem Strom und Aufsicht", disp: 2.50, ir: "3 bis 6 mΩ je Zelle (neu)", rmax: 1 },
+      lihv:  { name: "LiHV",   mode: "LiHV",   full: 4.35, sto: [3.80, 3.85], nom: 3.80, land: 3.50, landN: "unter Last; 1S-Whoops sacken stärker: etwa 3,30 V", low: 3.30, lowN: "in Ruhe", nc: 3.00, ncN: "darunter nur mit kleinem Strom und Aufsicht", disp: 2.50, ir: "3 bis 6 mΩ je Zelle (neu)", rmax: 1 },
+      liion: { name: "Li-Ion", mode: "Li-Ion", full: 4.20, sto: [3.60, 3.70], nom: 3.60, land: 3.00, landN: "in Ruhe (unter Last 2,8 bis 3,0 V), sanft Gas geben", low: 2.80, lowN: "unter Last, nicht regelmäßig", nc: 2.50, ncN: "Datenblatt-Untergrenze: darunter nicht mehr laden, aussortieren", disp: null, ir: "laut Zellendatenblatt", rmax: 1 }
     };
     var k = K[chem] || K.lipo;
     var tidy = function (x) { var t = x.toFixed(2); if (t.slice(-1) === "0") t = t.slice(0, -1); return t.replace(".", ","); };
     var S = function (pc) { return tidy(pc * s) + " V"; };
     var iPack = rate * cap / 1000, iSum = iPack * n;
-    var dur = rate >= 2 ? "~35–45 min" : rate >= 1 ? "~60–75 min" : "~2–2,5 h";
+    var dur = rate >= 2 ? "etwa 35 bis 45 min" : rate >= 1 ? "etwa 60 bis 75 min" : "etwa 2 bis 2,5 h";
     var wh = cap / 1000 * k.nom * s;
-    var whN = wh <= 100 ? "Flugreise: bis 100 Wh frei im Handgepäck" : wh <= 160 ? "Flugreise: 100–160 Wh nur mit Airline-Genehmigung" : "Flugreise: über 160 Wh nicht erlaubt";
+    var whN = wh <= 100 ? "Flugreise: bis 100 Wh frei im Handgepäck" : wh <= 160 ? "Flugreise: 100 bis 160 Wh nur mit Airline-Genehmigung" : "Flugreise: über 160 Wh nicht erlaubt";
     var modeLbl = k.mode + " " + s + "S";
 
     var out = s + "S " + k.name + " " + cap + " mAh" + (n > 1 ? " · " + n + " Packs parallel" : "")
@@ -657,45 +657,45 @@ var CALC = {
     };
 
     var html = "<h4>Am Ladegerät einstellen</h4>" + tbl(["Einstellung", "Wert", "Hinweis"], [
-      tr("Programm", "Balance Charge", "nie „Charge“ ohne Balance — sonst ist eine einzelne überladene Zelle unsichtbar"),
+      tr("Programm", "Balance Charge", "nie „Charge“ ohne Balance, sonst ist eine einzelne überladene Zelle unsichtbar"),
       tr("Chemie / Modus", k.mode + " (" + de(k.full, 2) + " V je Zelle)", "genau wie auf dem Pack aufgedruckt"),
-      tr("Zellenzahl", s + "S — erkannten Wert bestätigen", "erkannte Zahl ≠ Aufdruck → abbrechen, Zelle tiefentladen?"),
+      tr("Zellenzahl", s + "S, erkannten Wert bestätigen", "erkannte Zahl ≠ Aufdruck → abbrechen, Zelle tiefentladen?"),
       tr("Ladestrom", tidy(iSum) + " A (" + de(rate, 1).replace(",0", "") + "C" + (n > 1 ? " der Summe " + n * cap + " mAh" : "") + ")", "hängt an der Kapazität, nie an der Zellenzahl"),
       tr("Dauer bei " + de(rate, 1).replace(",0", "") + "C", dur + " von leer auf voll", "deutlich schneller = Strom stimmt nicht"),
-      tr("Storage-Programm", S(k.sto[0]) + "–" + S(k.sto[1]) + " (" + de(k.sto[0], 2) + "–" + de(k.sto[1], 2) + " je Zelle)", "Ziel, wenn 2–3 Tage kein Flug")
+      tr("Storage-Programm", S(k.sto[0]) + " bis " + S(k.sto[1]) + " (" + de(k.sto[0], 2) + " bis " + de(k.sto[1], 2) + " je Zelle)", "Ziel, wenn 2 bis 3 Tage kein Flug")
     ]);
 
     var vrows = [
-      tr("Voll (Ladeschluss)", S(k.full), de(k.full, 2) + " V je Zelle — Zellen danach ≤ 0,02 V auseinander"),
-      tr("Lagerung", S(k.sto[0]) + "–" + S(k.sto[1]), "alle 4–8 Wochen prüfen, unter " + S(k.low) + " nachladen"),
+      tr("Voll (Ladeschluss)", S(k.full), de(k.full, 2) + " V je Zelle, Zellen danach ≤ 0,02 V auseinander"),
+      tr("Lagerung", S(k.sto[0]) + " bis " + S(k.sto[1]), "alle 4 bis 8 Wochen prüfen, unter " + S(k.low) + " nachladen"),
       tr("Nominal", S(k.nom), "Rechenwert für Energie"),
       tr("Landen", S(k.land), k.landN),
       tr("Untergrenze", S(k.low), k.lowN),
       tr("Nicht mehr normal laden", "unter " + S(k.nc), k.ncN)
     ];
-    if (k.disp) vrows.push(tr("Entsorgen", "unter " + S(k.disp), "Sondermüll, kein Ladegut — Pole abkleben, Batteriesammlung"));
+    if (k.disp) vrows.push(tr("Entsorgen", "unter " + S(k.disp), "Sondermüll, kein Ladegut. Pole abkleben, Batteriesammlung"));
     html += "<h4>Spannungen für diesen Pack</h4>" + tbl(["Zustand", "Gesamt", "Hinweis"], vrows);
 
     html += "<h4>Nutzen und lagern</h4>" + tbl(["Was", "Wert", "Hinweis"], [
-      tr("80 %-Regel", "≈ " + Math.round(cap * 0.8) + " mAh nutzbar", "OSD-Warnung auf verbrauchte mAh setzen — der mAh-Zähler ist verlässlicher als die Spannung"),
+      tr("80 %-Regel", "≈ " + Math.round(cap * 0.8) + " mAh nutzbar", "OSD-Warnung auf verbrauchte mAh setzen. Der mAh-Zähler ist verlässlicher als die Spannung"),
       tr("Energie je Pack", de(wh, 1) + " Wh", whN),
       tr("Innenwiderstand", k.ir, "Verdopplung gegenüber neu = Pack am Ende"),
       tr("Vor dem Flug", "voll laden am Vorabend ist okay", "tagelang voll liegen altert messbar → zurück auf Storage"),
-      tr("Nach dem Flug", "abkühlen auf handwarm, dann laden", "nie flugwarm; Ladefenster 0–45 °C, unter 0 °C nie"),
-      tr("Nach einem Crash", "20–30 min beobachten, dann erst laden", "beschädigte Zellen reagieren verzögert")
+      tr("Nach dem Flug", "abkühlen auf handwarm, dann laden", "nie flugwarm; Ladefenster 0 bis 45 °C, unter 0 °C nie"),
+      tr("Nach einem Crash", "20 bis 30 min beobachten, dann erst laden", "beschädigte Zellen reagieren verzögert")
     ]);
 
     if (n > 1) {
       html += "<h4>" + n + " Packs am Paraboard</h4>" + tbl(["Was", "Wert", "Hinweis"], [
-        tr("Vorher prüfen", "alle " + s + "S " + k.name + "; Zellspannungen max. 0,1 V je Zelle auseinander", "gesamt max. " + de(0.1 * s, 1) + " V Unterschied — leere zu leeren, volle zu vollen"),
+        tr("Vorher prüfen", "alle " + s + "S " + k.name + "; Zellspannungen max. 0,1 V je Zelle auseinander", "gesamt max. " + de(0.1 * s, 1) + " V Unterschied: leere zu leeren, volle zu vollen"),
         tr("Anstecken", "erst alle Hauptstecker, dann alle Balancer", "abziehen genau umgekehrt"),
-        tr("Einstellen", "Modus „" + modeLbl + "“ · " + tidy(iSum) + " A", "1C der Summe " + n * cap + " mAh — wie ein einzelner " + s + "S-" + n * cap + "er"),
+        tr("Einstellen", "Modus „" + modeLbl + "“ · " + tidy(iSum) + " A", "1C der Summe " + n * cap + " mAh, wie ein einzelner " + s + "S-" + n * cap + "er"),
         tr("Erste Minuten", "Board und Stecker anfassen", "handwarm normal, heiß = sofort abbrechen")
       ]);
     }
 
     var hint = "";
-    if (rate > k.rmax) hint += (chem === "liion" ? "Li-Ion: Standardladung laut Datenblatt ≈ 1C (Molicel P42A: 4,2 A) — 2C nur, wenn das Zellendatenblatt es ausweist. " : "2C kostet Lebensdauer — Ausnahme für den Flugtag, kein Standard. ");
+    if (rate > k.rmax) hint += (chem === "liion" ? "Li-Ion: Standardladung laut Datenblatt ≈ 1C (Molicel P42A: 4,2 A). 2C nur, wenn das Zellendatenblatt es ausweist. " : "2C kostet Lebensdauer: Ausnahme für den Flugtag, kein Standard. ");
     if (chem === "lihv") hint += "LiHV im LiPo-Modus ist harmlos (wird nur nicht ganz voll); umgekehrt nie: LiPo-Zellen nie auf 4,35 V. ";
     if (chem === "liion") hint += "Li-Ion gehört in den Li-Ion-Modus: gleicher Ladeschluss wie LiPo, andere Kennlinie. ";
     hint += "Reihenfolge und Abbruchkriterien stehen im Ablauf darunter.";
@@ -706,14 +706,14 @@ var CALC = {
     if (!isFinite(s) || s <= 0) return { out: "Zellenzahl eintragen." };
     var out = "voll " + sig(4.2 * s, 3) + " V  ·  Lager " + sig(3.8 * s, 3) + " V  ·  nominal " + sig(3.7 * s, 3)
       + " V  ·  landen " + sig(3.5 * s, 3) + " V  ·  Untergrenze " + sig(3.3 * s, 3) + " V";
-    var hint = "Die 3,5 V je Zelle sind der Wert unter Last im Flug — nach der Landung erholt sich die Zelle auf etwa "
+    var hint = "Die 3,5 V je Zelle sind der Wert unter Last im Flug. Nach der Landung erholt sich die Zelle auf etwa "
       + "3,7 V. Wer regelmäßig unter 3,3 V in Ruhe geht, verliert spürbar Zyklen. ";
     if (isFinite(cap) && cap > 0) {
       out += "  ·  " + sig(cap / 1000 * 3.7 * s, 3) + " Wh";
       hint += "Ladestrom 1C = " + sig(cap / 1000, 3) + " A; mehr als 2C verkürzt die Lebensdauer spürbar. ";
       if (isFinite(c) && c > 0) {
         out += "  ·  Dauerstrom laut Aufdruck " + sig(c * cap / 1000, 4) + " A";
-        hint += "Die C-Angabe auf dem Schrumpfschlauch ist unnormiert und praktisch nie gemessen — der Innenwiderstand "
+        hint += "Die C-Angabe auf dem Schrumpfschlauch ist unnormiert und praktisch nie gemessen. Der Innenwiderstand "
           + "sagt deutlich mehr über den Pack aus. ";
       }
     }
@@ -741,8 +741,8 @@ var CALC = {
       out: "Sendeleistung = " + sig(pdbm, 3) + " dBm  ·  Streckenbudget = " + sig(budget, 4) + " dB  ·  Reichweite im "
         + "Freiraum ≈ " + (dkm < 1 ? sig(dkm * 1000, 3) + " m" : sig(dkm, 3) + " km"),
       hint: "Freiraumdämpfung nach Friis, mit " + marg + " dB Reserve. Das ist eine Obergrenze für ideale "
-        + "Sichtverbindung — Vegetation, Gebäude, der eigene Körper vor der Antenne und Mehrwegeausbreitung kosten "
-        + "schnell 10–20 dB, also einen Faktor 3 bis 10 in der Reichweite. Verdoppelte Sendeleistung bringt 3 dB und "
+        + "Sichtverbindung. Vegetation, Gebäude, der eigene Körper vor der Antenne und Mehrwegeausbreitung kosten "
+        + "schnell 10 bis 20 dB, also einen Faktor 3 bis 10 in der Reichweite. Verdoppelte Sendeleistung bringt 3 dB und "
         + "damit rund 40 % mehr Reichweite; dieselben 3 dB gibt es über die Antenne geschenkt, ohne Strom und ohne Wärme."
     };
   },
@@ -769,8 +769,8 @@ var CALC = {
     var lamStr = lam >= 1000 ? sig(lam / 1000, 3) + " km" : lam >= 1 ? sig(lam, 3) + " m" : sig(lam * 100, 3) + " cm";
     var out = "λ = " + lamStr + "  ·  " + range + (hit ? "  ·  Rundfunk: " + hit : "") + (hamHit ? "  ·  Amateurfunk " + hamHit : "");
     var hint = r108 ? "Am R108 im Bereich " + r108 + " einstellbar" + (r108 === "SW" ? " (Direkteingabe in kHz)" : "") + ". "
-      : "Liegt außerhalb der Bereiche des R108 (LW 150–450 kHz, MW 520–1710 kHz, SW 1711–29999 kHz, FM 87,5–108 MHz, AIR 118–137 MHz). ";
-    if (hit) hint += "Rundfunkband: Sender im 5-kHz-Raster, tags eher die kurzen Bänder (13–19 m), nachts die langen (31–49 m). ";
+      : "Liegt außerhalb der Bereiche des R108 (LW 150 bis 450 kHz, MW 520 bis 1710 kHz, SW 1711 bis 29999 kHz, FM 87,5 bis 108 MHz, AIR 118 bis 137 MHz). ";
+    if (hit) hint += "Rundfunkband: Sender im 5-kHz-Raster, tags eher die kurzen Bänder (13 bis 19 m), nachts die langen (31 bis 49 m). ";
     else if (khz >= 1711 && khz < 30000) hint += "Kein Rundfunkband: hier senden Funkamateure (SSB, nicht mit dem R108 lesbar), Zeitzeichen, Wetter- und Nutzfunk. ";
     hint += "Halbwellendipol dafür: " + sig(lam / 2 * 0.95, 3) + " m Gesamtlänge.";
     return { out: out, hint: hint };
@@ -1247,7 +1247,7 @@ var CALC = {
         + sig(tpay, 3) + " ms Nutzlast, " + nsym + " Symbole)  ·  Rohdatenrate ≈ " + sig(rate, 3) + " kbit/s",
       hint: "SF" + sf + ", " + bw + " kHz, CR 4/" + crDen + (de ? ", Low-Data-Rate-Optimierung aktiv" : "")
         + ". Der Duty Cycle in EU_868 erlaubt 10 % Sendezeit je Stunde, also 360 s: das reicht für höchstens "
-        + perHour + " solche Pakete pro Stunde — eigene Nachrichten, ACKs und alles, was der Knoten weiterleitet, "
+        + perHour + " solche Pakete pro Stunde: eigene Nachrichten, ACKs und alles, was der Knoten weiterleitet, "
         + "zusammengezählt. Eine Textnachricht mit " + bytes + " Byte Nutzlast belegt bei diesem Preset den Kanal "
         + sig(total / 1000, 3) + " s lang; jeder weitere Hop kostet dieselbe Zeit noch einmal."
     };
@@ -1263,7 +1263,7 @@ var CALC = {
       out: "λ = " + sig(lam, 4) + " mm  ·  λ/4 = " + sig(q, 3) + " mm  ·  λ/2 = " + sig(h, 3) + " mm  ·  5/8 λ = "
         + sig(fe, 3) + " mm",
       hint: "Mit Verkürzungsfaktor " + k + " (Drahtdicke und Endeffekt machen die Antenne elektrisch länger, als sie "
-        + "mechanisch ist). λ/4 braucht eine Massefläche oder Radials — bei einem Handgerät übernimmt das die "
+        + "mechanisch ist). λ/4 braucht eine Massefläche oder Radials. Bei einem Handgerät übernimmt das die "
         + "Platine, deshalb sind kurze Stummelantennen so empfindlich gegen die Hand am Gehäuse. λ/2-Dipole "
         + "kommen ohne Massefläche aus. Endgültig stimmt man eine Antenne mit einem VNA auf minimales SWR ab, "
         + "nicht mit dem Lineal."

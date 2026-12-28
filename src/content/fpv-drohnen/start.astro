@@ -1,114 +1,36 @@
 ---
 import "../_mecha.css";
+import "../_wissen.css";
+import Wahl from "../../components/Wahl.astro";
+import Werte from "../../components/Werte.astro";
+import Tab from "../../components/Tab.astro";
+import Bild from "../../components/Bild.astro";
 ---
+<div class="kurz"><b>Du steuerst eine FPV-Drohne so, als säßest du drin: Eine Kamera funkt das Bild live in deine Brille.</b> Eine typische 5-Zoll-Drohne fliegt 3 bis 5 min pro Akku. In der EU muss jemand neben dir stehen und sie mit bloßem Auge sehen.</div>
 
-<div class="kurz"><b>Eine FPV-Drohne ist ein Regelkreis mit Propellern.</b> Ein Gyro misst tausendfach je Sekunde die Drehung, ein PID-Regler vergleicht sie mit dem Knüppel und verteilt die Differenz auf vier Motoren — alles andere hängt an dieser einen Schleife.</div>
+<h2>Die Teile und was sie tun</h2>
+<Bild h={330} alt="Drohne von oben mit vier Motoren, Propellern, Rahmen, Elektronik in der Mitte, Kamera vorn, Videosender und Empfänger hinten" text="Von oben gesehen, vorn ist oben.">
+  <path class="w" d="M110 70L270 230M270 70L110 230" style="stroke-width:12;opacity:.35" />
+  <g class="gd"><circle cx="110" cy="70" r="52" /><circle cx="270" cy="70" r="52" /><circle cx="110" cy="230" r="52" /><circle cx="270" cy="230" r="52" /></g>
+  <g class="accf"><circle cx="110" cy="70" r="13" /><circle cx="270" cy="70" r="13" /><circle cx="110" cy="230" r="13" /><circle cx="270" cy="230" r="13" /></g>
+  <rect class="box" x="162" y="86" width="56" height="128" rx="8" /><rect class="wa" x="174" y="66" width="32" height="24" rx="4" /><rect class="so" x="170" y="118" width="40" height="40" rx="4" /><path class="hel" d="M180 214V262" /><path class="wal" d="M200 214V262" />
+  <text class="mi" x="190" y="143">FC</text><path class="gd" d="M190 66V34M66 70H50M210 138H330M180 262V284M200 262V284" />
+  <text class="mi" x="190" y="26">Kamera</text><text x="334" y="134">FC,</text><text x="334" y="152">ESC</text><text x="4" y="160">Rahmen</text><text x="2" y="76">Motor</text><text class="en" x="184" y="304">Empfänger</text><text x="198" y="304">Videosender</text>
+</Bild>
+<Tab kopf={["Teil", "Aufgabe", "Wenn es ausfällt"]} zeilen={[
+  ["<a href='#frame'>Rahmen</a>", "Hält alles zusammen", "Zittert, bricht"], ["<a href='#motoren'>Motoren</a>, <a href='#props'>Propeller</a>", "Machen den Schub", "Drohne kippt weg"], ["<a href='#esc'>ESC</a> (Motorregler)", "Macht aus Akkustrom Drehung", "Motor stoppt, es raucht"], ["<a href='#esc'>FC</a> (Flugregler)", "Misst die Drehung und hält die Drohne stabil", "Startet nicht oder schwingt"], ["<a href='#funk'>Fernsteuerung</a>", "Bringt deine Befehle zur Drohne", "Motoren gehen aus"], ["<a href='#video'>Video</a>", "Bringt das Bild in die Brille", "Du siehst nichts mehr"], ["<a href='#akku'>Akku</a>", "Liefert viel Strom in kurzer Zeit", "Leistung bricht ein"],
+]} />
 
+<h2>Womit du rechnen solltest</h2>
+<Werte werte={[{ n: "Flugzeit 5 Zoll", v: "3 bis 5 min" }, { n: "Im Simulator üben", v: "10 bis 20 h", h: "Vor dem ersten echten Flug" }, { n: "Regeln ab", v: "0 g", h: "Versicherung ist immer Pflicht" }]} />
+<ul>
+<li><b>Es geht etwas kaputt.</b> Propeller sind Verbrauchsmaterial, Arme brechen. Kauf Ersatz gleich mit.</li>
+<li><b>Brille und Fernsteuerung bleiben,</b> die Drohne wird ersetzt. Das <a href="#video">Videosystem</a> legt fest, welche Brille du brauchst.</li>
+<li><b>Fernsteuerung und Video sind zwei getrennte Funkstrecken.</b> Wer das weiß, findet Fehler viel schneller.</li>
+</ul>
 
-<figure>
-<svg class="dg l" viewBox="0 0 660 420" role="img" aria-label="Komponenten-Übersicht eines FPV-Quads in der Draufsicht: Propeller, Motoren, Rahmen, Stack aus Flight Controller und ESC, LiPo, Kamera, Empfängerantennen und Videoantenne — jede Beschriftung führt zum passenden Abschnitt">
-  <!-- Propellerscheiben -->
-  <circle class="accs" cx="200" cy="100" r="54" />
-  <circle class="accs" cx="460" cy="100" r="54" />
-  <circle class="accs" cx="200" cy="330" r="54" />
-  <circle class="accs" cx="460" cy="330" r="54" />
-  <!-- Arme -->
-  <path class="w" style="stroke-width:7" d="M292,178 L204,104 M368,178 L456,104 M292,252 L204,326 M368,252 L456,326" />
-  <!-- Motoren -->
-  <circle class="box" cx="200" cy="100" r="13" /><circle class="accf" cx="200" cy="100" r="3.5" />
-  <circle class="box" cx="460" cy="100" r="13" /><circle class="accf" cx="460" cy="100" r="3.5" />
-  <circle class="box" cx="200" cy="330" r="13" /><circle class="accf" cx="200" cy="330" r="3.5" />
-  <circle class="box" cx="460" cy="330" r="13" /><circle class="accf" cx="460" cy="330" r="3.5" />
-  <!-- Zentralplatte + Akku obenauf -->
-  <rect class="box" x="286" y="171" width="88" height="88" rx="10" />
-  <rect class="accs" x="308" y="150" width="44" height="136" rx="9" />
-  <path class="wt" d="M308,188 H352 M308,244 H352" />
-  <!-- Kamera vorn -->
-  <rect class="box" x="318" y="98" width="24" height="22" rx="4" />
-  <circle class="accf" cx="330" cy="98" r="6" />
-  <!-- Empfaenger-Antennen hinten links, Videoantenne hinten rechts -->
-  <path class="wt" d="M304,268 L268,332 M312,272 L286,336" />
-  <circle class="accf" cx="268" cy="334" r="3.5" /><circle class="accf" cx="286" cy="338" r="3.5" />
-  <path class="acc" d="M352,272 L390,334" /><circle class="accf" cx="390" cy="336" r="5" />
-  <!-- Beschriftungen: klickbar, fuehren in die Abschnitte -->
-  <a href="#kamera"><text class="lbla" x="330" y="24" text-anchor="middle">Kamera &amp; Aufnahme</text></a>
-  <path class="gd" d="M330,32 V90" />
-  <a href="#props"><text class="lbla" x="118" y="60" text-anchor="end">Propeller</text></a>
-  <path class="gd" d="M124,58 L162,64" />
-  <a href="#motoren"><text class="lbla" x="118" y="106" text-anchor="end">Motoren</text></a>
-  <path class="gd" d="M124,103 L185,101" />
-  <a href="#frame"><text class="lbla" x="118" y="212" text-anchor="end">Rahmen &amp; Mechanik</text></a>
-  <path class="gd" d="M124,209 L282,213" />
-  <a href="#esc"><text class="lbla" x="520" y="206" text-anchor="start">Stack: FC + 4-in-1-ESC</text></a>
-  <a href="#esc"><text class="lbla" x="520" y="221" text-anchor="start">(unter dem Akku)</text></a>
-  <path class="gd" d="M516,212 L378,214" />
-  <a href="#funk"><text class="lbla" x="240" y="404" text-anchor="end">Empfänger-Antennen (RC-Link)</text></a>
-  <path class="gd" d="M236,396 L272,342" />
-  <a href="#video"><text class="lbla" x="420" y="404" text-anchor="start">Videoantenne (Air Unit/VTX)</text></a>
-  <path class="gd" d="M424,396 L392,344" />
-  <a href="#akku"><text class="lbla" x="330" y="388" text-anchor="middle">LiPo (oben auf dem Rahmen)</text></a>
-  <path class="gd" d="M330,376 V290" />
-</svg>
-<figcaption>Die Anatomie in der Draufsicht, vorn ist oben — jede Beschriftung führt zum passenden Abschnitt. Nicht im Bild: GPS und Buzzer (hinten am Rahmen, siehe <a href="#bauen">Bauen</a>) sowie Funke und Goggles (<a href="#bodenstation">Bodenstation</a>).</figcaption>
-</figure>
-
-<h2>Wofür dieses Modul da ist</h2>
-<p>Zwei Sorten Inhalt: <b>Zusammenhänge</b> (veralten nicht) und <b>Kennzahlen, Stand August 2026</b>. Aktuelles: <a href="quellen.html#drohnen">Quellen &amp; Kanäle</a>, vor allem oscarliang.com und fpvknowitall.com — deren Kauflisten dupliziert das Modul bewusst nicht.</p>
-
-<div class="map">
-  <a href="#klassen"><div class="mt"><span class="i">🧭</span>Ich weiß noch nicht, was ich bauen will</div><div class="md">Bauformen von Tinywhoop bis Long Range, mit Kennzahlen je Klasse und Größenvergleich</div></a>
-  <a href="#bauen"><div class="mt"><span class="i">🔩</span>Ich will bauen</div><div class="md">Verdrahtungsplan, Reihenfolge, Lötstellen, Prüfschritte, Erstflug</div></a>
-  <a href="#betaflight"><div class="mt"><span class="i">⚙️</span>Es ist gebaut, aber nicht eingerichtet</div><div class="md">Betaflight von Ports über Modi und Failsafe bis OSD — inklusive der neuen Kalenderversionen</div></a>
-  <a href="#tuning"><div class="mt"><span class="i">📈</span>Es fliegt, aber schlecht</div><div class="md">Filterkette als Schaubild, Slider, Symptome und ihre Ursachen</div></a>
-  <a href="#video"><div class="mt"><span class="i">📺</span>Welches Videosystem?</div><div class="md">Analog, HDZero, Walksnail, DJI O4 — mit konkreten Kennzahlen der aktuellen Generation</div></a>
-  <a href="#fehlersuche"><div class="mt"><span class="i">🔍</span>Etwas geht nicht</div><div class="md">Symptomtabellen vom Motorzucken bis zum schwarzen Videobild</div></a>
-  <a href="#fliegen"><div class="mt"><span class="i">🕹️</span>Ich will fliegen lernen</div><div class="md">Simulator, Modi, Fortschrittsplan — und warum Angle-Mode eine Sackgasse ist</div></a>
-  <a href="#recht"><div class="mt"><span class="i">⚖️</span>Darf ich das überhaupt?</div><div class="md">EU-Drohnenverordnung, Kompetenznachweis, Registrierung, Versicherung, Spotterpflicht</div></a>
-  <a href="#rechner"><div class="mt"><span class="i">🧮</span>Ich brauche eine Zahl</div><div class="md">Schub-Gewicht, Flugzeit, Drehzahl, LiPo, Link-Budget</div></a>
-  <a href="#software"><div class="mt"><span class="i">💾</span>Welches Programm wofür?</div><div class="md">Firmware, Konfiguratoren, Apps, Analyse, Simulatoren — der Software-Katalog</div></a>
-</div>
-
-<h2>Die sieben Baugruppen</h2>
-<p>Wer eine Fehlfunktion einem der sieben Blöcke zuordnen kann, hat die Suche halbiert.</p>
-<div class="tbl-wrap"><table style="min-width:880px">
-<thead><tr><th>Block</th><th>Aufgabe</th><th>Typische Teile</th><th>Was passiert, wenn er versagt</th></tr></thead>
-<tbody>
-<tr><td><b>Zelle</b></td><td>Alles zusammenhalten, Vibrationen fernhalten</td><td>Rahmen, Schrauben, Standoffs, TPU-Teile</td><td>Risse, verzogene Arme, Vibrationen im Gyro — das Quad wird unfliegbar, ohne dass ein Bauteil defekt ist</td></tr>
-<tr><td><b>Antrieb</b></td><td>Schub und Drehmoment erzeugen</td><td>Motoren, Propeller</td><td>Zu wenig Schub, heiße Motoren, unrunder Lauf</td></tr>
-<tr><td><b>Leistungselektronik</b></td><td>Akkuleistung in Motorströme umsetzen</td><td>ESC (meist 4-in-1), Kondensator, Kabel</td><td>Desync, Rauch, plötzlicher Absturz bei Vollgas</td></tr>
-<tr><td><b>Regelung</b></td><td>Messen, rechnen, stellen</td><td>Flight Controller mit Gyro und Firmware</td><td>Oszillationen, Wegdriften, Nichtarmieren</td></tr>
-<tr><td><b>Steuerfunk</b></td><td>Knüppelbefehle übertragen, Telemetrie zurück</td><td>Sender, Empfänger, Antennen</td><td>Failsafe, Zucken, Reichweitenabriss</td></tr>
-<tr><td><b>Videofunk</b></td><td>Bild vom Quad zum Kopf bringen</td><td>Kamera, VTX bzw. Air Unit, Antennen, Goggles</td><td>Rauschen, Standbild, Bildaussetzer — der häufigste Grund für Abstürze bei Anfängern</td></tr>
-<tr><td><b>Energie</b></td><td>Leistung liefern, ohne einzubrechen</td><td>LiPo, Stecker, Verkabelung</td><td>Spannungseinbruch, Brownout, Neustart im Flug</td></tr>
-</tbody>
-</table></div>
-
-<h2>Realistische Erwartungen</h2>
-<div class="grid">
-  <div class="card"><div class="ct">Flugzeit ist kurz</div><div class="cd">5″ Freestyle: 3–5 min, Race: ~2 min. Nur effiziente 7-Zöller mit Li-Ion schaffen 20+. Wer Stunden erwartet, sucht eine Kameradrohne.</div></div>
-  <div class="card"><div class="ct">Es geht kaputt</div><div class="cd">Propeller sind Verschleißteil, Arme brechen. Ersatzteile gehören zum Erstkauf — Reparaturfähigkeit ist der Grund, warum die Szene selbst lötet.</div></div>
-  <div class="card"><div class="ct">Fliegen lernt man im Simulator</div><div class="cd">10–20 Stunden vor dem ersten echten Flug sind normal — der billigste Teil der ganzen Ausrüstung.</div></div>
-  <div class="card"><div class="ct">Funke und Brille bleiben</div><div class="cd">Fernsteuerung, Goggles und Übungsstunden tragen über Jahre. Das Quad ist der ersetzbare Teil — BNF nimmt den Bau ab, nicht das Einrichten.</div></div>
-  <div class="card"><div class="ct">Videosystem = Ökosystem</div><div class="cd">DJI, Walksnail oder HDZero bindet Brille und Air Units aneinander; ein Wechsel heißt neue Brille. Entscheidung: <a href="#video">Videoübertragung</a>.</div></div>
-  <div class="card"><div class="ct">Recht ist kein Randthema</div><div class="cd">FPV heißt in der EU: nur mit Beobachter. Registrierung und Haftpflicht sind Pflicht — <a href="#recht">Recht &amp; Sicherheit</a>.</div></div>
-</div>
-
-<h2>Wie man dieses Modul liest</h2>
-<div class="steps">
-  <div class="step"><h4>Erst Klasse wählen, dann Teile</h4>Propellergröße → Motorgröße → kV und Zellenzahl → ESC und Akku. Rückwärts funktioniert das nicht. Anfang: <a href="#klassen">Bauformen &amp; Klassen</a>.</div>
-  <div class="step"><h4>Die Physik einmal lesen</h4>Wie vier Propeller sechs Bewegungen erzeugen und was Schub-Gewicht heißt: <a href="#physik">Flugphysik &amp; Regelkreis</a>. Danach ergibt jede Tuning-Anleitung Sinn.</div>
-  <div class="step"><h4>Komponenten: blättern, nicht durchlesen</h4>Rahmen bis Akku sind zum Nachschlagen gebaut — mit den Werten, die man beim Kauf wirklich vergleicht.</div>
-  <div class="step"><h4>Funk und Video trennen</h4>Zwei getrennte Systeme mit eigenen Frequenzen, Antennen und Fehlerbildern — sie zu verwechseln ist die häufigste Fehldiagnose.</div>
-  <div class="step"><h4>Recht vor dem ersten Flug</h4>Registrierung und Kompetenznachweis dauern zusammen einen Nachmittag.</div>
-</div>
-
-<div class="srcs">
-  <div class="sh">Grundlage dieses Moduls</div>
-  <ul>
-    <li><a href="https://betaflight.com/docs/wiki">Betaflight-Dokumentation</a> und <a href="https://www.expresslrs.org/">ExpressLRS-Dokumentation</a> — die maßgeblichen Primärquellen für Firmware und Funkstrecke.</li>
-    <li><a href="https://www.fpvknowitall.com/">fpvknowitall.com</a> und der <a href="https://www.youtube.com/@JoshuaBardwell">YouTube-Kanal von Joshua Bardwell</a> — Artikelbibliothek, die laufend gepflegten FPV-Shopping-Lists je Bauklasse und der didaktisch gründlichste Videokanal der Szene.</li>
-    <li><a href="https://oscarliang.com/">oscarliang.com</a> — die am besten gepflegte schriftliche Referenz zu Bau, Bauteilen und Einrichtung, inklusive der Nachschlagetabelle zu Motor-, Propeller- und Akkugrößen.</li>
-    <li>Quan Quan, <i>Introduction to Multicopter Design and Control</i>, Springer 2017 — die theoretische Grundlage hinter dem, was Betaflight praktisch tut.</li>
-    <li>Vollständige Liste mit Auswahlkriterien: <a href="quellen.html#drohnen">Quellen &amp; Kanäle</a>.</li>
-  </ul>
-</div>
+<h2>Wo du was findest</h2>
+<Wahl zeilen={[
+  { wenn: "Welche Größe passt zu mir", dann: "<a href='#klassen'>Bauformen</a>" }, { wenn: "Darf ich hier fliegen", dann: "<a href='#recht'>Regeln</a>" }, { wenn: "Teile zusammenlöten", dann: "<a href='#bauen'>Bauen</a>" }, { wenn: "Software einstellen", dann: "<a href='#betaflight'>Betaflight einrichten</a>" }, { wenn: "Sie fliegt, aber zittert", dann: "<a href='#tuning'>Flugverhalten einstellen</a>" }, { wenn: "Etwas geht nicht", dann: "<a href='#fehlersuche'>Fehler finden</a>" }, { wenn: "Akku laden", dann: "<a href='#akku'>LiPo sicher laden</a>" },
+]} />
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://betaflight.com/docs/wiki">Betaflight-Anleitung</a>, <a href="https://oscarliang.com/">oscarliang.com</a> und <a href="https://www.fpvknowitall.com/">fpvknowitall.com</a> mit aktuellen Kauflisten. Alle Nachweise: <a href="quellen.html#drohnen">Quellen Drohnen</a>.</li></ul></div>
