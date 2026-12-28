@@ -131,7 +131,7 @@ export const RECHNER = {
   },
 
   /* ---- Mikrocontroller ---- */
-  pwm({ takt, f, duty }) {
+  timerpwm({ takt, f, duty }) {
     const stufen = Math.floor((takt * 1e6) / (f * 1e3));
     const bit = Math.min(16, Math.log2(stufen));
     /* Schaubild: drei Perioden zu je 100 px ab x = 60. Zähler läuft von y = 100 auf 30, Ausgang High = 130, Low = 165 */
