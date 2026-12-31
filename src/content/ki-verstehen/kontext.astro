@@ -1,0 +1,28 @@
+---
+import "./_style.css";
+import Balken from "../../components/Balken.astro";
+import Bild from "../../components/Bild.astro";
+import Regler from "../../components/Regler.astro";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Der Kontext ist der Schreibtisch der KI: Nur was darauf liegt, kann sie sehen.</b> Darauf passen deine Fragen, ihre Antworten und alle Dokumente. Ist er voll, fällt das Älteste herunter, und sie hat es vergessen.</div>
+<h2>Passt mein Text auf den Tisch?</h2>
+<Regler rechner="kiKontext" titel="Text und Kontext vergleichen" felder={[{ k: "seiten", label: "A4-Seiten", min: 1, max: 400, wert: 20 }, { k: "ctx", label: "Kontext", min: 0, max: 5, wert: 0, namen: ["4.000", "8.000", "16.000", "32.000", "64.000", "256.000"] }]}>
+<svg class="dg k" viewBox="0 0 380 92" role="img" aria-label="Balken zeigt, wie voll der Kontext ist"><text x="4" y="20">Dein Kontext</text><rect class="fl0" x="4" y="30" width="372" height="34" rx="6"/><rect class="grf" data-r="voll" x="4" y="30" width="372" height="34" rx="6"/><text class="l" x="4" y="84">Grün: von deinem Text belegt</text></svg></Regler>
+<h2>Warum sie plötzlich vergisst</h2>
+<Bild h={196} alt="Sechs Nachrichten übereinander. Ein Rahmen umfasst die unteren vier, die oberen zwei liegen außerhalb und sind vergessen." text="Oft hält das Programm nur die Systemanweisung ganz oben fest und wirft die ältesten Nachrichten weg, ohne es dir zu sagen.">
+{["Nachricht 1: „Ich heiße Mira.“", "Nachricht 2", "Nachricht 3", "Nachricht 4", "Nachricht 5", "„Wie heiße ich?“"].map((t, i) => <g opacity={i < 2 ? 0.45 : 1}><rect class={i < 2 ? "fl0" : "wa"} x="14" y={8 + i * 30} width="240" height="24" rx="6" /><text x="24" y={25 + i * 30}>{t}</text></g>)}
+<rect class="acc" x="6" y="64" width="256" height="126" rx="10"/><text x="272" y="28">vergessen</text><text x="272" y="124">sichtbar</text>
+</Bild>
+<h2>Großer Kontext kostet Speicher</h2>
+<p>Zu jedem Token merkt sich das Modell Notizen, den KV-Cache. Bei einem älteren Modell mit 8 Milliarden Parametern (Qwen3 8B) sind das rund 0,15 GB je 1.000 Token:</p>
+<Balken titel="Speicher nur für den Verlauf, Qwen3 8B" werte={[{ n: "4.000 Token", v: 0.6, t: "0,6 GB", f: "gruen" }, { n: "8.000 Token", v: 1.2, t: "1,2 GB", f: "gruen" }, { n: "32.000 Token", v: 4.7, t: "4,7 GB", f: "sonne" }, { n: "128.000 Token", v: 18.9, t: "18,9 GB", f: "rot" }]} hinweis="Neuere Modelle wie Qwen3.5 oder Gemma 4 sind sparsamer gebaut und brauchen deutlich weniger." />
+<h2>Was du einstellen solltest</h2>
+<Wahl zeilen={[
+  { wenn: "Plaudern, kurze Mails", dann: "4.000 bis 8.000" },
+  { wenn: "Längere Dokumente", dann: "16.000 bis 32.000" },
+  { wenn: "Programmieren, Agenten, Websuche", dann: "ab 64.000", warum: "So empfiehlt es Ollama" },
+]} />
+<div class="warn"><b>Ollama nimmt bei weniger als 24 GB Grafikspeicher nur 4.000 Token.</b> Das sind etwa sechs Seiten. Wirkt das Modell vergesslich, stell das zuerst höher, in den Einstellungen der App oder mit <code>OLLAMA_CONTEXT_LENGTH=16000</code>.</div>
+<div class="note">Randvoll ist auch nicht gut: Was mitten in einem sehr langen Text steht, übersehen viele Modelle. Das Wichtigste gehört an den Anfang oder ans Ende.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://docs.ollama.com/context-length">Ollama: Kontextlänge</a></li><li><a href="https://sebastianraschka.com/llm-architecture-gallery/kv-cache-calculations/">Sebastian Raschka: KV-Cache je Modell berechnet</a>, daraus 144 KiB je Token für Qwen3 8B</li></ul></div>

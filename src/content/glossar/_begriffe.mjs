@@ -9,7 +9,7 @@
    ========================================================================== */
 export const GEBIETE = {
   technik: "Technik", elektronik: "Elektronik", drohnen: "Drohnen", holz: "Holz",
-  kueche: "Küche", messer: "Messer", funk: "Funk", homelab: "Homelab",
+  kueche: "Küche", messer: "Messer", funk: "Funk", homelab: "Homelab", ki: "Lokale KI",
 };
 
 export const BEGRIFFE = [
@@ -800,7 +800,7 @@ export const BEGRIFFE = [
   { t: "Vorspannung", e: "preload", k: "technik", s: "schraube klemmkraft anzugsmoment", d: "Kraft, mit der eine angezogene Schraube die Teile zusammendrückt. Darauf kommt es an, das Drehmoment ist nur der Weg dahin.", l: "mechanik.html#schrauben" },
   { t: "VPN", k: "homelab", d: "Verschlüsselter Tunnel in dein Heimnetz, etwa mit WireGuard oder Tailscale. Der sichere Weg für Zugriff von unterwegs.", l: "homeserver-101.html#zugriff" },
   { t: "Vpp", e: "peak-to-peak voltage", k: "elektronik", s: "spitze uss oszilloskop", d: "Spannung vom tiefsten bis zum höchsten Punkt eines Signals. Bei 230 V aus der Steckdose sind das rund 650 V.", l: "elektronik-theorie.html#wechselstrom" },
-  { t: "VRAM", k: "elektronik", d: "Speicher auf der Grafikkarte, meist Chips vom Typ GDDR6 rund um den Grafikchip. Bei Bildfehlern oft die Ursache.", l: "elektronik-theorie.html#speicher" },
+  { t: "VRAM", e: "video memory", k: "elektronik ki", s: "grafikspeicher grafikkarte", d: { elektronik: "Speicher auf der Grafikkarte, meist Chips vom Typ GDDR6 rund um den Grafikchip. Bei Bildfehlern oft die Ursache.", ki: "Seine Größe entscheidet, welches lokale Modell passt, sein Tempo, wie schnell es schreibt." }, l: "ki-einrichten.html#hardware" },
   { t: "VRM", e: "voltage regulator module", k: "elektronik", s: "mainboard cpu spannungsversorgung vcore", d: "Regler, der den Prozessor auf Mainboards und Grafikkarten versorgt. Liefert etwa 1 V bei über 100 A.", l: "messen-fehlersuche.html#tot" },
   { t: "VTX", e: "video transmitter", k: "drohnen", s: "sender 5.8", d: "Sender in der Drohne, der das Kamerabild zur Brille funkt. Nie ohne Antenne einschalten, er geht sonst kaputt.", l: "fpv-drohnen.html#video" },
 
@@ -869,7 +869,28 @@ export const BEGRIFFE = [
   { t: "Subnetz", k: "homelab", d: "Zusammengehöriger Bereich von Adressen im Netz. „/24“ bedeutet 254 nutzbare Adressen.", l: "heimnetz.html#tcp-ip" },
   { t: "Switch", k: "homelab", d: "Verteiler, der aus einem Netzwerkanschluss viele macht.", l: "heimnetz.html#plan" },
   { t: "Thread", k: "homelab", d: "Sparsames Funknetz für Geräte mit Batterie. Trägt meistens Matter.", l: "smart-home.html#funk" },
-  { t: "Token", k: "homelab", d: "Wort oder Wortteil, in dem Sprachmodelle rechnen. Ihr Tempo misst man in Token pro Sekunde.", l: "server-praxis.html#ki" },
+  { t: "Token", k: "ki", s: "token wortteil", d: "Wort oder Wortstück, in dem Sprachmodelle rechnen. Ihr Tempo misst man in Token pro Sekunde.", l: "ki-verstehen.html#token" },
+  { t: "Agent (KI)", e: "AI agent", k: "ki", s: "werkzeuge", d: "Sprachmodell, das Werkzeuge benutzen darf und so lange weitermacht, bis die Aufgabe fertig ist.", l: "ki-nutzen.html#agenten" },
+  { t: "Destillation (KI)", e: "distillation", k: "ki", s: "distill", d: "Ein kleines Modell lernt von den Antworten eines großen. „DeepSeek R1 8B“ ist so eines.", l: "ki-modelle.html#familien" },
+  { t: "Embedding", k: "ki", s: "vektor bedeutung ähnlichkeit suche", d: "Liste von Zahlen, die sagt, was ein Text bedeutet. Ähnliche Texte haben ähnliche Zahlen.", l: "ki-verstehen.html#embeddings" },
+  { t: "Feintraining", e: "fine-tuning", k: "ki", s: "finetuning anpassen", d: "Ein fertiges Modell mit eigenen Beispielen nachschulen. Ändert vor allem den Stil, nicht das Wissen.", l: "ki-nutzen.html#anpassen" },
+  { t: "GGUF", k: "ki", s: "dateiformat llama.cpp", d: "Dateiformat für Modelle auf dem eigenen Rechner. Läuft in Ollama, LM Studio und Jan.", l: "ki-modelle.html#namen" },
+  { t: "Halluzination", e: "hallucination", k: "ki", s: "erfinden falsch", d: "Die KI erfindet etwas und klingt dabei sicher.", l: "ki-verstehen.html#fehler" },
+  { t: "Inferenz", e: "inference", k: "ki", s: "rechnen antwort", d: "Das Benutzen eines fertigen Modells, im Unterschied zum Training.", l: "ki-verstehen.html#token" },
+  { t: "Kontextfenster", e: "context window", k: "ki", s: "num_ctx gedächtnis", d: "Wie viel Text ein Modell auf einmal sehen kann, gemessen in Token. Was nicht hineinpasst, ist vergessen.", l: "ki-verstehen.html#kontext" },
+  { t: "KV-Cache", k: "ki", s: "speicher verlauf", d: "Notizen, die sich das Modell zu jedem Token im Gespräch macht. Wächst mit dem Kontext und belegt Grafikspeicher.", l: "ki-verstehen.html#kontext" },
+  { t: "LoRA (KI)", e: "low-rank adaptation", k: "ki", s: "qlora feintraining", d: "Sparsames Feintraining: Nur eine kleine Zusatzdatei wird gelernt, das Modell bleibt unverändert. Nicht mit dem Funk LoRa verwechseln.", l: "ki-nutzen.html#anpassen" },
+  { t: "MCP", e: "Model Context Protocol", k: "ki", s: "werkzeuge anbindung stecker", d: "Gemeinsamer Stecker, über den KI-Programme Werkzeuge wie Kalender oder Dateien nutzen.", l: "ki-nutzen.html#agenten" },
+  { t: "MoE", e: "mixture of experts", k: "ki", s: "experten a3b", d: "Bauart, bei der je Token nur ein kleiner Teil des Modells rechnet. Schnell, braucht aber den vollen Speicher.", l: "ki-verstehen.html#moe" },
+  { t: "Open Weights", k: "ki", s: "offene modelle open source", d: "Das fertige Modell darf man laden und benutzen. Womit es trainiert wurde, bleibt meist geheim.", l: "ki-modelle.html#offen" },
+  { t: "Parameter (KI)", e: "weights", k: "ki", s: "gewichte milliarden b", d: "Die Zahlen im Modell, in denen sein Wissen steckt. „9B“ heißt neun Milliarden davon.", l: "ki-verstehen.html#training" },
+  { t: "Prompt", k: "ki", s: "anweisung eingabe", d: "Deine Anweisung an die KI. Die Systemanweisung gilt für das ganze Gespräch.", l: "ki-nutzen.html#anweisungen" },
+  { t: "Prompt Injection", k: "ki", s: "angriff versteckter befehl", d: "Angriff mit versteckten Befehlen in Texten, die eine KI liest.", l: "ki-nutzen.html#agenten" },
+  { t: "Quantisierung (KI)", e: "quantization", k: "ki", s: "q4 4 bit gguf", d: "Die Zahlen im Modell gröber speichern, meist mit 4 statt 16 Bit. Spart viel Speicher und kostet wenig Qualität.", l: "ki-verstehen.html#quantisierung" },
+  { t: "RAG", e: "retrieval-augmented generation", k: "ki", s: "dokumente wissen suche", d: "Vor der Antwort passende Stellen aus deinen Dokumenten suchen und der KI mitgeben.", l: "ki-nutzen.html#dokumente" },
+  { t: "Safetensors", k: "ki", s: "dateiformat hugging face", d: "Dateiformat für Modelle, das beim Laden keine Programme ausführen kann.", l: "ki-modelle.html#namen" },
+  { t: "Sprachmodell / LLM", e: "large language model", k: "ki", s: "ki chatgpt", d: "Programm, das gelernt hat, das nächste Wort vorherzusagen. Grundlage von ChatGPT und lokaler KI.", l: "ki-verstehen.html#was" },
+  { t: "Temperatur (KI)", e: "temperature", k: "ki", s: "zufall kreativ", d: "Regler dafür, wie mutig ein Sprachmodell Wörter auswählt. 0 ist nüchtern, über 1 wild.", l: "ki-nutzen.html#einstellungen" },
   { t: "Zigbee", k: "homelab", d: "Sparsamer Funk für Sensoren und Lampen. Geräte mit Steckdose reichen die Nachrichten weiter.", l: "smart-home.html#funk" },
   { t: "Reverse Sear", k: "kueche", d: "Steak erst sanft im Ofen garen, dann kurz sehr heiß anbraten. So wird es bis zum Rand gleichmäßig rosa.", l: "fleisch-steak.html#reverse" },
   { t: "Garstufe", k: "kueche", d: "Wie weit Fleisch durchgegart ist, von blutig bis durch. Bestimmt wird sie über die Temperatur im Kern.", l: "fleisch-steak.html#temperatur" },

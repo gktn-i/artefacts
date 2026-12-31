@@ -1,0 +1,42 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+---
+<div class="kurz"><b>Installieren, <code>ollama run gemma4:12b</code> eintippen, losschreiben.</b> Beim ersten Mal lädt es das Modell herunter, danach startet es in Sekunden. Beenden mit <code>/bye</code>.</div>
+<h2>Installieren</h2>
+<p>Windows und Mac: Programm von <code>ollama.com/download</code> laden. Linux:</p>
+<pre><code>{`curl -fsSL https://ollama.com/install.sh | sh     # derselbe Befehl macht auch das Update`}</code></pre>
+<h2>Die Befehle, die du brauchst</h2>
+<Tab min={420} kopf={["Befehl", "Macht"]} zeilen={[
+  ["<code>ollama run NAME</code>", "Modell starten, bei Bedarf vorher laden"],
+  ["<code>ollama pull NAME</code>", "Nur herunterladen oder aktualisieren"],
+  ["<code>ollama ls</code>", "Welche Modelle liegen auf der Platte, und wie groß"],
+  ["<code>ollama ps</code>", "Was gerade im Speicher ist, und ob auf der Grafikkarte"],
+  ["<code>ollama stop NAME</code>", "Aus dem Speicher werfen"],
+  ["<code>ollama rm NAME</code>", "Von der Platte löschen"],
+  ["<code>ollama show NAME</code>", "Größe, Kontext, Lizenz anzeigen"],
+]} />
+<h2>Nutzt es die Grafikkarte?</h2>
+<pre><code>{`$ ollama ps
+NAME          SIZE     PROCESSOR          CONTEXT
+gemma4:12b    9.8 GB   100% GPU           8192       # gut
+qwen3.8:27b   22 GB    38%/62% CPU/GPU    16384      # zu groß, wird langsam`}</code></pre>
+<h2>Eigener Helfer mit fester Aufgabe</h2>
+<p>In eine Datei namens <code>Modelfile</code> schreibst du, wie sich das Modell verhalten soll. Danach startest du es unter deinem eigenen Namen.</p>
+<pre><code>{`FROM gemma4:12b
+PARAMETER temperature 0.3
+PARAMETER num_ctx 16384
+SYSTEM """Du korrigierst deutsche Texte. Gib nur den verbesserten Text aus.
+Ändere Rechtschreibung und Grammatik, aber nicht den Stil."""`}</code></pre>
+<pre><code>{`ollama create korrektor -f Modelfile
+ollama run korrektor "Das Packet ist gestern angekomen."`}</code></pre>
+<h2>Einstellungen</h2>
+<Tab min={460} kopf={["Variable", "Wirkung", "Beispiel"]} zeilen={[
+  ["OLLAMA_CONTEXT_LENGTH", "Kontext für alle Modelle", "<code>16000</code>"],
+  ["OLLAMA_KEEP_ALIVE", "Wie lange ein Modell geladen bleibt, normal 5 Minuten", "<code>30m</code>"],
+  ["OLLAMA_KV_CACHE_TYPE", "Verlauf gröber speichern, halbiert dessen Platz", "<code>q8_0</code>"],
+  ["OLLAMA_MODELS", "Anderer Ordner für die Modelle", "<code>/daten/modelle</code>"],
+  ["OLLAMA_NO_CLOUD", "Schaltet Cloud-Modelle und Websuche ab", "<code>1</code>"],
+]} />
+<p>Unter Linux trägst du sie mit <code>sudo systemctl edit ollama</code> ein, je Zeile <code>Environment="NAME=WERT"</code> unter <code>[Service]</code>. Danach <code>sudo systemctl restart ollama</code>.</p>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://docs.ollama.com/faq">Ollama: Häufige Fragen</a></li><li><a href="https://docs.ollama.com/modelfile">Ollama: Modelfile</a></li></ul></div>

@@ -1,0 +1,23 @@
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Home Assistant kann Sprachbefehle ganz ohne Cloud verstehen, mit einem kleinen Modell wie <code>qwen3.5:4b</code>.</b> Für „Licht an“ brauchst du gar keine KI. Sie hilft erst bei freien Sätzen wie „Mir ist zu dunkel zum Lesen“.</div>
+<h2>Brauche ich ein Sprachmodell?</h2>
+<Wahl zeilen={[
+  { wenn: "Feste Befehle, Raspberry Pi", dann: "Nein, Speech-to-Phrase reicht", warum: "Unter einer Sekunde, kennt aber nur vorgegebene Sätze" },
+  { wenn: "Freie Sätze, Fragen, mehrere Geräte auf einmal", dann: "Ja, Whisper und ein Sprachmodell", warum: "Mini-PC oder Grafikkarte nötig. Ein Pi 4 braucht mit Whisper 8 Sekunden" },
+]} />
+<h2>Einrichten</h2>
+<div class="steps">
+<div class="step"><h4>Modell laden</h4>Auf dem Rechner mit Grafikkarte: <code>ollama pull qwen3.5:4b</code>. Bei 12 GB <code>gemma4:12b</code>.</div>
+<div class="step"><h4>Ollama in Home Assistant hinzufügen</h4>Einstellungen, Geräte und Dienste. Adresse des Rechners mit Port 11434. „Home Assistant steuern“ erlauben, Denken aus.</div>
+<div class="step"><h4>Whisper und Piper installieren</h4>Beides gibt es als Erweiterung.</div>
+<div class="step"><h4>Sprachassistenten zusammenstellen</h4>Einstellungen, Sprachassistenten: Whisper hört, Ollama versteht, Piper spricht. Sprache Deutsch.</div>
+<div class="step"><h4>Nur nötige Geräte freigeben</h4>Jedes Gerät belegt Kontext. Je weniger, desto schneller und treffsicherer.</div>
+</div>
+<div class="warn"><b>Selbst das beste Modell liegt bei schweren Befehlen etwa jedes siebte Mal daneben.</b> Türschlösser, Alarmanlage, Herd und Heizstrahler gehören nicht in seine Hand.</div>
+<h2>Was sonst noch geht</h2>
+<ul><li><b>Dokumentenablage:</b> Erweiterungen für Paperless vergeben Titel und Schlagwörter.</li><li><b>Kameras:</b> Frigate kann ein Bildmodell beschreiben lassen, was passiert ist.</li><li><b>Morgenbericht:</b> Wetter, Termine und Müllabfuhr als drei gesprochene Sätze.</li></ul>
+<div class="note">Damit Home Assistant Ollama erreicht, muss es im Heimnetz lauschen (<code>OLLAMA_HOST=0.0.0.0</code>). Erlaube den Port in der Firewall nur für die Adresse von Home Assistant.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://www.home-assistant.io/voice_control/voice_remote_local_assistant/">Home Assistant: Sprachassistent ohne Cloud</a></li><li><a href="https://insiderllm.com/guides/home-assistant-local-llm-guide/">Modelle für Home Assistant im Test, Dezember 2026</a></li></ul></div>

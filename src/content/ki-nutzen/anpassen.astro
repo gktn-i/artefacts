@@ -1,0 +1,26 @@
+---
+import "./_style.css";
+import Balken from "../../components/Balken.astro";
+import Tab from "../../components/Tab.astro";
+---
+<div class="kurz"><b>Fast nie musst du ein Modell selbst trainieren.</b> Erst eine gute Anweisung mit Beispielen, dann eigene Dokumente, und nur wenn beides nicht reicht, ein Feintraining. Das ändert den Stil, nicht das Wissen.</div>
+<h2>Was hilft wobei?</h2>
+<Tab min={480} kopf={["Weg", "Vergleich", "Gut für", "Aufwand"]} zeilen={[
+  ["Anweisung mit Beispielen", "Zettel für den neuen Kollegen", "Ton, Form, kleine Regeln", "Minuten"],
+  ["Eigene Dokumente (RAG)", "Er darf im Ordner nachschlagen", "Fakten, die sich ändern", "Ein Abend"],
+  ["Feintraining (LoRA)", "Er macht einen Kurs", "Fester Stil, eigenes Format, viele gleiche Aufgaben", "Tage"],
+  ["Modell neu trainieren", "Ein neuer Mensch, von Geburt an", "Nichts für zuhause", "Millionen Euro"],
+]} />
+<h2>Wie LoRA funktioniert</h2>
+<p>Statt Milliarden Zahlen zu ändern, legt man eine dünne Folie mit Korrekturen darüber. Das Original bleibt, wie es ist. Die Folie ist oft nur einige Hundert MB groß, und du kannst sie wieder abnehmen.</p>
+<h2>Was du dafür brauchst</h2>
+<Balken titel="Grafikspeicher für QLoRA, das Modell liegt dabei in 4 Bit" werte={[{ n: "3B", v: 3.5, t: "3,5 GB", f: "gruen" }, { n: "9B", v: 6.5, t: "6,5 GB", f: "gruen" }, { n: "14B", v: 8.5, t: "8,5 GB", f: "gruen" }, { n: "27B", v: 22, t: "22 GB", f: "sonne" }, { n: "70B", v: 41, t: "41 GB", f: "rot" }]} hinweis="Untergrenzen von Unsloth. Lange Beispiele brauchen mehr." />
+<div class="steps">
+<div class="step"><h4>Beispiele sammeln</h4>Paare aus Frage und perfekter Antwort. Einige Hundert gute sind besser als Tausende mittelmäßige.</div>
+<div class="step"><h4>Ein Fünftel weglegen</h4>Damit prüfst du später, ob es wirklich besser wurde.</div>
+<div class="step"><h4>Trainieren</h4>Zum Beispiel mit den fertigen Notebooks von Unsloth, ein bis drei Durchgänge.</div>
+<div class="step"><h4>Vergleichen</h4>Altes und neues Modell mit den weggelegten Beispielen testen.</div>
+<div class="step"><h4>Als GGUF speichern</h4>Dann läuft es in Ollama und LM Studio.</div>
+</div>
+<div class="warn"><b>Zu viele Durchgänge machen das Modell dümmer.</b> Es lernt deine Beispiele auswendig und wird bei allem anderen schlechter.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://unsloth.ai/docs/get-started/fine-tuning-for-beginners/unsloth-requirements">Unsloth: Speicherbedarf</a></li><li><a href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide">Unsloth: Anleitung zum Feintraining</a></li></ul></div>

@@ -1,0 +1,23 @@
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Denkende Modelle schreiben erst einen Schmierzettel und dann die Antwort.</b> Bei Logik, Mathe und Code werden sie dadurch deutlich besser. Für einfache Aufgaben ist es verlorene Zeit, dann schalte es ab.</div>
+<h2>Der Unterschied an einem Beispiel</h2>
+<div class="chat"><div class="du"><b>Du</b>Schläger und Ball kosten zusammen 1,10 €. Der Schläger kostet 1 € mehr als der Ball. Was kostet der Ball?</div><div class="ki"><b>Ohne Nachdenken</b>10 Cent.</div><div class="ki"><b>Mit Schmierzettel</b>Ball x, Schläger x + 1. Zusammen 2x + 1 = 1,10. Also x = 0,05. Der Ball kostet 5 Cent.</div></div>
+<p>Weil das Modell Wort für Wort schreibt, hilft ihm jeder Zwischenschritt auf dem Papier. Im Kopf kann es sich nichts merken.</p>
+<h2>An oder aus?</h2>
+<Wahl zeilen={[
+  { wenn: "Rechnen, Logik, Fehler im Code suchen, planen", dann: "An" },
+  { wenn: "Zusammenfassen, übersetzen, umformulieren", dann: "Aus", warum: "Gleich gut, viel schneller" },
+  { wenn: "Sprachassistent, Smart Home", dann: "Aus", warum: "Sonst wartest du mehrere Sekunden auf das Licht" },
+  { wenn: "Rechner schafft unter 15 Token pro Sekunde", dann: "Meistens aus", warum: "1.000 Token Schmierzettel dauern dort über eine Minute" },
+]} />
+<h2>So schaltest du um</h2>
+<pre><code>{`ollama run qwen3.5:9b --think=false "Kürze den Text auf drei Sätze: ..."
+
+# mitten im Gespräch
+/set nothink
+/set think`}</code></pre>
+<p>In LM Studio und Open WebUI gibt es dafür einen Schalter am Eingabefeld oder in den Modelleinstellungen. Manche Modelle, etwa gpt-oss, kennen Stufen wie niedrig, mittel und hoch.</p>
+<div class="warn"><b>Der Schmierzettel zählt mit.</b> Er belegt Platz im Kontext. Bricht eine Antwort leer oder mittendrin ab, war er oft zu klein.</div>

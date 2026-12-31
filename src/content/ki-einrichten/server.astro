@@ -1,0 +1,42 @@
+---
+import "./_style.css";
+import Kette from "../../components/Kette.astro";
+---
+<div class="kurz"><b>Ollama und Open WebUI in Docker ergeben ein eigenes ChatGPT für alle im Haus.</b> Jeder bekommt ein Konto und nutzt es im Browser, auch am Handy. Die Grafikkarte steckt nur im Server.</div>
+<h2>So hängt es zusammen</h2>
+<Kette teile={[{ n: "Handy, Laptop", t: "Browser im Heimnetz" }, { n: "Open WebUI", t: "Konten, Verläufe, Dokumente" }, { n: "Ollama", t: "Lädt und startet Modelle" }, { n: "Grafikkarte", t: "Rechnet" }]} />
+<h2>Vorlage</h2>
+<p>Als <code>compose.yaml</code> speichern. Ohne NVIDIA-Karte den Block <code>deploy</code> weglassen.</p>
+<pre><code>{`services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes: ["./ollama:/root/.ollama"]
+    environment:
+      OLLAMA_CONTEXT_LENGTH: "16000"
+      OLLAMA_NO_CLOUD: "1"
+    # braucht das nvidia-container-toolkit auf dem Server
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    restart: unless-stopped
+    ports: ["3080:8080"]
+    environment:
+      OLLAMA_BASE_URL: "http://ollama:11434"
+    volumes: ["./webui:/app/backend/data"]`}</code></pre>
+<pre><code>{`docker compose up -d
+docker compose exec ollama ollama pull gemma4:12b
+docker compose exec ollama ollama ps      # nach der ersten Frage: läuft es auf der Grafikkarte?`}</code></pre>
+<h2>Danach</h2>
+<div class="steps">
+<div class="step"><h4>Sofort das erste Konto anlegen</h4><code>http://SERVER:3080</code> öffnen. Wer sich zuerst anmeldet, wird Verwalter.</div>
+<div class="step"><h4>Für die Familie freigeben</h4>Neue Konten legst du in den Verwaltungseinstellungen an oder schaltest sie dort frei.</div>
+<div class="step"><h4>Aufs Handy holen</h4>Seite im Browser öffnen und zum Startbildschirm hinzufügen.</div>
+<div class="step"><h4>Sichern</h4>Nur der Ordner <code>webui</code> ist wichtig, darin liegen Konten und Verläufe. Modelle lädst du einfach neu.</div>
+</div>
+<div class="stop"><b>Ollama hat keine Anmeldung.</b> Port 11434 nie ins Internet freigeben. In der Vorlage ist er deshalb nur für Open WebUI erreichbar. Von unterwegs kommst du über ein VPN heran.</div>
+<div class="note">Auf dem Mac Ollama direkt installieren, nicht in Docker. Dort hat es keinen Zugriff auf die Grafikeinheit.</div>

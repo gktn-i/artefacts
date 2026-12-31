@@ -1,0 +1,29 @@
+---
+import "./_style.css";
+import Balken from "../../components/Balken.astro";
+import Regler from "../../components/Regler.astro";
+---
+<div class="kurz"><b>Zwei Zahlen entscheiden: Wie groß ist der Speicher, und wie schnell ist er?</b> Die Größe bestimmt, welches Modell passt. Das Tempo bestimmt, wie flott es schreibt. Der Prozessor ist fast egal.</div>
+<h2>Passt das Modell?</h2>
+<Regler rechner="kiSpeicher" titel="Speicher ausrechnen" felder={[
+  { k: "b", label: "Modellgröße", min: 1, max: 120, wert: 9, einheit: "Mrd." },
+  { k: "q", label: "Genauigkeit", min: 0, max: 2, wert: 0, namen: ["4 Bit (üblich)", "8 Bit", "16 Bit (Original)"] },
+  { k: "ctx", label: "Kontext", min: 4, max: 128, step: 4, wert: 16, einheit: "Tsd. Token" },
+]}>
+<svg class="dg k" viewBox="0 0 380 104" role="img" aria-label="Balken aus Modell, Verlauf und Reserve, darunter Marken für 8, 16, 24, 32 und 48 GB">
+<rect class="fl0" x="4" y="10" width="372" height="34" rx="5"/><rect class="grf" data-r="m" x="4" y="10" width="60" height="34"/><rect class="sof" data-r="v" x="64" y="10" width="20" height="34"/><rect class="waf" data-r="r" x="84" y="10" width="8" height="34"/>
+{[8, 16, 24, 32, 48].map((g) => <g><path class="wt" d={`M${4 + (g / 64) * 372} 44v8`} /><text class="mi l" x={4 + (g / 64) * 372} y="68">{g}</text></g>)}<text class="l en" x="376" y="68">GB</text>
+<circle class="grf" cx="10" cy="92" r="5"/><text x="20" y="97">Modell</text><circle class="sof" cx="100" cy="92" r="5"/><text x="110" y="97">Verlauf</text><circle class="waf" cx="190" cy="92" r="5"/><text x="200" y="97">Reserve</text></svg></Regler>
+<h2>Wie schnell schreibt es?</h2>
+<p>Für jedes Token liest der Rechner das ganze Modell einmal aus dem Speicher. Das ist, als müsstest du vor jedem Wort ein ganzes Buch durchblättern. Doppelt so schneller Speicher heißt fast doppelt so schnelle Antworten.</p>
+<Regler rechner="kiTempo" titel="Tempo schätzen" felder={[
+  { k: "hw", label: "Rechner", min: 0, max: 8, wert: 4, namen: ["Mini-PC N150", "PC mit DDR5-RAM", "Mac mini M4", "Ryzen AI Max+ 395", "RTX 5060 Ti", "Mac mini M5 Pro", "Mac Studio M5 Max", "RTX 3090", "RTX 5090"] },
+  { k: "b", label: "Aktive Parameter", min: 1, max: 120, wert: 8, einheit: "Mrd." },
+]} />
+<p class="note">Bei MoE-Modellen zählt die Zahl hinter dem A, bei 35B-A3B also 3. Dort bremsen aber auch andere Teile, deshalb ist das Ergebnis dafür zu optimistisch. Gilt nur, wenn das Modell ganz in diesen Speicher passt.</p>
+<Balken titel="Speichertempo in GB je Sekunde" werte={[
+  { n: "Mini-PC N150", v: 38, t: "38", f: "rot" }, { n: "PC mit DDR5, 2 Riegel", v: 83, t: "83", f: "rot" }, { n: "Mac mini M4", v: 120, t: "120", f: "sonne" }, { n: "Ryzen AI Max+ 395", v: 256, t: "256", f: "sonne" }, { n: "Mac mini M5 Pro", v: 307, t: "307", f: "sonne" }, { n: "RTX 5060 Ti", v: 448, t: "448", f: "gruen" }, { n: "Mac Studio M5 Max", v: 614, t: "bis 614", f: "gruen" }, { n: "RTX 3090", v: 936, t: "936", f: "gruen" }, { n: "RTX 5090", v: 1792, t: "1.792", f: "gruen" }]} />
+<h2>Rechnung und Wirklichkeit</h2>
+<p>Qwen3 8B belegt in 4 Bit etwa 5 GB. Eine RTX 5060 Ti schafft 448 GB je Sekunde, also höchstens 448 ÷ 5 = 90 Token pro Sekunde. Gemessen wurden 69. Rechne in der Praxis mit <b>50 bis 80 Prozent</b> vom Höchstwert.</p>
+<div class="warn"><b>Passt es nur zu 90 Prozent, wird es richtig langsam.</b> Der Rest landet im normalen RAM, und alles wartet darauf. Lieber ein kleineres Modell nehmen.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://sectorlens.de/wissen/lokale-ki-leitfaden/">Bandbreiten und Karten im Vergleich, Dezember 2026</a></li><li><a href="https://insiderllm.com/guides/rtx-5060-ti-local-ai-benchmarks/">Messwerte zur RTX 5060 Ti</a></li></ul></div>

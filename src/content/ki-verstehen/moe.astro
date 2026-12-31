@@ -1,0 +1,21 @@
+---
+import "./_style.css";
+import Balken from "../../components/Balken.astro";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>MoE-Modelle sind groß, rechnen aber nur mit einem kleinen Teil.</b> Deshalb sind sie schnell. In den Speicher passen müssen sie trotzdem ganz. Du erkennst sie an Namen wie „35B-A3B“: 35 Milliarden gesamt, 3 Milliarden aktiv.</div>
+<h2>Wie ein Krankenhaus</h2>
+<p>Im normalen Modell („dense“) schauen bei jedem Wort alle Ärzte auf den Fall. Im MoE-Modell schickt der Empfang dich nur zu den passenden Fachleuten. Das geht viel schneller. Das Gebäude muss aber groß genug für alle sein.</p>
+<div class="bilder">
+<figure><svg class="dg k" viewBox="0 0 220 150" role="img" aria-label="Normales Modell: alle 24 Felder sind aktiv">{Array.from({ length: 24 }, (_, i) => <rect class="grf" x={12 + (i % 6) * 34} y={12 + Math.floor(i / 6) * 34} width="26" height="26" rx="5" />)}</svg><figcaption><b>Dense, etwa 27B</b>Alle rechnen bei jedem Token mit. Gründlich, aber langsam.</figcaption></figure>
+<figure><svg class="dg k" viewBox="0 0 220 150" role="img" aria-label="MoE-Modell: nur 3 von 24 Feldern sind aktiv">{Array.from({ length: 24 }, (_, i) => <rect class={[4, 13, 20].includes(i) ? "sof blink" : "fl0"} style="--t:3s" x={12 + (i % 6) * 34} y={12 + Math.floor(i / 6) * 34} width="26" height="26" rx="5" />)}</svg><figcaption><b>MoE, etwa 35B-A3B</b>Nur einige rechnen, bei jedem Token andere. Schnell.</figcaption></figure>
+</div>
+<h2>Was das in der Praxis bringt</h2>
+<Balken titel="Token pro Sekunde auf einer RTX 5060 Ti mit 16 GB" werte={[{ n: "Qwen3 14B, dense", v: 41, t: "41 Token/s", f: "sonne" }, { n: "gpt-oss 20B, MoE", v: 92, t: "92 Token/s", f: "gruen" }]} hinweis="Das größere Modell ist mehr als doppelt so schnell, weil nur ein kleiner Teil rechnet." />
+<h2>Wann welches</h2>
+<Wahl zeilen={[
+  { wenn: "Viel Speicher, aber langsamer Speicher (Mini-PC, viel RAM)", dann: "MoE", warum: "Sonst wartest du ewig" },
+  { wenn: "Grafikkarte mit 24 GB, beste Qualität", dann: "Dense mit 27B bis 31B", warum: "Je GB Speicher meist etwas klüger" },
+  { wenn: "Modell passt knapp nicht in die Grafikkarte", dann: "MoE, Rest im normalen RAM", warum: "Bremst viel weniger als bei einem dense-Modell" },
+]} />
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://insiderllm.com/guides/rtx-5060-ti-local-ai-benchmarks/">Messwerte RTX 5060 Ti 16 GB, 4 Bit, 4.000 Token Kontext</a></li></ul></div>

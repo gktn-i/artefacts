@@ -1,0 +1,26 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+---
+<div class="kurz"><b>Fast immer ist es der Speicher.</b> Schau mit <code>ollama ps</code> nach: Steht dort nicht „100% GPU“, nimm ein kleineres Modell oder weniger Kontext.</div>
+<h2>Was du siehst und was hilft</h2>
+<Tab min={520} kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
+  ["Schreibt nur 1 bis 3 Wörter pro Sekunde", "Modell passt nicht ganz in die Grafikkarte", "Kleineres Modell, Q4 statt Q8, Kontext senken oder MoE-Modell"],
+  ["Erste Antwort dauert lange, dann geht es", "Modell wird von der Platte geladen", "Normal. SSD nutzen, <code>OLLAMA_KEEP_ALIVE</code> erhöhen"],
+  ["Lange Pause bei langen Texten", "Es liest erst alles", "Kürzerer Text. Dabei hilft eine Grafikkarte sehr, viel RAM nicht"],
+  ["Vergisst den Anfang vom Gespräch", "Kontext zu klein, oft nur 4.000 Token", "Auf 16.000 stellen oder neues Gespräch beginnen"],
+  ["Dreht sich im Kreis, wiederholt Sätze", "Kontext voll oder zu stark gepackt", "Neues Gespräch, mindestens Q4_K_M nehmen"],
+  ["Antwortet auf Englisch oder Chinesisch", "Kleines Modell, unklare Vorgabe", "In die Anweisung: „Antworte immer auf Deutsch.“"],
+  ["Antwort leer oder abgebrochen", "Nachdenken hat den Platz verbraucht", "Denken ausschalten oder Kontext erhöhen"],
+  ["„out of memory“ oder Absturz", "Speicher voll", "Browser und Spiele schließen, kleineres Modell"],
+  ["Grafikkarte wird nicht genutzt", "Treiber alt oder im Container nicht freigegeben", "Treiber neu, <code>nvidia-smi</code> prüfen, Container-Toolkit installieren"],
+  ["Open WebUI zeigt keine Modelle", "Findet Ollama nicht", "Adresse prüfen. In Docker heißt sie <code>http://ollama:11434</code>, nicht <code>localhost</code>"],
+]} />
+<h2>Reihenfolge, wenn es zu langsam ist</h2>
+<div class="steps">
+<div class="step"><h4>Prüfen, wo es läuft</h4><code>ollama ps</code> während einer Antwort.</div>
+<div class="step"><h4>Kontext halbieren</h4>Oft passt es dann ganz in die Karte.</div>
+<div class="step"><h4>Denken ausschalten</h4>Spart bei einfachen Fragen Hunderte Token.</div>
+<div class="step"><h4>MoE-Modell probieren</h4>Zum Beispiel <code>gpt-oss:20b</code> statt eines dense-Modells.</div>
+<div class="step"><h4>Eine Nummer kleiner</h4>9B statt 27B. Für viele Aufgaben merkst du es kaum.</div>
+</div>

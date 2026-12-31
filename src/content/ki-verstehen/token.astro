@@ -1,0 +1,27 @@
+---
+import "./_style.css";
+import Kette from "../../components/Kette.astro";
+import Regler from "../../components/Regler.astro";
+import Werte from "../../components/Werte.astro";
+---
+<div class="kurz"><b>Ein Sprachmodell rät immer nur das nächste Wortstück.</b> Es hängt es an, liest alles noch einmal und rät das nächste. So entsteht der ganze Text. Ein solches Stück heißt Token.</div>
+<h2>So sieht ein Satz für die KI aus</h2>
+<div class="toks" role="img" aria-label="Der Satz „Die Waschmaschine schleudert nicht mehr.“ in neun Stücke zerlegt"><span>Die</span><span> Wasch</span><span>maschine</span><span> sch</span><span>leud</span><span>ert</span><span> nicht</span><span> mehr</span><span>.</span></div>
+<p>Häufige Wörter sind ein Stück, seltene werden zerlegt. Die genaue Aufteilung ist bei jedem Modell anders. Im Deutschen rechnest du grob mit <b>drei Token für zwei Wörter</b>.</p>
+<Werte werte={[{ n: "Kurze Nachricht", v: "50", h: "Token" }, { n: "Eine A4-Seite", v: "500 bis 700", h: "Token" }, { n: "Buch, 300 Seiten", v: "150.000", h: "Token und mehr" }]} />
+<h2>Der Kreislauf</h2>
+<Kette teile={[{ n: "Lesen", t: "Alles, was bisher dasteht" }, { n: "Rechnen", t: "Für jedes mögliche Stück eine Wahrscheinlichkeit" }, { n: "Auswählen", t: "Meist eines der wahrscheinlichsten" }, { n: "Anhängen", t: "Ein Stück mehr im Text" }]} zurueck="Und wieder von vorn, bis das Modell ein Ende-Zeichen wählt." />
+<h2>Wie mutig soll sie raten?</h2>
+<p>Die Einstellung heißt Temperatur. Niedrig nimmt sie fast immer das Naheliegende. Hoch bekommen auch seltene Wörter eine Chance.</p>
+<Regler rechner="kiTemperatur" titel="„Die Katze sitzt auf dem …“" felder={[{ k: "t", label: "Temperatur", min: 0.1, max: 2, step: 0.1, wert: 0.8 }]}>
+<svg class="dg k" viewBox="0 0 380 180" role="img" aria-label="Fünf Balken für Sofa, Dach, Baum, Tisch und Mond. Sie verändern sich mit der Temperatur.">
+<text x="4" y="26">Sofa</text><text x="4" y="60">Dach</text><text x="4" y="94">Baum</text><text x="4" y="128">Tisch</text><text x="4" y="162">Mond</text>
+<rect class="grf" data-r="w0" x="62" y="10" width="150" height="22" rx="4"/><rect class="waf" data-r="w1" x="62" y="44" width="80" height="22" rx="4"/><rect class="waf" data-r="w2" x="62" y="78" width="50" height="22" rx="4"/><rect class="waf" data-r="w3" x="62" y="112" width="30" height="22" rx="4"/><rect class="hef" data-r="w4" x="62" y="146" width="8" height="22" rx="4"/>
+</svg></Regler>
+<p class="note">Die Wahrscheinlichkeiten sind ein erfundenes Beispiel. Gerechnet wird aber genau so wie im echten Modell.</p>
+<h2>Was daraus folgt</h2>
+<ul>
+<li><b>Buchstaben zählen fällt schwer.</b> Das Modell sieht Stücke, keine Buchstaben.</li>
+<li><b>Dieselbe Frage gibt verschiedene Antworten.</b> Beim Auswählen ist Zufall dabei.</li>
+<li><b>Lange Antworten dauern länger.</b> Tempo misst man in Token pro Sekunde. Angenehm liest es sich ab etwa 10.</li>
+</ul>

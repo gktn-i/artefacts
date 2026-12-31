@@ -1,7 +1,7 @@
 # bib
 
 Ein Handbuch zum Nachschlagen: Elektronik, Werkstatt, Robotik, Holz, Küche und
-Messer, Funk, Homelab, Foto, Draußen & Garten und Physik im Alltag. <https://bib.gktn.dev>
+Messer, Funk, Homelab, Lokale KI, Foto, Draußen & Garten und Physik im Alltag. <https://bib.gktn.dev>
 
 Gebaut mit [Astro](https://astro.build), Volltextsuche über [Pagefind](https://pagefind.app).
 Jeder Push auf `main` baut und deployt automatisch (GitHub Actions → Pages).
@@ -85,9 +85,10 @@ src/styles/inhalt.css      Aussehen aller Bausteine in den Inhalten, gewinnt geg
                            die Modul-Stylesheets
 src/styles/kueche.css      gemeinsames Vokabular der Küchen-Module (.mx-sys)
 src/content/_homelab.css   Codeblöcke, Balken und Checklisten der Homelab-Module (.mx-homelab)
+src/content/_ki.css        Token-Kästchen und Gesprächsbeispiele im Bereich Lokale KI (.mx-ki)
 src/components/Wahl.astro   Auswahlhilfe „wenn, dann“
 src/components/Werte.astro  Zwei bis sechs große Zahlen
-public/assets/mod-homelab.js  Homelab-Rechner: data-hl="raid|strom|usv|subnetz|poe|ki"
+public/assets/mod-homelab.js  Homelab-Rechner: data-hl="raid|strom|usv|subnetz|poe"
 public/assets/mod-<id>.js  Funktions-JS einzelner Module (Rechner, Tabellen, Folds)
 ```
 
@@ -96,8 +97,8 @@ Drei Ebenen: **Start, Bereich, Thema**. Die Suche führt von überall direkt ans
 **Aufgaben als Suchhilfe.** Ein Hub kann in der Registry `tasks` tragen: Aufgaben wie
 *Bauteil finden* mit Stichwörtern (`k`) und Links auf die passenden Abschnitte. Die Suche
 findet diese Abschnitte dann auch über die Stichwörter. Der Build prüft jeden Link.
-Hubs: ⚡ Elektronik · 🔧 Werkstatt & 3D-Druck · 🤖 Robotik & Drohnen · 🪵 Holz · 🍳 Küche & Messer · 📡 Funk · 🖥️ Homelab · 📷 Foto · 🌲 Draußen & Garten · 🧲 Physik & Alltag · 📖 Nachschlagen.
-Zusammen 42 Module mit 383 Abschnitten.
+Hubs: ⚡ Elektronik · 🔧 Werkstatt & 3D-Druck · 🤖 Robotik & Drohnen · 🪵 Holz · 🍳 Küche & Messer · 📡 Funk · 🖥️ Homelab · 💬 Lokale KI · 📷 Foto · 🌲 Draußen & Garten · 🧲 Physik & Alltag · 📖 Nachschlagen.
+Zusammen 46 Module mit 418 Abschnitten.
 
 **Handbuch, kein Lernpfad.** Man schlägt nach, man arbeitet nichts der Reihe nach
 ab. Keine Stufenpläne, keine Lesereihenfolgen. Jedes Thema steht an genau einer
