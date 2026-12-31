@@ -1,0 +1,70 @@
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+import Balken from "../../components/Balken.astro";
+import Regler from "../../components/Regler.astro";
+const weg = `alias: Heizung runter, wenn niemand da ist
+mode: restart
+triggers:
+  - trigger: numeric_state
+    entity_id: zone.home
+    below: 1
+    for: "00:30:00"
+    id: weg
+  - trigger: numeric_state
+    entity_id: zone.home
+    above: 0
+    id: da
+actions:
+  - action: climate.set_temperature
+    target:
+      entity_id: [climate.wohnzimmer, climate.kueche]
+    data:
+      temperature: "{{ 17 if trigger.id == 'weg' else 20 }}"`;
+---
+<div class="kurz"><b>Ein Grad weniger spart rund 6 % Heizenergie.</b> Smarte Thermostate helfen, weil sie das Absenken nicht vergessen: im Schnitt etwa 10 %. Der Zeitplan gehört ins Thermostat selbst, damit es auch ohne Server warm wird.</div>
+
+<h2>Was bringt es bei dir?</h2>
+<Regler rechner="hlHeizung" titel="Ersparnis im Jahr" felder={[
+  { k: "k", label: "Heizkosten im Jahr", min: 200, max: 5000, step: 50, wert: 1200, einheit: "€" },
+  { k: "g", label: "Im Schnitt kühler", min: 0.5, max: 4, step: 0.5, wert: 1, einheit: "°C" },
+  { k: "h", label: "Heizkörper mit neuem Thermostat", min: 0, max: 12, wert: 5 },
+  { k: "p", label: "Preis je Thermostat", min: 15, max: 100, step: 5, wert: 45, einheit: "€" },
+]} />
+<p class="note">Es zählt der Durchschnitt über Tag und Nacht. Acht Stunden lang drei Grad weniger sind im Schnitt ein Grad.</p>
+
+<h2>Was die Zahlen am Thermostat bedeuten</h2>
+<Balken titel="Ungefähre Raumtemperatur je Stufe" werte={[
+  { n: "Sternchen: Frostschutz", v: 6, t: "6 °C", f: "wasser" },
+  { n: "Stufe 1", v: 12, t: "12 °C", f: "wasser" },
+  { n: "Mond: Nacht", v: 14, t: "14 °C", f: "wasser" },
+  { n: "Stufe 2", v: 16, t: "16 °C", f: "gruen" },
+  { n: "Stufe 3", v: 20, t: "20 °C", f: "gruen" },
+  { n: "Stufe 4", v: 24, t: "24 °C", f: "sonne" },
+  { n: "Stufe 5", v: 28, t: "28 °C", f: "rot" },
+]} />
+<p>Stufe 5 heizt nicht schneller als Stufe 3, sie hört nur später auf. Das Umweltbundesamt empfiehlt höchstens 20 °C im Wohnzimmer, 18 °C in der Küche, 17 °C im Schlafzimmer und nachts etwa 18 °C.</p>
+
+<h2>Welches Thermostat?</h2>
+<Wahl zeilen={[
+  { wenn: "Normaler Heizkörper, Home Assistant läuft", dann: "Zigbee-Thermostat", warum: "Kopf abschrauben, neuen aufsetzen, kein Wasser im Spiel. Auf passenden Adapter achten" },
+  { wenn: "Ohne Zentrale, soll einfach laufen", dann: "Programmierbar ohne Funk", warum: "Ab etwa 15 €. Zeitplan am Gerät einstellen, fertig" },
+  { wenn: "Fußbodenheizung", dann: "Raumthermostat an der Wand", warum: "Hängt oft an 230 V, das macht eine Elektrofachkraft. Reagiert erst nach Stunden, starkes Absenken lohnt kaum" },
+  { wenn: "Mietwohnung", dann: "Aufsetzen und alte Köpfe aufheben", warum: "Beim Auszug wieder zurückbauen" },
+]} />
+
+<h2>Richtig einrichten</h2>
+<div class="steps">
+<div class="step"><h4>Zeitplan im Gerät speichern</h4>Morgens und abends warm, dazwischen und nachts kühler. Home Assistant ändert nur Ausnahmen.</div>
+<div class="step"><h4>Früher starten</h4>Etwa 30 bis 60 Minuten bevor es warm sein soll. Einmal ausprobieren, jede Wohnung ist anders.</div>
+<div class="step"><h4>Temperatur woanders messen</h4>Am Heizkörper ist es wärmer als am Sofa. Viele Modelle nehmen den Wert eines Sensors im Raum an.</div>
+<div class="step"><h4>Fenster melden</h4>Ein Kontakt am Fenster schaltet die Heizung beim Lüften ab. Fertige Regel: <a href="#automationen">Automationen</a>.</div>
+<div class="step"><h4>Nicht zu oft schalten</h4>Jede Bewegung des Ventils kostet Batterie. Wenige feste Zeiten sind besser als ständige Anpassung.</div>
+</div>
+
+<h2>Absenken, wenn niemand da ist</h2>
+<p>Zählt die Handys der Familie. Sind alle länger als 30 Minuten weg, geht es auf 17 Grad. Kommt jemand heim, gelten 20 Grad, bis der Zeitplan im Thermostat wieder schaltet.</p>
+<pre><code>{weg}</code></pre>
+<div class="warn"><b>Nicht zu weit herunter.</b> Kalte Wände werden feucht, dann droht Schimmel. In schlecht gedämmten Wohnungen im Winter unter 50 % Luftfeuchte bleiben und mehrmals am Tag 5 Minuten ganz öffnen statt kippen.</div>
+
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/heizen-bauen/heizen-raumtemperatur">Umweltbundesamt: Heizen und Raumtemperatur</a></li><li><a href="https://www.co2online.de/energie-sparen/heizenergie-sparen/thermostate/thermostate-richtig-einstellen-bedienen/">co2online: Thermostate richtig einstellen</a></li></ul></div>

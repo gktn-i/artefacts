@@ -1,0 +1,68 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+const test = `ip -6 addr show scope global     # hat der Rechner eine Adresse?
+ping -6 one.one.one.one          # kommt er damit ins Internet?
+curl -6 ifconfig.me              # mit welcher Adresse?`;
+---
+<div class="kurz"><b>IPv6 kannst du einfach eingeschaltet lassen, der Router schützt dich auch dort.</b> Wichtig wird es, wenn du keine eigene IPv4 mehr hast: Dann ist IPv6 der Weg, dein Netz ohne fremden Dienst von außen zu erreichen.</div>
+
+<h2>Der Unterschied in einem Bild</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 272" role="img" aria-label="Bei IPv4 teilen sich alle Geräte eine öffentliche Adresse am Router. Bei IPv6 hat jedes Gerät eine eigene öffentliche Adresse, die Firewall im Router lässt trotzdem nichts Fremdes herein">
+  <text class="lblb" x="85" y="20" text-anchor="middle">IPv4</text><text class="lblb" x="275" y="20" text-anchor="middle">IPv6</text>
+  <path class="w" d="M180 8v256" stroke-dasharray="4 5" />
+  <rect class="accs" x="8" y="34" width="154" height="56" rx="8" /><text class="lblb" x="85" y="58" text-anchor="middle">Router</text><text class="lbl" x="85" y="78" text-anchor="middle">eine für alle</text>
+  <rect class="box" x="198" y="34" width="154" height="56" rx="8" /><text class="lblb" x="275" y="58" text-anchor="middle">Router</text><text class="lbl" x="275" y="78" text-anchor="middle">nur Firewall</text>
+  <path class="w" d="M45 90v36M125 90v36M235 90v36M315 90v36" />
+  <rect class="box" x="8" y="128" width="74" height="56" rx="8" /><text class="lblb" x="45" y="152" text-anchor="middle">Server</text><text class="lbl" x="45" y="172" text-anchor="middle">privat</text>
+  <rect class="box" x="88" y="128" width="74" height="56" rx="8" /><text class="lblb" x="125" y="152" text-anchor="middle">Handy</text><text class="lbl" x="125" y="172" text-anchor="middle">privat</text>
+  <rect class="accs" x="198" y="128" width="74" height="56" rx="8" /><text class="lblb" x="235" y="152" text-anchor="middle">Server</text><text class="lbl" x="235" y="172" text-anchor="middle">eigene</text>
+  <rect class="accs" x="278" y="128" width="74" height="56" rx="8" /><text class="lblb" x="315" y="152" text-anchor="middle">Handy</text><text class="lbl" x="315" y="172" text-anchor="middle">eigene</text>
+  <text class="lbl" x="85" y="214" text-anchor="middle">Öffentlich ist</text><text class="lbl" x="85" y="234" text-anchor="middle">nur der Router</text>
+  <text class="lbl" x="275" y="214" text-anchor="middle">Jedes Gerät hat eine</text><text class="lbl" x="275" y="234" text-anchor="middle">öffentliche Adresse</text>
+</svg>
+<figcaption>Farbig: hat eine öffentliche Adresse. „Öffentlich“ heißt nicht „offen“: Fremde Anfragen blockt der Router in beiden Fällen.</figcaption>
+</figure>
+
+<h2>Eine Adresse lesen</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 160" role="img" aria-label="Die Adresse 2001:db8:12ab:3400:: gefolgt von 20. Die ersten 56 Bit vergibt der Anbieter, 8 Bit sind dein Teilnetz, die letzten 64 Bit gehören zum Gerät">
+  <rect class="accs" x="4" y="10" width="150" height="40" rx="6" /><text class="lblb" x="79" y="35" text-anchor="middle">2001:db8:12ab:34</text>
+  <rect class="box" x="158" y="10" width="40" height="40" rx="6" /><text class="lblb" x="178" y="35" text-anchor="middle">00</text>
+  <rect class="box" x="202" y="10" width="154" height="40" rx="6" /><text class="lblb" x="279" y="35" text-anchor="middle">::20</text>
+  <path class="w" d="M79 50v22M178 50v66M279 50v22" />
+  <text class="lblb" x="79" y="90" text-anchor="middle">Vom Anbieter</text><text class="lbl" x="79" y="109" text-anchor="middle">kann wechseln</text>
+  <text class="lblb" x="279" y="90" text-anchor="middle">Dein Gerät</text><text class="lbl" x="279" y="109" text-anchor="middle">64 Bit</text>
+  <text class="lblb" x="178" y="133" text-anchor="middle">Dein Teilnetz</text><text class="lbl" x="178" y="152" text-anchor="middle">hier 256 Stück</text>
+</svg>
+<figcaption>Zwei Doppelpunkte stehen für lauter Nullen und dürfen einmal vorkommen. Oft gibt der Anbieter ein /56, manche nur ein /64, also ein einziges Netz.</figcaption>
+</figure>
+<Tab kopf={["Beginnt mit", "Name", "Gilt"]} zeilen={[
+  ["2… oder 3…", "Öffentliche Adresse", "Weltweit"],
+  ["fd…", "Private Adresse (ULA)", "Nur zuhause. Bleibt gleich, auch wenn der Anbieter wechselt"],
+  ["fe80…", "Link-lokal", "Nur bis zum nächsten Gerät. Hat jedes Gerät von allein"],
+  ["::1", "Das Gerät selbst", "Wie 127.0.0.1"],
+]} />
+<div class="note">Ein Gerät hat fast immer mehrere IPv6-Adressen gleichzeitig. Zum Surfen nimmt es eine, die regelmäßig wechselt, damit man dich nicht wiedererkennt. Für den Server zählt die feste.</div>
+
+<h2>Prüfen, ob es geht</h2>
+<pre><code>{test}</code></pre>
+
+<h2>Einen Dienst über IPv6 erreichbar machen</h2>
+<div class="steps">
+<div class="step"><h4>Auf dem Server die feste Adresse suchen</h4>In der Ausgabe von <code>ip -6 addr</code> die mit 2 oder 3 am Anfang und ohne das Wort „temporary“.</div>
+<div class="step"><h4>Am Router für dieses eine Gerät freigeben</h4>Nur den nötigen Port, am besten nur <a href="server-praxis.html#wireguard">WireGuard</a>. Bei IPv6 ist das eine Ausnahme in der Firewall, keine Weiterleitung.</div>
+<div class="step"><h4>DynDNS auf den Server zeigen lassen</h4>Der Name braucht einen AAAA-Eintrag mit der Adresse des Servers, nicht der des Routers. Läuft das VPN auf dem Router, dann dessen Adresse.</div>
+<div class="step"><h4>Über Mobilfunk testen</h4>WLAN aus. Klappt es im Handynetz, aber nicht im Hotel, kann das Hotel kein IPv6.</div>
+</div>
+<div class="warn"><b>Das Netz unterwegs muss auch IPv6 können.</b> Viele Firmen und Hotels bieten nur IPv4. Willst du überall sicher durchkommen, ist <a href="homeserver-101.html#zugriff">Tailscale</a> bequemer.</div>
+
+<h2>Typische Stolperfallen</h2>
+<ul>
+<li><b>Werbeblocker wirkt nicht:</b> Der Router verteilt über IPv6 seinen eigenen DNS-Server. Dort ebenfalls den Werbeblocker eintragen, am besten mit dessen fd-Adresse.</li>
+<li><b>Dienst nach einigen Tagen weg:</b> Der Anbieter hat den vorderen Teil gewechselt. DynDNS muss mitziehen.</li>
+<li><b>Freigabe und VLAN:</b> Firewall-Regeln gelten je Protokoll. Sperrst du die Kamera nur über IPv4, kann sie über IPv6 weiter hinaus.</li>
+</ul>
+
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://www.rfc-editor.org/rfc/rfc4291">RFC 4291: Aufbau der Adressen</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc4193">RFC 4193: private Adressen</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8981">RFC 8981: wechselnde Adressen</a></li></ul></div>

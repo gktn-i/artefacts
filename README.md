@@ -110,7 +110,7 @@ Drei Ebenen: **Start, Bereich, Thema**. Die Suche führt von überall direkt ans
 *Bauteil finden* mit Stichwörtern (`k`) und Links auf die passenden Abschnitte. Die Suche
 findet diese Abschnitte dann auch über die Stichwörter. Der Build prüft jeden Link.
 Hubs: ⚡ Elektronik · 🔧 Werkstatt & 3D-Druck · 🤖 Robotik & Drohnen · 🪵 Holz · 🍳 Küche & Messer · 📡 Funk · 🖥️ Homelab · 💬 Lokale KI · 📷 Foto · 🌲 Draußen & Garten · 🧲 Physik & Alltag · 📖 Nachschlagen.
-Zusammen 47 Module mit 500 Abschnitten.
+Zusammen 47 Module mit 506 Abschnitten.
 
 **Handbuch, kein Lernpfad.** Man schlägt nach, man arbeitet nichts der Reihe nach
 ab. Keine Stufenpläne, keine Lesereihenfolgen. Jedes Thema steht an genau einer

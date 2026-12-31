@@ -1,0 +1,76 @@
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+import Tab from "../../components/Tab.astro";
+import Regler from "../../components/Regler.astro";
+const compose = `services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: "512mb"
+    devices: ["/dev/dri/renderD128:/dev/dri/renderD128"]   # Intel-Grafik
+    ports:
+      - "8971:8971"          # Oberfläche mit Anmeldung
+      - "8554:8554"          # Bild für andere Programme
+    volumes:
+      - ./config:/config
+      - /srv/kameras:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs: { size: 1000000000 }
+    environment: ["TZ=Europe/Berlin"]`;
+---
+<div class="kurz"><b>Nimm Kameras mit Netzwerkkabel, die RTSP oder ONVIF können.</b> Dann bleibt das Bild zuhause: Die Kamera schickt es an deinen Rekorder, nicht in die Cloud des Herstellers. Filmen darfst du nur dein eigenes Grundstück.</div>
+
+<h2>Welcher Aufbau passt?</h2>
+<Wahl zeilen={[
+  { wenn: "Eine Kamera, wenig Aufwand", dann: "Speicherkarte in der Kamera", warum: "Ansehen über Home Assistant. Klaut jemand die Kamera, sind die Aufnahmen weg" },
+  { wenn: "Mehrere Kameras, soll einfach laufen", dann: "Rekorder vom Hersteller", warum: "Kameras anstecken, fertig. Auch hier Cloud und Fernzugriff ausschalten" },
+  { wenn: "Meldung nur bei Personen, alles lokal", dann: "Frigate auf dem Server", warum: "Erkennt Menschen, Autos und Tiere. Passt gut zu Home Assistant" },
+]} />
+
+<h2>Der Weg des Bildes</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 236" role="img" aria-label="Kamera per Kabel am PoE-Switch. Von dort zu Frigate auf dem Server, das auf die Platte aufnimmt und Home Assistant Bescheid gibt. Der Weg ins Internet ist für die Kamera gesperrt">
+  <rect class="box" x="4" y="4" width="130" height="54" rx="8" /><text class="lblb" x="69" y="27" text-anchor="middle">Kamera</text><text class="lbl" x="69" y="47" text-anchor="middle">Kabel mit PoE</text>
+  <path class="badl" d="M134 31h84" stroke-dasharray="5 5" /><path class="badl" d="M169 24l14 14M183 24l-14 14" />
+  <rect class="box" x="222" y="4" width="134" height="54" rx="8" /><text class="lblb" x="289" y="27" text-anchor="middle">Internet</text><text class="lbl" x="289" y="47" text-anchor="middle">gesperrt</text>
+  <path class="acc" d="M69 58v30M64 82l5 7 5-7" /><text class="lbl" x="82" y="80">Bild (RTSP)</text>
+  <rect class="accs" x="4" y="92" width="352" height="54" rx="8" /><text class="lblb" x="180" y="115" text-anchor="middle">Frigate auf dem Server</text><text class="lbl" x="180" y="135" text-anchor="middle">erkennt Personen, Autos, Tiere</text>
+  <path class="w" d="M85 146v30M80 170l5 7 5-7M275 146v30M270 170l5 7 5-7" />
+  <rect class="box" x="4" y="180" width="162" height="50" rx="8" /><text class="lblb" x="85" y="202" text-anchor="middle">Festplatte</text><text class="lbl" x="85" y="221" text-anchor="middle">wenige Tage</text>
+  <rect class="box" x="194" y="180" width="162" height="50" rx="8" /><text class="lblb" x="275" y="202" text-anchor="middle">Home Assistant</text><text class="lbl" x="275" y="221" text-anchor="middle">Meldung aufs Handy</text>
+</svg>
+</figure>
+
+<h2>Wie viel Speicher?</h2>
+<Regler rechner="hlKamera" titel="Platz für Aufnahmen" felder={[
+  { k: "n", label: "Kameras", min: 1, max: 12, wert: 3 },
+  { k: "m", label: "Datenrate je Kamera", min: 1, max: 16, wert: 6, einheit: "Mbit/s" },
+  { k: "t", label: "Tage aufheben", min: 1, max: 30, wert: 3 },
+  { k: "a", label: "Anteil der Zeit, der aufgenommen wird", min: 5, max: 100, step: 5, wert: 100, einheit: "%" },
+]} />
+<p class="note">Die Datenrate steht in den Einstellungen der Kamera. Grob: 2 bis 4 Mbit/s bei Full HD, 6 bis 10 bei 4K. Nur bei Bewegung aufnehmen spart oft den größten Teil.</p>
+
+<h2>Frigate einrichten</h2>
+<div class="steps">
+<div class="step"><h4>Hardware prüfen</h4>Ein Mini-PC mit Intel N100 oder N150 reicht für einige Kameras. Die Erkennung läuft über die eingebaute Grafik. Einen USB-Stick von Google Coral empfiehlt das Projekt für Neukäufe nicht mehr.</div>
+<div class="step"><h4>Starten</h4><pre><code>{compose}</code></pre></div>
+<div class="step"><h4>Anmelden</h4><code>https://SERVER:8971</code>. Das erste Passwort steht im Protokoll: <code>docker compose logs frigate</code>.</div>
+<div class="step"><h4>Kamera eintragen</h4>Zwei Bildströme nutzen: den kleinen zum Erkennen, den großen zum Aufnehmen. Die Adresse steht in der Anleitung der Kamera und beginnt mit <code>rtsp://</code>.</div>
+<div class="step"><h4>Bereiche festlegen</h4>Gehweg und Nachbargrundstück gehören gar nicht ins Bild. Erst die Kamera drehen, dann den Rest direkt in der Kamera schwärzen („Privacy Mask“).</div>
+<div class="step"><h4>Internet sperren</h4>Kamera ins <a href="heimnetz.html#vlan">eigene Netz</a> und dort den Weg nach draußen zumachen. Die Uhrzeit bekommt sie dann vom Router.</div>
+</div>
+
+<h2>Was ist erlaubt?</h2>
+<Tab kopf={["Im Bild", "In Deutschland", "Gut zu wissen"]} zeilen={[
+  ["Eigenes Grundstück", '<span class="b ok">ja</span>', "Solange nur dein privater Bereich zu sehen ist. Kommen Fremde vorbei, etwa Handwerker, gehört ein Hinweis dazu"],
+  ["Gehweg, Straße", '<span class="b bad">in der Regel nein</span>', "Auch kein schmaler Streifen am Rand"],
+  ["Grundstück der Nachbarn", '<span class="b bad">nein</span>', "Auch eine Attrappe oder eine schwenkbare Kamera kann Ärger geben"],
+  ["Hausflur, gemeinsame Einfahrt", '<span class="b bad">in der Regel nein</span>', "Andere nutzen sie mit"],
+  ["Klingel mit Kamera", '<span class="b mid">eingeschränkt</span>', "Nur nach dem Klingeln, kurz, ohne Speichern und nicht mehr als durch einen Türspion"],
+]} />
+<div class="stop"><b>Ton ausschalten.</b> Fremde Gespräche heimlich aufzunehmen kann eine Straftat sein (§ 201 StGB). Diese Übersicht ersetzt keine Rechtsberatung.</div>
+
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://docs.frigate.video/frigate/hardware">Frigate: empfohlene Hardware</a></li><li><a href="https://docs.frigate.video/frigate/installation">Frigate: Installation</a></li><li><a href="https://www.verbraucherzentrale.de/wissen/digitale-welt/datenschutz/mit-ueberwachungskameras-nur-das-eigene-grundstueck-filmen-12960">Verbraucherzentrale: private Kameras</a></li><li><a href="https://lda.bayern.de/media/Informationen_zur_Videoueberwachung_durch_Privatpersonen.pdf">Datenschutzaufsicht Bayern: Videoüberwachung durch Privatpersonen (PDF)</a></li></ul></div>

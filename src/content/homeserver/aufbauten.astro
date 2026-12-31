@@ -1,0 +1,61 @@
+---
+import "../_homelab.css";
+import Tab from "../../components/Tab.astro";
+import Balken from "../../components/Balken.astro";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Drei Aufbauten decken fast alles ab: klein, mittel und groß.</b> Der mittlere passt am häufigsten: ein gebrauchter Büro-Mini mit 16 GB, zwei Platten und Docker. Wachsen kannst du später, die Dienste ziehen einfach mit um.</div>
+
+<h2>Welcher passt zu dir?</h2>
+<Wahl zeilen={[
+  { wenn: "Werbung blocken und das Smart Home steuern", dann: "Klein", warum: "Raspberry Pi 5 mit 4 oder 8 GB. Rund 17 € Strom im Jahr" },
+  { wenn: "Dazu Fotos, Filme und Dokumente für die Familie", dann: "Mittel", warum: "Büro-Mini mit 16 GB und großer zweiter Platte. Rund 40 € Strom im Jahr" },
+  { wenn: "Viele Terabyte, mehrere Kameras, viel ausprobieren", dann: "Groß", warum: "Mini-PC mit 32 GB plus NAS. Rund 130 € Strom im Jahr" },
+]} />
+
+<h2>Der mittlere Aufbau im Bild</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 330" role="img" aria-label="Router verbunden mit Büro-Mini. Darin die Systemplatte mit Docker und Datenbanken und die Datenplatte mit Fotos, Filmen und Dokumenten. Von dort geht nachts ein Backup auf eine USB-Platte und eine verschlüsselte Kopie außer Haus">
+  <rect class="box" x="120" y="4" width="120" height="40" rx="8" /><text class="lblb" x="180" y="29" text-anchor="middle">Router</text>
+  <path class="w" d="M180 44v24" /><text class="lbl" x="190" y="61">Kabel</text>
+  <rect class="box" x="4" y="70" width="352" height="142" rx="10" /><text class="lblb" x="180" y="93" text-anchor="middle">Büro-Mini, 16 GB</text>
+  <rect class="accs" x="16" y="106" width="158" height="94" rx="8" /><text class="lblb" x="95" y="130" text-anchor="middle">SSD, 500 GB</text><text class="lbl" x="95" y="154" text-anchor="middle">System, Docker,</text><text class="lbl" x="95" y="174" text-anchor="middle">Datenbanken</text>
+  <rect class="accs" x="186" y="106" width="158" height="94" rx="8" /><text class="lblb" x="265" y="130" text-anchor="middle">Platte, 4 TB</text><text class="lbl" x="265" y="154" text-anchor="middle">Fotos, Filme,</text><text class="lbl" x="265" y="174" text-anchor="middle">Dokumente</text>
+  <path class="w" d="M95 212v44M90 250l5 7 5-7M265 212v44M260 250l5 7 5-7" /><text class="lbl" x="180" y="240" text-anchor="middle">jede Nacht</text>
+  <rect class="box" x="16" y="260" width="158" height="62" rx="8" /><text class="lblb" x="95" y="286" text-anchor="middle">USB-Platte</text><text class="lbl" x="95" y="307" text-anchor="middle">Backup zuhause</text>
+  <rect class="box" x="186" y="260" width="158" height="62" rx="8" /><text class="lblb" x="265" y="286" text-anchor="middle">Außer Haus</text><text class="lbl" x="265" y="307" text-anchor="middle">verschlüsselt</text>
+</svg>
+<figcaption>Die Größen sind ein Beispiel. Wichtig ist die Trennung: Schnelles auf die SSD, Großes auf die zweite Platte, Backup auf ein anderes Gerät.</figcaption>
+</figure>
+
+<h2>Was auf welchem Aufbau läuft</h2>
+<Tab kopf={["", "Klein", "Mittel", "Groß"]} zeilen={[
+  ["System", "Debian mit Docker", "Debian mit Docker, oder Proxmox", "Proxmox, dazu das NAS"],
+  ["Dienste", "AdGuard Home, Home Assistant, Uptime Kuma", "Dazu Immich, Jellyfin, Paperless, Vaultwarden", "Dazu Frigate und Test-VMs"],
+  ["Speicher", "SSD statt SD-Karte", "SSD plus eine große Platte", "Zwei oder mehr Platten im Verbund"],
+  ["Backup", "Einstellungen auf den PC kopieren", "USB-Platte und außer Haus", "Zweites Gerät und außer Haus"],
+  ["Grenze", "Wird eng mit Fotos und Filmen", "Nur eine Datenplatte, kein Spiegel", "Mehr Strom, mehr Pflege"],
+]} />
+
+<h2>Reicht der Arbeitsspeicher?</h2>
+<Balken titel="Grober Bedarf im mittleren Aufbau" werte={[
+  { n: "Immich", v: 6, t: "6 GB", f: "sonne" },
+  { n: "Debian und Docker", v: 1, t: "1 GB" },
+  { n: "Jellyfin", v: 1, t: "1 GB" },
+  { n: "Paperless", v: 1.5, t: "1,5 GB" },
+  { n: "AdGuard, Kuma, Vaultwarden", v: 0.5, t: "0,5 GB", f: "gruen" },
+  { n: "Frei als Puffer", v: 6, t: "6 GB", f: "wasser" },
+]} />
+<p class="note">Der Wert für Immich ist die Mindestangabe des Projekts, die anderen sind grobe Erfahrungswerte. Freier Speicher ist nicht verschenkt: Linux hält darin Dateien bereit.</p>
+
+<h2>Später größer werden</h2>
+<div class="steps">
+<div class="step"><h4>Neues Gerät einrichten</h4>Dasselbe System und Docker installieren, das alte läuft weiter.</div>
+<div class="step"><h4>Dienste anhalten</h4>Auf dem alten Gerät in jedem Ordner <code>docker compose down</code>. Datenbanken darf man nicht im Betrieb kopieren.</div>
+<div class="step"><h4>Ordner kopieren</h4><code>sudo rsync -aHAX /opt/stacks/ root@neu:/opt/stacks/</code>, genauso die Datenplatte. Dafür muss root sich am neuen Gerät per SSH-Schlüssel anmelden dürfen.</div>
+<div class="step"><h4>Adresse übernehmen</h4>Altes Gerät vom Netz nehmen, dem neuen im Router dieselbe IP geben.</div>
+<div class="step"><h4>Starten und prüfen</h4>In jedem Ordner <code>docker compose up -d</code>, dann jeden Dienst einmal öffnen.</div>
+<div class="step"><h4>Altes Gerät aufheben</h4>Zwei Wochen unverändert liegen lassen. Es ist dein Weg zurück.</div>
+</div>
+<div class="warn"><b>Von Raspberry Pi auf Intel:</b> Die Programme sind andere, Docker lädt sie passend neu. Manche Datenbanken vertragen den Wechsel nicht. Exportiere sie vorher, zum Beispiel mit <code>pg_dumpall</code>.</div>
+<p>Preise und Messwerte zu den Geräten: <a href="#hardware">Hardware</a>.</p>
