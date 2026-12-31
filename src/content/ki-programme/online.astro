@@ -1,0 +1,38 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+import Werte from "../../components/Werte.astro";
+---
+<div class="kurz"><b>Ein Modell geht nie von selbst ins Internet. Ob etwas hinausgeht, entscheidet das Programm drumherum.</b> Ganz sicher bist du nur mit ausgeschaltetem WLAN.</div>
+<h2>Wann geht etwas hinaus?</h2>
+<Tab min={500} kopf={["Programm", "Geht online, wenn", "So bleibt es lokal"]} zeilen={[
+  ["LM Studio, Bionic", "du ein Cloud-Modell oder die Websuche nutzt", "Lokales Modell wählen, Websuche aus"],
+  ["Ollama", "du ein Modell mit <code>cloud</code> im Namen nimmst", "<code>OLLAMA_NO_CLOUD=1</code> setzen"],
+  ["OpenCode", "das Modell nicht von „LM Studio“ oder „Ollama“ kommt, es eine Webseite abruft oder du hochlädst", "Anbieter prüfen, <code>webfetch</code> und <code>websearch</code> auf „fragen“"],
+  ["ComfyUI", "die Vorlage eine Krone oder „API“ zeigt", "Nur Vorlagen ohne Krone"],
+  ["Buzz", "du „OpenAI Whisper API“ wählst", "Faster Whisper wählen"],
+  ["PocketPal", "du Websuche, Seitenabruf oder einen Server einschaltest", "Voreinstellung lassen"],
+]} />
+<h2>Wenn lokal nicht reicht: OpenRouter</h2>
+<p>OpenRouter ist wie ein Prepaid-Konto für fast alle Online-Modelle. Du lädst einmal Guthaben auf und zahlst nach Verbrauch, statt für jeden Anbieter ein Abo zu haben.</p>
+<Werte werte={[{ n: "Gebühr beim Aufladen", v: "5,5 %" }, { n: "Gratis-Modelle", v: "50 am Tag", h: "Anfragen ohne Guthaben" }, { n: "Gratis-Modelle", v: "1.000 am Tag", h: "nach 10 Dollar Guthaben" }]} />
+<Wahl zeilen={[
+  { wenn: "Einmal im Monat eine richtig schwere Aufgabe", dann: "OpenRouter", warum: "Ein paar Cent statt 22 € Abo" },
+  { wenn: "Jeden Tag mehrere Stunden", dann: "Abo beim Anbieter", warum: "Nach Verbrauch wird es dann teuer" },
+  { wenn: "Private oder fremde Daten", dann: "Lokal bleiben" },
+]} />
+<div class="steps">
+<div class="step"><h4>Schlüssel anlegen</h4>Auf <code>openrouter.ai</code>, gleich mit Ausgabengrenze.</div>
+<div class="step"><h4>Training abschalten</h4>In den Einstellungen Anbieter ausschließen, die mit Eingaben trainieren. Gerade bei Gratis-Modellen ist das sonst oft erlaubt.</div>
+<div class="step"><h4>In OpenCode eintragen</h4>OpenRouter als Anbieter wählen und den Schlüssel einfügen. Nie in eine Projektdatei schreiben.</div>
+<div class="step"><h4>Klein anfangen</h4>Erst ein günstiges Modell. Nur wenn das scheitert, das teure.</div>
+</div>
+<h2>Niemals in ein Online-Modell</h2>
+<ul>
+<li>Passwörter, Schlüssel, Zugangsdaten</li>
+<li>Daten von Kunden: Namen, Adressen, Kennzeichen, Buchungen</li>
+<li>Ausweise, Bankdaten, Gesundheitsdaten</li>
+<li>Vertrauliche Verträge oder Firmencode</li>
+</ul>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://openrouter.ai/pricing">OpenRouter: Preise und Grenzen, Dezember 2026</a></li><li><a href="https://openrouter.ai/docs/faq">OpenRouter: Umgang mit Daten</a></li></ul></div>

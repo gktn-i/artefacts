@@ -1,0 +1,60 @@
+---
+import "./_style.css";
+import Kette from "../../components/Kette.astro";
+import Bild from "../../components/Bild.astro";
+import Vorlage from "../../components/Vorlage.astro";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Soll es schön aussehen, mach die Figur aus einem Bild. Soll es passen, lass die KI Maße als Programm schreiben.</b> Ein Bildmodell kennt keine Millimeter.</div>
+<h2>Welcher Weg</h2>
+<Wahl zeilen={[
+  { wenn: "Figur, Deko, runde Formen", dann: "ComfyUI mit Pixal3D oder TRELLIS.2", warum: "Sieht gut aus, Maße ungenau" },
+  { wenn: "Halter, Klemme, einfaches Gehäuse", dann: "OpenCode und OpenSCAD", warum: "Exakte Maße, jederzeit änderbar" },
+  { wenn: "Baugruppen, enge Passungen", dann: "Selbst zeichnen, etwa in Fusion oder FreeCAD" },
+]} />
+<h2>Figur aus einem Bild</h2>
+<Kette teile={[{ n: "Bild", t: "Z-Image Turbo" }, { n: "3D", t: "ComfyUI" }, { n: "Reparieren", t: "Blender" }, { n: "Drucken", t: "Slicer" }]} />
+<div class="steps">
+<div class="step"><h4>Bild erzeugen</h4>Ein einziges Objekt, ganz zu sehen, einfarbiger Hintergrund, keine dünnen Teile.</div>
+<div class="step"><h4>Vorlage öffnen</h4>„Pixal3D &amp; TRELLIS.2: Image to Model“. Voreingestellt ist Pixal3D, das hält sich enger ans Bild. Mit dem Schalter „Switch to Trellis2“ probierst du das andere.</div>
+<div class="step"><h4>Auflösung anpassen</h4>Microsoft nennt für TRELLIS.2 mindestens 24 GB Grafikspeicher. ComfyUI kommt mit weniger aus: bei 16 GB höchstens 1024 einstellen, bei Speicherfehlern 512.</div>
+<div class="step"><h4>Löcher schließen</h4>Die Datei in Blender öffnen, Löcher schließen, als STL ausgeben. Kleine Löcher sind bei diesen Modellen normal.</div>
+<div class="step"><h4>Größe einstellen</h4>Im Slicer nachmessen. KI-Figuren kommen oft winzig oder liegend an.</div>
+</div>
+<Vorlage n="Bild als Vorlage für eine Figur" text={`Cute dragon figurine, full body, single object,
+standing on a small round base, thick simple shapes,
+no thin parts, plain white background, even lighting`} />
+<h2>Vier Ansichten gegen doppelte Schwänze</h2>
+<p>Mit nur einem Bild muss die KI die Rückseite erfinden. So bekommt ein Fuchs schnell einen zweiten Schwanz. Vier Bilder verhindern das meistens.</p>
+<Bild h={112} alt="Vier Ansichten nebeneinander: vorne, Seite, hinten, andere Seite. Der Schwanz ist jedes Mal nur einmal zu sehen." text="Achte darauf, wo der Schwanz sitzt: von vorne rechts, von hinten links.">
+{["Vorne", "Seite", "Hinten", "Seite"].map((t, i) => <g transform={`translate(${i * 95 + 47} 0)`}>
+  {i % 2 === 0 ? <g><path class="so" d={i ? "M-14 66C-44 66 -40 34 -28 32C-24 46 -20 52 -10 54Z" : "M14 66C44 66 40 34 28 32C24 46 20 52 10 54Z"} /><rect class="so" x="-16" y="38" width="32" height="38" rx="14" /><path class="so" d="M-18 14L-10 24H10L18 14V32A18 14 0 0 1 -18 32Z" />{i === 0 && <g><circle class="hef" cx="-7" cy="30" r="2.500" /><circle class="hef" cx="7" cy="30" r="2.500" /></g>}</g>
+  : <g transform={i === 3 ? "scale(-1 1)" : ""}><path class="so" d="M-12 70C-42 72 -40 40 -28 36C-26 50 -20 56 -8 58Z" /><rect class="so" x="-16" y="38" width="30" height="38" rx="14" /><path class="so" d="M-10 12L0 22L30 34L12 42H-10Z" /><circle class="hef" cx="8" cy="29" r="2.500" /></g>}
+  <text class="mi l" x="0" y="102">{t}</text></g>)}
+</Bild>
+<Vorlage n="Schritt 1: von vorne" fuer="Mit Z-Image Turbo" text={`Cute fox figurine, exact front view, full body, single object,
+one tail on the right side of the image, small round base,
+thick simple shapes, plain gray background, even lighting`} />
+<Vorlage n="Schritt 2: von hinten" fuer="Mit FLUX.2 klein 4B Image Edit, das Bild von vorne laden" text={`Same fox figurine, exact back view, camera directly behind it.
+Only one tail, on the left side of the image.
+Same pose, size, colors and base, plain gray background.`} />
+<Vorlage n="Schritt 3: beide Seiten" fuer="Zweimal, einmal mit „right“ und einmal mit „left“" text={`Same fox figurine, exact side view, nose pointing right.
+Only one tail. Same pose, size, colors and base,
+plain gray background.`} />
+<p>Dann die Vorlage „Pixal3D: Multi Views to 3D“ öffnen. Sie will <b>ein breites Bild</b>, auf dem alle Ansichten nebeneinander stehen: vorne, Seite, hinten, andere Seite. Vorher vergleichen: überall gleiche Pose und Größe, jeder Körperteil nur einmal?</p>
+<div class="tip"><b>Schneller:</b> ein Bild schräg von vorne, auf dem alles zu sehen ist. Dann drei, vier Versuche mit anderem Seed und den besten nehmen.</div>
+<h2>Teil mit genauen Maßen</h2>
+<p>OpenSCAD baut Körper aus Text. Die KI schreibt den Text, du siehst sofort das Ergebnis und änderst Maße wie in einer Liste. Unter Windows installierst du es mit <code>winget install OpenSCAD.OpenSCAD</code>.</p>
+<Vorlage n="Halter für Kabel" fuer="In OpenCode, Maße anpassen" text={`Erstelle kabelhalter.scad für OpenSCAD.
+Halter für 3 Kabel mit 6 mm Durchmesser, Wandstärke 2,4 mm,
+zwei Schraublöcher 4 mm, Kanten leicht abgerundet.
+Alle Maße als Variablen oben. Ohne Stützen druckbar.`} />
+<h2>Vor dem Druck</h2>
+<ul class="check">
+<li>Fertiges Modell einmal rundherum gedreht</li>
+<li>Größe in Millimetern geprüft</li>
+<li>Bei Figuren Baumstützen an, vor allem unter Kinn und Schnauze</li>
+<li>Bei Steckteilen 0,2 bis 0,3 mm Spiel eingeplant und ein kleines Probestück gedruckt</li>
+</ul>
+<div class="warn"><b>Hunyuan3D gilt nicht in der EU.</b> Es wird oft empfohlen, seine Lizenz nimmt die EU aber ausdrücklich aus. Pixal3D und TRELLIS.2 stehen unter MIT und sind auch geschäftlich nutzbar.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://docs.comfy.org/tutorials/3d/trellis2">ComfyUI: TRELLIS.2</a>, <a href="https://docs.comfy.org/tutorials/3d/pixal3d">Pixal3D</a></li><li><a href="https://huggingface.co/microsoft/trellis.2-4b">Microsoft: Speicher, Löcher und Lizenz von TRELLIS.2</a></li><li><a href="https://huggingface.co/TencentARC/Pixal3D">Lizenz von Pixal3D</a></li><li><a href="https://huggingface.co/tencent/Hunyuan3D-2/blob/main/LICENSE">Lizenz von Hunyuan3D</a></li></ul></div>

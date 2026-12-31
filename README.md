@@ -96,6 +96,8 @@ src/styles/inhalt.css      Aussehen aller Bausteine in den Inhalten, gewinnt geg
 src/styles/kueche.css      gemeinsames Vokabular der Küchen-Module (.mx-sys)
 src/content/_homelab.css   Codeblöcke, Balken und Checklisten der Homelab-Module (.mx-homelab)
 src/content/_ki.css        Token-Kästchen und Gesprächsbeispiele im Bereich Lokale KI (.mx-ki)
+src/components/Vorlage.astro  Text zum Kopieren. Den Knopf „Kopieren“ bekommt jeder Codeblock
+                           (src/scripts/kopieren.js)
 src/components/Wahl.astro   Auswahlhilfe „wenn, dann“
 src/components/Werte.astro  Zwei bis sechs große Zahlen
 public/assets/mod-homelab.js  Homelab-Rechner: data-hl="raid|strom|usv|subnetz|poe"
@@ -108,7 +110,7 @@ Drei Ebenen: **Start, Bereich, Thema**. Die Suche führt von überall direkt ans
 *Bauteil finden* mit Stichwörtern (`k`) und Links auf die passenden Abschnitte. Die Suche
 findet diese Abschnitte dann auch über die Stichwörter. Der Build prüft jeden Link.
 Hubs: ⚡ Elektronik · 🔧 Werkstatt & 3D-Druck · 🤖 Robotik & Drohnen · 🪵 Holz · 🍳 Küche & Messer · 📡 Funk · 🖥️ Homelab · 💬 Lokale KI · 📷 Foto · 🌲 Draußen & Garten · 🧲 Physik & Alltag · 📖 Nachschlagen.
-Zusammen 46 Module mit 485 Abschnitten.
+Zusammen 47 Module mit 500 Abschnitten.
 
 **Handbuch, kein Lernpfad.** Man schlägt nach, man arbeitet nichts der Reihe nach
 ab. Keine Stufenpläne, keine Lesereihenfolgen. Jedes Thema steht an genau einer

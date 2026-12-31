@@ -2,19 +2,21 @@
 import "./_style.css";
 import Tab from "../../components/Tab.astro";
 ---
-<div class="kurz"><b>Ab 24 GB Grafikspeicher macht lokales Programmieren Spaß, mit <code>qwen3.8:27b</code> und OpenCode.</b> Darunter reicht es für einzelne Skripte und Erklärungen, nicht für ganze Projekte.</div>
+<div class="kurz"><b>Ab 16 GB Grafikspeicher und 32 GB RAM macht lokales Programmieren Spaß, mit Qwen4 35B-A3B in LM Studio und OpenCode.</b> Mit 24 GB geht auch <code>qwen3.8:27b</code> in Ollama. Darunter reicht es für einzelne Skripte und Erklärungen, nicht für ganze Projekte.</div>
 <h2>Drei Arten, sich helfen zu lassen</h2>
 <Tab min={460} kopf={["Art", "Was passiert", "Braucht"]} zeilen={[
   ["Im Chat fragen", "Du kopierst Code hin und her", "Ab 9B, für kleine Skripte"],
   ["Vervollständigen im Editor", "Graue Vorschläge beim Tippen", "Kleines, sehr schnelles Modell"],
   ["Agent", "Liest Dateien, ändert sie, startet Tests", "Ab 24B, Kontext ab 64.000"],
 ]} />
-<h2>Agent einrichten</h2>
+<h2>Agent einrichten mit Ollama</h2>
+<p>Dieser Weg passt für 24 GB. Mit weniger nimm LM Studio, das steht unter <a href="ki-programme.html#opencode">OpenCode</a>.</p>
 <pre><code>{`ollama pull qwen3.8:27b
 cd mein-projekt
 git init && git add -A && git commit -m "Stand vor KI"
 ollama launch opencode --model qwen3.8:27b`}</code></pre>
 <p>Ist OpenCode noch nicht da, bietet Ollama die Installation an. Den Kontext vorher auf mindestens 64.000 stellen, sonst vergisst der Agent mitten in der Arbeit, was er tut. Prüf mit <code>ollama ps</code>, ob das noch in die Grafikkarte passt.</p>
+<p>Fertige Aufträge zum Kopieren stehen unter <a href="ki-nutzen.html#vorlagencode">Vorlagen: Code und 3D-Teile</a>.</p>
 <h2>So kommt Brauchbares heraus</h2>
 <div class="steps">
 <div class="step"><h4>Klein anfangen</h4>„Bau in <code>export.py</code> eine Funktion, die CSV mit Semikolon schreibt.“ Nicht: „Mach eine App.“</div>

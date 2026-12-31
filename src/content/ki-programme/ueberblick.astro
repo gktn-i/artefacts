@@ -1,0 +1,54 @@
+---
+import "./_style.css";
+import Bild from "../../components/Bild.astro";
+import Tab from "../../components/Tab.astro";
+const ja = '<span class="b ok">stark</span>', geht = '<span class="b mid">geht</span>', nein = '<span class="b bad">nein</span>';
+---
+<div class="kurz"><b>Vier Programme decken fast alles ab: LM Studio für Text, OpenCode für Projekte, ComfyUI für Bilder und Buzz für Aufnahmen.</b> Alle laufen auf deinem Rechner und kosten nichts.</div>
+<h2>Aufgabe suchen, Programm ablesen</h2>
+<Tab min={500} kopf={["Ich will", "Programm", "Modell"]} zeilen={[
+  ["Fragen, schreiben, zusammenfassen", "LM Studio", "Qwen4 35B-A3B oder Gemma 4 12B"],
+  ["Schnell eine Kleinigkeit klären", "LM Studio", "Gemma 4 12B"],
+  ["Foto oder Scan verstehen", "LM Studio", "Gemma 4 12B"],
+  ["Eine zweite Meinung", "LM Studio", "Ein Modell einer anderen Familie"],
+  ["An einem Projekt programmieren", "OpenCode", "Qwen4 35B-A3B, Qwen3.8 27B, Muse Glimmer 1.5"],
+  ["Druckteil mit genauen Maßen", "OpenCode und OpenSCAD", "Dieselben wie beim Programmieren"],
+  ["Bild erzeugen", "ComfyUI", "Z-Image Turbo"],
+  ["Bild ändern", "ComfyUI", "FLUX.2 klein 4B"],
+  ["Aus einem Bild ein Video machen", "ComfyUI", "Wan 2.2"],
+  ["3D-Figur aus einem Bild", "ComfyUI", "Pixal3D oder TRELLIS.2"],
+  ["Text vorlesen lassen", "ComfyUI mit Erweiterung, oder Piper", "Qwen3-TTS"],
+  ["Aufnahme abtippen", "Buzz", "Whisper large-v3"],
+  ["Unterwegs ohne Netz fragen", "PocketPal am Handy", "Gemma 4 E2B oder E4B"],
+  ["Fakten sicher nachschlagen", "Kiwix", "Keins, das ist Wikipedia offline"],
+]} />
+<h2>So hängt alles zusammen</h2>
+<Bild h={322} alt="LM Studio lädt die Textmodelle. OpenCode fragt sie über Port 1234. ComfyUI und Buzz laufen für sich. Alle teilen sich die Grafikkarte.">
+<rect class="fl0" x="4" y="4" width="116" height="40" rx="7"/><text class="mi" x="62" y="29">GitHub</text>
+<path class="w" d="M62 44v34"/><text class="l" x="72" y="66">holen, hochladen</text>
+<rect class="wa" x="4" y="80" width="116" height="56" rx="7"/><text class="mi fett" x="62" y="104">OpenCode</text><text class="mi l" x="62" y="123">Projekte</text>
+<path class="w" d="M62 136v40"/><text class="l" x="72" y="161">Port 1234</text>
+<rect class="gr" x="4" y="178" width="116" height="56" rx="7"/><text class="mi fett" x="62" y="202">LM Studio</text><text class="mi l" x="62" y="221">Textmodelle</text>
+<rect class="so" x="142" y="178" width="112" height="56" rx="7"/><text class="mi fett" x="198" y="202">ComfyUI</text><text class="mi l" x="198" y="221">Bild, Video</text>
+<rect class="he" x="276" y="178" width="100" height="56" rx="7"/><text class="mi fett" x="326" y="202">Buzz</text><text class="mi l" x="326" y="221">Aufnahmen</text>
+<path class="w" d="M62 234v30M198 234v30M326 234v30"/>
+<rect class="accs" x="4" y="266" width="372" height="50" rx="7"/><text class="mi fett" x="190" y="287">Grafikkarte</text><text class="mi l" x="190" y="306">Immer nur ein großes Modell gleichzeitig</text>
+</Bild>
+<h2>Vier Regeln, die Ärger sparen</h2>
+<div class="steps">
+<div class="step"><h4>Vor dem Wechsel entladen</h4>Bevor du ComfyUI oder Buzz startest, das Modell in LM Studio entladen. Sonst ist der Grafikspeicher schon voll.</div>
+<div class="step"><h4>In OpenCode auf den Anbieter achten</h4>Steht beim Modell „LM Studio“, bleibt alles hier. Bei jedem anderen Anbieter gehen deine Dateien ins Internet.</div>
+<div class="step"><h4>Krone oder „API“ in ComfyUI meiden</h4>Diese Vorlagen laufen online und kosten Geld.</div>
+<div class="step"><h4>Fakten prüfen</h4>Jedes Modell erfindet manchmal etwas, auch wenn es sicher klingt.</div>
+</div>
+<h2>Welches Textmodell kann was?</h2>
+<Tab min={560} kopf={["Modell", "Texte", "Bilder sehen", "Programmieren", "Agent", "Tempo"]} zeilen={[
+  ["Qwen4 35B-A3B", ja, geht, ja, ja, ja],
+  ["Qwen3.8 27B", ja, geht, ja, ja, geht],
+  ["Muse Glimmer 1.5", geht, geht, ja, ja, geht],
+  ["Gemma 4 12B", ja, ja, geht, geht, ja],
+  ["Gemma 4 E4B, Handy", geht, geht, nein, nein, ja],
+]} />
+<p class="note">Eine Einschätzung, keine Messung. „Bilder sehen“ heißt verstehen, nicht erzeugen. „Agent“ heißt: ändert Dateien und führt Befehle aus, ohne sich zu verirren.</p>
+<h2>Was läuft ohne Internet?</h2>
+<p>Alles, sobald Programme und Modelle geladen sind. Netz brauchst du nur für Downloads, Updates, Websuche und GitHub.</p>

@@ -1,0 +1,11 @@
+---
+/* Text zum Kopieren mit Überschrift. Den Knopf „Kopieren“ setzt src/scripts/kopieren.js an jeden Codeblock.
+   n: Name · text: der Text · fuer?: wofür oder womit, darf HTML enthalten · code: Zeilen nicht umbrechen */
+interface Props { n: string; text: string; fuer?: string; code?: boolean; }
+const { n, text, fuer, code = false } = Astro.props;
+---
+<div class:list={["vorlage", { umbruch: !code }]}>
+  <h3>{n}</h3>
+  {fuer && <p set:html={fuer} />}
+  <pre><code>{text}</code></pre>
+</div>

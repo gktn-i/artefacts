@@ -1,0 +1,41 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Vorlage from "../../components/Vorlage.astro";
+---
+<div class="kurz"><b>Leg vorher fest, was richtig ist, und rechne es selbst aus. Erst dann die KI-Lösung testen.</b> Eine KI sagt gern „fertig“, auch wenn etwas nicht stimmt.</div>
+<h2>In vier Schritten</h2>
+<div class="steps">
+<div class="step"><h4>Richtige Ergebnisse aufschreiben</h4>Drei bis fünf Fälle, von Hand gerechnet.</div>
+<div class="step"><h4>Fünf Arten von Fällen testen</h4>Siehe Tabelle. Fehler sitzen fast immer am Rand, nicht in der Mitte.</div>
+<div class="step"><h4>Fehler genau melden</h4>Eingabe, Ergebnis, was richtig wäre. „Geht nicht“ hilft ihr nicht.</div>
+<div class="step"><h4>Danach alles noch einmal</h4>Beim Reparieren geht gern etwas anderes kaputt.</div>
+</div>
+<h2>Welche Fälle?</h2>
+<p>Beispiel: Die KI hat einen Rechner fürs Parkhaus gebaut. Erste Stunde 3 €, jede weitere angefangene 2 €, höchstens 15 € je 24 Stunden.</p>
+<Tab min={500} kopf={["Art", "Beispiel", "Warum"]} zeilen={[
+  ["Normal", "3 Std. 10 Min.", "Geht es überhaupt?"],
+  ["Knapp darüber", "1 Std. 1 Min.", "Hier passieren die meisten Fehler"],
+  ["Genau auf der Grenze", "24 Std. und 48 Std.", "Wechselt die Regel richtig?"],
+  ["Unsinnig", "Ausfahrt vor Einfahrt", "Kommt eine klare Meldung?"],
+  ["Leer", "Nichts ausgefüllt", "Stürzt etwas ab?"],
+]} />
+<h2>Die Lösung von Hand</h2>
+<Tab min={400} kopf={["Parkdauer", "Rechnung", "Richtig"]} zeilen={[
+  ["1 Std. 1 Min.", "3 + 2", "<b>5 €</b>"],
+  ["3 Std. 10 Min.", "3 + 2 + 2 + 2", "<b>9 €</b>"],
+  ["10 Std.", "3 + 9 × 2 = 21, gedeckelt", "<b>15 €</b>"],
+  ["24 Std. 1 Min.", "15 + 3", "<b>18 €</b>"],
+  ["26 Std.", "15 + 3 + 2", "<b>20 €</b>"],
+  ["48 Std.", "15 + 15", "<b>30 €</b>"],
+]} />
+<Vorlage n="Fehler melden" text={`In @[datei] stimmt etwas nicht.
+Eingabe: [Werte]. Ergebnis: [X]. Richtig wäre: [Y].
+Finde die Ursache, erkläre sie kurz und behebe nur diesen Fehler.`} />
+<h2>Texte und Fakten prüfen</h2>
+<ul>
+<li><b>Zahlen, Namen, Daten, Links:</b> jedes einzeln an der Quelle nachsehen.</li>
+<li><b>Nach Belegen fragen:</b> „Wo im Text steht das? Zitiere die Stelle.“ Findest du das Zitat nicht, ist es erfunden.</li>
+<li><b>Ein zweites Modell fragen,</b> aus einer anderen Familie. Widersprechen sich beide, musst du nachschlagen. Sind sie sich einig, ist das noch kein Beweis.</li>
+<li><b>„Bist du sicher?“ taugt nicht als Prüfung.</b> Viele Modelle knicken dann ein, auch wenn die erste Antwort stimmte.</li>
+</ul>

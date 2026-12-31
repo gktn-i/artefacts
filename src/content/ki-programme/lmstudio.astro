@@ -1,0 +1,40 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Vorlage from "../../components/Vorlage.astro";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>LM Studio lädt und startet Textmodelle, Bionic vom selben Hersteller arbeitet damit an Dateien und Projekten.</b> Zum Chatten und als Motor für OpenCode reicht eines von beiden.</div>
+<h2>Welche der beiden Apps?</h2>
+<Wahl zeilen={[
+  { wenn: "Chatten, jede Einstellung selbst sehen, andere Programme versorgen", dann: "LM Studio" },
+  { wenn: "Die KI soll in einem Ordner Dokumente oder Code bearbeiten", dann: "Bionic", warum: "Fragt nach, bevor es Befehle ausführt" },
+  { wenn: "Vom Laptop aus auf dem starken PC rechnen lassen", dann: "Beide, über LM Link", warum: "Verschlüsselte Verbindung zwischen deinen Geräten, kostenlos für bis zu fünf" },
+]} />
+<div class="note"><b>Nicht beide gleichzeitig als Server.</b> Sie wollen denselben Port 1234, einer von beiden meldet dann „Port belegt“. Bionic bietet auch Modelle in der Cloud an. Lokal ist nur, was unter „Local“ steht.</div>
+<h2>Modell laden</h2>
+<div class="steps">
+<div class="step"><h4>Suchen</h4>Lupe oder „Erkunden“ öffnen und den Namen eingeben, etwa <code>qwen4 35b a3b</code>.</div>
+<div class="step"><h4>Auf die Farbe achten</h4>Grün: passt ganz auf die Grafikkarte. Blau: ein Teil liegt im RAM. Das ist bei MoE-Modellen in Ordnung, bei anderen langsam.</div>
+<div class="step"><h4>Fassung wählen</h4><code>Q4_K_M</code> ist der Standard. Q6 und Q8 nur bei kleinen Modellen, Q2 und Q3 nur, wenn sonst nichts passt.</div>
+<div class="step"><h4>Laden und testen</h4>Oben im Chat auswählen, eine Frage stellen.</div>
+</div>
+<p>Kleine Zeichen in der Liste: Auge heißt, es versteht Bilder. Hammer heißt, es kann Werkzeuge bedienen, nötig für OpenCode. Gehirn heißt, es kann vor der Antwort nachdenken.</p>
+<h2>Einstellungen, die zählen</h2>
+<Tab min={500} kopf={["Einstellung", "Wert", "Warum"]} zeilen={[
+  ["Kontextlänge", "16.000 zum Chatten, ab 64.000 für OpenCode", "Zu wenig: Es vergisst. Zu viel: Es wird langsam"],
+  ["GPU Offload", "So hoch, wie es ohne Fehler lädt", "Je mehr auf der Karte liegt, desto schneller"],
+  ["Force Model Expert Weights onto CPU", "An, wenn ein MoE-Modell nicht auf die Karte passt", "Der selten gebrauchte Teil wandert in den RAM"],
+  ["System Prompt", "Fester Stil für alle Gespräche", "Für OpenCode leer lassen, das bringt eigene Anweisungen mit"],
+]} />
+<Vorlage n="Fester Stil als System Prompt" text={`Antworte auf Deutsch, kurz und in Stichpunkten.
+Gib eine klare Empfehlung statt vieler Optionen.
+Wenn du unsicher bist, sag es deutlich.`} />
+<h2>Als Server für andere Programme</h2>
+<div class="steps">
+<div class="step"><h4>Modell laden</h4>Mit der Kontextlänge, die das andere Programm braucht.</div>
+<div class="step"><h4>Server einschalten</h4>LM Studio: Bereich „Developer“. Bionic: „API für lokale Modelle“. Oder im Terminal <code>lms server start</code>.</div>
+<div class="step"><h4>Prüfen</h4><code>http://localhost:1234/v1/models</code> im Browser öffnen. Dort stehen deine Modelle.</div>
+</div>
+<div class="tip"><b>Eigener Modellordner:</b> Modelle sind schnell 100 GB groß. Leg den Ordner in den Einstellungen auf eine große SSD. Für eine Sicherung kopierst du einfach diesen Ordner.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://lmstudio.ai/docs/bionic">LM Studio: Was Bionic ist</a></li><li><a href="https://www.bitdoze.com/lm-studio-bionic/">Bionic im Test, November 2026</a></li><li><a href="https://lmsa.app/blog/lm-studio-low-vram-guide-run-local-ai-on-4gb-8gb-gpus-2026/">LM Studio mit wenig Grafikspeicher</a></li></ul></div>
