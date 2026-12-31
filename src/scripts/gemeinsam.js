@@ -5,7 +5,7 @@ export { gsap };
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-export const ic = (n) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"></use></svg>`;
+export const ic = (n) => `<svg class="ic i-${n}" aria-hidden="true"><use href="#i-${n}"></use></svg>`;
 
 const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
 /* Sind Animationen auf dem Gerät erlaubt? */

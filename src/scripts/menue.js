@@ -25,7 +25,7 @@ async function zeige(b) {
 }
 
 export function menue() {
-  blatt("Menü", `<div class="m-bereiche">${$$("#reiter a").map((a) => `<a role="button" href="${a.getAttribute("href")}" data-b="${a.dataset.b}">${esc(a.textContent)}</a>`).join("")}</div><div id="m-themen"></div>`);
+  blatt("Menü", `<div class="m-bereiche">${$$("#reiter a").map((a) => `<a role="button" href="${a.getAttribute("href")}" data-b="${a.dataset.b}">${esc(a.textContent)}</a>`).join("")}</div><div id="m-themen"></div><button class="m-farbe" data-tu="farbe"><span class="zu-hell">Heller Modus</span><span class="zu-dunkel">Dunkler Modus</span>${ic("sonne")}${ic("mond")}</button>`);
   const b = document.body.dataset.b;
   if (b) zeige(b);
 }

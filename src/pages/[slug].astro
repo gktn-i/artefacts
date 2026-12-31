@@ -124,12 +124,20 @@ const seite = mod && JSON.stringify({
   <Base title={`${mod.name} | bib`} description={mod.desc} art="thema" b={hub.id} zurueck={`${hub.file}#${mod.id}`}>
     <script is:inline type="application/json" id="seite" set:html={seite} />
     <div class="breit artikel">
-      {/* Breit: beide Listen immer sichtbar, erst die Themen, dann die Seiten */}
+      {/* Breit: der ganze Bereich als Baum. Ein Thema ist offen, die Punkte der
+          offenen Seite hängt scripts/seite.js darunter. */}
       <aside class="rand">
         <h2><a href={hub.file}>{hub.name}</a></h2>
-        <nav class="seitenliste" aria-label={`Themen in ${hub.name}`}>{hub.modules.map((m) => <a href={m.file} aria-current={m === mod ? "true" : undefined}>{m.name}</a>)}</nav>
-        <h2>{mod.name}</h2>
-        <nav class="seitenliste" id="seitenliste" aria-label="Seiten in diesem Thema">{mod.sections.map((s) => <a href={`#${s.h}`} data-h={s.h}>{s.t}</a>)}</nav>
+        <nav class="baum" aria-label={`Themen und Seiten in ${hub.name}`}>
+          {hub.modules.map((m) => (
+            <details name="thema" open={m === mod}>
+              <summary>{m.name}<Ic n="ab" /></summary>
+              <div class="seitenliste" id={m === mod ? "seitenliste" : undefined}>
+                {m.sections.map((s) => m === mod ? <a href={`#${s.h}`} data-h={s.h}>{s.t}</a> : <a href={`${m.file}#${s.h}`}>{s.t}</a>)}
+              </div>
+            </details>
+          ))}
+        </nav>
       </aside>
       <article>
         {/* Handy: Themen zum Wischen */}

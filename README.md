@@ -17,8 +17,8 @@ Zuerst fürs Handy gebaut, auf dem Desktop dieselben Bausteine in anderer Anordn
 - **Startseite:** Suche und Verzeichnis aller Bereiche mit ihren Themen. Alphabetisch,
   Nachschlagen und Rechner zuletzt. Kein Bereich sticht hervor.
   Darunter die zuletzt gelesenen Seiten (nur auf diesem Gerät gespeichert).
-- **Wechseln geht von jeder Seite aus.** Desktop: oben alle Bereiche, links die Themen
-  des Bereichs und darunter die Seiten des Themas. Handy: Themen oben zum Wischen, „Seite 3
+- **Wechseln geht von jeder Seite aus.** Desktop: oben alle Bereiche, links ein
+  Baum mit Themen, Seiten und den Unterpunkten der offenen Seite. Handy: Themen oben zum Wischen, „Seite 3
   von 9“ für die Seiten, „Menü“ in der Leiste unten für alles zusammen
   (`src/scripts/menue.js`). Kurze Namen für oben: `tab` je Hub in der Registry, sonst gilt `name`.
 - **Zurück** steht auf jeder Seite fest im Kopf und macht dasselbe wie die Taste im Browser.
@@ -50,6 +50,9 @@ Zuerst fürs Handy gebaut, auf dem Desktop dieselben Bausteine in anderer Anordn
 - **Bewegung** (GSAP) nur als Antwort auf einen Tipp: Blatt, Aufklappen, Sortieren, Merken.
   Kopf und Seitenwechsel stehen still. Bei `prefers-reduced-motion`
   bleibt alles still.
+- **Hell und dunkel:** folgt dem System, bis man im Kopf (Handy: Startseite oder Menü)
+  umschaltet. Nur `[data-hbx-theme=dark]` benutzen, nie `prefers-color-scheme`, sonst
+  passt es nach dem Umschalten nicht zusammen.
 - **Ohne JavaScript** sind alle Abschnitte untereinander lesbar. **Druck:** nur der
   Inhalt, immer hell.
 
