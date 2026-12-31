@@ -78,7 +78,7 @@ document.addEventListener("click", (e) => {
 });
 
 /* ---------- Knöpfe und Tasten ---------- */
-const TU = { suche: (b) => sucheAuf(b.dataset.q), gemerkt: merkListe, merken, menue };
+const TU = { suche: (b) => sucheAuf(b.dataset.q), gemerkt: merkListe, merken, menue, farbe: () => FARBE() };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-tu]"); TU[b?.dataset.tu]?.(b); });
 document.addEventListener("keydown", (e) => {
   const tippt = e.target.closest?.("input,select,textarea,[contenteditable]");

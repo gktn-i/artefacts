@@ -28,6 +28,20 @@ const spur = (i) => i.style.setProperty("--p", ((i.value - (i.min || 0)) / ((i.m
 $$("input[type=range]", blattEl).forEach(spur);
 blattEl.addEventListener("input", (e) => { if (e.target.type === "range") spur(e.target); });
 
+/* ---------- Unterpunkt, der gerade gelesen wird ---------- */
+let punkte = [];
+function wo() {
+  const l = $$(".unter a", liste);
+  if (!l.length) return;
+  let n = -1;
+  punkte.forEach((h, i) => { if (h.getBoundingClientRect().top < 150) n = i; });
+  /* Am Seitenende kommt der letzte Punkt nicht mehr nach oben: Dann zählt der angeklickte */
+  const ziel = l.findIndex((a) => a.hash === location.hash);
+  if (ziel > n && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) n = ziel;
+  l.forEach((a, i) => a.classList.toggle("hier", i === n));
+}
+addEventListener("scroll", wo, { passive: true });
+
 /* ---------- Abschnitt zeigen ---------- */
 function zeige(s) {
   const i = S.abschnitte.findIndex((a) => a[0] === s), titel = S.abschnitte[i][1];
@@ -38,13 +52,18 @@ function zeige(s) {
   $("#titel").textContent = titel;
   $("#wo").textContent = `Seite ${i + 1} von ${S.abschnitte.length} in ${S.name}`;
   document.title = `${titel}, ${S.name} | bib`;
+  $(".unter", liste)?.remove();
   $$("a", liste).forEach((a) => (a.dataset.h === s ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  const koepfe = $$("h2[id]:not(.msec-t),h3.section-label[id]", sec).filter((h) => !h.closest(".calc,.card,figure"));
   const a = $("[aria-current]", liste), rand = $(".rand");
   if (a && (a.offsetTop > rand.scrollTop + rand.clientHeight - 90 || a.offsetTop < rand.scrollTop)) rand.scrollTop = a.offsetTop - rand.clientHeight / 2;
 
-  const hs = $$("h2[id]:not(.msec-t),h3.section-label[id]", sec).filter((h) => !h.closest(".calc,.card,figure"));
-  $("#aufseite").innerHTML = hs.length > 4 && !$(".fold", sec)
-    ? `<details class="aufseite"><summary>Auf dieser Seite${ic("ab")}</summary>${hs.map((h) => `<a href="#${esc(h.id)}">${esc(h.textContent.trim())}</a>`).join("")}</details>` : "";
+  /* Unterpunkte der offenen Seite: breit im Baum links, auf dem Handy über dem Text */
+  if (koepfe.length > 1) a.insertAdjacentHTML("afterend", `<div class="unter">${koepfe.map((h) => `<a href="#${esc(h.id)}">${esc(h.textContent.trim())}</a>`).join("")}</div>`);
+  punkte = koepfe;
+  wo();
+  $("#aufseite").innerHTML = koepfe.length > 4 && !$(".fold", sec)
+    ? `<details class="aufseite"><summary>Auf dieser Seite${ic("ab")}</summary>${koepfe.map((h) => `<a href="#${esc(h.id)}">${esc(h.textContent.trim())}</a>`).join("")}</details>` : "";
 
   const nach = (x, k, w) => (x ? `<a class="${k}" href="#${esc(x[0])}">${k === "vor" ? "" : ic("rueck")}<span><small>${w}</small><b>${esc(x[1])}</b></span>${k === "vor" ? ic("vor") : ""}</a>` : "");
   $("#weiter").innerHTML = nach(S.abschnitte[i - 1], "davor", "Vorige Seite") + nach(S.abschnitte[i + 1], "vor", "Nächste Seite");
@@ -136,7 +155,7 @@ blattEl.addEventListener("click", (e) => {
 
 document.addEventListener("click", (e) => {
   if (!e.target.closest('[data-tu="abschnitte"]')) return;
-  blatt(S.name, `<nav class="seitenliste" aria-label="Seiten in diesem Thema">${liste.innerHTML}</nav>`);
+  blatt(S.name, `<nav class="seitenliste" aria-label="Seiten in diesem Thema">${$$("[data-h]", liste).map((a) => a.outerHTML).join("")}</nav>`);
   $("#d-inhalt [aria-current]")?.scrollIntoView({ block: "center" });
 });
 

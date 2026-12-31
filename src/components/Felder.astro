@@ -1,11 +1,17 @@
 ---
-/* Die gleich großen Felder: alle Bereiche und der Rechner. Startseite und 404. */
+/* Das Verzeichnis: alle Bereiche mit ihren Themen. Startseite und 404.
+   Breit ist jedes Thema ein Link, auf dem Handy führt die ganze Zeile zum Bereich. */
 import { bereiche } from "../lib/registry.mjs";
-import { bild } from "../lib/bilder.mjs";
-const felder = [...bereiche.map((h) => ({ id: h.id, name: h.name, href: h.file })), { id: "rechner", name: "Rechner", href: "rechner.html" }];
 ---
 <nav class="bereiche" aria-label="Bereiche">
-  {felder.map((f) => (
-    <a href={f.href} data-b={f.id}><span set:html={f.name.replace("&", "&amp;").replace("3D-Druck", '<span class="fest">3D-Druck</span>')} /><Fragment set:html={bild(f.id)} /></a>
+  {bereiche.map((h) => (
+    <section data-b={h.id}>
+      <h2><a href={h.file}>{h.name}</a></h2>
+      <ul>{h.modules.map((m) => <li><a href={m.file}>{m.name}</a></li>)}</ul>
+    </section>
   ))}
+  <section data-b="rechner">
+    <h2><a href="rechner.html">Rechner</a></h2>
+    <ul><li><a href="rechner.html">Alle Rechner auf einen Blick</a></li></ul>
+  </section>
 </nav>

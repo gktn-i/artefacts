@@ -1,16 +1,12 @@
 ---
-/* Farbband oben auf jeder Seite. Es sagt, wo man ist, und führt weiter: der
-   Weg nach oben (Desktop), Titel (Slot), Schalter zu den Geschwistern (Slot unten).
-   Auf Themenseiten ohne Bild, da zählt der Platz. */
-import { bild } from "../lib/bilder.mjs";
-const { b, weg = [], mitBild = true } = Astro.props;
+/* Kopf einer Seite: der Weg nach oben (Desktop) und der Titel (Slot). */
+const { weg = [] } = Astro.props;
 ---
 <header class="band">
-  <div class="breit">
+  {weg.length > 0 && (
     <nav class="pfad" aria-label="Wo du bist">
-      <ol>{weg.map((w) => <li>{w.href ? <a href={w.href}>{w.name}</a> : <span>{w.name}</span>}</li>)}</ol>
+      <ol>{weg.map((w) => <li><a href={w.href}>{w.name}</a></li>)}</ol>
     </nav>
-    <div class="oben"><div><slot /></div>{mitBild && <Fragment set:html={bild(b)} />}</div>
-    <slot name="unten" />
-  </div>
+  )}
+  <slot />
 </header>

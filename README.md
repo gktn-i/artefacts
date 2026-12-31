@@ -12,21 +12,22 @@ vollständig lesbar sind.
 
 Zuerst fürs Handy gebaut, auf dem Desktop dieselben Bausteine in anderer Anordnung.
 
-- **Startseite:** Suche und gleich große Felder, eines je Bereich plus Rechner.
-  Alphabetisch, Nachschlagen und Rechner zuletzt. Kein Bereich sticht hervor.
+- **Nüchtern wie ein Nachschlagewerk:** Text, dünne Linien, kleine Schriftgrade. Keine
+  Farbflächen, Bilder oder dicken Knöpfe in der Oberfläche.
+- **Startseite:** Suche und Verzeichnis aller Bereiche mit ihren Themen. Alphabetisch,
+  Nachschlagen und Rechner zuletzt. Kein Bereich sticht hervor.
   Darunter die zuletzt gelesenen Seiten (nur auf diesem Gerät gespeichert).
-- **Wechseln geht von jeder Seite aus**, eine Ebene je Zeile. Desktop: Reiter für alle
-  Bereiche, im Farbband die Themen des Bereichs, links die Seiten des Themas. Handy: Themen
-  im Farbband zum Wischen, „Seite 3 von 9“ für die Seiten, „Menü“ in der Leiste unten für
-  alles zusammen (`src/scripts/menue.js`). Kurze Namen für die Reiter: `tab` je Hub in der
-  Registry, sonst gilt `name`.
+- **Wechseln geht von jeder Seite aus.** Desktop: oben alle Bereiche, links ein
+  Baum mit Themen, Seiten und den Unterpunkten der offenen Seite. Handy: Themen oben zum Wischen, „Seite 3
+  von 9“ für die Seiten, „Menü“ in der Leiste unten für alles zusammen
+  (`src/scripts/menue.js`). Kurze Namen für oben: `tab` je Hub in der Registry, sonst gilt `name`.
 - **Zurück** steht auf jeder Seite fest im Kopf und macht dasselbe wie die Taste im Browser.
   Wer von außen kommt, landet eine Ebene höher.
-- **Jeder Bereich hat eine Farbe und ein stehendes Bild.** Farbe: `[data-b=<hub-id>]` in
-  `src/styles/schale.css`. Bild: `src/lib/bilder.mjs`.
-  Ein neuer Hub ohne Eintrag bekommt Grau und das Bild von Nachschlagen.
-- **Der gelbe Textmarker heißt immer „das ist die Antwort“:** Kurzantwort oben auf der
-  Seite (erstes `<b>` in `.kurz`), Fundstelle der Suche, aktueller Eintrag in Listen.
+- **Jeder Bereich hat eine Farbe**, sie steht nur an kleinen Stellen: Punkt, Unterstrich,
+  Verweis. Festgelegt mit `[data-b=<hub-id>]` in `src/styles/schale.css`, ein neuer Hub
+  ohne Eintrag bekommt Grau.
+- **Die Antwort steht fett vorn:** erstes `<b>` in `.kurz`. Die Fundstelle der Suche ist
+  auf der Seite gelb hinterlegt.
 - **Logo:** drei farbige Streifen, vom gelben Marker zusammengehalten: die Bereiche als
   Bündel. Daneben „gktn.dev“. Vorlage ist `public/favicon.svg`; `apple-touch-icon.png`,
   `favicon-48.png` und `icon-*.png` sind daraus gerendert.
@@ -47,12 +48,15 @@ Zuerst fürs Handy gebaut, auf dem Desktop dieselben Bausteine in anderer Anordn
   Kurze Namen stehen in `src/data/rechner-namen.json` (Überschrift → Name).
 - **Merken:** Lesezeichen im Browser, ohne Konto.
 - **Bewegung** (GSAP) nur als Antwort auf einen Tipp: Blatt, Aufklappen, Sortieren, Merken.
-  Kopf, Bilder und Seitenwechsel stehen still. Bei `prefers-reduced-motion`
+  Kopf und Seitenwechsel stehen still. Bei `prefers-reduced-motion`
   bleibt alles still.
+- **Hell und dunkel:** folgt dem System, bis man im Kopf (Handy: Startseite oder Menü)
+  umschaltet. Nur `[data-hbx-theme=dark]` benutzen, nie `prefers-color-scheme`, sonst
+  passt es nach dem Umschalten nicht zusammen.
 - **Ohne JavaScript** sind alle Abschnitte untereinander lesbar. **Druck:** nur der
   Inhalt, immer hell.
 
-Schrift: Atkinson Hyperlegible Next, selbst gehostet über Fontsource. In den Inhalten
+Schrift: IBM Plex Sans, selbst gehostet über Fontsource. In den Inhalten
 nie kleiner als 14 px, das erledigt `src/build/lesbar.mjs` beim Build.
 
 ## Struktur
