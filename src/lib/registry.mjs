@@ -17,6 +17,7 @@ const titel = (t) => (/^(Start\b|Überblick)/.test(t) ? "Überblick" : t).replac
 /* Flache Modulliste; jedes Modul kennt Hub und Bereich. */
 export const modules = [];
 for (const hub of hubs) {
+  hub.tab ||= hub.name; /* kurzer Name für die Reiter */
   for (const area of hub.areas) {
     for (const mod of area.modules) {
       mod.hub = hub;

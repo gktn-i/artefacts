@@ -1,7 +1,6 @@
 /* ============================================================================
    Dreizehn Zeichnungen, eine je Bereich (Schlüssel = Hub-ID) plus Rechner.
    Farben kommen aus dem Feld: --on (hell), --b2 (dunkler), --b3 (heller).
-   Die Bewegung dazu steht in src/scripts/bilder.js.
    ========================================================================== */
 function rad(cx, cy, r, n, z) {
   var p = [], i, a, w = Math.PI / n;

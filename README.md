@@ -15,24 +15,30 @@ Zuerst fürs Handy gebaut, auf dem Desktop dieselben Bausteine in anderer Anordn
 - **Startseite:** Suche und gleich große Felder, eines je Bereich plus Rechner.
   Alphabetisch, Nachschlagen und Rechner zuletzt. Kein Bereich sticht hervor.
   Darunter die zuletzt gelesenen Seiten (nur auf diesem Gerät gespeichert).
-- **Jeder Bereich hat eine Farbe und ein Bild**, das sich kurz bewegt. Beide ziehen
-  sich als Band durch Bereich und Seite. Farbe: `[data-b=<hub-id>]` in
-  `src/styles/schale.css`. Bild: `src/lib/bilder.mjs`, Bewegung: `src/scripts/bilder.js`.
+- **Wechseln geht von jeder Seite aus**, eine Ebene je Zeile. Desktop: Reiter für alle
+  Bereiche, im Farbband die Themen des Bereichs, links die Seiten des Themas. Handy: Themen
+  im Farbband zum Wischen, „Seite 3 von 9“ für die Seiten, „Menü“ in der Leiste unten für
+  alles zusammen (`src/scripts/menue.js`). Kurze Namen für die Reiter: `tab` je Hub in der
+  Registry, sonst gilt `name`.
+- **Zurück** steht auf jeder Seite fest im Kopf und macht dasselbe wie die Taste im Browser.
+  Wer von außen kommt, landet eine Ebene höher.
+- **Jeder Bereich hat eine Farbe und ein stehendes Bild.** Farbe: `[data-b=<hub-id>]` in
+  `src/styles/schale.css`. Bild: `src/lib/bilder.mjs`.
   Ein neuer Hub ohne Eintrag bekommt Grau und das Bild von Nachschlagen.
 - **Der gelbe Textmarker heißt immer „das ist die Antwort“:** Kurzantwort oben auf der
   Seite (erstes `<b>` in `.kurz`), Fundstelle der Suche, aktueller Eintrag in Listen.
 - **Logo:** drei farbige Streifen, vom gelben Marker zusammengehalten: die Bereiche als
   Bündel. Daneben „gktn.dev“. Vorlage ist `public/favicon.svg`; `apple-touch-icon.png`,
   `favicon-48.png` und `icon-*.png` sind daraus gerendert.
-- **Bereich:** Themen klappen auf und zeigen ihre Seiten. `hub-x.html#<modul-id>` öffnet
-  ein Thema direkt.
-- **Szenarien:** Lagen aus dem Alltag („Internet geht nicht“) neben den Themen, auf dem
+- **Bereich:** Auf dem Desktop stehen alle Seiten offen neben ihrem Thema, auf dem Handy
+  klappt ein Thema auf. `hub-x.html#<modul-id>` führt direkt zu einem Thema.
+- **Szenarien:** Lagen aus dem Alltag („Internet geht nicht“) unter den Themen, auf dem
   Handy umschaltbar. Zwei bis vier kurze Sätze geben die Antwort gleich dort, ohne Wegklicken.
   Am Ende steht höchstens ein Link. `hub-x.html#fall-<id>` öffnet eins direkt, die Suche findet sie über Titel und
   Stichwörter. Kein Lernpfad: Jedes Szenario steht für sich.
-- **Thema:** Alle Abschnitte stehen im HTML, einer ist sichtbar. Abschnittsliste links
-  (Desktop) oder als Blatt von unten (Handy). Jeder Wechsel ist ein eigener Eintrag im
-  Verlauf, Zurück führt an die alte Leseposition.
+- **Thema:** Alle Abschnitte stehen im HTML, einer ist sichtbar. Unten geht es zur vorigen
+  und nächsten Seite. Jeder Wechsel ist ein eigener Eintrag im Verlauf, Zurück führt an die
+  alte Leseposition.
 - **Suche** (`/`, Strg K, ⌘K): erst Antworten (Tabellenzeilen, Glossar, Formeln), dann
   Seiten und Rechner, dann Volltext über Pagefind. Ein Treffer springt zur Zeile und
   streicht sie an. `src/build/suche.mjs` baut die Daten nach jedem Build aus den fertigen
@@ -40,8 +46,9 @@ Zuerst fürs Handy gebaut, auf dem Desktop dieselben Bausteine in anderer Anordn
 - **Rechner:** `rechner.html` listet alle `.calc` im Handbuch, ebenfalls von selbst.
   Kurze Namen stehen in `src/data/rechner-namen.json` (Überschrift → Name).
 - **Merken:** Lesezeichen im Browser, ohne Konto.
-- **Bewegung** mit GSAP und View Transitions. Sie zeigt, was passiert ist, und hört dann
-  auf. Bei `prefers-reduced-motion` bleibt alles still.
+- **Bewegung** (GSAP) nur als Antwort auf einen Tipp: Blatt, Aufklappen, Sortieren, Merken.
+  Kopf, Bilder und Seitenwechsel stehen still. Bei `prefers-reduced-motion`
+  bleibt alles still.
 - **Ohne JavaScript** sind alle Abschnitte untereinander lesbar. **Druck:** nur der
   Inhalt, immer hell.
 
@@ -72,8 +79,7 @@ src/pages/[umzug].astro    baut aus redirects.json die Weiterleitungsseiten
 src/pages/404.astro        404-Seite mit Suchvorschlag aus der Adresse
 src/layouts/Base.astro     Gerüst: Kopf, Leiste, Suche, Blatt, Schrift, Meta
 src/scripts/               Oberfläche: app (Einstieg), seite (Thema), suche, gemerkt,
-                           dialoge, bilder, weiche (Anker vor dem ersten Bild),
-                           wechsel (Übergang zwischen Seiten)
+                           dialoge, menue, weiche (Anker vor dem ersten Bild)
 src/build/                 suche (Suchdaten und Rechnerliste), lesbar (Mindestschrift)
 src/components/            Felder, Band, Ic, SectionBody (IDs für Überschriften und
                            Rechner), Bausteine für Inhalte: CutsSection, Profiles
@@ -98,7 +104,7 @@ Drei Ebenen: **Start, Bereich, Thema**. Die Suche führt von überall direkt ans
 *Bauteil finden* mit Stichwörtern (`k`) und Links auf die passenden Abschnitte. Die Suche
 findet diese Abschnitte dann auch über die Stichwörter. Der Build prüft jeden Link.
 Hubs: ⚡ Elektronik · 🔧 Werkstatt & 3D-Druck · 🤖 Robotik & Drohnen · 🪵 Holz · 🍳 Küche & Messer · 📡 Funk · 🖥️ Homelab · 💬 Lokale KI · 📷 Foto · 🌲 Draußen & Garten · 🧲 Physik & Alltag · 📖 Nachschlagen.
-Zusammen 46 Module mit 418 Abschnitten.
+Zusammen 46 Module mit 485 Abschnitten.
 
 **Handbuch, kein Lernpfad.** Man schlägt nach, man arbeitet nichts der Reihe nach
 ab. Keine Stufenpläne, keine Lesereihenfolgen. Jedes Thema steht an genau einer

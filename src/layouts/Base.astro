@@ -8,18 +8,20 @@ import Ic from "../components/Ic.astro";
 import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 import "../styles/schale.css";
 import schrift from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
-import wechsel from "../scripts/wechsel.js?raw";
+import { bereiche } from "../lib/registry.mjs";
 
 interface Props {
   title: string;
   description: string;
   art: "start" | "bereich" | "rechner" | "thema" | "fehler";
   b?: string; /* Bereich (Hub-ID), bestimmt die Farbe */
-  zurueck?: { href: string; name: string };
+  zurueck?: string; /* eine Ebene höher, falls es noch keinen Verlauf gibt */
   notFound?: boolean; /* 404: wird unter beliebigen Pfaden ausgeliefert */
 }
-const { title, description, art, b, zurueck = { href: "index.html", name: "Bereiche" }, notFound = false } = Astro.props;
+const { title, description, art, b, zurueck = "index.html", notFound = false } = Astro.props;
 const canonical = notFound ? null : new URL(Astro.url.pathname.replace(/^\/index(\.html)?$/, "/"), Astro.site).href;
+const reiter = [...bereiche.map((h) => ({ id: h.id, tab: h.tab, href: h.file })), { id: "rechner", tab: "Rechner", href: "rechner.html" }];
+const ort = reiter.find((r) => r.id === b);
 ---
 
 <!doctype html>
@@ -63,24 +65,26 @@ const canonical = notFound ? null : new URL(Astro.url.pathname.replace(/^\/index
         addEventListener("afterprint", f);
       })();
     </script>
-    {/* Muss im HTML stehen: Aus dem Stylesheet kommt die Regel für den ersten
-        Bildaufbau zu spät, dann wechselt der Browser ohne Bewegung. */}
-    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-    <script is:inline set:html={wechsel} />
   </head>
   <body class={`a-${art}`} data-b={b}>
     <a class="sprung" href="#ansicht">Zum Inhalt</a>
     <header class="kopf" id="kopf">
       <a class="marke" href="index.html" aria-label="gktn.dev, zur Startseite"><img src="/favicon.svg" width="36" height="36" alt="" />gktn.dev</a>
-      <a class="zurueck" id="zurueck" href={zurueck.href}><Ic n="rueck" /><span>{zurueck.name}</span></a>
+      <a class="zurueck" data-tu="zurueck" href={zurueck}><Ic n="rueck" /><span>Zurück</span></a>
+      {ort && <a class="ort" href={ort.href}>{ort.tab}</a>}
       <button class="kopfsuche" data-tu="suche" aria-haspopup="dialog"><Ic n="suche" /><span>Suchen</span><kbd>/</kbd></button>
-      <a class="kn weit" href="rechner.html">Rechner</a>
       <button class="kn weit" data-tu="gemerkt" aria-haspopup="dialog">Gemerkt<span data-zahl></span></button>
       {art === "thema" && <button class="kn" id="merken" data-tu="merken" aria-pressed="false"><Ic n="merk" /><span>Merken</span></button>}
     </header>
+    {/* Reiter: vom Desktop aus ist jeder Bereich immer einen Klick entfernt.
+        Das Menü auf dem Handy nimmt dieselben Links (scripts/menue.js). */}
+    <nav class="reiter" id="reiter" aria-label="Bereiche">
+      {reiter.map((r) => <a href={r.href} data-b={r.id} aria-current={r.id === b ? (art === "thema" ? "true" : "page") : undefined}>{r.tab}</a>)}
+    </nav>
     <main id="ansicht" tabindex="-1"><slot /></main>
     <nav class="leiste" aria-label="Hauptmenü">
-      <a href="index.html" aria-current={art === "start" ? "page" : undefined}><Ic n="raster" />Bereiche</a>
+      <a href="index.html" aria-current={art === "start" ? "page" : undefined}><Ic n="haus" />Start</a>
+      <button data-tu="menue" aria-haspopup="dialog"><Ic n="menue" />Menü</button>
       <button data-tu="suche" aria-haspopup="dialog"><Ic n="suche" />Suchen</button>
       <button data-tu="gemerkt" aria-haspopup="dialog"><Ic n="merk" /><span>Gemerkt<span data-zahl></span></span></button>
     </nav>
@@ -102,7 +106,8 @@ const canonical = notFound ? null : new URL(Astro.url.pathname.replace(/^\/index
       <defs>
         <symbol id="i-suche" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></symbol>
         <symbol id="i-merk" viewBox="0 0 24 24"><path d="M6.5 4h11v16.5L12 16.3l-5.5 4.2z"></path></symbol>
-        <symbol id="i-raster" viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"></path></symbol>
+        <symbol id="i-haus" viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v9h-5.5v-6h-5v6H4z"></path></symbol>
+        <symbol id="i-menue" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h10"></path></symbol>
         <symbol id="i-rueck" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"></path></symbol>
         <symbol id="i-vor" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"></path></symbol>
         <symbol id="i-ab" viewBox="0 0 24 24"><path d="m5 9.5 7 7 7-7"></path></symbol>
