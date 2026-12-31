@@ -1,0 +1,88 @@
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+const keys = `sudo apt install wireguard iptables qrencode
+sudo -i
+cd /etc/wireguard && umask 077
+wg genkey | tee server.key | wg pubkey > server.pub
+wg genkey | tee handy.key | wg pubkey > handy.pub`;
+const srv = `[Interface]
+Address = 10.8.0.1/24
+ListenPort = 51820
+PrivateKey = <Inhalt von server.key>
+PostUp = iptables -I FORWARD -i wg0 -j ACCEPT; iptables -I FORWARD -o wg0 -j ACCEPT
+PostUp = iptables -t nat -A POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE
+PostDown = iptables -D FORWARD -i wg0 -j ACCEPT; iptables -D FORWARD -o wg0 -j ACCEPT
+PostDown = iptables -t nat -D POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE
+
+[Peer]
+# Handy
+PublicKey = <Inhalt von handy.pub>
+AllowedIPs = 10.8.0.2/32`;
+const handy = `[Interface]
+Address = 10.8.0.2/32
+PrivateKey = <Inhalt von handy.key>
+DNS = 192.168.178.1
+
+[Peer]
+PublicKey = <Inhalt von server.pub>
+Endpoint = vpn.example.de:51820
+AllowedIPs = 10.8.0.0/24, 192.168.178.0/24
+PersistentKeepalive = 25`;
+const start = `echo 'net.ipv4.ip_forward = 1' > /etc/sysctl.d/90-wireguard.conf
+sysctl --system
+systemctl enable --now wg-quick@wg0
+qrencode -t ansiutf8 < handy.conf`;
+---
+<div class="kurz"><b>Hast du eine FritzBox, richte WireGuard dort ein. Das dauert fünf Minuten.</b> Auf einem eigenen Server lohnt es sich, wenn dein Router es nicht kann oder du genau festlegen willst, wer was erreicht. Ohne eigene öffentliche Adresse nimm <a href="homeserver-101.html#zugriff">Tailscale</a>.</div>
+
+<Wahl zeilen={[
+  { wenn: "FritzBox vorhanden", dann: "In der FritzBox", warum: "Internet, Freigaben, VPN (WireGuard), Verbindung hinzufügen, Einzelgerät. Den QR-Code mit der WireGuard-App scannen. Er wird nur einmal gezeigt" },
+  { wenn: "Anderer Router, eigener Server", dann: "Auf dem Server", warum: "Anleitung unten. Ein Port muss am Router offen sein" },
+  { wenn: "Router zeigt 100.64 bis 100.127", dann: "Tailscale", warum: "Portfreigaben über IPv4 gehen dann nicht. Alternativ <a href=\"heimnetz.html#ipv6\">über IPv6</a>" },
+]} />
+
+<h2>So läuft die Verbindung</h2>
+<figure>
+<svg class="dg m" viewBox="0 0 360 262" role="img" aria-label="Das Handy mit Adresse 10.8.0.2 baut einen verschlüsselten Tunnel durch das Internet zum Router auf. Der leitet Port 51820 an den Server mit 10.8.0.1 weiter. Von dort geht es zu allen Geräten im Heimnetz">
+  <rect class="box" x="4" y="4" width="150" height="58" rx="8" /><text class="lblb" x="79" y="29" text-anchor="middle">Handy</text><text class="lbl" x="79" y="49" text-anchor="middle">10.8.0.2</text>
+  <path class="acc" d="M79 62v52M74 108l5 7 5-7" stroke-width="3" /><text class="lbl" x="92" y="93">verschlüsselt durchs Internet</text>
+  <rect class="box" x="4" y="118" width="150" height="58" rx="8" /><text class="lblb" x="79" y="143" text-anchor="middle">Router</text><text class="lbl" x="79" y="163" text-anchor="middle">UDP 51820 offen</text>
+  <path class="acc" d="M154 147h46M194 142l7 5-7 5" stroke-width="3" />
+  <rect class="accs" x="206" y="118" width="150" height="58" rx="8" /><text class="lblb" x="281" y="143" text-anchor="middle">Server</text><text class="lbl" x="281" y="163" text-anchor="middle">10.8.0.1</text>
+  <path class="w" d="M281 176v26M276 196l5 7 5-7" />
+  <rect class="box" x="4" y="206" width="352" height="50" rx="8" /><text class="lblb" x="180" y="227" text-anchor="middle">Heimnetz 192.168.178.x</text><text class="lbl" x="180" y="246" text-anchor="middle">NAS, Drucker, Kameras</text>
+</svg>
+</figure>
+
+<h2>Auf dem eigenen Server</h2>
+<p>Für Debian und Ubuntu. Ersetze <code>192.168.178.x</code> durch dein Heimnetz und <code>eth0</code> durch deinen Netzwerkanschluss, zu sehen mit <code>ip route</code> hinter „default … dev“.</p>
+<div class="steps">
+<div class="step"><h4>Schlüssel erzeugen</h4><pre><code>{keys}</code></pre></div>
+<div class="step"><h4>Server einrichten: /etc/wireguard/wg0.conf</h4><pre><code>{srv}</code></pre></div>
+<div class="step"><h4>Handy einrichten: /etc/wireguard/handy.conf</h4><pre><code>{handy}</code></pre></div>
+<div class="step"><h4>Einschalten und QR-Code zeigen</h4><pre><code>{start}</code></pre></div>
+<div class="step"><h4>Am Router freigeben</h4>UDP 51820 an die feste Adresse des Servers. Dazu DynDNS, damit der Name deiner wechselnden Adresse folgt.</div>
+<div class="step"><h4>Testen</h4>WLAN am Handy aus, Tunnel an. <code>wg</code> auf dem Server zeigt „latest handshake“.</div>
+</div>
+<div class="tip"><b>Jedes Gerät bekommt ein eigenes Schlüsselpaar und eine eigene Adresse.</b> Geht das Handy verloren, löschst du nur dessen Abschnitt und alle anderen laufen weiter.</div>
+
+<h2>Was durch den Tunnel geht</h2>
+<p>Das bestimmt die Zeile <code>AllowedIPs</code> auf dem Handy.</p>
+<Wahl zeilen={[
+  { wenn: "10.8.0.0/24, 192.168.178.0/24", dann: "Nur das Heimnetz", warum: "Surfen läuft direkt. Schnell und sparsam, richtig für den Alltag" },
+  { wenn: "0.0.0.0/0, ::/0", dann: "Alles", warum: "Gut in fremden WLANs. Das Tempo hängt dann am Upload zuhause" },
+]} />
+
+<h2>Es geht nicht</h2>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Symptom</th><th>Wahrscheinlich</th><th>Tun</th></tr></thead>
+<tbody>
+<tr><td>Kein „latest handshake“</td><td>Port nicht erreichbar oder Schlüssel vertauscht</td><td>Freigabe muss UDP sein, nicht TCP. Jede Seite trägt den öffentlichen Schlüssel der anderen ein</td></tr>
+<tr><td>Handshake da, nur der Server erreichbar</td><td>Weiterleitung fehlt</td><td><code>sysctl net.ipv4.ip_forward</code> muss 1 zeigen, <code>eth0</code> in PostUp prüfen</td></tr>
+<tr><td>IP geht, Namen nicht</td><td>DNS fehlt</td><td>Zeile <code>DNS</code> auf dem Handy prüfen</td></tr>
+<tr><td>Geht im Hotel nicht</td><td>Gleicher Adressbereich oder UDP gesperrt</td><td>Mobilfunk probieren. Heimnetz auf einen seltenen Bereich legen</td></tr>
+<tr><td>Große Seiten hängen</td><td>Pakete zu groß</td><td><code>MTU = 1280</code> unter [Interface] auf dem Handy</td></tr>
+</tbody></table></div>
+
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://www.wireguard.com/quickstart/">WireGuard: Quick Start</a></li><li><a href="https://community.hetzner.com/tutorials/install-and-configure-wireguard-vpn-debian">Hetzner: WireGuard auf Debian</a></li><li><a href="https://www.computerwoche.de/article/3577524/fritzbox-wireguard-einrichten.html">Computerwoche: WireGuard in der FritzBox</a></li></ul></div>

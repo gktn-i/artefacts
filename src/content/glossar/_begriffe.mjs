@@ -866,6 +866,8 @@ export const BEGRIFFE = [
   { t: "Matter", k: "homelab", d: "Gemeinsame Sprache für Smart-Home-Geräte verschiedener Hersteller. Läuft über Thread, WLAN oder Kabel.", l: "smart-home.html#funk" },
   { t: "NFS / SMB", k: "homelab", d: "Zwei Wege, Ordner im Netz freizugeben. SMB für PCs und Handys, NFS zwischen Linux-Servern.", l: "server-praxis.html#freigaben" },
   { t: "PoE", k: "homelab", d: "Strom und Daten kommen über dasselbe Netzwerkkabel. Praktisch für Kameras und Access Points.", l: "heimnetz.html#kabel" },
+  { t: "RTSP / ONVIF", k: "homelab", s: "kamera stream überwachung", d: "Offene Wege, das Bild einer Netzwerkkamera abzuholen (RTSP) und sie zu finden und zu steuern (ONVIF). Damit läuft sie ohne Cloud.", l: "smart-home.html#kameras" },
+  { t: "IPv6-Präfix", k: "homelab", s: "56 64 anbieter adresse", d: "Vorderer Teil deiner IPv6-Adressen, den der Anbieter vergibt. Wechselt er, ändern sich alle öffentlichen Adressen zuhause.", l: "heimnetz.html#ipv6" },
   { t: "Subnetz", k: "homelab", d: "Zusammengehöriger Bereich von Adressen im Netz. „/24“ bedeutet 254 nutzbare Adressen.", l: "heimnetz.html#tcp-ip" },
   { t: "Switch", k: "homelab", d: "Verteiler, der aus einem Netzwerkanschluss viele macht.", l: "heimnetz.html#plan" },
   { t: "Thread", k: "homelab", d: "Sparsames Funknetz für Geräte mit Batterie. Trägt meistens Matter.", l: "smart-home.html#funk" },
