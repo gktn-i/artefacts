@@ -28,13 +28,6 @@ const spur = (i) => i.style.setProperty("--p", ((i.value - (i.min || 0)) / ((i.m
 $$("input[type=range]", blattEl).forEach(spur);
 blattEl.addEventListener("input", (e) => { if (e.target.type === "range") spur(e.target); });
 
-/* ---------- Balken wachsen einmal, sobald sie ins Bild kommen ---------- */
-const auge = new IntersectionObserver((l) => l.forEach((e) => {
-  if (!e.isIntersecting) return;
-  auge.unobserve(e.target);
-  if (an()) gsap.fromTo($$(".bb i", e.target), { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power3.out", stagger: 0.04, clearProps: "transform" });
-}), { threshold: 0.25 });
-
 /* ---------- Abschnitt zeigen ---------- */
 function zeige(s) {
   const i = S.abschnitte.findIndex((a) => a[0] === s), titel = S.abschnitte[i][1];
@@ -43,7 +36,7 @@ function zeige(s) {
   $("#vorab")?.remove();
   secs.forEach((x) => x.classList.toggle("an", x === sec));
   $("#titel").textContent = titel;
-  $("#wo").textContent = `${S.name}, ${i + 1} von ${S.abschnitte.length}`;
+  $("#wo").textContent = `Seite ${i + 1} von ${S.abschnitte.length} in ${S.name}`;
   document.title = `${titel}, ${S.name} | bib`;
   $$("a", liste).forEach((a) => (a.dataset.h === s ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   const a = $("[aria-current]", liste), rand = $(".rand");
@@ -53,14 +46,8 @@ function zeige(s) {
   $("#aufseite").innerHTML = hs.length > 4 && !$(".fold", sec)
     ? `<details class="aufseite"><summary>Auf dieser Seite${ic("ab")}</summary>${hs.map((h) => `<a href="#${esc(h.id)}">${esc(h.textContent.trim())}</a>`).join("")}</details>` : "";
 
-  const n = [...S.abschnitte.slice(i + 1), ...S.abschnitte.slice(0, i)].slice(0, 4);
-  $("#auch").innerHTML = n.length
-    ? `<h2 class="titel2">Mehr zu ${esc(S.name)}</h2><ul class="zeilen">${n.map((x) => `<li><a class="zeile" href="#${esc(x[0])}"><span><b>${esc(x[1])}</b></span>${ic("vor")}</a></li>`).join("")}</ul>${S.abschnitte.length > 5 ? `<button class="kn rand" data-tu="abschnitte">Alle ${S.abschnitte.length} Seiten</button>` : ""}` : "";
-
-  document.documentElement.classList.remove("streich");
-  void sec.offsetWidth;
-  document.documentElement.classList.add("streich");
-  $$(".balken", sec).forEach((f) => auge.observe(f));
+  const nach = (x, k, w) => (x ? `<a class="${k}" href="#${esc(x[0])}">${k === "vor" ? "" : ic("rueck")}<span><small>${w}</small><b>${esc(x[1])}</b></span>${k === "vor" ? ic("vor") : ""}</a>` : "");
+  $("#weiter").innerHTML = nach(S.abschnitte[i - 1], "davor", "Vorige Seite") + nach(S.abschnitte[i + 1], "vor", "Nächste Seite");
 
   const hier = { f: S.datei, h: s, t: titel, m: S.name, b: S.b };
   merkStand(hier);
@@ -107,9 +94,9 @@ function gehe(hash, y) {
     else if (!hin(z.kopf)) scrollTo({ top: 0, behavior: an() ? "smooth" : "auto" });
     return;
   }
-  const tun = () => { zeige(z.s); if (y != null) scrollTo(0, y); else { scrollTo(0, 0); hin(z.kopf, true); } };
-  if (an() && document.startViewTransition) document.startViewTransition(tun).ready.catch(() => {});
-  else tun();
+  zeige(z.s);
+  scrollTo(0, y ?? 0);
+  if (y == null) hin(z.kopf, true);
   $("#ansicht").focus({ preventScroll: true });
 }
 document.addEventListener("click", (e) => {

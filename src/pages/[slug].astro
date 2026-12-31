@@ -1,7 +1,7 @@
 ---
 /* ============================================================================
    Eine dynamische Route für zwei Seitentypen:
-     Bereich  (hub-werkstatt.html, …): alle Themen und Szenarien, jedes klappt auf
+     Bereich  (hub-werkstatt.html, …): alle Themen mit ihren Seiten, darunter Szenarien
      Thema    (loeten.html, …): alle Abschnitte im HTML, einer ist sichtbar
    Inhalte eines Themas liegen als src/content/<modul-id>/<abschnitt-hash>.astro.
 
@@ -12,7 +12,7 @@ import Base from "../layouts/Base.astro";
 import Band from "../components/Band.astro";
 import Ic from "../components/Ic.astro";
 import SectionBody from "../components/SectionBody.astro";
-import { hubs, moduleById, hubById } from "../lib/registry.mjs";
+import { bereiche, hubs, moduleById, hubById } from "../lib/registry.mjs";
 import weiche from "../scripts/weiche.js?raw";
 import "../styles/kueche.css";
 import "../styles/inhalt.css";
@@ -68,8 +68,11 @@ const seite = mod && JSON.stringify({
 
 {!mod && (
   <Base title={`${hub.name} | bib`} description={`${hub.name}: ${hub.desc}`} art="bereich" b={hub.id}>
-    <Band b={hub.id}><h1>{hub.name}</h1></Band>
-    <div class:list={["breit", hub.faelle.length ? "bereich" : "nurthemen"]} data-zeigt="themen">
+    <Band b={hub.id} weg={[{ href: "index.html", name: "Start" }, { name: hub.name }]}>
+      <h1>{hub.name}</h1>
+      {hub.faelle.length > 0 && <a class="zufaelle" href="#szenarien">{hub.faelle.length} Szenarien<Ic n="ab" /></a>}
+    </Band>
+    <div class="breit bereich" data-zeigt="themen">
       {hub.faelle.length > 0 && (
         <Fragment>
           {/* Vor dem ersten Bild, damit beim Zurückgehen nichts springt */}
@@ -80,25 +83,26 @@ const seite = mod && JSON.stringify({
           </div>
         </Fragment>
       )}
+      {/* Breit stehen alle Seiten offen da, auf dem Handy klappt ein Thema auf */}
       <section class="s-themen" aria-label="Themen">
-        <h2 class="titel2">Themen</h2>
         <ul class="themen">
           {hub.modules.map((m) => (
-            <li data-m={m.id}>
-              <button class="zeile tzeile" aria-expanded="false" aria-controls={`i-${m.id}`}><span><b>{m.name}</b><small>{m.kurz}</small></span><Ic n="ab" /></button>
-              <div class="innen" id={`i-${m.id}`}><ul>{m.sections.map((s) => <li><a href={`${m.file}#${s.h}`}>{s.t}</a></li>)}</ul></div>
+            <li data-m={m.id} class={hub.modules.length === 1 ? "auf" : undefined}>
+              <h2><a class="tzeile" href={m.file}><span><b>{m.name}</b><small>{m.kurz}</small></span><Ic n="ab" /></a></h2>
+              <ul class="seiten" id={`i-${m.id}`}>{m.sections.map((s) => <li><a href={`${m.file}#${s.h}`}>{s.t}</a></li>)}</ul>
             </li>
           ))}
         </ul>
       </section>
       {hub.faelle.length > 0 && (
-        <section class="s-szenarien" aria-label="Szenarien">
+        <section class="s-szenarien" id="szenarien" aria-label="Szenarien">
           <h2 class="titel2">Szenarien</h2>
-          <ul class="themen faelle">
+          <ul class="faelle" style={`--n:${hub.faelle.length}`}>
             {hub.faelle.map((f) => (
               <li data-m={`fall-${f.id}`}>
-                <button class="zeile tzeile" aria-expanded="false" aria-controls={`i-fall-${f.id}`}><span><b>{f.t}</b></span><Ic n="ab" /></button>
-                <div class="innen" id={`i-fall-${f.id}`}>
+                <button class="frage" aria-expanded="false" aria-controls={`i-fall-${f.id}`}><b>{f.t}</b><Ic n="ab" /></button>
+                <div class="antwort" id={`i-fall-${f.id}`}>
+                  <h3>{f.t}</h3>
                   <ul>{f.saetze.map((s) => <li>{s}</li>)}</ul>
                   <a class="mehr" href={f.mehr.href}>Mehr dazu: {f.mehr.name}</a>
                 </div>
@@ -107,24 +111,32 @@ const seite = mod && JSON.stringify({
           </ul>
         </section>
       )}
+      {/* Nur Handy, breit stehen dafür die Reiter oben */}
+      <nav class="andere" aria-labelledby="andere">
+        <h2 class="titel2" id="andere">Andere Bereiche</h2>
+        <div class="m-bereiche">{bereiche.filter((h) => h !== hub).map((h) => <a href={h.file} data-b={h.id}>{h.tab}</a>)}</div>
+      </nav>
     </div>
   </Base>
 )}
 
 {mod && (
-  <Base title={`${mod.name} | bib`} description={mod.desc} art="thema" b={hub.id} zurueck={{ href: `${hub.file}#${mod.id}`, name: hub.name }}>
+  <Base title={`${mod.name} | bib`} description={mod.desc} art="thema" b={hub.id} zurueck={`${hub.file}#${mod.id}`}>
     <script is:inline type="application/json" id="seite" set:html={seite} />
-    <Band b={hub.id}>
+    <Band b={hub.id} mitBild={false} weg={[{ href: "index.html", name: "Start" }, { href: hub.file, name: hub.name }, { href: mod.file, name: mod.name }]}>
       <h1 id="titel">{mod.name}</h1>
-      <button class="wo" data-tu="abschnitte" aria-haspopup="dialog"><span id="wo">{mod.name}</span><Ic n="ab" /></button>
+      <nav class="schalter" slot="unten" aria-label={`Themen in ${hub.name}`}>
+        {hub.modules.map((m) => <a href={m.file} aria-current={m === mod ? "true" : undefined}>{m.name}</a>)}
+      </nav>
     </Band>
     <script is:inline set:html={weiche} />
     <div class="breit artikel">
       <aside class="rand">
-        <h2><a href={`${hub.file}#${mod.id}`}>{mod.name}</a></h2>
+        <h2>{mod.name}</h2>
         <nav class="seitenliste" id="seitenliste" aria-label="Seiten in diesem Thema">{mod.sections.map((s) => <a href={`#${s.h}`} data-h={s.h}>{s.t}</a>)}</nav>
       </aside>
       <article>
+        <button class="wo" data-tu="abschnitte" aria-haspopup="dialog"><span id="wo">Alle Seiten</span><Ic n="ab" /></button>
         <div id="aufseite"></div>
         <div id="blatt">
           <div class={["mcontent", mod.style].filter(Boolean).join(" ")} data-pagefind-body data-pagefind-meta={`title:${mod.name}`}>
@@ -142,7 +154,7 @@ const seite = mod && JSON.stringify({
             })}
           </div>
         </div>
-        <section class="auch" id="auch"></section>
+        <nav class="weiter" id="weiter" aria-label="Weiterblättern"></nav>
       </article>
     </div>
     <script>
