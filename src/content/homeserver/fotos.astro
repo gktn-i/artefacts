@@ -1,0 +1,56 @@
+---
+import "../_homelab.css";
+import Tab from "../../components/Tab.astro";
+import Werte from "../../components/Werte.astro";
+import Regler from "../../components/Regler.astro";
+const inst = `mkdir -p /opt/stacks/immich && cd /opt/stacks/immich
+wget -O docker-compose.yml https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
+wget -O .env https://github.com/immich-app/immich/releases/latest/download/example.env
+nano .env
+docker compose up -d`;
+const env = `UPLOAD_LOCATION=/srv/fotos         # große Platte
+DB_DATA_LOCATION=./postgres        # SSD, nie eine Netzfreigabe
+DB_PASSWORD=LangUndZufaellig123    # nur Buchstaben und Ziffern
+TZ=Europe/Berlin`;
+const go = `./immich-go upload from-google-photos \\
+  --server=http://192.168.178.20:2283 \\
+  --api-key=DEIN_SCHLUESSEL \\
+  /pfad/zu/takeout-*.zip`;
+---
+<div class="kurz"><b>Immich ersetzt Google Fotos und iCloud Fotos auf deinem eigenen Server.</b> Die App lädt neue Bilder vom Handy von allein hoch, erkennt Gesichter und findet Bilder über Wörter wie „Strand“. Lösche am Handy erst etwas, wenn ein Backup existiert.</div>
+
+<Werte werte={[{ n: "Arbeitsspeicher", v: "8 GB", h: "mindestens 6" }, { n: "Prozessorkerne", v: "4", h: "mindestens 2" }, { n: "Zuschlag für Vorschaubilder", v: "10 bis 20 %", h: "auf die Größe der Sammlung" }]} />
+
+<h2>Wie viel Platz brauchst du?</h2>
+<Regler rechner="hlFotos" titel="Speicher für Fotos und Videos" felder={[
+  { k: "p", label: "Personen", min: 1, max: 8, wert: 2 },
+  { k: "f", label: "Fotos je Person im Monat", min: 0, max: 1000, step: 25, wert: 150 },
+  { k: "v", label: "Minuten Video je Person im Monat", min: 0, max: 120, step: 5, wert: 15 },
+  { k: "j", label: "Jahre", min: 1, max: 15, wert: 5 },
+  { k: "alt", label: "Vorhandene Sammlung", min: 0, max: 2000, step: 50, wert: 200, einheit: "GB" },
+]} />
+<p class="note">Angenommen sind 3 MB je Foto, 180 MB je Minute Video (4K, sparsam gespeichert) und 15 % für Vorschaubilder.</p>
+
+<h2>Installieren</h2>
+<div class="steps">
+<div class="step"><h4>Dateien holen</h4><pre><code>{inst}</code></pre></div>
+<div class="step"><h4>In der Datei .env eintragen</h4><pre><code>{env}</code></pre></div>
+<div class="step"><h4>Konto anlegen</h4><code>http://SERVER:2283</code> öffnen. Das erste Konto ist der Verwalter. Danach für jede Person ein eigenes.</div>
+<div class="step"><h4>App verbinden</h4>Auf dem Handy dieselbe Adresse eintragen, anmelden, Alben für die Sicherung wählen.</div>
+<div class="step"><h4>Erste Nacht am Ladegerät</h4>Die App offen lassen. Der erste Durchgang dauert Stunden, danach geht es nebenbei.</div>
+<div class="step"><h4>Von unterwegs</h4><a href="#zugriff">Tailscale</a> auf Handy und Server, sonst kommen neue Bilder erst zuhause an.</div>
+</div>
+
+<h2>Von Google Fotos umziehen</h2>
+<p>Bei <a href="https://takeout.google.com">Google Takeout</a> nur „Google Fotos“ auswählen und als ZIP laden. Einfach hochladen reicht nicht: Datum und Ort stecken oft in Extradateien daneben. Das Werkzeug <a href="https://github.com/simulot/immich-go">immich-go</a> setzt beides wieder zusammen und übernimmt Alben. Den Schlüssel erzeugst du in Immich in den Kontoeinstellungen unter „API-Schlüssel“.</p>
+<pre><code>{go}</code></pre>
+
+<h2>Was ins Backup muss</h2>
+<Tab kopf={["Ordner in UPLOAD_LOCATION", "Inhalt", "Sichern?"]} zeilen={[
+  ["library, upload, profile", "Deine Originale", '<span class="b ok">immer</span>'],
+  ["backups", "Datenbank: Alben, Gesichter, Personen. Jede Nacht um 2 Uhr, die letzten 14 bleiben", '<span class="b ok">immer</span>'],
+  ["thumbs, encoded-video", "Vorschaubilder, umgerechnete Videos", '<span class="b mid">kann weg</span> Immich rechnet sie neu'],
+]} />
+<div class="stop"><b>Immich ist kein Backup.</b> Löschst du ein Bild in der App, ist es nach dem Papierkorb überall weg. Erst mit einer <a href="#backup">Kopie auf einem anderen Gerät</a> sind die Fotos sicher. Reihenfolge: erst die Datenbank, dann die Dateien.</div>
+
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://docs.immich.app/install/requirements">Immich: Voraussetzungen</a></li><li><a href="https://docs.immich.app/administration/backup-and-restore">Immich: Sichern und Zurückholen</a></li></ul></div>

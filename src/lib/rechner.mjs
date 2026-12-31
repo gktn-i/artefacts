@@ -795,4 +795,34 @@ export const RECHNER = {
       hint: `Strom: ${de(strom, 2)} € im Monat.${spart > 0 ? ` Gegenüber dem Abo bleiben ${de(spart, 2)} € übrig.` : " Das ist mehr, als das Abo kostet."}`,
     };
   },
+
+  /* Homelab: 3 MB je Foto, 180 MB je Minute Video, 15 % für Vorschaubilder */
+  hlFotos({ p, f, v, j, alt }) {
+    const jahr = (p * 12 * (f * 3 + v * 180)) / 1000, gb = (alt + jahr * j) * 1.15;
+    const g = (x) => (x >= 1000 ? `${de(x / 1000, 1)} TB` : `${de(x)} GB`);
+    const platte = [0.5, 1, 2, 4, 8, 12, 16, 20, 24].find((x) => x * 1000 * 0.8 >= gb);
+    return {
+      out: `Etwa ${g(gb)} nach ${j === 1 ? "einem Jahr" : `${de(j)} Jahren`}`,
+      hint: `Im Jahr kommen ${g(jahr)} dazu. ${platte ? `Passend ist eine Platte ab ${platte < 1 ? "500 GB" : `${de(platte)} TB`}, dann bleibt ein Fünftel frei.` : "Dafür brauchst du mehrere Platten."} Für das Backup dieselbe Größe noch einmal.`,
+    };
+  },
+
+  /* 1 Mbit/s = 10,8 GB am Tag */
+  hlKamera({ n, m, t, a }) {
+    const tag = (n * m * 10.8 * a) / 100, gb = tag * t;
+    const g = (x) => (x >= 1000 ? `${de(x / 1000, 1)} TB` : `${de(x)} GB`);
+    return {
+      out: `Etwa ${g(gb)}`,
+      hint: `Das sind ${g(tag)} am Tag. Im Netz laufen dauernd ${de(n * m)} Mbit/s, ein normaler Switch schafft 1000.`,
+    };
+  },
+
+  /* 6 % je Grad, nacheinander gerechnet */
+  hlHeizung({ k, g, h, p }) {
+    const spart = k * (1 - Math.pow(0.94, g)), preis = h * p, mon = (preis / spart) * 12;
+    return {
+      out: `Du sparst etwa ${de(spart)} € im Jahr`,
+      hint: preis ? `Die Thermostate kosten ${de(preis)} €. Bezahlt sind sie nach etwa ${mon < 24 ? `${de(Math.ceil(mon))} Monaten` : `${de(mon / 12, 1)} Jahren`}.` : "Selbst herunterdrehen kostet nichts.",
+    };
+  },
 };
