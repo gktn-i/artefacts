@@ -68,11 +68,11 @@ const seite = mod && JSON.stringify({
 
 {!mod && (
   <Base title={`${hub.name} | bib`} description={`${hub.name}: ${hub.desc}`} art="bereich" b={hub.id}>
-    <Band b={hub.id} weg={[{ href: "index.html", name: "Start" }, { name: hub.name }]}>
-      <h1>{hub.name}</h1>
-      {hub.faelle.length > 0 && <a class="zufaelle" href="#szenarien">{hub.faelle.length} Szenarien<Ic n="ab" /></a>}
-    </Band>
     <div class="breit bereich" data-zeigt="themen">
+      <Band>
+        <h1>{hub.name}</h1>
+        {hub.faelle.length > 0 && <a class="zufaelle" href="#szenarien">{hub.faelle.length} Szenarien</a>}
+      </Band>
       {hub.faelle.length > 0 && (
         <Fragment>
           {/* Vor dem ersten Bild, damit beim Zurückgehen nichts springt */}
@@ -123,19 +123,23 @@ const seite = mod && JSON.stringify({
 {mod && (
   <Base title={`${mod.name} | bib`} description={mod.desc} art="thema" b={hub.id} zurueck={`${hub.file}#${mod.id}`}>
     <script is:inline type="application/json" id="seite" set:html={seite} />
-    <Band b={hub.id} mitBild={false} weg={[{ href: "index.html", name: "Start" }, { href: hub.file, name: hub.name }, { href: mod.file, name: mod.name }]}>
-      <h1 id="titel">{mod.name}</h1>
-      <nav class="schalter" slot="unten" aria-label={`Themen in ${hub.name}`}>
-        {hub.modules.map((m) => <a href={m.file} aria-current={m === mod ? "true" : undefined}>{m.name}</a>)}
-      </nav>
-    </Band>
-    <script is:inline set:html={weiche} />
     <div class="breit artikel">
+      {/* Breit: beide Listen immer sichtbar, erst die Themen, dann die Seiten */}
       <aside class="rand">
+        <h2><a href={hub.file}>{hub.name}</a></h2>
+        <nav class="seitenliste" aria-label={`Themen in ${hub.name}`}>{hub.modules.map((m) => <a href={m.file} aria-current={m === mod ? "true" : undefined}>{m.name}</a>)}</nav>
         <h2>{mod.name}</h2>
         <nav class="seitenliste" id="seitenliste" aria-label="Seiten in diesem Thema">{mod.sections.map((s) => <a href={`#${s.h}`} data-h={s.h}>{s.t}</a>)}</nav>
       </aside>
       <article>
+        {/* Handy: Themen zum Wischen */}
+        <nav class="schalter" aria-label={`Themen in ${hub.name}`}>
+          {hub.modules.map((m) => <a href={m.file} aria-current={m === mod ? "true" : undefined}>{m.name}</a>)}
+        </nav>
+        <Band weg={[{ href: hub.file, name: hub.name }, { href: mod.file, name: mod.name }]}>
+          <h1 id="titel">{mod.name}</h1>
+        </Band>
+        <script is:inline set:html={weiche} />
         <button class="wo" data-tu="abschnitte" aria-haspopup="dialog"><span id="wo">Alle Seiten</span><Ic n="ab" /></button>
         <div id="aufseite"></div>
         <div id="blatt">
