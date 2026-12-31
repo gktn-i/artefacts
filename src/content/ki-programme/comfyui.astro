@@ -1,0 +1,44 @@
+---
+import "./_style.css";
+import Bild from "../../components/Bild.astro";
+import Tab from "../../components/Tab.astro";
+import Vorlage from "../../components/Vorlage.astro";
+---
+<div class="kurz"><b>Fang mit einer fertigen Vorlage an: „Templates“ öffnen, Modelle nachladen lassen, Text eingeben, „Run“.</b> Die Kästen und Linien musst du dafür nicht verstehen.</div>
+<h2>Was die Kästen bedeuten</h2>
+<Bild h={128} alt="Vier Kästen hintereinander: Modell, Text, Rechnen, Bild" text="Wie eine Fertigungsstraße: Jeder Kasten macht einen Schritt und reicht das Ergebnis weiter. Ein roter Kasten heißt: Hier fehlt eine Datei.">
+{[["gr", "Modell"], ["wa", "Text"], ["so", "Rechnen"], ["he", "Bild"]].map(([f, t], i) => <g><rect class={f} x={4 + i * 96} y="34" width="78" height="54" rx="7" /><text class="mi" x={43 + i * 96} y="66">{t}</text>{i < 3 && <path class="w" d={`M${82 + i * 96} 61h18`} />}</g>)}
+</Bild>
+<h2>Welche Vorlage</h2>
+<Tab min={520} kopf={["Ziel", "Vorlage suchen", "Geschäftlich", "Gut zu wissen"]} zeilen={[
+  ["Bild aus Text", "Z-Image-Turbo", '<span class="b ok">ja</span>', "Schnell, gut bei Fotos"],
+  ["Bild ändern", "FLUX.2 klein 4B Image Edit", '<span class="b ok">ja</span>', "Etwa 8,4 GB Grafikspeicher. Nicht die 9B-Fassung"],
+  ["Video aus Bild", "Wan 2.2 14B Image to Video", '<span class="b ok">ja</span>', "Dauert Minuten. Mit 8 GB die Fassung 5B nehmen"],
+  ["Video mit Ton", "LTX-2.3 Image to Video", '<span class="b mid">unter 10 Mio. Dollar Umsatz</span>', "Rund 40 GB Download"],
+  ["3D-Figur aus Bild", "Pixal3D &amp; TRELLIS.2", '<span class="b ok">ja</span>', "Eigene Seite: 3D-Modelle für den Drucker"],
+]} />
+<h2>Bild in fünf Schritten</h2>
+<div class="steps">
+<div class="step"><h4>Platz schaffen</h4>Textmodell in LM Studio oder Ollama entladen.</div>
+<div class="step"><h4>Vorlage öffnen</h4>Fehlt eine Datei, zeigt ComfyUI eine Liste mit Links und dem richtigen Ordner.</div>
+<div class="step"><h4>Beschreiben, auf Englisch</h4>Reihenfolge: Motiv, Ort, Licht, Stil, Kamera.</div>
+<div class="step"><h4>Run klicken</h4>Erst mit der voreingestellten Größe.</div>
+<div class="step"><h4>Speichern</h4>Rechtsklick auf das Bild. Alle Ergebnisse liegen außerdem im Ordner <code>output</code>.</div>
+</div>
+<Vorlage n="Bild" text={`A red vintage sports car parked on a mountain road at sunrise,
+light fog in the valley, photorealistic, wide angle`} />
+<Vorlage n="Bewegung fürs Video dazu" fuer="Nur die Bewegung beschreiben. Wie es aussieht, zeigt schon das Bild." text={`The car slowly drives forward, fog moves through the valley,
+camera follows smoothly`} />
+<p>Keine Idee für den englischen Text? Lass ihn vorher dein Textmodell schreiben: „Schreib mir einen englischen Bildprompt für …“.</p>
+<h2>Größer ohne Doppelungen</h2>
+<p>Die Modelle sind für etwa 1024 × 1024 Punkte gemacht. Stellst du viel mehr ein, taucht gern ein zweiter Kopf auf. Dann zurück auf 1024 und das fertige Bild mit einer Upscale-Vorlage vergrößern.</p>
+<h2>Wenn es hakt</h2>
+<Tab min={420} kopf={["Du siehst", "Das hilft"]} zeilen={[
+  ["Rote Kästen", "Es fehlt ein Modell. Liste öffnen und nachladen"],
+  ["Frage nach dem Speicherort", "Genau den Ordner wählen, der neben der Datei steht"],
+  ["„Out of memory“", "Textmodell entladen, kleineres Bild oder kürzeres Video"],
+  ["Vorlage gibt es nicht", "ComfyUI aktualisieren, Erweiterungen im Manager gleich mit"],
+]} />
+<div class="stop"><b>Krone oder „API“ in der Vorlage heißt: läuft online und kostet Geld.</b> Das Bild und dein Text gehen dann an einen Anbieter.</div>
+<div class="warn"><b>MiniMax H3 ist in der EU nicht freigegeben.</b> Das Videomodell wird oft empfohlen, seine Lizenz schließt die EU aber aus. Qwen-Image 2.1 ist nur für Forschung erlaubt.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://docs.comfy.org/tutorials/flux/flux-2-klein">ComfyUI: FLUX.2 klein</a>, <a href="https://docs.comfy.org/tutorials/video/wan/wan2_2">Wan 2.2</a></li><li><a href="https://huggingface.co/Lightricks/LTX-2.3/blob/main/LICENSE">Lizenz von LTX-2.3</a></li><li><a href="https://rits.shanghai.nyu.edu/ai/minimax-ships-h3-weights-with-the-us-and-eu-excluded/">MiniMax H3 ohne EU</a></li><li><a href="https://www.eesel.ai/blog/qwen-image-2-1">Qwen-Image 2.1 und seine Lizenz</a></li></ul></div>

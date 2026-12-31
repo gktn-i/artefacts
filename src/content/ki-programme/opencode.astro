@@ -1,0 +1,48 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Vorlage from "../../components/Vorlage.astro";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>OpenCode liest und ändert Dateien in einem Ordner und führt Befehle aus. Das Denken übernimmt dein Modell in LM Studio oder Ollama.</b> Es ist kostenlos und offen.</div>
+<h2>Starten</h2>
+<div class="steps">
+<div class="step"><h4>Motor an</h4>In LM Studio das Modell laden, Kontext ab 64.000, Server einschalten.</div>
+<div class="step"><h4>Ordner wählen</h4>OpenCode von <code>opencode.ai/download</code> öffnen und nur den Projektordner auswählen, nicht die ganze Festplatte.</div>
+<div class="step"><h4>Modell wählen</h4><code>/models</code>, dann unter „LM Studio“. OpenCode findet den Server auf Port 1234 von selbst, wenn er vorher läuft.</div>
+<div class="step"><h4>Agent wählen, Aufgabe schreiben</h4>Zum Kennenlernen mit „Plan“ anfangen, der ändert nichts.</div>
+</div>
+<h2>Welcher Agent?</h2>
+<Wahl zeilen={[
+  { wenn: "Erst verstehen oder überlegen", dann: "Plan", warum: "Liest und erklärt, ändert keine Projektdateien" },
+  { wenn: "Kleine, klare Aufgabe", dann: "Build", warum: "Setzt sofort um" },
+  { wenn: "Größere Aufgabe mit Kontrolle", dann: "Eigener Koordinator", warum: "Fertige Texte stehen unter „Eigene Agenten“" },
+]} />
+<h2>Eingaben</h2>
+<Tab min={420} kopf={["Eingabe", "Wirkung"]} zeilen={[
+  ["<code>/models</code>", "Modell wechseln"],
+  ["<code>/agents</code> oder Umschalt+Tab", "Agent wechseln"],
+  ["<code>/new</code>", "Neue Sitzung. Am besten für jede neue Aufgabe"],
+  ["<code>/undo</code>", "Letzte Nachricht und ihre Änderungen zurücknehmen. Dateien nur in einem Git-Projekt"],
+  ["<code>/redo</code>", "Doch wieder herstellen"],
+  ["<code>/init</code>", "Projekt ansehen und <code>AGENTS.md</code> mit Regeln anlegen"],
+  ["<code>/compact</code>", "Langen Verlauf zusammenfassen. Kurz vor vollem Kontext passiert das von selbst"],
+  ["<code>@datei</code>", "Eine bestimmte Datei mitgeben, auch mit Zeilen: <code>@preis.ts#20-45</code>"],
+  ["<code>!</code> am Anfang", "Einen Befehl selbst ausführen, die Ausgabe sieht auch das Modell"],
+]} />
+<p class="note">Stand Version 2, Dezember 2026. Tippe <code>/</code>, dann zeigt OpenCode, was deine Fassung kennt.</p>
+<h2>AGENTS.md: der Zettel fürs Projekt</h2>
+<p>Diese Datei liest OpenCode bei jeder Sitzung zuerst. Schreib hinein, was du sonst jedes Mal erklären müsstest. Liegt sie im Projektordner, gilt sie nur dort.</p>
+<Vorlage n="Beispiel für AGENTS.md" code text={`# Regeln
+- Antworte auf Deutsch, kurz.
+- Kleine Änderungen, vorhandenen Stil übernehmen.
+- Keine neuen Bibliotheken ohne Rückfrage.
+
+# Befehle
+- Starten: npm run dev
+- Prüfen: npm test
+
+# Nicht anfassen
+- .env, Ordner "daten"`} />
+<div class="stop"><b>Vor dem Start auf den Anbieter schauen.</b> OpenCode bietet auch Modelle im Internet an, manche kostenlos. Deine Dateien gehen dann dorthin. In älteren Fassungen macht <code>/share</code> außerdem deine Sitzung per Link öffentlich.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://opencode.ai/docs/tui/">OpenCode: Eingaben</a>, <a href="https://opencode.ai/v2/docs/instructions/">AGENTS.md</a>, <a href="https://opencode.ai/docs/snapshots/">Rückgängig machen</a></li><li><a href="https://flaviocopes.com/opencode-lm-studio/">OpenCode mit LM Studio verbinden</a></li></ul></div>

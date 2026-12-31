@@ -1,0 +1,45 @@
+---
+import "./_style.css";
+import Kette from "../../components/Kette.astro";
+import Tab from "../../components/Tab.astro";
+import Vorlage from "../../components/Vorlage.astro";
+---
+<div class="kurz"><b>Lass die KI immer in einem eigenen Zweig arbeiten. Dann kann sie nichts kaputt machen, was sich nicht zurückholen lässt.</b> Was gespeichert und veröffentlicht wird, entscheidest du.</div>
+<h2>Der Ablauf</h2>
+<Kette teile={[{ n: "Holen", t: "clone, pull" }, { n: "Zweig", t: "switch -c" }, { n: "Arbeiten", t: "OpenCode" }, { n: "Prüfen", t: "diff, testen" }, { n: "Sichern", t: "commit, push" }, { n: "Einbauen", t: "Pull Request" }]} />
+<p>Ein Zweig („Branch“) ist wie eine Kopie der Bauzeichnung zum Herumkritzeln. Erst wenn alles stimmt, übernimmst du die Änderungen ins Original. Der Vorschlag dazu heißt Pull Request.</p>
+<h2>Einmal einrichten, Windows</h2>
+<pre><code>{`winget install Git.Git
+winget install GitHub.cli
+# Terminal neu öffnen, dann:
+gh auth login
+git config --global user.name "Dein Name"
+git config --global user.email "deine@mail.de"`}</code></pre>
+<h2>Jedes Mal</h2>
+<pre><code>{`gh repo list                          # wie heißt das Projekt genau?
+gh repo clone DEINNAME/PROJEKT        # nur beim ersten Mal
+cd PROJEKT
+git switch -c mein-zweig`}</code></pre>
+<p>Dann den Ordner in OpenCode öffnen und die Aufgabe schreiben:</p>
+<Vorlage n="Auftrag mit Leitplanken" text={`Behebe [Fehler] in @[datei]. Ändere nur, was dafür nötig ist.
+Zeig mir zuerst den Plan. Committe erst nach meinem Okay.`} />
+<pre><code>{`git status                            # welche Dateien geändert?
+git diff                              # was genau?
+git add -A
+git commit -m "Kurz, was geändert wurde"
+git push -u origin mein-zweig
+gh pr create --fill                   # Pull Request erstellen`}</code></pre>
+<p>Nach dem Zusammenführen zurück zum Hauptzweig: <code>git switch main</code>, dann <code>git pull</code>.</p>
+<div class="stop"><b>Vor jedem Commit nachsehen:</b> Stehen Passwörter, Schlüssel oder Kundendaten in den Dateien? Und wird ein Zweig automatisch veröffentlicht, ist ein Push dorthin sofort live.</div>
+<h2>Etwas rückgängig machen</h2>
+<Tab min={460} kopf={["Lage", "Befehl", "Achtung"]} zeilen={[
+  ["Eine Datei ist verpfuscht", "<code>git restore DATEI</code>", "Änderungen an ihr sind weg"],
+  ["Alles seit dem letzten Commit ist verpfuscht", "<code>git restore .</code>", "Endgültig. Neue Dateien bleiben liegen"],
+  ["Letzter Commit war zu früh", "<code>git reset --soft HEAD~1</code>", "Änderungen bleiben. Nur vor dem Push"],
+  ["Schon hochgeladen und falsch", "<code>git revert COMMIT</code>", "Legt einen Commit an, der es umkehrt"],
+  ["Kurz etwas anderes machen", "<code>git stash</code>, zurück mit <code>git stash pop</code>", "Neue Dateien nur mit <code>-u</code>"],
+  ["Welcher Commit war das?", "<code>git log --oneline -10</code>", "Vorne steht die Nummer"],
+]} />
+<h2>Ein Satz reicht als Auftrag</h2>
+<p>Mit einem eigenen Agenten für das Projekt musst du die Befehle nicht mehr tippen. „Im Formular soll die Telefonnummer ein Pflichtfeld sein“ genügt. Er legt den Zweig an, zeigt den Plan, ändert, prüft und schickt dir den Link. Den Text für so einen Agenten findest du unter „Eigene Agenten“, Datei <code>projekt.md</code>.</p>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://git-scm.com/docs">Git: Befehle nachschlagen</a></li><li><a href="https://cli.github.com/manual/">GitHub CLI: Handbuch</a></li></ul></div>

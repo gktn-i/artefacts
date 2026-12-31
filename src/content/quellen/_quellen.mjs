@@ -305,5 +305,10 @@ export const TOOLS = [
   q("ki", "LM Studio", "https://lmstudio.ai/", "Kostenlos, nicht offen", "Chatprogramm mit Modellsuche, zeigt an, was auf deinen Rechner passt", "llm sprachmodell lokal"), // ungeprüft
   q("ki", "Open WebUI", "https://docs.openwebui.com/", "Kostenlos, eigene Lizenz", "Chat im Browser für alle im Haus, mit Dokumentensuche", "llm rag ollama"),
   q("ki", "Hugging Face", "https://huggingface.co/", "Kostenlos", "Größtes Lager für offene Modelle, mit Lizenz und Beschreibung", "modelle gguf safetensors"),
+  q("ki", "OpenCode", "https://opencode.ai/", O, "Agent, der in einem Projektordner Dateien ändert, auch mit lokalen Modellen", "programmieren agent"),
+  q("ki", "ComfyUI", "https://docs.comfy.org/", O, "Bilder, Videos und 3D-Figuren aus fertigen Vorlagen", "bild video 3d"),
+  q("ki", "Buzz", "https://github.com/chidiwilliams/buzz", O, "Aufnahmen in Text und Untertitel umwandeln", "whisper transkription"),
+  q("ki", "PocketPal", "https://github.com/a-ghorbani/pocketpal-ai", O, "Modelle direkt auf dem Handy", "handy offline gguf"),
+  q("ki", "Kiwix", "https://get.kiwix.org/en/solutions/applications/kiwix-reader/", O, "Wikipedia und andere Nachschlagewerke ohne Internet", "offline wikipedia notfall"),
   q("ki", "Unsloth", "https://unsloth.ai/docs", O, "Modelle anpassen, mit fertigen Notebooks", "feintraining lora"),
 ];

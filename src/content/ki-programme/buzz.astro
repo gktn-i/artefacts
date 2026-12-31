@@ -1,0 +1,35 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Vorlage from "../../components/Vorlage.astro";
+---
+<div class="kurz"><b>Datei in Buzz öffnen, Whisper large-v3 und „Deutsch“ einstellen, starten. Heraus kommt fertiger Text oder ein Untertitel.</b> Das geht mit Sprachnachrichten, Videos und Besprechungen, ohne Cloud.</div>
+<h2>So geht es</h2>
+<div class="steps">
+<div class="step"><h4>Installieren</h4>Von <code>github.com/chidiwilliams/buzz</code>. Windows warnt, weil das Programm nicht signiert ist: „Weitere Informationen“, dann „Trotzdem ausführen“.</div>
+<div class="step"><h4>Grafikkarte freimachen</h4>Textmodell in LM Studio oder Ollama entladen.</div>
+<div class="step"><h4>Aufnahme wählen</h4>Plus anklicken und Datei öffnen, oder einen Link zu einem Video einfügen.</div>
+<div class="step"><h4>Einstellen und starten</h4>Werte aus der Tabelle. Beim ersten Mal lädt es rund 3 GB.</div>
+<div class="step"><h4>Speichern</h4>Fertige Zeile doppelt anklicken, dann als TXT für Text oder SRT für Untertitel ausgeben.</div>
+</div>
+<h2>Einstellungen</h2>
+<Tab min={480} kopf={["Feld", "Wert", "Warum"]} zeilen={[
+  ["Modell", "Faster Whisper", "„OpenAI Whisper API“ läuft online und kostet Geld"],
+  ["Größe", "Large-V3, bei wenig Speicher Large-V3-Turbo", "Kleinere machen im Deutschen deutlich mehr Fehler"],
+  ["Aufgabe", "Transkribieren", "„Übersetzen“ macht immer Englisch daraus"],
+  ["Sprache", "Deutsch", "Fest einstellen ist sicherer als automatisch"],
+]} />
+<p>Buzz kann auch live mitschreiben und Sprecher unterscheiden. Für live nimm ein kleines Modell, sonst kommt es nicht hinterher.</p>
+<h2>Danach mit dem Textmodell weiter</h2>
+<Vorlage n="Besprechung zusammenfassen" text={`Fasse das in Stichpunkten zusammen.
+Liste danach alle Aufgaben mit Person und Termin auf.
+Nutze nur, was im Text steht.
+
+[Text einfügen]`} />
+<Vorlage n="Mitschrift säubern" text={`Korrigiere Rechtschreibung und Satzzeichen.
+Ändere den Inhalt nicht. Markiere unklare Stellen mit [?].
+
+[Text einfügen]`} />
+<div class="note">Eine Stunde Gespräch sind grob 9.000 Wörter, also rund 14.000 Token. Stell den Kontext auf mindestens 20.000, sonst fehlt der Anfang.</div>
+<div class="stop"><b>Vorher alle fragen.</b> Heimlich aufnehmen ist strafbar (§ 201 StGB).</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://github.com/chidiwilliams/buzz">Buzz: Funktionen und Installation</a></li><li><a href="https://chidiwilliams.github.io/buzz/docs/usage">Buzz: Bedienung</a></li></ul></div>
