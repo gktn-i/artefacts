@@ -74,16 +74,6 @@ var RECHNER = {
       hint: (min < 6 ? "Zu knapp zum sicheren Herunterfahren. Größere USV oder weniger Geräte." : min < 15 ? "Reicht zum Herunterfahren." : "Reicht zum Herunterfahren und überbrückt kürzere Ausfälle.")
         + " Grobe Schätzung für Blei-Akkus. Verlässlich ist nur ein Test."
     };
-  },
-  /* Speicher = Parameter × Bit / 8 + 2 GB Verlauf; Tempo = Bandbreite / Modellgröße */
-  ki: function (n) {
-    if (![n.b, n.q, n.bw].every(isFinite) || n.b <= 0) return FEHLT;
-    var gb = n.b * n.q / 8, tps = n.bw / gb;
-    return {
-      out: "Etwa " + de(gb + 2) + " GB Speicher, höchstens rund " + de(tps, tps < 10 ? 1 : 0) + " Wort-Teile pro Sekunde",
-      hint: (tps < 5 ? "Zäh. Für kurze Aufgaben im Hintergrund in Ordnung, zum Unterhalten nicht." : tps < 12 ? "Etwa Lesetempo." : "Schneller, als du lesen kannst.")
-        + " Gilt für normale Modelle, die ganz in diesen Speicher passen. In der Praxis sind es 50 bis 80 Prozent davon."
-    };
   }
 };
 

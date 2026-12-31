@@ -1,0 +1,23 @@
+---
+import "./_style.css";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Gemma 4 und Qwen3.5 verstehen auch Bilder.</b> Foto anhängen, Frage stellen, fertig. Für viele Scans hintereinander gibt es kleine Spezialisten wie GLM-OCR mit nur 2,7 GB.</div>
+<h2>Was klappt und was nicht</h2>
+<div class="gb">
+<div class="gb-col good"><h4>Klappt gut</h4><ul><li>Beschreiben, was auf einem Foto ist</li><li>Gedruckten Text, Rechnungen und Tabellen abtippen</li><li>Fehlermeldung vom Bildschirmfoto erklären</li><li>Fotos verschlagworten</li></ul></div>
+<div class="gb-col bad"><h4>Unsicher</h4><ul><li>Handschrift, vor allem alte</li><li>Viele Gegenstände genau zählen</li><li>Uhrzeiten, Messgeräte, feine Skalen ablesen</li><li>Kleine Schrift auf verkleinerten Bildern</li></ul></div>
+</div>
+<h2>Welches Modell</h2>
+<Wahl zeilen={[
+  { wenn: "Fragen zu einem Bild stellen", dann: "<code>gemma4:12b</code> oder <code>qwen3.5:9b</code>" },
+  { wenn: "Stapelweise Scans zu Text machen", dann: "<code>glm-ocr</code>", warum: "Nur 0,9 Milliarden Parameter, nennt Deutsch ausdrücklich" },
+  { wenn: "Sehr wenig Speicher", dann: "<code>qwen3.5:2b</code>", warum: "Etwa 3 GB, für einfache Beschreibungen" },
+]} />
+<pre><code>{`ollama run glm-ocr "Text Recognition: ./rechnung.png"
+ollama run gemma4:12b "Was steht auf dem Typenschild? ./foto.jpg"`}</code></pre>
+<h2>Der gemeine Fehler</h2>
+<p>Alte Texterkennung macht sichtbare Fehler, etwa „Rechnnng“. Ein Bildmodell dagegen schreibt an einer unleserlichen Stelle etwas, das gut passt. Aus einer verwischten 317,40 € wird dann eine saubere, aber falsche 371,40 €.</p>
+<div class="stop"><b>Beträge, IBAN und Datum immer prüfen.</b> Lass Summen nachrechnen und erlaube dem Modell, „unleserlich“ zu schreiben.</div>
+<div class="tip"><b>Bessere Ergebnisse:</b> gerade fotografieren, nah heran, ein Dokument je Bild. Lieber einen Ausschnitt schicken als die ganze Seite.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://wz-it.com/blog/vision-language-modelle-ocr-lokal/">Bildmodelle für Rechnungen und Scans</a></li><li><a href="https://ollama.com/library/glm-ocr">Ollama: GLM-OCR</a></li></ul></div>

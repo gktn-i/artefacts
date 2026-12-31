@@ -722,4 +722,77 @@ export const RECHNER = {
       set: [["draht", "r", (d * 9).toFixed(1)]],
     };
   },
+
+  /* ---- Lokale KI ---- */
+  /* Softmax über fünf erfundene Kandidaten; Balken 300 breit */
+  kiTemperatur({ t }) {
+    const w = ["Sofa", "Dach", "Baum", "Tisch", "Mond"], p0 = [0.45, 0.25, 0.15, 0.1, 0.05];
+    const e = p0.map((p) => Math.pow(p, 1 / t)), sum = e.reduce((a, b) => a + b, 0);
+    const p = e.map((x) => (x / sum) * 100);
+    const zahl = (x) => (x < 1 ? "unter 1" : de(x));
+    return {
+      out: `„Sofa“ kommt in ${zahl(p[0])} von 100 Fällen, „${w[4]}“ in ${zahl(p[4])}`,
+      hint: t < 0.4 ? "Fast immer dieselbe Antwort. Gut für Daten und Code." : t <= 1 ? "Abwechslungsreich, aber vernünftig. Gut zum Schreiben und Chatten." : "Viel Zufall. Gut für verrückte Ideen, bei Fakten gefährlich.",
+      set: p.map((x, i) => [`w${i}`, "width", Math.max(2, x * 3.1).toFixed(1)]),
+    };
+  },
+
+  /* 600 Token je A4-Seite Deutsch, 1.000 Token Platz für Frage und Antwort */
+  kiKontext({ seiten, ctx }) {
+    const k = [4000, 8000, 16000, 32000, 64000, 256000][ctx], tok = seiten * 600;
+    const frei = k - 1000 - tok;
+    return {
+      out: `${de(tok)} Token Text bei ${de(k)} Token Kontext: ${frei >= 0 ? "passt" : "passt nicht"}`,
+      hint: frei >= 0 ? `Mit etwas Platz für die Antwort gehen höchstens ${de(Math.floor((k - 1000) / 600))} Seiten hinein.`
+        : `Nur etwa ${de(Math.floor((k - 1000) / 600))} Seiten passen. Der Rest wird abgeschnitten, oft ohne Hinweis.`,
+      set: [["voll", "width", Math.min(372, (tok / k) * 372).toFixed(1)]],
+    };
+  },
+
+  /* Sinuskurve auf 2^bit Stufen gerundet */
+  kiQuant({ bit, b }) {
+    const n = Math.pow(2, bit) - 1;
+    let d = "";
+    for (let i = 0; i <= 180; i++) {
+      const v = Math.sin((i / 180) * 2 * Math.PI);
+      const y = 80 - 62 * ((Math.round(((v + 1) / 2) * n) / n) * 2 - 1);
+      d += i ? `H${10 + i * 2}V${y.toFixed(1)}` : `M10 ${y.toFixed(1)}`;
+    }
+    const gb = (b * bit) / 8;
+    return {
+      out: `${de(n + 1)} Stufen, Modell etwa ${de(gb, gb < 10 ? 1 : 0)} GB statt ${de(b * 2)} GB`,
+      hint: bit <= 2 ? "Zu grob. Die Antworten werden merklich schlechter." : bit === 3 ? "Geht zur Not, wenn 4 Bit nicht passt." : bit <= 5 ? "Der gute Bereich: klein und fast so gut wie das Original." : "Kaum noch vom Original zu unterscheiden, braucht aber mehr Platz.",
+      set: [["stufen", "d", d]],
+    };
+  },
+
+  /* Modell = Parameter × Bit / 8. Verlauf nach Qwen3: 144 KiB je Token bei 8 Mrd., wächst mit der Größe etwa hoch 0,42. Reserve 1 GB */
+  kiSpeicher({ b, q, ctx }) {
+    const m = (b * [4.8, 8.5, 16][q]) / 8, v = ctx * 1000 * 144 * 1024 * Math.pow(Math.max(b, 4) / 8, 0.42) / 1e9, g = m + v + 1;
+    const f = 372 / 64, w1 = Math.min(372, m * f), w2 = Math.min(372 - w1, v * f), w3 = Math.min(372 - w1 - w2, f);
+    const karte = [8, 12, 16, 24, 32, 48, 64, 96, 128].find((x) => x >= g);
+    return {
+      out: `Etwa ${de(g, 1)} GB: Modell ${de(m, 1)}, Verlauf ${de(v, 1)}, Reserve 1`,
+      hint: `${karte ? `Dafür brauchst du mindestens ${karte} GB freien Grafikspeicher.` : "Das passt in kein übliches Gerät für zuhause."} Vorsichtig gerechnet: Neuere Modelle brauchen für den Verlauf oft viel weniger.`,
+      set: [["m", "width", w1.toFixed(1)], ["v", "x", (4 + w1).toFixed(1)], ["v", "width", w2.toFixed(1)], ["r", "x", (4 + w1 + w2).toFixed(1)], ["r", "width", w3.toFixed(1)]],
+    };
+  },
+
+  /* Höchsttempo = Bandbreite / gelesene GB je Token, Praxis 50 bis 80 % */
+  kiTempo({ hw, b }) {
+    const bw = [38, 83, 120, 256, 448, 307, 614, 936, 1792][hw], max = bw / ((b * 4.8) / 8);
+    const lo = max * 0.5, hi = max * 0.8, n = (x) => de(x, x < 10 ? 1 : 0), sek = 450 / ((lo + hi) / 2);
+    return {
+      out: `Etwa ${n(lo)} bis ${n(hi)} Token pro Sekunde`,
+      hint: `Eine Antwort mit 300 Wörtern dauert rund ${sek < 90 ? `${de(Math.max(1, sek))} Sekunden` : `${de(sek / 60)} Minuten`}. ${hi < 5 ? "Zäh, nur für Aufgaben im Hintergrund." : hi < 12 ? "Etwa so schnell, wie du liest." : "Schneller, als du lesen kannst."}`,
+    };
+  },
+
+  kiKosten({ preis, watt, std, leer, abo }) {
+    const strom = ((watt * std + leer * 24) / 1000) * 30.4 * 0.35, spart = abo - strom, mon = preis / spart;
+    return {
+      out: spart <= 0 ? `Lohnt sich nie: ${de(strom, 2)} € Strom im Monat` : preis === 0 ? `Du sparst ${de(spart, 2)} € im Monat` : `Nach ${mon < 24 ? `${de(Math.ceil(mon))} Monaten` : `${de(mon / 12, 1)} Jahren`} bezahlt`,
+      hint: `Strom: ${de(strom, 2)} € im Monat.${spart > 0 ? ` Gegenüber dem Abo bleiben ${de(spart, 2)} € übrig.` : " Das ist mehr, als das Abo kostet."}`,
+    };
+  },
 };

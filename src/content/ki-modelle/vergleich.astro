@@ -1,0 +1,27 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+---
+<div class="kurz"><b>Ranglisten taugen zum Vorsortieren, entscheiden sollten zehn eigene Aufgaben.</b> Ein paar Prozentpunkte Unterschied merkst du im Alltag nicht. Ob das Modell sauberes Deutsch schreibt, merkst du sofort.</div>
+<h2>Der eigene Test in 20 Minuten</h2>
+<div class="steps">
+<div class="step"><h4>Zehn echte Aufgaben sammeln</h4>Eine Mail, die du beantwortet hast. Ein Vertrag, den du zusammenfassen würdest. Eine Rechnung zum Auslesen.</div>
+<div class="step"><h4>Richtige Antwort daneben schreiben</h4>Sonst lässt du dich von schönem Klang täuschen.</div>
+<div class="step"><h4>Eine Falle einbauen</h4>Frag nach etwas, das es nicht gibt. Gute Modelle sagen, dass sie es nicht kennen.</div>
+<div class="step"><h4>Zwei Modelle nebeneinander laufen lassen</h4>Open WebUI kann zwei Antworten gleichzeitig zeigen. Jedes Mal ein neues Gespräch.</div>
+<div class="step"><h4>Punkte geben</h4>2 passt, 1 mit Nacharbeit, 0 unbrauchbar. Dazu die Zeit notieren.</div>
+</div>
+<h2>Was Ranglisten messen</h2>
+<Tab min={440} kopf={["Test", "Prüft", "Sagt dir"]} zeilen={[
+  ["MMLU, GPQA", "Fachwissen mit Auswahlantworten", "Wie viel es weiß, nicht wie gut es schreibt"],
+  ["SWE-bench", "Echte Fehler in Programmen beheben", "Taugt es als Programmierhilfe?"],
+  ["IFEval", "Hält es sich an genaue Vorgaben?", "Wichtig für Skripte und feste Formate"],
+  ["AIME, GSM8K", "Matheaufgaben", "Wie gut es Schritt für Schritt denkt"],
+  ["LMArena", "Menschen wählen die schönere Antwort", "Beliebtheit, nicht Richtigkeit"],
+]} />
+<h2>Woran Vergleiche kranken</h2>
+<ul><li><b>Aufgaben waren im Training dabei.</b> Dann ist es Auswendiglernen, keine Leistung.</li><li><b>Getestet wird das Original.</b> Du nutzt eine Fassung mit 4 Bit und kleinem Kontext.</li><li><b>Fast alles auf Englisch.</b> Im Deutschen sieht die Reihenfolge oft anders aus.</li><li><b>Der Hersteller misst selbst.</b> Vergleiche lieber unabhängige Tests.</li></ul>
+<h2>Tempo selbst messen</h2>
+<pre><code>{`ollama run gemma4:12b --verbose "Erkläre in fünf Sätzen, wie ein Kühlschrank kühlt."
+# prompt eval rate: wie schnell es liest
+# eval rate:        wie schnell es schreibt, in Token pro Sekunde`}</code></pre>

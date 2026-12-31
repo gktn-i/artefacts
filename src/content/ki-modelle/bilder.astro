@@ -1,0 +1,32 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>FLUX.2 klein 4B ist der einfachste Einstieg:</b> etwa 8,4 GB Grafikspeicher, wenige Sekunden je Bild, auch geschäftlich erlaubt. Du brauchst dafür ein eigenes Programm, denn Ollama und LM Studio sind für Text gemacht.</div>
+<h2>Wie aus Rauschen ein Bild wird</h2>
+<p>Bildmodelle raten keine Wörter. Sie beginnen mit reinem Bildrauschen, wie bei einem alten Fernseher ohne Sender, und entfernen es Schritt für Schritt, bis es zu deinem Text passt.</p>
+<svg class="dg k" viewBox="0 0 380 124" role="img" aria-label="Vier Bilder: erst Rauschen, dann immer klarer ein Haus mit Sonne">
+{[0, 1, 2, 3].map((n) => <g transform={`translate(${n * 95 + 2} 4)`}><rect class="wa" width="86" height="86" rx="6" /><g opacity={[0, 0.3, 0.7, 1][n]}><circle class="sof" cx="66" cy="20" r="9" /><path class="hef" d="M14 48L38 26L62 48Z" /><rect class="erf" x="20" y="48" width="36" height="28" /><path class="grl" d="M4 78H82" /></g>{Array.from({ length: [90, 55, 20, 0][n] }, (_, i) => <rect class={i % 2 ? "f" : "fl0"} x={3 + ((i * 37) % 78)} y={3 + ((i * 53 + i * i) % 78)} width="5" height="5" />)}<text class="mi l" x="43" y="108">{["Start", "Schritt 1", "Schritt 2", "Fertig"][n]}</text></g>)}
+</svg>
+<h2>Welches Modell</h2>
+<Tab min={480} kopf={["Modell", "Grafikspeicher", "Geschäftlich", "Gut für"]} zeilen={[
+  ["FLUX.2 klein 4B", "etwa 8,4 GB, gepackt ab 5 GB", '<span class="b ok">ja</span>', "Schnelle Bilder, Bilder ändern"],
+  ["FLUX.2 klein 9B", "etwa 20 GB, gepackt ab 8 GB", '<span class="b bad">nein</span>', "Bessere Qualität, privat"],
+  ["Z-Image Turbo", "16 GB, gepackt weniger", '<span class="b ok">ja</span>', "Fotos, Menschen"],
+  ["Qwen-Image 2512", "viel, nur gepackt für zuhause", '<span class="b ok">ja</span>', "Lesbare Schrift im Bild"],
+  ["HiDream O1 8B", "8 bis 12 GB", '<span class="b ok">ja</span>', "Hohe Auflösung"],
+]} />
+<h2>Welches Programm</h2>
+<Wahl zeilen={[
+  { wenn: "Volle Kontrolle, immer die neuesten Modelle", dann: "ComfyUI", warum: "Bausteine mit Linien verbinden. Mit fertigen Vorlagen anfangen" },
+  { wenn: "Einfach Text eingeben", dann: "Draw Things (Mac, iPhone) oder Invoke", warum: "Normale Oberfläche mit Pinsel zum Ausbessern" },
+]} />
+<h2>Beschreiben, was man sieht</h2>
+<div class="gb">
+<div class="gb-col good"><h4>So</h4><ul><li>„Alte Werkbank aus Buche am Fenster, Morgenlicht von links, Hobelspäne, Foto mit 35 mm“</li></ul></div>
+<div class="gb-col bad"><h4>Nicht so</h4><ul><li>„Ein tolles, schönes Bild von einer Werkstatt, bitte ohne Menschen“</li></ul></div>
+</div>
+<p>Reihenfolge: Motiv, Ort, Licht, Stil. Verneinungen wirken oft umgekehrt, also lieber „leere Werkstatt“ schreiben.</p>
+<div class="stop"><b>Keine echten Personen ohne deren Zustimmung.</b> Gefälschte Bilder können strafbar sein und verletzen das Recht am eigenen Bild.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://bfl.ai/models/flux-2-klein">Black Forest Labs: Speicher, Tempo und Lizenz von FLUX.2 klein</a></li><li><a href="https://invideo.io/blog/open-source-image-models-licenses/">Lizenzen offener Bildmodelle, August 2026</a></li><li><a href="https://local-ai-zone.github.io/blog/local-image-generation-2026.html">Bildmodelle für zuhause 2026</a></li></ul></div>

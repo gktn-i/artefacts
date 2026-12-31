@@ -1,0 +1,36 @@
+---
+import "./_style.css";
+import Balken from "../../components/Balken.astro";
+import Kette from "../../components/Kette.astro";
+import Tab from "../../components/Tab.astro";
+---
+<div class="kurz"><b>Zum Mitschreiben nimm Whisper large-v3-turbo, zum Vorlesen auf Deutsch Piper mit der Stimme „Thorsten“.</b> Beides läuft ohne Cloud. Piper schafft sogar ein Raspberry Pi.</div>
+<h2>Der Weg eines Sprachbefehls</h2>
+<Kette teile={[{ n: "Mikrofon", t: "Du sprichst" }, { n: "Zuhören", t: "Whisper macht Text daraus" }, { n: "Verstehen", t: "Sprachmodell schreibt die Antwort" }, { n: "Sprechen", t: "Piper liest sie vor" }]} />
+<h2>Sprache zu Text</h2>
+<Tab min={480} kopf={["Modell", "Braucht", "Deutsch", "Nimm es für"]} zeilen={[
+  ["Whisper large-v3-turbo", "8 GB RAM oder kleine Grafikkarte", '<span class="b ok">gut</span>', "Alles, der sichere Standard"],
+  ["Parakeet TDT 0.6B v3", "NVIDIA-Karte oder Mac", '<span class="b ok">gut</span>', "Stundenlange Aufnahmen, extrem schnell"],
+  ["Cohere Transcribe 2", "Grafikkarte oder Mac", '<span class="b ok">sehr gut</span>', "Wenn jedes Wort zählt"],
+  ["Voxtral Mini Realtime", "Grafikkarte mit 16 GB", '<span class="b ok">gut</span>', "Live mitlesen beim Sprechen"],
+]} />
+<Balken titel="Falsche Wörter je 100, deutscher Test" werte={[{ n: "Cohere Transcribe 2", v: 2.45, t: "2,5", f: "gruen" }, { n: "Parakeet v3", v: 5.01, t: "5,0", f: "gruen" }]} hinweis="Angaben von Cohere mit sauberen Aufnahmen. Mit Dialekt, Hall und Durcheinanderreden wird es bei allen schlechter." />
+<h2>Text zu Sprache</h2>
+<Tab min={480} kopf={["Modell", "Braucht", "Deutsch", "Geschäftlich"]} zeilen={[
+  ["Piper", "Raspberry Pi 4 reicht", '<span class="b ok">ja</span>', "Programm unter GPL, Lizenz der Stimme prüfen"],
+  ["Qwen3-TTS", "Grafikkarte mit 8 GB", '<span class="b ok">ja</span>', "ja (Apache 2.0)"],
+  ["Chatterbox Multilingual", "Grafikkarte mit 8 GB oder Mac mit 16 GB", '<span class="b ok">ja</span>', "ja (MIT)"],
+  ["Kokoro 82M", "Jeder Prozessor", '<span class="b bad">nein</span>', "ja, sehr gut auf Englisch"],
+]} />
+<h2>Eine Aufnahme abtippen lassen</h2>
+<pre><code>{`# faster-whisper, läuft mit und ohne Grafikkarte
+pip install faster-whisper`}</code></pre>
+<pre><code>{`from faster_whisper import WhisperModel
+
+modell = WhisperModel("large-v3-turbo", device="auto", compute_type="int8")
+teile, info = modell.transcribe("besprechung.mp3", language="de", vad_filter=True)
+for t in teile:
+    print(f"[{t.start:.0f} s] {t.text}")`}</code></pre>
+<ul><li><b>Sprache fest einstellen.</b> Sonst rät Whisper in den ersten Sekunden manchmal falsch.</li><li><b>Stille herausfiltern</b> mit <code>vad_filter</code>. In Pausen erfindet Whisper sonst gern Sätze.</li><li><b>Wer spricht wann?</b> Das ergänzt WhisperX.</li></ul>
+<div class="stop"><b>Heimlich aufnehmen ist strafbar</b> (§ 201 StGB). Und eine fremde Stimme nachmachen nur mit Zustimmung dieser Person.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://pasqualepillitteri.it/de/news/28187/lokale-sprach-ki-sprachausgabe-transkription">Lokale Sprach-KI 2026 im Überblick</a>, daraus auch die Fehlerraten</li></ul></div>

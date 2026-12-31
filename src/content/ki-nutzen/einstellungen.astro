@@ -1,0 +1,31 @@
+---
+import "./_style.css";
+import Spanne from "../../components/Spanne.astro";
+import Tab from "../../components/Tab.astro";
+---
+<div class="kurz"><b>Drei Regler reichen: Temperatur, Kontext und die Systemanweisung.</b> Alles andere kannst du so lassen, wie es ist. Viele Modelle bringen ihre besten Werte schon mit.</div>
+<h2>Temperatur nach Aufgabe</h2>
+<Spanne titel="Sinnvolle Temperatur" von={0} bis={1.5} werte={[
+  { n: "Daten auslesen, Code", a: 0, b: 0.3, t: "0 bis 0,3", f: "wasser" },
+  { n: "Zusammenfassen, übersetzen", a: 0.2, b: 0.5, t: "0,2 bis 0,5", f: "gruen" },
+  { n: "Chatten, Mails", a: 0.6, b: 0.9, t: "0,6 bis 0,9", f: "sonne" },
+  { n: "Ideen, Geschichten", a: 0.9, b: 1.3, t: "0,9 bis 1,3", f: "warm" },
+]} hinweis="Steht auf der Seite des Modells ein anderer Wert, nimm den. Manche denkenden Modelle laufen bei 0 schlechter." />
+<h2>Was die Regler tun</h2>
+<Tab min={480} kopf={["Name", "Einfach gesagt", "Normal", "Ändern?"]} zeilen={[
+  ["temperature", "Wie mutig sie Wörter wählt", "0,8", '<span class="b ok">ja</span>'],
+  ["num_ctx", "Größe vom Schreibtisch in Token", "je nach Speicher", '<span class="b ok">ja</span>'],
+  ["top_k", "Nur die besten so vielen Wörter kommen in den Topf", "40", "selten"],
+  ["top_p", "Nur Wörter, die zusammen 90 Prozent ausmachen", "0,9", "selten"],
+  ["min_p", "Wirft alles weg, was viel unwahrscheinlicher ist als das beste Wort", "0", "statt top_p, etwa 0,05"],
+  ["repeat_penalty", "Strafe für Wiederholungen", "1,0 (aus)", "1,1 bei Endlosschleifen"],
+  ["seed", "Fester Zufall: gleiche Frage, gleiche Antwort", "zufällig", "zum Testen"],
+]} />
+<p class="note">Normalwerte von Ollama. Andere Programme und einzelne Modelle weichen ab.</p>
+<h2>Die Systemanweisung</h2>
+<p>Das ist der Zettel, den das Modell vor jedem Gespräch liest. Einmal schreiben, immer gültig:</p>
+<pre><code>{`Antworte immer auf Deutsch, kurz und in einfachen Worten.
+Ich bin Bastler, kein Informatiker. Erkläre Fachwörter in einem Halbsatz.
+Maße metrisch. Wenn du etwas nicht sicher weißt, sag es.`}</code></pre>
+<div class="note">Kurz halten. Kleine Modelle vergessen die zehnte Regel, und jede Zeile belegt Platz im Kontext.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://docs.ollama.com/modelfile">Ollama: Parameter und Normalwerte</a></li></ul></div>

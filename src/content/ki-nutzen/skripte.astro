@@ -1,0 +1,51 @@
+---
+import "./_style.css";
+---
+<div class="kurz"><b>Ollama wartet auf Port 11434 auf Anfragen, jedes Skript kann es benutzen.</b> Richtig stark wird das bei Stapelarbeit: hundert Dateien, eine Anweisung, nachts laufen lassen.</div>
+<h2>Kleinster Test</h2>
+<pre><code>{`curl http://localhost:11434/api/chat -d '{
+  "model": "qwen3.5:9b",
+  "messages": [{"role": "user", "content": "Nenne drei Holzarten für draußen."}],
+  "stream": false
+}'`}</code></pre>
+<h2>Hundert Texte zusammenfassen</h2>
+<pre><code>{`# pip install ollama
+from pathlib import Path
+import ollama
+
+for datei in Path("protokolle").glob("*.txt"):
+    antwort = ollama.chat(
+        model="qwen3.5:9b",
+        think=False,
+        options={"temperature": 0.2, "num_ctx": 16384},
+        messages=[
+            {"role": "system", "content": "Fasse in drei deutschen Sätzen zusammen. Nur Fakten aus dem Text."},
+            {"role": "user", "content": datei.read_text(encoding="utf-8")},
+        ],
+    )
+    datei.with_suffix(".kurz.md").write_text(antwort.message.content, encoding="utf-8")
+    print("fertig:", datei.name)`}</code></pre>
+<h2>Antworten in fester Form</h2>
+<p>Für die Weiterverarbeitung brauchst du keine Prosa, sondern Felder. Gib ein Schema vor, dann <b>muss</b> das Modell sich daran halten:</p>
+<pre><code>{`from pydantic import BaseModel
+import ollama
+
+class Rechnung(BaseModel):
+    firma: str
+    datum: str | None        # None erlauben, sonst erfindet es etwas
+    betrag_euro: float | None
+
+text = "Rechnung der Holz Meier GmbH vom 3.12.2026, Summe 148,90 €"
+r = ollama.chat(
+    model="qwen3.5:9b",
+    think=False,
+    format=Rechnung.model_json_schema(),
+    options={"temperature": 0},
+    messages=[{"role": "user", "content": "Lies die Felder aus:\\n" + text}],
+)
+print(Rechnung.model_validate_json(r.message.content))`}</code></pre>
+<div class="warn"><b>Die Form stimmt dann immer, der Inhalt nicht.</b> Bau Prüfungen ein: Liegt das Datum in der Vergangenheit? Ergeben die Posten die Summe?</div>
+<h2>Ohne Programmieren</h2>
+<p><b>n8n</b> und <b>Node-RED</b> verbinden Dienste per Maus und haben Bausteine für Ollama. Beispiel: Neue Mail kommt an, Modell sortiert sie ein, Rechnung landet im richtigen Ordner.</p>
+<div class="tip"><b>Erst mit fünf Dateien testen.</b> Ergebnisse in neue Dateien schreiben und die Originale nie überschreiben.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://docs.ollama.com/capabilities/structured-outputs">Ollama: Antworten in fester Form</a></li></ul></div>

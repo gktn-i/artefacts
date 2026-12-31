@@ -253,7 +253,7 @@ export const AUSBREITUNG = [
 ];
 
 /* ----------------------------------------------------------------- Programme */
-export const TOOL_GRUPPEN = { platine: "Platine", sim: "Simulieren", rechner: "Rechner", code: "Auswerten", firmware: "Firmware", mess: "Messen", cad: "CAD und 3D", robotik: "Robotik", teile: "Teile finden", haus: "Zuhause" };
+export const TOOL_GRUPPEN = { platine: "Platine", sim: "Simulieren", rechner: "Rechner", code: "Auswerten", firmware: "Firmware", mess: "Messen", cad: "CAD und 3D", robotik: "Robotik", teile: "Teile finden", haus: "Zuhause", ki: "Lokale KI" };
 const O = "kostenlos, offen";
 export const TOOLS = [
   q("platine", "KiCad", "https://www.kicad.org/", O, "Schaltplan, Platine und Fertigungsdaten. Aktuell Version 10. Die richtige Wahl für fast alles", "pcb layout"),
@@ -301,4 +301,9 @@ export const TOOLS = [
   q("haus", "Node-RED", "https://nodered.org/", O, "Abläufe zusammenklicken: wenn Sensor, dann Aktion", "automation"),
   q("haus", "Mosquitto", "https://mosquitto.org/", O, "Verteilt MQTT-Nachrichten, läuft auf jedem kleinen Rechner", "mqtt broker"), // ungeprüft
   q("haus", "Grafana", "https://grafana.com/", O, "Messwerte über die Zeit als Kurven, meist mit InfluxDB", "dashboard"), // ungeprüft
+  q("ki", "Ollama", "https://ollama.com/library", O, "Modelle laden und starten, mit großer Bibliothek", "llm sprachmodell lokal"),
+  q("ki", "LM Studio", "https://lmstudio.ai/", "Kostenlos, nicht offen", "Chatprogramm mit Modellsuche, zeigt an, was auf deinen Rechner passt", "llm sprachmodell lokal"), // ungeprüft
+  q("ki", "Open WebUI", "https://docs.openwebui.com/", "Kostenlos, eigene Lizenz", "Chat im Browser für alle im Haus, mit Dokumentensuche", "llm rag ollama"),
+  q("ki", "Hugging Face", "https://huggingface.co/", "Kostenlos", "Größtes Lager für offene Modelle, mit Lizenz und Beschreibung", "modelle gguf safetensors"),
+  q("ki", "Unsloth", "https://unsloth.ai/docs", O, "Modelle anpassen, mit fertigen Notebooks", "feintraining lora"),
 ];

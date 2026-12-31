@@ -1,0 +1,35 @@
+---
+import "./_style.css";
+import Bild from "../../components/Bild.astro";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Der Name verrät fast alles: Familie, Version, Größe, Art und Genauigkeit.</b> Die Zahl vor dem B sind Milliarden Parameter. Bei 4 Bit braucht jede Milliarde etwa 0,6 GB Speicher.</div>
+<h2>Ein Name, zerlegt</h2>
+<Bild h={236} alt="Der Name Qwen3.6-35B-A3B-Instruct-Q4_K_M in fünf Teile zerlegt und erklärt">
+<text class="fett" x="4" y="20">Qwen3.6-35B-A3B-Instruct-Q4_K_M</text>
+{[["wa", "Qwen3.6", "Familie und Version"], ["gr", "35B", "35 Milliarden Parameter"], ["so", "A3B", "davon 3 Milliarden aktiv (MoE)"], ["he", "Instruct", "hört auf Anweisungen"], ["accs", "Q4_K_M", "4 Bit, mittlere Mischung"]].map(([f, a, b], i) => <g><rect class={f} x="4" y={36 + i * 40} width="94" height="30" rx="6" /><text class="mi" x="51" y={56 + i * 40}>{a}</text><text x="110" y={56 + i * 40}>{b}</text></g>)}
+</Bild>
+<h2>Wörter im Namen</h2>
+<Tab min={420} kopf={["Kürzel", "Heißt", "Nehmen?"]} zeilen={[
+  ["it, Instruct, Chat", "Auf Gespräche trainiert", '<span class="b ok">ja</span>'],
+  ["Base", "Setzt nur Text fort, hört nicht auf Fragen", '<span class="b bad">nein</span>'],
+  ["Thinking, Reasoning", "Denkt vor der Antwort nach", "Für Logik und Code"],
+  ["VL, Vision", "Versteht Bilder", "Bei neuen Modellen oft schon eingebaut"],
+  ["Coder, Code", "Auf Programmieren spezialisiert", "Nur dafür"],
+  ["Embedding", "Macht Text zu Zahlen, antwortet nicht", "Für die Suche"],
+  ["E2B, E4B", "Rechnet so sparsam wie 2 oder 4 Milliarden", "Handy, kleine Rechner"],
+  ["Distill", "Kleines Modell, das von einem großen gelernt hat", "Kann gut sein, vergleichen"],
+  ["1M, 128K", "Größtmöglicher Kontext in Token", "Braucht entsprechend Speicher"],
+]} />
+<h2>Welche Datei für welches Programm</h2>
+<Wahl zeilen={[
+  { wenn: "Ollama, LM Studio, llama.cpp, Jan", dann: "GGUF" },
+  { wenn: "Mac mit M-Chip", dann: "MLX oder GGUF", warum: "MLX ist dort oft etwas schneller" },
+  { wenn: "vLLM, eigenes Training, ComfyUI", dann: "Safetensors" },
+  { wenn: "Endung .bin, .pt oder .pkl von Unbekannten", dann: "Finger weg", warum: "Solche Dateien können beim Öffnen Programme ausführen" },
+]} />
+<h2>Wo es Modelle gibt</h2>
+<p><b>Hugging Face</b> ist das große Lager für fast alle Modelle. <b>Ollama</b> und <b>LM Studio</b> haben eine eigene Auswahl zum direkten Laden. Achte bei Hugging Face auf den Namen vor dem Schrägstrich: <code>google/</code>, <code>Qwen/</code> und <code>openai/</code> sind die Originale, <code>unsloth/</code>, <code>bartowski/</code> und <code>ggml-org/</code> bekannte Umwandler.</p>
+<pre><code>{`# GGUF direkt von Hugging Face in Ollama starten
+ollama run hf.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF:Q4_K_M`}</code></pre>

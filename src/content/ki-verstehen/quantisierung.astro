@@ -1,0 +1,33 @@
+---
+import "./_style.css";
+import Regler from "../../components/Regler.astro";
+import Tab from "../../components/Tab.astro";
+---
+<div class="kurz"><b>Nimm 4 Bit, meist mit „Q4_K_M“ im Namen.</b> Quantisieren heißt, jede Zahl im Modell gröber zu speichern. Das Modell schrumpft auf etwa ein Drittel und wird schneller, die Antworten bleiben fast gleich gut.</div>
+<h2>Wie bei einem Foto</h2>
+<p>Ein Foto als JPG ist viel kleiner als das Original, und du siehst kaum einen Unterschied. Drehst du die Qualität zu weit herunter, wird es klötzchenartig. Genauso ist es hier. Schieb den Regler und sieh dir die Treppe an:</p>
+<Regler rechner="kiQuant" titel="Wie grob darf es sein?" felder={[{ k: "bit", label: "Bit je Zahl", min: 2, max: 8, wert: 4 }, { k: "b", label: "Modellgröße", min: 1, max: 120, wert: 9, einheit: "Mrd." }]}>
+<svg class="dg k" viewBox="0 0 380 170" role="img" aria-label="Eine glatte Kurve und darüber eine Treppe. Je mehr Bit, desto feiner die Stufen."><path class="gd" d="M10 80H370"/><path class="wal" style="opacity:.45;stroke-width:5" d={"M" + Array.from({ length: 91 }, (_, i) => `${10 + i * 4} ${(80 - 62 * Math.sin((i / 90) * 2 * Math.PI)).toFixed(1)}`).join("L")} /><path class="hel" data-r="stufen" d="M10 80H370"/><text class="l" x="10" y="164">Blau: Original. Orange: gespeichert.</text></svg></Regler>
+<h2>Was dabei verloren geht</h2>
+<p>Gemessen an Llama 3.1 mit 8 Milliarden Parametern, Durchschnitt aus fünf Tests. Das Original kam auf 69,5 Punkte.</p>
+<Tab min={440} kopf={["Format", "Dateigröße", "Punkte", "Urteil"]} zeilen={[
+  ["F16 (Original)", "15,0 GB", "69,5", "Nur zum Weitertrainieren nötig"],
+  ["Q8_0", "8,0 GB", "69,4", "Praktisch gleich, wenn Platz ist"],
+  ["Q6_K", "6,1 GB", "69,2", "Sehr nah am Original"],
+  ["Q5_K_M", "5,3 GB", "69,4", "Guter Kompromiss"],
+  ["Q4_K_M", "4,6 GB", "69,2", '<span class="b ok">Standard</span>'],
+  ["Q3_K_M", "3,7 GB", "68,1", "Wenn es sonst nicht passt"],
+  ["Q3_K_S", "3,4 GB", "65,5", '<span class="b bad">Spürbar schlechter</span>'],
+]} />
+<h2>Größeres Modell oder feinere Zahlen?</h2>
+<p><b>Fast immer das größere Modell.</b> Ein 14er in 4 Bit ist meist klüger als ein 8er in 8 Bit und braucht etwa gleich viel Platz. Unter 4 Bit dreht sich das irgendwann um.</p>
+<h2>Kürzel in den Dateinamen</h2>
+<Tab min={420} kopf={["Kürzel", "Bedeutung"]} zeilen={[
+  ["Q4, Q5, Q8", "Ungefähre Bit je Zahl"],
+  ["K_S, K_M, K_L", "Klein, mittel, groß: Wichtige Teile werden feiner gespeichert. M nehmen"],
+  ["IQ3, IQ4", "Aufwendiger gepackt, für wenig Platz etwas besser"],
+  ["UD", "Von Unsloth für jede Schicht einzeln abgestimmt"],
+  ["MXFP4, NVFP4", "4 Bit in einem Format, das neue Grafikchips direkt rechnen"],
+  ["QAT", "Schon beim Training auf 4 Bit vorbereitet, verliert dadurch weniger"],
+]} />
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://arxiv.org/abs/2601.14277">Vergleich der llama.cpp-Formate an Llama 3.1 8B (2026)</a>. Dateigrößen aus der angegebenen Ersparnis gerechnet</li></ul></div>

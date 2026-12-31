@@ -41,6 +41,9 @@ export function bildSpielen(id, el) {
     case 'homelab':
       t.fromTo(q('.einschub'), { x: 0 }, { x: 8, duration: .16, yoyo: true, repeat: 1, stagger: .1, ease: 'power2.out' })
         .fromTo(q('.led2'), { opacity: .2 }, { opacity: 1, duration: .1, stagger: { each: .05, repeat: 3, yoyo: true } }, 0).to(q('.led2'), { opacity: 1, duration: .1 }); break;
+    case 'ki':
+      t.set(q('.wort'), { opacity: 0 }).to(q('.wort'), { opacity: 1, duration: .05, stagger: .13, ease: 'none' })
+        .fromTo(q('.gelb'), { scale: .6, transformOrigin: '50% 50%' }, { scale: 1, duration: .35, ease: 'back.out(3)' }, '-=.05'); break;
     case 'rechner':
       t.fromTo(q('.taste'), { scale: 1 }, { scale: .72, transformOrigin: '50% 50%', duration: .09, yoyo: true, repeat: 1, stagger: { each: .07, from: 'random' } })
         .fromTo(q('.ziffern'), { x: 26, opacity: 0 }, { x: 0, opacity: 1, duration: .35, ease: 'power3.out' }, .5); break;

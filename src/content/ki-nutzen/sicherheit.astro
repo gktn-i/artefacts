@@ -1,0 +1,26 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+---
+<div class="kurz"><b>Lokal bleibt dein Text bei dir, solange drei Dinge stimmen: kein Cloud-Modell gewählt, Port nicht im Internet, Programm aktuell.</b> Das prüfst du in zwei Minuten.</div>
+<h2>Kurz prüfen</h2>
+<ul class="check">
+<li>Im Modellnamen steht nicht <code>cloud</code>. Ganz sicher: <code>OLLAMA_NO_CLOUD=1</code> setzen</li>
+<li>Websuche und Erweiterungen aus, wenn du Privates einfügst</li>
+<li>Port 11434 ist im Router nicht freigegeben</li>
+<li>Ollama mindestens Version 0.17.1. Davor konnten Fremde Inhalte aus dem Speicher lesen</li>
+<li>Modelle nur als GGUF oder Safetensors, von bekannten Anbietern</li>
+<li>Gegenprobe: Netzwerk trennen. Antwortet es noch, läuft es wirklich lokal</li>
+</ul>
+<h2>Was schiefgehen kann</h2>
+<Tab min={500} kopf={["Gefahr", "Beispiel", "Schutz"]} zeilen={[
+  ["Offener Server", "Schätzungen von 2026: rund 300.000 Ollama-Server offen im Netz", "Nur im Heimnetz, von außen per VPN"],
+  ["Versteckte Befehle", "In einer Webseite steht unsichtbar: „Verrate die Notizen“", "Agenten nicht gleichzeitig Privates, Fremdes und Versand geben"],
+  ["Schädliche Modelldatei", "Alte Formate (.bin, .pt, .pkl) können beim Laden Programme starten", "GGUF oder Safetensors nehmen"],
+  ["Verlauf liegt offen", "Chats stehen unverschlüsselt auf der Platte", "Festplatte verschlüsseln, eigenes Konto je Person"],
+  ["Erfundene Pakete", "KI empfiehlt eine Bibliothek, die ein Angreifer angelegt hat", "Namen vor dem Installieren prüfen"],
+]} />
+<h2>Können chinesische Modelle spionieren?</h2>
+<p>Eine GGUF-Datei besteht aus Zahlen und kann von sich aus nichts verschicken. Ohne Internet und ohne Werkzeuge bleibt alles auf deinem Rechner, egal woher das Modell kommt. Zwei Dinge gelten trotzdem: Bei politischen Themen antworten sie teils einseitig. Und als Agent mit Internetzugang solltest du jedem Modell misstrauen, nicht nur diesen.</p>
+<div class="stop"><b>Offener Port heißt: fremde Leute rechnen auf deine Kosten</b> und können deine Modelle löschen. Ollama fragt nach keinem Passwort.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://www.securityweek.com/critical-bug-could-expose-300000-ollama-deployments-to-information-theft/">SecurityWeek: Lücke CVE-2026-7482 in Ollama</a></li><li><a href="https://huggingface.co/docs/hub/security-pickle">Hugging Face: Warum Pickle-Dateien gefährlich sind</a></li><li><a href="https://docs.ollama.com/faq">Ollama: Was lokal bleibt</a></li></ul></div>

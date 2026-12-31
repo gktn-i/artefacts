@@ -1,0 +1,29 @@
+---
+import "./_style.css";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Nimm das größte Modell, das ganz in deinen Grafikspeicher passt und noch 2 bis 4 GB frei lässt.</b> Beim Mac zählt der gemeinsame Speicher, davon sind etwa drei Viertel nutzbar. Ohne Grafikkarte zählt der normale RAM, dann aber mit kleinen Modellen.</div>
+<h2>Nach Speicher</h2>
+<Tab min={480} kopf={["Dein Speicher", "Nimm", "Datei", "Oder"]} zeilen={[
+  ["8 GB RAM, keine Grafikkarte", "<code>qwen3.5:4b</code>", "4,0 GB", "<code>nemotron-3-nano:4b</code> (2,9 GB)"],
+  ["Grafikkarte mit 8 GB", "<code>qwen3.5:4b</code>", "4,0 GB", "<code>lfm2.5:8b</code> (5,2 GB, sehr schnell)"],
+  ["16 GB RAM oder Mac mit 16 GB", "<code>qwen3.5:9b</code>", "7,6 GB", "<code>gemma4:12b</code> (8,0 GB)"],
+  ["Grafikkarte mit 12 GB", "<code>gemma4:12b</code>", "8,0 GB", "<code>qwen3.5:9b</code>"],
+  ["Grafikkarte mit 16 GB", "<code>gpt-oss:20b</code>", "14 GB", "<code>gemma4:12b</code> mit viel Kontext"],
+  ["Grafikkarte mit 24 GB, Mac mit 32 GB", "<code>qwen3.8:27b</code>", "18 GB", "<code>gemma4:26b</code> (19 GB, schneller)"],
+  ["48 GB Grafikspeicher, Mac mit 64 GB", "<code>qwen4:35b-a3b</code>", "37 GB", "<code>qwen3.6:35b</code> (23 GB)"],
+  ["96 GB und mehr", "<code>gpt-oss:120b</code>", "65 GB", "<code>qwen3.5:122b</code> (81 GB)"],
+]} />
+<p class="note">Stand Ende Dezember 2026, Größen aus der Ollama-Bibliothek, 4 Bit. Modelle wechseln alle paar Monate. Die Regel darüber bleibt.</p>
+<h2>Nach Aufgabe</h2>
+<Wahl zeilen={[
+  { wenn: "Deutsch schreiben, übersetzen, zusammenfassen", dann: "Gemma 4", warum: "Für über 35 Sprachen gemacht" },
+  { wenn: "Programmieren", dann: "Qwen3.8 27B oder Devstral Small 2 (24B)", warum: "Beide können Werkzeuge bedienen und lange Dateien lesen" },
+  { wenn: "Logik und Rechnen auf 16 GB", dann: "gpt-oss 20B, Denken auf hoch" },
+  { wenn: "Fotos und Scans verstehen", dann: "Gemma 4 oder Qwen3.5", warum: "Beide nehmen Bilder an" },
+  { wenn: "Smart Home, kurze Befehle", dann: "Qwen3.5 4B", warum: "Klein, schnell, kann Geräte schalten" },
+  { wenn: "Sehr lange Texte", dann: "Qwen4 35B-A3B", warum: "Bis zu eine Million Token Kontext, wenn der Speicher reicht" },
+]} />
+<div class="tip"><b>Probier zwei Modelle mit deinen eigenen Aufgaben.</b> Nach zehn Minuten weißt du mehr als nach zehn Ranglisten.</div>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://locul.ai/blog/best-local-llm">Best Local LLM nach Speicher, 15.12.2026</a></li><li><a href="https://ollama.com/library/qwen3.8">Ollama: Qwen3.8</a>, <a href="https://ollama.com/library/qwen4">Qwen4</a>, <a href="https://ollama.com/library/gemma4">Gemma 4</a>, <a href="https://ollama.com/library/gpt-oss">gpt-oss</a></li></ul></div>

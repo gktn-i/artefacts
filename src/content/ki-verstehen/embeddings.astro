@@ -1,0 +1,28 @@
+---
+import "./_style.css";
+import Bild from "../../components/Bild.astro";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Ein Embedding ist die Adresse eines Textes auf einer Landkarte der Bedeutungen.</b> Ähnliches liegt nah beieinander, auch wenn kein Wort gleich ist. So findet die KI in deinen Dokumenten die richtige Stelle.</div>
+<h2>Die Landkarte</h2>
+<Bild h={250} alt="Punkte auf einer Karte. Hund, Welpe und Katze liegen zusammen, Bohrer und Akkuschrauber zusammen, Rechnung und Mahnung zusammen. Die Suche junger Hund landet neben Welpe." text="Die Suche „junger Hund“ landet neben „Welpe“, obwohl das Wort nirgends steht. Eine normale Suche fände hier nichts.">
+<rect class="fl0" x="2" y="2" width="376" height="246" rx="10"/>
+<ellipse class="gr" cx="100" cy="76" rx="90" ry="60"/><ellipse class="so" cx="292" cy="80" rx="78" ry="50"/><ellipse class="accs" cx="205" cy="198" rx="92" ry="42"/>
+<circle class="grf" cx="56" cy="62" r="5"/><text x="66" y="67">Hund</text><circle class="grf" cx="82" cy="92" r="5"/><text x="92" y="97">Welpe</text><circle class="grf" cx="118" cy="46" r="5"/><text x="128" y="51">Katze</text>
+<circle class="sof" cx="262" cy="66" r="5"/><text x="272" y="71">Bohrer</text><circle class="sof" cx="232" cy="96" r="5"/><text x="242" y="101">Akkuschrauber</text>
+<circle class="accf" cx="150" cy="190" r="5"/><text x="160" y="195">Rechnung</text><circle class="accf" cx="190" cy="218" r="5"/><text x="200" y="223">Mahnung</text>
+<circle class="hef puls" cx="70" cy="118" r="7"/><text x="82" y="123" class="fett">junger Hund</text>
+</Bild>
+<p>Die echte Karte hat nicht zwei Richtungen, sondern mehrere Hundert. Ein Embedding ist einfach die Liste dieser Zahlen, zum Beispiel 768 Stück für einen Absatz.</p>
+<h2>Wofür man das braucht</h2>
+<ul><li><b>Suche nach Sinn:</b> „Heizung wird nicht warm“ findet auch „Therme zündet nicht“.</li><li><b>Fragen an eigene Dokumente:</b> Erst passende Absätze finden, dann das Sprachmodell antworten lassen.</li><li><b>Sortieren:</b> Ähnliche Mails, Fotos oder Notizen gruppieren, Doppeltes finden.</li></ul>
+<h2>Welches Modell</h2>
+<Wahl zeilen={[
+  { wenn: "Deutsche und gemischte Texte", dann: "<code>bge-m3</code> oder <code>qwen3-embedding:0.6b</code>", warum: "Für viele Sprachen trainiert" },
+  { wenn: "Sehr wenig Speicher", dann: "<code>embeddinggemma</code>", warum: "300 Millionen Parameter, läuft auch ohne Grafikkarte" },
+  { wenn: "Nur englische Texte", dann: "<code>nomic-embed-text</code>", warum: "Klein und bewährt" },
+]} />
+<pre><code>{`ollama pull bge-m3
+curl http://localhost:11434/api/embed \\
+  -d '{"model": "bge-m3", "input": "Therme zündet nicht"}'`}</code></pre>
+<div class="warn"><b>Beim Modell bleiben.</b> Jedes Embedding-Modell zeichnet eine eigene Karte. Wechselst du es, musst du alle Dokumente neu einlesen.</div>

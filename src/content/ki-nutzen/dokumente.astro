@@ -1,0 +1,34 @@
+---
+import "./_style.css";
+import Kette from "../../components/Kette.astro";
+import Tab from "../../components/Tab.astro";
+import Wahl from "../../components/Wahl.astro";
+---
+<div class="kurz"><b>Kurzes Dokument: einfach anhängen. Viele Dokumente: eine Wissenssammlung anlegen, die vor jeder Antwort die passenden Absätze heraussucht.</b> Das nennt sich RAG. Neu trainieren musst du dafür nichts.</div>
+<h2>Wie eine Prüfung mit offenem Buch</h2>
+<p>Ohne deine Unterlagen antwortet die KI aus dem Gedächtnis. Mit RAG schlägt sie vorher nach und hat die richtige Seite vor sich.</p>
+<Kette teile={[{ n: "Zerschneiden", t: "Dokumente in Absätze teilen" }, { n: "Einordnen", t: "Jeder Absatz bekommt eine Adresse nach Bedeutung" }, { n: "Suchen", t: "Zur Frage die 3 bis 5 nächsten finden" }, { n: "Antworten", t: "Modell liest nur diese Absätze" }]} />
+<h2>Was nehme ich?</h2>
+<Wahl zeilen={[
+  { wenn: "Ein Dokument bis etwa 20 Seiten", dann: "Komplett anhängen", warum: "Kontext auf 16.000 bis 32.000 stellen. Genauer als jede Suche" },
+  { wenn: "Ein Ordner voll Anleitungen oder Notizen", dann: "Wissenssammlung in Open WebUI" },
+  { wenn: "„Fasse alle 50 Protokolle zusammen“", dann: "Einzeln mit einem Skript", warum: "RAG findet nur Stellen, es liest nicht alles" },
+  { wenn: "Summen aus Tabellen", dann: "Tabellenprogramm", warum: "Sprachmodelle rechnen unzuverlässig" },
+]} />
+<h2>In Open WebUI einrichten</h2>
+<div class="steps">
+<div class="step"><h4>Suchmodell laden</h4><code>ollama pull bge-m3</code>. Das eingebaute ist klein und vor allem für Englisch gut.</div>
+<div class="step"><h4>Eintragen</h4>Verwaltung, Einstellungen, Dokumente: als Embedding-Modell Ollama und <code>bge-m3</code> wählen.</div>
+<div class="step"><h4>Sammlung anlegen</h4>Arbeitsbereich, Wissen, Plus. Dateien hineinziehen und warten, bis alles eingelesen ist.</div>
+<div class="step"><h4>Kontext erhöhen</h4>Beim Chatmodell mindestens 8.000, besser 16.000 Token.</div>
+<div class="step"><h4>Fragen</h4>Im Chat <code>#</code> tippen, Sammlung wählen, Frage stellen. Unter der Antwort stehen die Fundstellen.</div>
+</div>
+<h2>Wenn die Antworten schlecht sind</h2>
+<Tab min={480} kopf={["Du siehst", "Ursache", "Das hilft"]} zeilen={[
+  ["„Dazu steht nichts im Text“", "Falsche Absätze gefunden", "Hybridsuche einschalten, sie sucht auch nach genauen Wörtern"],
+  ["Halbe Sätze, halbe Tabellen", "Stücke zu klein", "Stückgröße 1.000, Überlappung 100"],
+  ["Antwort ignoriert die Dokumente", "Kontext zu klein", "Auf 16.000 erhöhen"],
+  ["Gescanntes PDF wird nicht gefunden", "Es enthält nur Bilder, keinen Text", "Vorher Texterkennung laufen lassen"],
+  ["Nach Modellwechsel findet es nichts", "Alte Adressen passen nicht mehr", "Alle Dokumente neu einlesen"],
+]} />
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://docs.openwebui.com/troubleshooting/rag">Open WebUI: Fehlerhilfe zu Dokumenten</a></li></ul></div>

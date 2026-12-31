@@ -1,0 +1,22 @@
+---
+import "./_style.css";
+import Regler from "../../components/Regler.astro";
+import Werte from "../../components/Werte.astro";
+---
+<div class="kurz"><b>Nur wegen des Geldes lohnt sich lokale KI selten.</b> Ein Abo kostet etwa 22 € im Monat, eine passende Grafikkarte so viel wie drei Jahre Abo. Gute Gründe sind Datenschutz, Unabhängigkeit und viele automatische Aufgaben.</div>
+<Regler rechner="kiKosten" titel="Wann hat sich das Gerät bezahlt?" felder={[
+  { k: "preis", label: "Gerät", min: 0, max: 8000, step: 50, wert: 850, einheit: "€" },
+  { k: "watt", label: "Verbrauch beim Rechnen", min: 20, max: 600, step: 10, wert: 250, einheit: "W" },
+  { k: "std", label: "Rechnet pro Tag", min: 0, max: 24, step: 0.5, wert: 1, einheit: "h" },
+  { k: "leer", label: "Leerlauf zusätzlich, rund um die Uhr", min: 0, max: 100, wert: 0, einheit: "W" },
+  { k: "abo", label: "Gespartes Abo im Monat", min: 0, max: 250, wert: 22, einheit: "€" },
+]} />
+<p class="note">Gerechnet mit 35 Cent je kWh. Im PC, der sowieso läuft, ist der Leerlauf klein. Bei einem Server, der nur dafür an ist, zählt er am meisten.</p>
+<h2>Was Abos kosten</h2>
+<Werte werte={[{ n: "ChatGPT Plus", v: "23 €", h: "im Monat" }, { n: "Claude Pro", v: "21,42 €", h: "im Monat" }, { n: "Google AI Pro", v: "21,99 €", h: "im Monat" }]} />
+<p>Dafür bekommst du Modelle, die deutlich größer sind als alles, was zuhause läuft. Ein fairer Vergleich ist das also nur, wenn dir ein kleineres Modell reicht.</p>
+<h2>Der Mittelweg</h2>
+<p>Viele fahren gut mit beidem: Privates und Massenaufgaben lokal, die schwierigen Fragen in der kostenlosen Stufe eines großen Dienstes.</p>
+<h2>Strom sparen</h2>
+<ul><li><b>Grafikkarte drosseln:</b> Bei NVIDIA etwa <code>sudo nvidia-smi -pl 250</code>. Weniger Watt kostet oft nur wenig Tempo, weil der Speicher bremst, nicht der Chip.</li><li><b>Modell entladen:</b> Ollama wirft es nach 5 Minuten Pause selbst aus dem Speicher. Das nicht auf „immer“ stellen, wenn du sparen willst.</li></ul>
+<div class="srcs"><div class="sh">Quellen</div><ul><li><a href="https://borncity.com/vergleich/ki-abo-preise/">Abo-Preise im Vergleich, Stand 17.12.2026</a></li></ul></div>
